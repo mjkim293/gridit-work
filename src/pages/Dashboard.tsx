@@ -370,7 +370,8 @@ const Dashboard = () => {
                     <>
                       <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={group.projects} />
                       {(() => {
-                        const visibleProjects = group.projects.filter((p) => !p.hidden);
+                        const visibleProjects = group.projects.filter((p) => !p.hidden)
+                          .sort((a, b) => (a.survey_type === "long_term" ? -1 : b.survey_type === "long_term" ? 1 : 0));
                         const hiddenProjects = group.projects.filter((p) => p.hidden);
                         const isShowingHidden = showHidden[group.id];
 
