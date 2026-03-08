@@ -48,7 +48,7 @@ const statusLabels: Record<string, string> = {
   "불가": "✗ 불가",
 };
 
-const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: AvailabilityGridProps) => {
+const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "time", onDataLoaded }: AvailabilityGridProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [availability, setAvailability] = useState<AvailabilityEntry[]>([]);
