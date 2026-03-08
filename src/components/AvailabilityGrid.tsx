@@ -215,8 +215,8 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "tim
   };
 
   const formatTime = (t: string) => t.slice(0, 5);
+  const isDateOnly = surveyType === "date";
 
-  return (
     <Card className="overflow-x-auto border">
       <div className="p-4">
         {/* Legend */}
