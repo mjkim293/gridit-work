@@ -39,6 +39,7 @@ export interface AssignOptions {
   preventConsecutive: boolean;
   excludedMembers: Set<string>; // user_ids to exclude
   slotRequirements: Map<string, number>; // slot_id -> required count override
+  shuffle?: boolean; // add randomness for tie-breaking
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
@@ -143,7 +144,12 @@ export function autoAssign(
       if (prefDiff !== 0) return prefDiff;
 
       // Fairness
-      return (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
+      const fairnessDiff = (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
+      if (fairnessDiff !== 0) return fairnessDiff;
+
+      // Random tie-break when shuffle is enabled
+      if (options.shuffle) return Math.random() - 0.5;
+      return 0;
     });
 
     const picked = sorted.slice(0, required);

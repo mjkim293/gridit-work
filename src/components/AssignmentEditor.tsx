@@ -133,16 +133,17 @@ const AssignmentEditor = ({
     return set;
   }, [slots, availability]);
 
-  const handleRun = () => {
+  const handleRun = (shuffle = false) => {
     const options: AssignOptions = {
       preventConsecutive,
       excludedMembers,
       slotRequirements,
+      shuffle,
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
     setStep("preview");
-    toast({ title: "자동 배정 완료", description: `${result.length}건 배정됨` });
+    toast({ title: shuffle ? "셔플 완료" : "자동 배정 완료", description: `${result.length}건 배정됨` });
   };
 
   const handleReset = () => {
@@ -410,7 +411,7 @@ const AssignmentEditor = ({
 
           {/* Run button */}
           <div className="flex justify-end pt-2">
-            <Button className="gap-1.5" onClick={handleRun}>
+            <Button className="gap-1.5" onClick={() => handleRun()}>
               <Wand2 className="h-4 w-4" /> 자동 배정 실행
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -493,6 +494,9 @@ const AssignmentEditor = ({
               <ChevronLeft className="h-4 w-4" /> 다시 설정
             </Button>
             <div className="flex gap-2">
+              <Button variant="outline" className="gap-1 text-xs" onClick={() => handleRun(true)}>
+                <RotateCcw className="h-3.5 w-3.5" /> 셔플
+              </Button>
               <Button variant="outline" className="gap-1 text-xs" onClick={() => setStep("edit")}>
                 수정하기 <ChevronRight className="h-4 w-4" />
               </Button>
