@@ -711,17 +711,25 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               )}
             </h3>
             <div className="flex flex-wrap gap-2">
-              {members.map((m) => (
-                <span
-                  key={m.user_id}
-                  className="px-3 py-1.5 text-xs font-medium rounded-full bg-secondary text-secondary-foreground flex items-center gap-1.5"
-                >
-                  {m.display_name}
-                  {m.role === "admin" && (
-                    <span className="text-[10px] text-primary">관리자</span>
-                  )}
-                </span>
-              ))}
+              {members.map((m) => {
+                const isClickable = isAdmin && project.survey_type === "long_term";
+                return (
+                  <button
+                    key={m.user_id}
+                    disabled={!isClickable}
+                    onClick={() => isClickable && setSelectedMember({ user_id: m.user_id, display_name: m.display_name })}
+                    className={cn(
+                      "px-3 py-1.5 text-xs font-medium rounded-full bg-secondary text-secondary-foreground flex items-center gap-1.5 transition-colors",
+                      isClickable && "hover:bg-primary/10 hover:text-primary cursor-pointer"
+                    )}
+                  >
+                    {m.display_name}
+                    {m.role === "admin" && (
+                      <span className="text-[10px] text-primary">관리자</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Admin member management */}
