@@ -101,7 +101,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
 
   const assignedProjects = useMemo(
-    () => projects.filter((p) => p.status === "배정 완료"),
+    () => projects.filter((p) => p.status === "배정 완료" || p.status === "장기"),
     [projects]
   );
 
