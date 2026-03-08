@@ -87,6 +87,7 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
 
   // Apply one date's time ranges to selected other dates
   const [applySource, setApplySource] = useState<string | null>(null);
+  const [applyTargets, setApplyTargets] = useState<Set<string>>(new Set());
 
   const applyToAll = (sourceDate: string) => {
     const sourceRanges = dateSlots.get(sourceDate) || [];
@@ -107,20 +108,38 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
     toast({ title: "전체 날짜에 동일 시간 적용 완료" });
   };
 
-  const applyToDate = (sourceDate: string, targetDate: string) => {
-    const sourceRanges = dateSlots.get(sourceDate) || [];
+  const toggleApplyTarget = (dateKey: string) => {
+    setApplyTargets((prev) => {
+      const next = new Set(prev);
+      if (next.has(dateKey)) next.delete(dateKey);
+      else next.add(dateKey);
+      return next;
+    });
+  };
+
+  const confirmApply = () => {
+    if (!applySource || applyTargets.size === 0) return;
+    const sourceRanges = dateSlots.get(applySource) || [];
     if (sourceRanges.length === 0) return;
 
     setDateSlots((prev) => {
       const next = new Map(prev);
-      next.set(
-        targetDate,
-        sourceRanges.map((r) => ({ ...r, id: genId() }))
-      );
+      for (const target of applyTargets) {
+        next.set(
+          target,
+          sourceRanges.map((r) => ({ ...r, id: genId() }))
+        );
+      }
       return next;
     });
+    toast({ title: `${applyTargets.size}개 날짜에 시간 적용 완료` });
     setApplySource(null);
-    toast({ title: `${formatDateLabel(targetDate)}에 시간 적용 완료` });
+    setApplyTargets(new Set());
+  };
+
+  const cancelApply = () => {
+    setApplySource(null);
+    setApplyTargets(new Set());
   };
 
   const formatDateLabel = (dateKey: string) => {
