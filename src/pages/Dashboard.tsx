@@ -119,10 +119,11 @@ const Dashboard = () => {
     fetchData();
   }, [fetchData]);
 
-  const copyInviteCode = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const copyInviteLink = (code: string) => {
+    const link = `${window.location.origin}/invite/${code}`;
+    navigator.clipboard.writeText(link);
     setCopiedCode(code);
-    toast({ title: "초대 코드가 복사되었습니다" });
+    toast({ title: "초대 링크가 복사되었습니다" });
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
