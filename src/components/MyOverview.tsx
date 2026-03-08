@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarCheck, ChevronLeft, ChevronRight, MapPin, ExternalLink, Plus } from "lucide-react";
+import { CalendarCheck, ChevronLeft, ChevronRight, Pin, ExternalLink, Plus } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
 import AddPersonalScheduleDialog from "@/components/AddPersonalScheduleDialog";
 
@@ -347,7 +347,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                     </div>
                     {item.sub &&
                   <div className="text-[8px] text-foreground/60 flex items-center gap-0.5 font-medium">
-                        <MapPin className="h-2 w-2 shrink-0" />
+                        <Pin className="h-2 w-2 shrink-0" />
                         <span className="truncate">{item.sub}</span>
                       </div>
                   }
@@ -400,7 +400,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {item.sub &&
                     <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                            <MapPin className="h-2.5 w-2.5 shrink-0" />{item.sub}
+                            <Pin className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
                     }
                         {item.memo &&
@@ -489,7 +489,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {item.sub &&
                   <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                            <MapPin className="h-2.5 w-2.5 shrink-0" />{item.sub}
+                            <Pin className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
                   }
                         {item.memo &&
