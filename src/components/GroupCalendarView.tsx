@@ -117,6 +117,26 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     [colorChoices]
   );
 
+  const getEventCategoryColor = useCallback(
+    (category: string): ColorEntry => {
+      const key = `evt-${category}`;
+      const chosen = colorChoices[key];
+      if (chosen) {
+        const found = PROJECT_COLORS.find((c) => c.key === chosen);
+        if (found) return found;
+      }
+      return DEFAULT_EVENT_STYLE as ColorEntry;
+    },
+    [colorChoices]
+  );
+
+  const setEventCategoryColor = (category: string, colorKey: string) => {
+    const key = `evt-${category}`;
+    const next = { ...colorChoices, [key]: colorKey };
+    setColorChoices(next);
+    saveColorChoices(groupId, next);
+  };
+
   const setProjectColor = (projectId: string, colorKey: string) => {
     const next = { ...colorChoices, [projectId]: colorKey };
     setColorChoices(next);
