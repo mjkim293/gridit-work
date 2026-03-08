@@ -37,6 +37,7 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
   const [weekOffset, setWeekOffset] = useState(0);
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [showList, setShowList] = useState(true);
 
   useEffect(() => {
     if (!user || groupIds.length === 0) {
