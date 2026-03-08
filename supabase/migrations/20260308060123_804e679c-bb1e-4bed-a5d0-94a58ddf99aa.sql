@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN show_all_assignments boolean NOT NULL DEFAULT true;
