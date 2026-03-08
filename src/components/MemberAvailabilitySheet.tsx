@@ -96,7 +96,7 @@ const MemberAvailabilitySheet = ({ open, onOpenChange, userId, displayName, proj
                 <div className="grid grid-cols-2 gap-1.5">
                   {(summaryLines as any[]).map((item) => (
                     <Card key={item.label} className="flex items-start gap-1.5 px-2.5 py-2 border bg-accent/30">
-                      <span className="text-[10px] font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
+                      <span className="text-[10px] sm:text-xs font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
                       <div className="flex flex-col gap-0">
                         {item.chunks.map((c: TimeChunk, i: number) => (
                           <span key={i} className="text-[11px] text-foreground leading-tight">
