@@ -16,26 +16,30 @@ interface MeetingFreeInputGridProps {
   onSaved?: () => void;
 }
 
-const HOUR_START = 8;
-const HOUR_END = 22;
+const HOUR_START = 6;
+const HOUR_END = 24;
 const SLOT_MINUTES = 30;
-const SLOTS_PER_DAY = ((HOUR_END - HOUR_START) * 60) / SLOT_MINUTES;
 
-function timeLabel(slotIdx: number): string {
-  const totalMin = HOUR_START * 60 + slotIdx * SLOT_MINUTES;
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+function generateTimeSlots() {
+  const slots: string[] = [];
+  for (let h = HOUR_START; h < HOUR_END; h++) {
+    slots.push(`${String(h).padStart(2, "0")}:00`);
+    slots.push(`${String(h).padStart(2, "0")}:30`);
+  }
+  return slots;
 }
+
+const TIME_SLOTS = generateTimeSlots();
 
 const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: MeetingFreeInputGridProps) => {
   const { user } = useAuth();
-  // selected[dateStr] = Set of slot indices
-  const [selected, setSelected] = useState<Record<string, Set<number>>>({});
+  const [selected, setSelected] = useState<Record<string, Set<string>>>({});
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [dragMode, setDragMode] = useState<"add" | "remove">("add");
+  const [dragStartCell, setDragStartCell] = useState<{ date: string; slot: string } | null>(null);
+  const [dragCurrentCell, setDragCurrentCell] = useState<{ date: string; slot: string } | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   const dates = (() => {
@@ -57,15 +61,13 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
         .eq("project_id", projectId)
         .eq("user_id", user.id);
 
-      const sel: Record<string, Set<number>> = {};
+      const sel: Record<string, Set<string>> = {};
       (data || []).forEach((row: any) => {
         const d = row.date;
-        const [h, m] = row.start_time.split(":").map(Number);
-        const totalMin = h * 60 + m;
-        const idx = (totalMin - HOUR_START * 60) / SLOT_MINUTES;
-        if (idx >= 0 && idx < SLOTS_PER_DAY) {
+        const time = row.start_time?.slice(0, 5);
+        if (TIME_SLOTS.includes(time)) {
           if (!sel[d]) sel[d] = new Set();
-          sel[d].add(idx);
+          sel[d].add(time);
         }
       });
       setSelected(sel);
@@ -74,68 +76,110 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
     load();
   }, [user, projectId]);
 
-  const toggleSlot = useCallback((dateStr: string, slotIdx: number, mode: "add" | "remove") => {
-    setSelected((prev) => {
-      const next = { ...prev };
-      const set = new Set(next[dateStr] || []);
-      if (mode === "add") {
-        set.add(slotIdx);
-      } else {
-        set.delete(slotIdx);
+  const getDragRange = useCallback(() => {
+    if (!dragStartCell || !dragCurrentCell) return new Set<string>();
+    const startDateIdx = dates.indexOf(dragStartCell.date);
+    const endDateIdx = dates.indexOf(dragCurrentCell.date);
+    const minDateIdx = Math.min(startDateIdx, endDateIdx);
+    const maxDateIdx = Math.max(startDateIdx, endDateIdx);
+    const startSlotIdx = TIME_SLOTS.indexOf(dragStartCell.slot);
+    const endSlotIdx = TIME_SLOTS.indexOf(dragCurrentCell.slot);
+    const minSlotIdx = Math.min(startSlotIdx, endSlotIdx);
+    const maxSlotIdx = Math.max(startSlotIdx, endSlotIdx);
+    const cells = new Set<string>();
+    for (let d = minDateIdx; d <= maxDateIdx; d++) {
+      for (let s = minSlotIdx; s <= maxSlotIdx; s++) {
+        cells.add(`${dates[d]}|${TIME_SLOTS[s]}`);
       }
-      next[dateStr] = set;
-      return next;
-    });
-  }, []);
+    }
+    return cells;
+  }, [dragStartCell, dragCurrentCell, dates]);
 
-  const handleMouseDown = (dateStr: string, slotIdx: number) => {
-    const isSelected = selected[dateStr]?.has(slotIdx);
-    const mode = isSelected ? "remove" : "add";
-    setDragMode(mode);
+  const handleMouseDown = (dateStr: string, slot: string) => {
+    const isSelected = selected[dateStr]?.has(slot);
+    setDragMode(isSelected ? "remove" : "add");
     setIsDragging(true);
-    toggleSlot(dateStr, slotIdx, mode);
+    setDragStartCell({ date: dateStr, slot });
+    setDragCurrentCell({ date: dateStr, slot });
   };
 
-  const handleMouseEnter = (dateStr: string, slotIdx: number) => {
+  const handleMouseEnter = (dateStr: string, slot: string) => {
     if (!isDragging) return;
-    toggleSlot(dateStr, slotIdx, dragMode);
+    setDragCurrentCell({ date: dateStr, slot });
   };
 
   const handleMouseUp = () => {
+    if (!isDragging || !dragStartCell) {
+      setIsDragging(false);
+      setDragStartCell(null);
+      setDragCurrentCell(null);
+      return;
+    }
+
+    const range = getDragRange();
+    setSelected((prev) => {
+      const next: Record<string, Set<string>> = {};
+      dates.forEach((d) => { next[d] = new Set(prev[d] || []); });
+      range.forEach((key) => {
+        const [dateStr, slot] = key.split("|");
+        if (dragMode === "add") {
+          next[dateStr].add(slot);
+        } else {
+          next[dateStr].delete(slot);
+        }
+      });
+      return next;
+    });
+
     setIsDragging(false);
+    setDragStartCell(null);
+    setDragCurrentCell(null);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging) return;
+    const touch = e.touches[0];
+    const el = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (el) {
+      const date = el.getAttribute("data-date");
+      const slot = el.getAttribute("data-slot");
+      if (date && slot) {
+        setDragCurrentCell({ date, slot });
+      }
+    }
   };
 
   useEffect(() => {
-    const up = () => setIsDragging(false);
-    window.addEventListener("mouseup", up);
-    window.addEventListener("touchend", up);
-    return () => {
-      window.removeEventListener("mouseup", up);
-      window.removeEventListener("touchend", up);
+    const handleGlobalMouseUp = () => {
+      if (isDragging) handleMouseUp();
     };
-  }, []);
+    window.addEventListener("mouseup", handleGlobalMouseUp);
+    window.addEventListener("touchend", handleGlobalMouseUp);
+    return () => {
+      window.removeEventListener("mouseup", handleGlobalMouseUp);
+      window.removeEventListener("touchend", handleGlobalMouseUp);
+    };
+  });
 
   const handleSave = async () => {
     if (!user) return;
     setSaving(true);
     try {
-      // Delete existing
       await supabase
         .from("meeting_availability")
         .delete()
         .eq("project_id", projectId)
         .eq("user_id", user.id);
 
-      // Build rows
       const rows: { project_id: string; user_id: string; date: string; start_time: string; end_time: string }[] = [];
       Object.entries(selected).forEach(([dateStr, slotSet]) => {
-        slotSet.forEach((idx) => {
-          const start = timeLabel(idx);
-          const endMin = HOUR_START * 60 + (idx + 1) * SLOT_MINUTES;
+        slotSet.forEach((slot) => {
+          const [h, m] = slot.split(":").map(Number);
+          const endMin = h * 60 + m + SLOT_MINUTES;
           const endH = Math.floor(endMin / 60);
           const endM = endMin % 60;
           const end = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
-          rows.push({ project_id: projectId, user_id: user.id, date: dateStr, start_time: start, end_time: end });
+          rows.push({ project_id: projectId, user_id: user.id, date: dateStr, start_time: slot, end_time: end });
         });
       });
 
@@ -153,22 +197,21 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
     }
   };
 
-  const clearAll = () => {
-    setSelected({});
-  };
+  const clearAll = () => setSelected({});
 
   const totalSelected = Object.values(selected).reduce((sum, set) => sum + set.size, 0);
+  const dragRange = getDragRange();
 
   if (loading) return <div className="text-center py-8 text-muted-foreground text-sm">로딩 중...</div>;
 
   return (
     <Card className="p-4 border">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2">
         <h4 className="text-sm font-semibold text-foreground">가능한 시간 선택</h4>
         <div className="flex items-center gap-2">
           {totalSelected > 0 && (
-            <Button size="sm" variant="ghost" className="gap-1 text-xs h-7" onClick={clearAll}>
-              <Trash2 className="h-3 w-3" /> 초기화
+            <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
+              초기화
             </Button>
           )}
           <Button size="sm" className="gap-1 text-xs h-7" onClick={handleSave} disabled={saving}>
@@ -178,49 +221,90 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
       </div>
 
       <p className="text-xs text-muted-foreground mb-3">
-        드래그하여 가능한 시간을 선택하세요 ({totalSelected}개 선택됨)
+        클릭 또는 드래그하여 가능한 시간을 선택하세요. 다시 클릭하면 해제됩니다.
       </p>
 
-      <div className="overflow-x-auto" ref={gridRef}>
-        <div className="inline-grid select-none" style={{ gridTemplateColumns: `48px repeat(${dates.length}, minmax(60px, 1fr))` }}>
+      <div
+        ref={gridRef}
+        className="select-none overflow-x-auto flex justify-center"
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleMouseUp}
+      >
+        <div className="w-full" style={{ maxWidth: `${Math.min(dates.length * 80 + 44, 700)}px` }}>
           {/* Header row */}
-          <div className="sticky left-0 bg-background z-10" />
-          {dates.map((d) => (
-            <div key={d} className="text-center text-[10px] font-semibold text-foreground pb-1 px-0.5">
-              <div>{format(parseISO(d), "M/d", { locale: ko })}</div>
-              <div className="text-muted-foreground">{format(parseISO(d), "EEE", { locale: ko })}</div>
-            </div>
-          ))}
+          <div className="flex">
+            <div className="w-11 shrink-0" />
+            {dates.map((d) => {
+              const parsed = parseISO(d);
+              const dayOfWeek = parsed.getDay();
+              const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+              return (
+                <div
+                  key={d}
+                  className={cn(
+                    "flex-1 text-center py-1.5 rounded-t-md",
+                    isWeekend ? "text-muted-foreground bg-muted/30" : "text-foreground"
+                  )}
+                >
+                  <div className="text-[11px] font-bold">{format(parsed, "EEE", { locale: ko })}</div>
+                  <div className="text-[10px] text-muted-foreground">{format(parsed, "M/d")}</div>
+                </div>
+              );
+            })}
+          </div>
 
-          {/* Time rows */}
-          {Array.from({ length: SLOTS_PER_DAY }, (_, slotIdx) => (
-            <>
-              <div
-                key={`label-${slotIdx}`}
-                className="sticky left-0 bg-background z-10 text-[9px] text-muted-foreground pr-1 flex items-center justify-end h-5"
-              >
-                {slotIdx % 2 === 0 ? timeLabel(slotIdx) : ""}
-              </div>
-              {dates.map((dateStr) => {
-                const isSelected = selected[dateStr]?.has(slotIdx);
-                return (
+          {/* Grid body */}
+          <div className="border border-border/60 rounded-lg overflow-hidden bg-muted/10">
+            {TIME_SLOTS.map((slot) => {
+              const isHour = slot.endsWith(":00");
+              const hour = parseInt(slot.slice(0, 2));
+              return (
+                <div key={slot} className="flex">
+                  {/* Time label */}
                   <div
-                    key={`${dateStr}-${slotIdx}`}
-                    onMouseDown={() => handleMouseDown(dateStr, slotIdx)}
-                    onMouseEnter={() => handleMouseEnter(dateStr, slotIdx)}
-                    onTouchStart={() => handleMouseDown(dateStr, slotIdx)}
                     className={cn(
-                      "h-5 border-r border-b border-border/30 cursor-pointer transition-colors",
-                      slotIdx % 2 === 0 && "border-t border-t-border/50",
-                      isSelected
-                        ? "bg-primary/40 hover:bg-primary/50"
-                        : "bg-background hover:bg-muted/40"
+                      "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
+                      isHour ? "border-t border-border/40" : ""
                     )}
-                  />
-                );
-              })}
-            </>
-          ))}
+                    style={{ height: "18px" }}
+                  >
+                    {isHour ? `${hour}시` : ""}
+                  </div>
+
+                  {/* Date cells */}
+                  {dates.map((dateStr) => {
+                    const isSelected = selected[dateStr]?.has(slot);
+                    const cellKey = `${dateStr}|${slot}`;
+                    const isInDragRange = dragRange.has(cellKey);
+                    const willBeSelected = isInDragRange
+                      ? dragMode === "add"
+                      : isSelected;
+
+                    return (
+                      <div
+                        key={dateStr}
+                        data-date={dateStr}
+                        data-slot={slot}
+                        className={cn(
+                          "flex-1 border-l border-border/20 cursor-pointer transition-colors",
+                          isHour && "border-t border-t-border/40",
+                          !isHour && "border-t border-t-border/10",
+                        )}
+                        style={{ height: "18px" }}
+                        onMouseDown={() => handleMouseDown(dateStr, slot)}
+                        onMouseEnter={() => handleMouseEnter(dateStr, slot)}
+                        onTouchStart={() => handleMouseDown(dateStr, slot)}
+                      >
+                        {willBeSelected && (
+                          <div className="w-full h-full bg-primary/40" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </Card>
