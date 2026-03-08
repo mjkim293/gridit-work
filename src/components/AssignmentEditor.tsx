@@ -96,6 +96,56 @@ const AssignmentEditor = ({
   const [bulkReq, setBulkReq] = useState(1);
   const [allowUnresponded, setAllowUnresponded] = useState(false);
   const [gridDateIdx, setGridDateIdx] = useState(0);
+  // Memo state: global per member and per slot+member
+  const [globalMemos, setGlobalMemos] = useState<Map<string, string>>(new Map());
+  const [slotMemos, setSlotMemos] = useState<Map<string, string>>(new Map());
+  const [memoInput, setMemoInput] = useState("");
+  const [memoScope, setMemoScope] = useState<"global" | "slot">("global");
+  const [editingMemo, setEditingMemo] = useState<{ slotId: string; userId: string } | null>(null);
+
+  const getMemo = (slotId: string, userId: string): string => {
+    const slotKey = `${slotId}|${userId}`;
+    return slotMemos.get(slotKey) || globalMemos.get(userId) || "";
+  };
+
+  const saveMemo = () => {
+    if (!editingMemo) return;
+    const { slotId, userId } = editingMemo;
+    if (memoScope === "global") {
+      setGlobalMemos((prev) => {
+        const next = new Map(prev);
+        if (memoInput.trim()) next.set(userId, memoInput.trim());
+        else next.delete(userId);
+        return next;
+      });
+      // Clear any slot-specific memos for this user when setting global
+      setSlotMemos((prev) => {
+        const next = new Map(prev);
+        for (const key of next.keys()) {
+          if (key.endsWith(`|${userId}`)) next.delete(key);
+        }
+        return next;
+      });
+    } else {
+      setSlotMemos((prev) => {
+        const next = new Map(prev);
+        const key = `${slotId}|${userId}`;
+        if (memoInput.trim()) next.set(key, memoInput.trim());
+        else next.delete(key);
+        return next;
+      });
+    }
+    setEditingMemo(null);
+  };
+
+  const openMemoEditor = (slotId: string, userId: string) => {
+    const slotKey = `${slotId}|${userId}`;
+    const existing = slotMemos.get(slotKey) || globalMemos.get(userId) || "";
+    const scope = slotMemos.has(slotKey) ? "slot" : "global";
+    setMemoInput(existing);
+    setMemoScope(scope);
+    setEditingMemo({ slotId, userId });
+  };
 
   // Fetch cross-project conflicts from same group
   useEffect(() => {
