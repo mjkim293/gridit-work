@@ -86,7 +86,7 @@ const Index = () => {
             </h1>
             <p className="text-sm sm:text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
               가용 시간 수집부터 자동 배정까지.
-              <br className="hidden sm:block" />
+              <br />
               그룹 스케줄링의 모든 과정을 하나로 연결합니다.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
