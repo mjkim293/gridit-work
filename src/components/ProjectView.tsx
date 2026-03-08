@@ -306,7 +306,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </span>
           </div>
           {/* Row 2: Action buttons (mobile: scrollable row below title) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 pb-2 sm:pb-0 sm:-mt-1 overflow-x-auto">
+          <div className="flex items-center gap-1.5 sm:gap-2 pb-4 sm:pb-3 sm:-mt-1 overflow-x-auto">
             {isAdmin && (
               <>
                 <Button
