@@ -873,7 +873,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           {/* Day labels */}
           <div className="grid grid-cols-7 gap-1">
             {DAY_LABELS.map((label, i) =>
-          <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+          <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
                 {label}
               </div>
           )}
