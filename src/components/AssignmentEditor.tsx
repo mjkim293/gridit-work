@@ -846,11 +846,53 @@ const AssignmentEditor = ({
         <div className="flex flex-wrap gap-1">
           {assigned.map((a) => {
             const name = members.find((m) => m.user_id === a.user_id)?.display_name || "?";
+            const hasMemo = a.reason && !["자동 배정", "수동 배정", "선호 우선", "공정 배정"].includes(a.reason);
+            const isEditingThis = editingMemo?.slotId === slot.id && editingMemo?.userId === a.user_id;
             return (
-              <span key={a.user_id} className="inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold" title={a.reason}>
-                {name}
-                {editable && (<button onClick={() => removeAssignment(slot.id, a.user_id)} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>)}
-              </span>
+              <div key={a.user_id} className="flex flex-col gap-0.5">
+                <span className="inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold">
+                  <button
+                    onClick={() => openMemoEdit(slot.id, a.user_id)}
+                    className="hover:underline underline-offset-2"
+                    title="메모 추가/수정"
+                  >
+                    {name}
+                  </button>
+                  {hasMemo && <span className="text-[9px] opacity-75 ml-0.5">📝</span>}
+                  {editable && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm(`${name} 배정을 삭제하시겠습니까?`)) {
+                          removeAssignment(slot.id, a.user_id);
+                        }
+                      }}
+                      className="ml-1 opacity-40 hover:opacity-100 transition-opacity"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </span>
+                {hasMemo && !isEditingThis && (
+                  <span className="text-[9px] text-primary/70 px-1 truncate max-w-[120px]" title={a.reason}>
+                    {a.reason}
+                  </span>
+                )}
+                {isEditingThis && (
+                  <div className="flex items-center gap-1 mt-0.5" onClick={(e) => e.stopPropagation()}>
+                    <Input
+                      value={memoInput}
+                      onChange={(e) => setMemoInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") saveMemo(); if (e.key === "Escape") setEditingMemo(null); }}
+                      placeholder="메모 (예: 박하율)"
+                      className="h-6 text-[10px] w-24 sm:w-32"
+                      autoFocus
+                    />
+                    <button onClick={saveMemo} className="text-[10px] font-semibold text-primary hover:underline shrink-0">확인</button>
+                    <button onClick={() => setEditingMemo(null)} className="text-[10px] text-muted-foreground shrink-0">취소</button>
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
