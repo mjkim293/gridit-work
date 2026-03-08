@@ -462,7 +462,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           <div className={`hidden sm:block text-xs font-medium ${color.text} truncate`}>
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
-                          <div className={`flex flex-wrap gap-0.5 mt-0.5 ${isCapturing ? "flex-col" : ""}`}>
+                          <div className="flex flex-wrap gap-0.5 mt-0.5">
                             {slotAssigns.map((a) => {
                                 const isMe = user && a.userId === user.id;
                                 const nameText = profiles.get(a.userId) || "이름 없음";
