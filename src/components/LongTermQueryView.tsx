@@ -542,13 +542,20 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               </Popover>
             </div>
             <div className="space-y-0.5">
-              <Input
-                type="time"
-                value={searchTime}
-                onChange={(e) => setSearchTime(e.target.value)}
-                className="h-8 w-[120px] text-xs"
-                placeholder="시간"
-              />
+              <Select value={searchTime || "__none__"} onValueChange={(v) => setSearchTime(v === "__none__" ? "" : v)}>
+                <SelectTrigger className="h-8 w-[120px] text-xs">
+                  <SelectValue placeholder="시간 선택" />
+                </SelectTrigger>
+                <SelectContent className="max-h-[240px]">
+                  <SelectItem value="__none__" className="text-xs text-muted-foreground">전체 시간</SelectItem>
+                  {Array.from({ length: 48 }, (_, i) => {
+                    const h = Math.floor(i / 2);
+                    const m = i % 2 === 0 ? "00" : "30";
+                    const val = `${String(h).padStart(2, "0")}:${m}`;
+                    return <SelectItem key={val} value={val} className="text-xs">{val}</SelectItem>;
+                  })}
+                </SelectContent>
+              </Select>
             </div>
             {searchDate && (
               <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground" onClick={() => { setSearchDate(undefined); setSearchTime(""); }}>
