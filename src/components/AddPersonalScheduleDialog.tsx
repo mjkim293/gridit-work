@@ -221,27 +221,27 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
           {selectedProjectId && (
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">시간</label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <div className="flex items-center gap-1">
                   <Select value={startHour} onValueChange={setStartHour}>
-                    <SelectTrigger className="h-8 w-16 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-14 sm:w-16 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>{HOURS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
                   </Select>
                   <span className="text-xs text-muted-foreground">:</span>
                   <Select value={startMin} onValueChange={setStartMin}>
-                    <SelectTrigger className="h-8 w-16 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-14 sm:w-16 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>{MINUTES.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <span className="text-xs text-muted-foreground">~</span>
                 <div className="flex items-center gap-1">
                   <Select value={endHour} onValueChange={setEndHour}>
-                    <SelectTrigger className="h-8 w-16 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-14 sm:w-16 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>{HOURS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
                   </Select>
                   <span className="text-xs text-muted-foreground">:</span>
                   <Select value={endMin} onValueChange={setEndMin}>
-                    <SelectTrigger className="h-8 w-16 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-14 sm:w-16 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>{MINUTES.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>

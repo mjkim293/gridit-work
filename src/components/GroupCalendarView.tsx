@@ -355,7 +355,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           return (
             <div
               key={date}
-              className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${
+              className={`rounded-lg p-1 sm:p-1.5 min-h-[60px] sm:min-h-[80px] border text-xs transition-all ${
                 hasData ? "bg-card border-border/50" : "bg-muted/10 border-transparent"
               }`}
             >

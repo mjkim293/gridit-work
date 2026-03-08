@@ -246,8 +246,8 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
               key={date + idx}
               onClick={() => setScheduleDialogDate(date)}
               className={cn(
-                "rounded-lg p-1.5 border text-xs transition-all cursor-pointer hover:border-primary/40",
-                calMode === "monthly" ? "min-h-[52px]" : "min-h-[70px]",
+                "rounded-lg p-1 sm:p-1.5 border text-xs transition-all cursor-pointer hover:border-primary/40",
+                calMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[56px] sm:min-h-[70px]",
                 !inMonth && "opacity-30",
                 isToday
                   ? "bg-primary/5 border-primary/30"
