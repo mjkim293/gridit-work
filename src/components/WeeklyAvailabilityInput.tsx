@@ -122,6 +122,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
   const [newBlockedEndTime, setNewBlockedEndTime] = useState("18:00");
   const [newBlockedSingleDay, setNewBlockedSingleDay] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [isEditingBlocked, setIsEditingBlocked] = useState(false);
 
   // Grid selection state
   const [gridSlots, setGridSlots] = useState<Record<number, Set<string>>>(() => {
