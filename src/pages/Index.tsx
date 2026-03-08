@@ -86,7 +86,7 @@ const Index = () => {
             </h1>
             <p className="text-sm sm:text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
               가용 시간 수집부터 자동 배정까지.
-              <br className="hidden sm:block" />
+              <br />
               그룹 스케줄링의 모든 과정을 하나로 연결합니다.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -216,10 +216,10 @@ const Index = () => {
           >
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_60%)]" />
             <div className="relative">
-              <h2 className="text-2xl sm:text-3xl font-bold text-primary-foreground mb-3">
+              <h2 className="text-xl sm:text-3xl font-bold text-primary-foreground mb-3">
                 지금 바로 시작하세요
               </h2>
-              <p className="text-primary-foreground/75 mb-8 text-sm sm:text-base">
+              <p className="text-primary-foreground/75 mb-8 text-xs sm:text-base">
                 팀의 시간을 Cordi가 코디합니다
               </p>
               <Button
