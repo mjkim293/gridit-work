@@ -927,11 +927,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 )}
               >월간</button>
             </div>
-            {myAssignmentsByDate.size > 0 && (
-              <Button size="sm" variant="outline" className="h-7 text-[11px] gap-1" onClick={downloadICS}>
-                <Download className="h-3 w-3" /> ICS
-              </Button>
-            )}
             <Badge variant="outline" className="text-xs">
               총 {myAssignmentsByDate.size > 0
                 ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
