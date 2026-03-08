@@ -24,6 +24,7 @@ import LongTermQueryView from "./LongTermQueryView";
 import MeetingResultView from "./MeetingResultView";
 import MeetingFreeInputGrid from "./MeetingFreeInputGrid";
 import MeetingOverlapWizard from "./MeetingOverlapWizard";
+import NonRespondentSection from "./NonRespondentSection";
 import MemberAvailabilitySheet from "./MemberAvailabilitySheet";
 
 interface ProjectViewProps {
@@ -749,6 +750,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </Card>
               )}
             </>
+          )}
+
+          {/* Non-respondent list (admin only) */}
+          {isAdmin && members.length > 0 && (
+            <NonRespondentSection
+              project={project}
+              members={members}
+              gridAvailability={gridAvailability}
+              refreshKey={refreshKey}
+            />
           )}
 
           {/* Member list */}
