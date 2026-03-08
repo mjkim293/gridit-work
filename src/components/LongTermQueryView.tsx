@@ -66,6 +66,7 @@ interface AssignedSlot {
   date: string;
   start_time: string;
   end_time: string;
+  project_name: string;
 }
 
 const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
