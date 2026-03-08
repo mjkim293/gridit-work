@@ -52,6 +52,9 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
   const [newBlockedStart, setNewBlockedStart] = useState<Date | undefined>();
   const [newBlockedEnd, setNewBlockedEnd] = useState<Date | undefined>();
   const [newBlockedMemo, setNewBlockedMemo] = useState("");
+  const [newBlockedAllDay, setNewBlockedAllDay] = useState(true);
+  const [newBlockedStartTime, setNewBlockedStartTime] = useState("09:00");
+  const [newBlockedEndTime, setNewBlockedEndTime] = useState("18:00");
   const [copySource, setCopySource] = useState<number | null>(null);
   const [copyTargets, setCopyTargets] = useState<number[]>([]);
 
