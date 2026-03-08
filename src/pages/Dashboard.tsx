@@ -293,7 +293,7 @@ const Dashboard = () => {
                     <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
                       <Users className="h-4 w-4 text-accent-foreground" />
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <h2 className="font-semibold text-foreground truncate">{group.name}</h2>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{group.memberCount}명</span>
@@ -302,7 +302,7 @@ const Dashboard = () => {
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 ml-auto">
+                    <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end">
                      {group.invite_code && (
                         <Button
                           size="sm"
