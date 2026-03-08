@@ -496,9 +496,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                               </a>
                             </div>
                             {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                              <div className="text-xs font-semibold text-primary flex items-center gap-1 mt-1">
-                                <MapPin className="h-3 w-3 shrink-0" />
-                                <span>{entry.slot.tag}</span>
+                              <div className="text-xs font-semibold text-primary mt-1">
+                                {entry.slot.tag}
                               </div>
                             )}
                             {getUserMemo(entry.reason) && (
