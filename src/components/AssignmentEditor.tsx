@@ -64,8 +64,12 @@ const AssignmentEditor = ({
   const [saving, setSaving] = useState(false);
   const [addingSlot, setAddingSlot] = useState<string | null>(null);
   const [pendingSelections, setPendingSelections] = useState<Set<string>>(new Set());
+  const [slotTags, setSlotTags] = useState<Map<string, string>>(() => {
+    const m = new Map<string, string>();
+    slots.forEach((s) => { if ((s as any).tag) m.set(s.id, (s as any).tag); });
+    return m;
+  });
 
-  // Wizard config state
   const [preventConsecutive, setPreventConsecutive] = useState(false);
   const [excludedMembers, setExcludedMembers] = useState<Set<string>>(new Set());
   const [slotRequirements, setSlotRequirements] = useState<Map<string, number>>(() => {
