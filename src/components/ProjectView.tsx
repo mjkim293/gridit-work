@@ -361,7 +361,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     setProject({ ...project, use_unavailable: newVal });
                   }} />
                   <Label htmlFor="use-unavailable" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'불가' 옵션</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">불가 표시 가능</span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">불가 표시 가능</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="show-all" checked={project.show_all_assignments} onCheckedChange={toggleShowAll} />
