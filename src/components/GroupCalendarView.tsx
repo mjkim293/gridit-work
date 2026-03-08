@@ -64,6 +64,7 @@ interface GroupEvent {
   endTime: string;
   location: string | null;
   memo: string | null;
+  category: string;
 }
 
 const STORAGE_KEY = "group-calendar-colors";
