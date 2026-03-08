@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarCheck, ChevronLeft, ChevronRight, Pin, ExternalLink, Plus } from "lucide-react";
+import { CalendarCheck, ChevronLeft, ChevronRight, Check, ExternalLink, Plus } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
 import AddPersonalScheduleDialog from "@/components/AddPersonalScheduleDialog";
 
