@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -47,6 +47,9 @@ const Dashboard = () => {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [showHidden, setShowHidden] = useState<Record<string, boolean>>({});
+  const [profileName, setProfileName] = useState("");
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState("");
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
     const { error } = await supabase
@@ -61,8 +64,38 @@ const Dashboard = () => {
     }
   };
 
-  const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "";
+  
   const avatarUrl = user?.user_metadata?.avatar_url || "";
+
+  // Fetch profile display_name from DB
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data }) => {
+        const name = data?.display_name || user.user_metadata?.full_name || user.email || "";
+        setProfileName(name);
+      });
+  }, [user]);
+
+  const saveProfileName = async () => {
+    const trimmed = nameInput.trim();
+    if (!trimmed || !user) return;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ display_name: trimmed })
+      .eq("user_id", user.id);
+    if (error) {
+      toast({ title: "이름 변경 실패", description: error.message, variant: "destructive" });
+    } else {
+      setProfileName(trimmed);
+      toast({ title: "이름이 변경되었습니다" });
+    }
+    setEditingName(false);
+  };
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -195,8 +228,31 @@ const Dashboard = () => {
             <div className="flex items-center gap-1.5 sm:gap-2">
               <Avatar className="h-7 w-7">
                 <AvatarImage src={avatarUrl} />
-                <AvatarFallback className="text-xs">{displayName.charAt(0)}</AvatarFallback>
+                <AvatarFallback className="text-xs">{profileName.charAt(0)}</AvatarFallback>
               </Avatar>
+              {editingName ? (
+                <form
+                  onSubmit={(e) => { e.preventDefault(); saveProfileName(); }}
+                  className="flex items-center gap-1"
+                >
+                  <input
+                    autoFocus
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    onBlur={saveProfileName}
+                    className="h-7 w-24 sm:w-32 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </form>
+              ) : (
+                <button
+                  onClick={() => { setNameInput(profileName); setEditingName(true); }}
+                  className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  title="이름 수정"
+                >
+                  <span className="max-w-[100px] truncate">{profileName}</span>
+                  <Pencil className="h-3 w-3" />
+                </button>
+              )}
               <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground px-2">
                 <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">로그아웃</span>
               </Button>
