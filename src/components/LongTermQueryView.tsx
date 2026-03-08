@@ -701,7 +701,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   </div>
               }
 
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   가능: {available.length}명 / 전체: {searchResults.length}명
                 </p>
               </div>);
