@@ -99,6 +99,8 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [groupEvents, setGroupEvents] = useState<GroupEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
+  const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
+  const [currentMonth, setCurrentMonth] = useState(new Date());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
 
   const assignedProjects = useMemo(
