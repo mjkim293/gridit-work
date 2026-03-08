@@ -160,10 +160,14 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
     }
   };
 
-  const totalSlots = [...dateSlots.values()].reduce(
-    (sum, ranges) => sum + ranges.filter((r) => r.start && r.end).length,
-    0
-  );
+  const isDateOnly = surveyType === "date";
+
+  const totalSlots = isDateOnly
+    ? selectedDates.length
+    : [...dateSlots.values()].reduce(
+        (sum, ranges) => sum + ranges.filter((r) => r.start && r.end).length,
+        0
+      );
 
   const handleSubmit = async () => {
     if (totalSlots === 0) {
