@@ -22,7 +22,11 @@ import {
   Settings2,
   MapPin,
   MessageSquare,
-  Info } from
+  Info,
+  GripVertical,
+  ChevronDown,
+  Bookmark,
+  Trash2 } from
 "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
