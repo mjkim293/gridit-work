@@ -877,7 +877,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         const dayNum = parseISO(date).getDate();
         return (
           <div key={date} className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${!hasData ? "bg-muted/10 border-transparent" : dayAssignments.length > 0 ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" : "bg-muted/20 border-border/30"}`}>
-            <div className={`text-[10px] font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>{dayNum}</div>
+            <div className={`text-xs font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>{dayNum}</div>
             {daySlots.map((slot) => {
               const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
               if (slotAssigns.length === 0) return null;
