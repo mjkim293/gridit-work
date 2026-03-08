@@ -209,7 +209,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-8 max-w-6xl">
+      <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           {/* Admin settings panel */}
           {isAdmin && showSettings && (
