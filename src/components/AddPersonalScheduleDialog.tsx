@@ -60,6 +60,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
 
   // Track which slots user is already assigned to
   const [assignedSlotIds, setAssignedSlotIds] = useState<Set<string>>(new Set());
+  const [existingSlots, setExistingSlots] = useState<TimeSlot[]>([]);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
