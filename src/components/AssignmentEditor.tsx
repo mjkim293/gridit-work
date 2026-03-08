@@ -844,7 +844,7 @@ const AssignmentEditor = ({
               </div>
             </div>
           ) : (
-            <button onClick={() => openAddMenu(cellKey)} className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+            <button onClick={() => openAddMenu(cellKey)} className="mt-1 text-[10px] sm:text-xs text-muted-foreground hover:text-primary flex items-center gap-0.5">
               <Plus className="h-3 w-3" /> 추가
             </button>
           )}
