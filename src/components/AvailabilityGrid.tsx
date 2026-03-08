@@ -9,6 +9,7 @@ import { ko } from "date-fns/locale";
 interface AvailabilityGridProps {
   projectId: string;
   usePreference: boolean;
+  useUnavailable: boolean;
   isAdmin: boolean;
   surveyType?: "time" | "date";
   responseDeadline?: string | null;
