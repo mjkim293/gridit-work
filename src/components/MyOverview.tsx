@@ -98,7 +98,9 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
               label: proj.name,
               sub: s.tag,
               memo: memoText,
-              groupName: groupNames[proj.group_id] || ""
+              groupName: groupNames[proj.group_id] || "",
+              projectId: s.project_id,
+              groupId: proj.group_id
             });
           });
         }
