@@ -502,27 +502,26 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           <div className={`hidden sm:block text-[11px] font-medium ${color.text} truncate`}>
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
-                          {slot.tag && (
-                            <div className={`text-[7px] sm:text-[10px] font-bold ${color.text} truncate`}>
-                              {slot.tag}
-                            </div>
-                          )}
                           <div className="flex flex-wrap gap-0.5 mt-0.5">
                             {slotAssigns.map((a) => {
                               const isMe = user && a.userId === user.id;
                               const nameText = profiles.get(a.userId) || "이름 없음";
                               const reasonText = getUserMemo(a.reason);
+                              const tagText = slot.tag || null;
+                              const inlineNote = reasonText || tagText;
                               return (
                                 <span
                                   key={`${slot.slotId}-${a.userId}`}
                                   className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[10px] font-semibold truncate max-w-full ${
                                     isCapturing
                                       ? "text-foreground"
-                                      : `${color.dot} text-white${isMe ? " ring-1 ring-white/50" : " opacity-85"}`
+                                      : isMe
+                                      ? `${color.dot} text-white`
+                                      : `${color.bg} ${color.text}`
                                   }`}
-                                  title={reasonText || undefined}
+                                  title={inlineNote || undefined}
                                 >
-                                  {nameText}{reasonText && <span className="opacity-80 hidden sm:inline"> ({reasonText})</span>}
+                                  {nameText}{inlineNote && <span className="opacity-80 hidden sm:inline"> ({inlineNote})</span>}
                                 </span>
                               );
                             })}
