@@ -704,6 +704,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     key={refreshKey}
                     projectId={project.id}
                     usePreference={project.use_preference}
+                    useUnavailable={project.use_unavailable}
                     isAdmin={isAdmin}
                     surveyType={(project as any).survey_type || "time"}
                     responseDeadline={project.response_deadline}
