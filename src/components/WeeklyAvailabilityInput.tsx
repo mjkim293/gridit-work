@@ -29,6 +29,9 @@ interface BlockedDate {
   id?: string;
   start_date: string;
   end_date: string;
+  start_time: string;
+  end_time: string;
+  is_all_day: boolean;
   memo: string;
 }
 
