@@ -139,7 +139,7 @@ const Dashboard = () => {
       // Get projects
       const { data: projectsData } = await supabase
         .from("projects")
-        .select("id, name, status, description, response_deadline, group_id, hidden")
+        .select("id, name, status, description, response_deadline, group_id, hidden, survey_type")
         .in("group_id", groupIds)
         .order("created_at", { ascending: false });
 
