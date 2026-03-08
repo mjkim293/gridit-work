@@ -386,24 +386,33 @@ const AssignmentEditor = ({
               <h4 className="text-sm font-medium text-foreground flex items-center gap-1.5">
                 <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
               </h4>
-              <div className="flex items-center gap-1">
-                <span className="text-[11px] text-muted-foreground">일괄:</span>
-                {[1, 2, 3, 4].map((n) => (
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] text-muted-foreground whitespace-nowrap">일괄</span>
+                <div className="flex items-center border border-border rounded-md overflow-hidden">
+                  <Input
+                    type="number"
+                    min={0}
+                    max={99}
+                    defaultValue={1}
+                    className="h-7 w-12 text-xs text-center border-0 rounded-none px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    id="bulk-req-input"
+                  />
                   <button
-                    key={n}
                     onClick={() => {
+                      const val = parseInt((document.getElementById("bulk-req-input") as HTMLInputElement)?.value || "1", 10);
+                      if (isNaN(val) || val < 0) return;
                       setSlotRequirements((prev) => {
                         const next = new Map(prev);
-                        slots.forEach((s) => next.set(s.id, n));
+                        slots.forEach((s) => next.set(s.id, val));
                         return next;
                       });
-                      toast({ title: `전체 슬롯 ${n}명으로 설정` });
+                      toast({ title: `전체 슬롯 ${val}명으로 설정` });
                     }}
-                    className="text-[11px] px-2 py-0.5 rounded border border-border text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                    className="h-7 px-2.5 text-[11px] font-medium text-primary hover:bg-primary/10 transition-colors border-l border-border whitespace-nowrap"
                   >
-                    {n}명
+                    적용
                   </button>
-                ))}
+                </div>
               </div>
             </div>
 
