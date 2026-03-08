@@ -269,31 +269,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     );
   };
 
-  // Weekly calendar data
-  const weeks = useMemo(() => {
-    if (dates.length === 0) return [];
-    const firstDate = parseISO(dates[0]);
-    const lastDate = parseISO(dates[dates.length - 1]);
-    const dayOfWeek = firstDate.getDay();
-    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const startMonday = new Date(firstDate);
-    startMonday.setDate(startMonday.getDate() + mondayOffset);
 
-    const result: string[][] = [];
-    let current = new Date(startMonday);
-    while (current <= lastDate) {
-      const week: string[] = [];
-      for (let i = 0; i < 7; i++) {
-        week.push(format(current, "yyyy-MM-dd"));
-        current = new Date(current);
-        current.setDate(current.getDate() + 1);
-      }
-      result.push(week);
-    }
-    return result;
-  }, [dates]);
-
-  const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
 
   const renderAllScheduleGrid = () => {
     if (weeks.length === 0) return null;
