@@ -389,6 +389,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
                                 if (v.length === 2 && !v.includes(":") && r.start.length < v.length) v += ":";
                                 if (v.length <= 5) updateTimeRange(dateKey, r.id, "start", v);
                               }}
+                              onBlur={() => handleTimeBlur(dateKey, r.id, "start", r.start)}
                               className="h-8 text-xs w-[70px] text-center"
                               maxLength={5}
                             />
@@ -403,6 +404,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
                                 if (v.length === 2 && !v.includes(":") && r.end.length < v.length) v += ":";
                                 if (v.length <= 5) updateTimeRange(dateKey, r.id, "end", v);
                               }}
+                              onBlur={() => handleTimeBlur(dateKey, r.id, "end", r.end)}
                               className="h-8 text-xs w-[70px] text-center"
                               maxLength={5}
                             />
