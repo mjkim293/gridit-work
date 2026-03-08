@@ -794,7 +794,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     : "bg-muted/10 border-transparent"
                 )}
               >
-                <div className={`text-[10px] font-semibold mb-0.5 ${inMonth ? "text-foreground" : "text-muted-foreground/40"}`}>
+                <div className={`text-[10px] sm:text-sm font-semibold mb-0.5 ${inMonth ? "text-foreground" : "text-muted-foreground/40"}`}>
                   {dayNum}
                 </div>
                 {daySlots.map((slot) => {
