@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarCheck, ChevronLeft, ChevronRight, MapPin, ExternalLink, Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getUserMemo } from "@/lib/utils";
 import AddPersonalScheduleDialog from "@/components/AddPersonalScheduleDialog";
 
 interface UpcomingItem {
