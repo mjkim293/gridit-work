@@ -175,6 +175,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          allow_late_response: boolean
           created_at: string
           created_by: string
           description: string | null
@@ -190,6 +191,7 @@ export type Database = {
           use_preference: boolean
         }
         Insert: {
+          allow_late_response?: boolean
           created_at?: string
           created_by: string
           description?: string | null
@@ -205,6 +207,7 @@ export type Database = {
           use_preference?: boolean
         }
         Update: {
+          allow_late_response?: boolean
           created_at?: string
           created_by?: string
           description?: string | null
