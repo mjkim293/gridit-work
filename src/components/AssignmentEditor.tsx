@@ -208,6 +208,8 @@ const AssignmentEditor = ({
       shuffle,
       conflicts,
       usePreference,
+      useUnavailable,
+      allowUnresponded: useUnavailable && allowUnresponded,
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
