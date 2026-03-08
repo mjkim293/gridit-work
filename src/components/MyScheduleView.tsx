@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, ImageDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getUserMemo } from "@/lib/utils";
 import AddPersonalScheduleDialog from "./AddPersonalScheduleDialog";
 import html2canvas from "html2canvas";
 
