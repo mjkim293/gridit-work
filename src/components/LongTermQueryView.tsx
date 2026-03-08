@@ -541,9 +541,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           "border-transparent bg-muted/20 hover:bg-muted/30"
         )}>
         
-        <div className="text-[10px] font-semibold mb-0.5">{dateStr}</div>
+        <div className="text-[10px] sm:text-sm font-semibold mb-0.5">{dateStr}</div>
         {availCount > 0 &&
-        <div className="text-[10px] text-primary font-medium">{availCount}명</div>
+        <div className="text-[10px] sm:text-xs text-primary font-medium">{availCount}명</div>
         }
       </button>);
 
