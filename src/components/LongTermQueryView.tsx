@@ -784,19 +784,19 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                                 <div className={cn("text-[10px] font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
                                   {dayNum}
                                 </div>
-                                {userIds.slice(0, 3).map((uid) => {
+                                {userIds.slice(0, 2).map((uid) => {
                                   const userAssigns = dayAssignments.filter((a) => a.user_id === uid);
                                   const name = getName(uid);
                                   const tag = userAssigns[0]?.tag;
                                   return (
-                                    <div key={uid} className="flex items-center gap-0.5 leading-tight mb-0.5">
-                                      <span className="text-[9px] font-medium text-foreground/80 truncate">{name}</span>
-                                      {tag && <span className="text-[8px] bg-primary/10 text-primary rounded px-1 py-px truncate">{tag}</span>}
+                                    <div key={uid} className="leading-tight mb-0.5 overflow-hidden">
+                                      <span className="text-[8px] sm:text-[9px] font-medium text-foreground/80 block truncate">{name}</span>
+                                      {tag && <span className="text-[7px] sm:text-[8px] bg-primary/10 text-primary rounded px-0.5 sm:px-1 py-px block truncate">{tag}</span>}
                                     </div>
                                   );
                                 })}
-                                {userIds.length > 3 && (
-                                  <div className="text-[8px] text-muted-foreground">+{userIds.length - 3}명</div>
+                                {userIds.length > 2 && (
+                                  <div className="text-[7px] sm:text-[8px] text-muted-foreground">+{userIds.length - 2}명</div>
                                 )}
                               </div>
                             </PopoverTrigger>
