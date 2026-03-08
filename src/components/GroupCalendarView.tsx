@@ -403,7 +403,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       {/* Legend - only show items visible in current week */}
       {(() => {
         const weekDateSet = new Set(weekDates);
-        const weekHasEvents = groupEvents.some((e) => weekDateSet.has(e.date));
+        const weekEventTitles = [...new Set(
+          groupEvents.filter((e) => weekDateSet.has(e.date)).map((e) => e.title)
+        )];
         const weekProjectIds = new Set<string>();
         slots.forEach((s) => {
           if (weekDateSet.has(s.date) && assignedSlotIds.has(s.slotId)) {
@@ -412,16 +414,16 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         });
         const visibleProjects = assignedProjects.filter((p) => weekProjectIds.has(p.id));
 
-        if (!weekHasEvents && visibleProjects.length === 0) return null;
+        if (weekEventTitles.length === 0 && visibleProjects.length === 0) return null;
 
         return (
           <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
-            {weekHasEvents && (
-              <div className="flex items-center gap-1.5">
+            {weekEventTitles.map((title) => (
+              <div key={`evt-${title}`} className="flex items-center gap-1.5">
                 <div className={`w-2.5 h-2.5 rounded-full ${EVENT_STYLE.dot}`} />
-                <span className="text-[11px] font-medium text-foreground">그룹 일정</span>
+                <span className="text-[11px] font-medium text-foreground">{title}</span>
               </div>
-            )}
+            ))}
             {visibleProjects.map((p) => {
               const projIdx = assignedProjects.findIndex((ap) => ap.id === p.id);
               const color = getColor(p.id, projIdx);
