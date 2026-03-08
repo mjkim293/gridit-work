@@ -87,12 +87,12 @@
 
     --sidebar-background: 210 30% 8%;
     --sidebar-foreground: 210 20% 95%;
-    --sidebar-primary: 173 58% 45%;
+    --sidebar-primary: 187 72% 50%;
     --sidebar-primary-foreground: 210 30% 8%;
-    --sidebar-accent: 173 40% 18%;
-    --sidebar-accent-foreground: 173 50% 80%;
+    --sidebar-accent: 187 45% 18%;
+    --sidebar-accent-foreground: 187 55% 80%;
     --sidebar-border: 210 20% 18%;
-    --sidebar-ring: 173 58% 45%;
+    --sidebar-ring: 187 72% 50%;
   }
 }
 
