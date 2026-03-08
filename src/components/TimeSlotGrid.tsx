@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Card } from "@/components/ui/card";
 
 interface TimeSlotGridProps {
   members: string[];
@@ -66,10 +67,9 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
     slots.find((s) => s.day === day && s.time === time);
 
   return (
-    <div className="glass-elevated rounded-2xl overflow-x-auto glass-shine">
-      <div className="p-4 relative z-10">
-        <div className="grid gap-1.5" style={{ gridTemplateColumns: `100px repeat(${days.length}, minmax(120px, 1fr))` }}>
-          {/* Header */}
+    <Card className="overflow-x-auto border">
+      <div className="p-4">
+        <div className="grid gap-1" style={{ gridTemplateColumns: `100px repeat(${days.length}, minmax(120px, 1fr))` }}>
           <div />
           {days.map((d) => (
             <div key={d} className="text-center text-xs font-semibold text-foreground py-2 px-1">
@@ -77,7 +77,6 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
             </div>
           ))}
 
-          {/* Rows */}
           {times.map((time) => (
             <>
               <div
@@ -95,32 +94,30 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
                 return (
                   <div
                     key={`${day}-${time}`}
-                    className={`rounded-xl p-2 min-h-[56px] text-xs transition-all duration-200 ${
+                    className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border ${
                       autoScheduled && assigned
-                        ? "bg-primary/12 border border-primary/25"
+                        ? "bg-primary/10 border-primary/30"
                         : people.length > 0
-                        ? "glass-subtle"
-                        : "bg-muted/15 border border-transparent"
+                        ? "bg-accent/60 border-accent-foreground/10"
+                        : "bg-muted/30 border-transparent"
                     }`}
                   >
                     {autoScheduled && assigned ? (
-                      <div className="flex items-center gap-1">
-                        <span className="inline-block px-2 py-1 rounded-lg bg-primary text-primary-foreground text-[11px] font-semibold shadow-sm">
-                          ✓ {assigned}
-                        </span>
-                      </div>
+                      <span className="inline-block px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold">
+                        ✓ {assigned}
+                      </span>
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {people.map((n) => (
                           <span
                             key={n}
-                            className="inline-block px-1.5 py-0.5 rounded-lg bg-primary/8 text-primary text-[10px] font-medium"
+                            className="inline-block px-1.5 py-0.5 rounded bg-secondary text-secondary-foreground text-[10px] font-medium"
                           >
                             {n}
                           </span>
                         ))}
                         {people.length === 0 && (
-                          <span className="text-muted-foreground/40 text-[10px]">비어있음</span>
+                          <span className="text-muted-foreground/50 text-[10px]">비어있음</span>
                         )}
                       </div>
                     )}
@@ -131,7 +128,7 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
           ))}
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 
