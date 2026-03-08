@@ -80,9 +80,9 @@ const Index = () => {
               팀 스케줄링, 그리드 위에서
             </div>
             <h1 className="text-[1.75rem] sm:text-5xl md:text-6xl font-extrabold text-foreground leading-[1.2] sm:leading-[1.15] mb-5 sm:mb-6 tracking-tight">
-              팀 일정,
+              복잡한 팀 일정관리,
               <br />
-              <span className="text-primary">한 칸씩 맞춰갑니다</span>
+              <span className="text-primary">한번에 끝!</span>
             </h1>
             <p className="text-xs sm:text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
               가용 시간 수집부터 자동 배정까지.
