@@ -905,6 +905,7 @@ const AssignmentEditor = ({
                     <Textarea
                       value={memoInput}
                       onChange={(e) => setMemoInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveMemo(); } }}
                       placeholder="메모 입력 (예: 장비 담당, 조기 퇴근)"
                       className="text-xs min-h-[60px]" />
                     
