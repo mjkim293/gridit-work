@@ -152,6 +152,15 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     toast({ title: newVal ? "전체 일정 공개 활성화" : "전체 일정 공개 비활성화" });
   };
 
+  const copyShareLink = () => {
+    if (!project?.share_code) return;
+    const url = `${window.location.origin}/p/${project.share_code}`;
+    navigator.clipboard.writeText(url);
+    setCopiedLink(true);
+    toast({ title: "공유 링크가 복사되었습니다" });
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
