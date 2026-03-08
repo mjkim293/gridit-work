@@ -522,7 +522,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               <span className="text-xs font-medium text-foreground">검색</span>
             </div>
             <div className="space-y-0.5">
-              <Popover>
+              <Popover open={searchCalOpen} onOpenChange={setSearchCalOpen}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" size="sm" className={cn("h-8 text-xs gap-1.5 w-[140px] justify-start", !searchDate && "text-muted-foreground")}>
                     <CalendarIcon className="h-3 w-3" />
@@ -533,7 +533,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <Calendar
                     mode="single"
                     selected={searchDate}
-                    onSelect={(d) => { setSearchDate(d); if (d) setCalDate(d); }}
+                    onSelect={(d) => { setSearchDate(d); if (d) setCalDate(d); setSearchCalOpen(false); }}
                     className={cn("p-3 pointer-events-auto")}
                     locale={ko}
                   />
