@@ -139,10 +139,10 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   };
 
   const downloadICS = () => {
-    const entries: { date: string; startTime: string; endTime: string }[] = [];
+    const entries: { date: string; startTime: string; endTime: string; tag?: string | null }[] = [];
     myAssignmentsByDate.forEach((items, date) => {
       for (const item of items) {
-        entries.push({ date, startTime: item.slot.start_time, endTime: item.slot.end_time });
+        entries.push({ date, startTime: item.slot.start_time, endTime: item.slot.end_time, tag: item.slot.tag });
       }
     });
     const ics = generateICS(entries);
