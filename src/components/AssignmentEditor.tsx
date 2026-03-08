@@ -454,7 +454,7 @@ const AssignmentEditor = ({
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-[240px] text-[11px] leading-relaxed text-muted-foreground">
                 <p className="font-medium mb-0.5 text-muted-foreground/80">배정 로직</p>
-                <p className="text-muted-foreground/70">가용 인원이 적은 슬롯부터 우선 배정하고, 배정 횟수가 적은 멤버를 먼저 선택하여 공정하고 균등한 스케줄을 만듭니다.</p>
+                <p className="text-muted-foreground/70">가용 인원이 적은 슬롯부터 우선 배정하고,<br />배정 횟수가 적은 멤버를 먼저 선택하여 공정하고 균등한 스케줄을 만듭니다.</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
