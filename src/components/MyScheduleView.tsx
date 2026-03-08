@@ -949,7 +949,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 : 0}건
             </Badge>
           </div>
-          </div>
           <div ref={myGridRef}>
             {renderMyCalendar()}
           </div>
