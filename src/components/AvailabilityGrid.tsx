@@ -288,15 +288,27 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "tim
   return (
     <Card className="overflow-x-auto border">
       <div className="p-4">
-        {/* Legend */}
-        <div className="flex items-center gap-4 mb-4 text-xs">
+        {/* Legend + options */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 text-xs">
           <span className="text-muted-foreground">클릭하여 선택:</span>
           <span className="px-2 py-0.5 rounded border bg-primary/15 border-primary/30 text-primary">가능</span>
           {usePreference && (
             <span className="px-2 py-0.5 rounded border bg-yellow-500/15 border-yellow-500/30 text-yellow-700">선호</span>
           )}
-          <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
+          {useUnavailable && (
+            <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
+          )}
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
+          <button
+            onClick={() => setUseUnavailable((v) => !v)}
+            className={`ml-auto px-2 py-0.5 rounded border text-[11px] font-medium transition-colors ${
+              useUnavailable
+                ? "border-destructive/40 bg-destructive/10 text-destructive"
+                : "border-border text-muted-foreground hover:border-destructive/30 hover:text-destructive"
+            }`}
+          >
+            ✗ 불가 {useUnavailable ? "ON" : "OFF"}
+          </button>
         </div>
 
         {isDateOnly ? (
