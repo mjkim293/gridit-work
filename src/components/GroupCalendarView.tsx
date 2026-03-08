@@ -110,21 +110,16 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const saveCalendarAsImage = useCallback(async () => {
     if (!gridRef.current) return;
     setIsCapturing(true);
-    const el = gridRef.current;
-    // Force PC-width layout for capture
-    const origWidth = el.style.width;
-    const origMinWidth = el.style.minWidth;
-    const origOverflow = el.style.overflow;
-    el.style.width = "1200px";
-    el.style.minWidth = "1200px";
-    el.style.overflow = "visible";
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 150));
     try {
+      const el = gridRef.current;
       const canvas = await html2canvas(el, {
         backgroundColor: "#ffffff",
-        scale: 3,
+        scale: 2,
         useCORS: true,
-        width: 1200
+        logging: false,
+        removeContainer: true,
+        allowTaint: true,
       });
       const link = document.createElement("a");
       link.download = `group-calendar-${format(currentMonth, "yyyy-MM")}.png`;
@@ -133,9 +128,6 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     } catch (e) {
       console.error("Image save failed", e);
     } finally {
-      el.style.width = origWidth;
-      el.style.minWidth = origMinWidth;
-      el.style.overflow = origOverflow;
       setIsCapturing(false);
     }
   }, [currentMonth]);
