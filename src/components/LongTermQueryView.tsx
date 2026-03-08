@@ -85,6 +85,10 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   const [calDate, setCalDate] = useState<Date>(new Date());
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
 
+  // Timeline axis settings (hours)
+  const [timelineStartHour, setTimelineStartHour] = useState(6);
+  const [timelineEndHour, setTimelineEndHour] = useState(24);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
@@ -457,9 +461,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               </div>
             );
 
-            const allMinutes = allChunks.flatMap((c) => [timeToMinutes(c.start_time), timeToMinutes(c.end_time)]);
-            const axisStart = Math.min(Math.floor(Math.min(...allMinutes) / 60) * 60, 360); // min 6:00
-            const axisEnd = Math.ceil(Math.max(...allMinutes) / 60) * 60; // round up to hour
+            const axisStart = timelineStartHour * 60;
+            const axisEnd = timelineEndHour * 60;
             const totalSpan = axisEnd - axisStart;
             if (totalSpan <= 0) return null;
 
@@ -529,11 +532,32 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
             return (
               <div className="mt-3 pt-3 border-t">
-                <p className="text-xs font-medium text-foreground mb-3">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-xs font-medium text-foreground">
                   {format(calDate, "M월 d일 (EEE)", { locale: ko })} 타임라인
                 </p>
-
-                {/* Time axis header */}
+                <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <select
+                    value={timelineStartHour}
+                    onChange={(e) => setTimelineStartHour(Number(e.target.value))}
+                    className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]"
+                  >
+                    {Array.from({ length: 24 }, (_, i) => (
+                      <option key={i} value={i}>{i}시</option>
+                    ))}
+                  </select>
+                  <span>~</span>
+                  <select
+                    value={timelineEndHour}
+                    onChange={(e) => setTimelineEndHour(Number(e.target.value))}
+                    className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]"
+                  >
+                    {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
+                      <option key={h} value={h}>{h}시</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
                 <div className="flex">
                   <div className="w-[72px] shrink-0" />
                   <div className="flex-1 relative h-5 mr-3">
