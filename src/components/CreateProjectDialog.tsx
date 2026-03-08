@@ -66,7 +66,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
         </DialogHeader>
         <div className="space-y-4 pt-2">
           <div className="space-y-2">
-            <Label>조사 유형</Label>
+            <Label>조사 단위</Label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -79,7 +79,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
                 )}
               >
                 <Clock className="h-5 w-5" />
-                <span className="font-medium">시간별 조사</span>
+                <span className="font-medium">시간 단위</span>
                 <span className="text-[10px] text-muted-foreground">날짜 + 시간대별로 조사</span>
               </button>
               <button
@@ -93,7 +93,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
                 )}
               >
                 <CalendarDays className="h-5 w-5" />
-                <span className="font-medium">날짜별 조사</span>
+                <span className="font-medium">날짜 단위</span>
                 <span className="text-[10px] text-muted-foreground">날짜만 조사 (시간 없음)</span>
               </button>
             </div>
