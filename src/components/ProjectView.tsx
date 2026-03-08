@@ -286,58 +286,56 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
         <div className="container mx-auto px-4 sm:px-6">
-          {/* Single row: Back + Title ... Status + Actions */}
+          {/* Row 1: Back + Title + Status */}
           <div className="flex items-center gap-2 sm:gap-3 h-12 sm:h-14">
             <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
               <ArrowLeft className="h-5 w-5" />
             </button>
             <FolderOpen className="h-4 w-4 text-primary shrink-0 hidden sm:block" />
-            <span className="font-bold text-foreground text-sm sm:text-base truncate min-w-0">{project.name}</span>
-
-            {/* Right-aligned cluster */}
-            <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {isAdmin && (
-                <>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="gap-1 text-xs px-2 h-7 sm:h-8"
-                    onClick={() => setShowSettings(!showSettings)}
-                  >
-                    <Settings2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">설정</span>
-                  </Button>
-                  {project.survey_type !== "long_term" && (
-                    <AddTimeSlotsDialog
-                      projectId={project.id}
-                      surveyType={(project as any).survey_type || "time"}
-                      onCreated={() => setRefreshKey((k) => k + 1)}
-                    />
-                  )}
-                </>
-              )}
-              <Button
-                size="sm"
-                variant="outline"
-                className="gap-1 text-xs px-2 h-7 sm:h-8"
-                onClick={copyShareLink}
-              >
-                {copiedLink ? <Check className="h-3 w-3" /> : <Link2 className="h-3 w-3" />}
-                <span className="hidden sm:inline">{copiedLink ? "복사됨" : "공유"}</span>
-                <span className="sm:hidden">{copiedLink ? "✓" : "공유"}</span>
-              </Button>
-              <span
-                className={`text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium whitespace-nowrap ${
-                  project.status === "수집 중"
-                    ? "bg-accent text-accent-foreground"
-                    : project.status === "배정 중"
-                    ? "bg-slot-conflict/10 text-slot-conflict"
-                    : "bg-primary/10 text-primary"
-                }`}
-              >
-                {project.status}
-              </span>
-            </div>
+            <span className="font-bold text-foreground text-sm sm:text-base truncate min-w-0 flex-1">{project.name}</span>
+            <span
+              className={`text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium whitespace-nowrap shrink-0 ${
+                project.status === "수집 중"
+                  ? "bg-accent text-accent-foreground"
+                  : project.status === "배정 중"
+                  ? "bg-slot-conflict/10 text-slot-conflict"
+                  : "bg-primary/10 text-primary"
+              }`}
+            >
+              {project.status}
+            </span>
+          </div>
+          {/* Row 2: Action buttons (mobile: scrollable row below title) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 pb-2 sm:pb-0 sm:-mt-1 overflow-x-auto">
+            {isAdmin && (
+              <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="gap-1 text-xs px-2 h-7 sm:h-8 shrink-0"
+                  onClick={() => setShowSettings(!showSettings)}
+                >
+                  <Settings2 className="h-3.5 w-3.5" />
+                  <span>설정</span>
+                </Button>
+                {project.survey_type !== "long_term" && (
+                  <AddTimeSlotsDialog
+                    projectId={project.id}
+                    surveyType={(project as any).survey_type || "time"}
+                    onCreated={() => setRefreshKey((k) => k + 1)}
+                  />
+                )}
+              </>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1 text-xs px-2 h-7 sm:h-8 shrink-0"
+              onClick={copyShareLink}
+            >
+              {copiedLink ? <Check className="h-3 w-3" /> : <Link2 className="h-3 w-3" />}
+              {copiedLink ? "복사됨" : "공유"}
+            </Button>
           </div>
         </div>
       </header>
