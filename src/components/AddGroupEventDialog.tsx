@@ -112,6 +112,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
         end_time: endTime || startTime,
         location: location.trim() || null,
         memo: memo.trim() || null,
+        category: category.trim() || "그룹 일정",
         recurrence,
         recurrence_end_date: recurrence !== "none" && recurrenceEndDate ? recurrenceEndDate : null,
       }));
