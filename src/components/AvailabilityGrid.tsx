@@ -273,7 +273,7 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
                         className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 ${
                           myStatus && statusColors[myStatus]
                             ? statusColors[myStatus]
-                            : "bg-muted/30 border-transparent"
+                            : "bg-muted/50 border-transparent"
                         } ${saving === slot.id ? "opacity-50" : ""}`}
                         onClick={() => handleToggle(slot.id)}
                       >
