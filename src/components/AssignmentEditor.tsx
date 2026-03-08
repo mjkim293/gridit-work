@@ -84,6 +84,7 @@ const AssignmentEditor = ({
     return m;
   });
   const [slotDateIdx, setSlotDateIdx] = useState(0);
+  const [bulkReq, setBulkReq] = useState(1);
 
   // Fetch cross-project conflicts from same group
   useEffect(() => {
