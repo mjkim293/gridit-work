@@ -877,38 +877,6 @@ const AssignmentEditor = ({
       }
     </Card>);
 
-          {/* Location tag management */}
-          <div>
-            <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5" /> 장소 태그 관리
-            </h4>
-            <div className="flex flex-wrap gap-1.5 mb-2">
-              {projectTags.map((tag) =>
-                <span
-                  key={tag.id}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent text-accent-foreground text-xs font-medium">
-                  {tag.name}
-                  <button onClick={() => removeTag(tag.id)} className="opacity-60 hover:opacity-100">
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              {projectTags.length === 0 &&
-                <span className="text-xs text-muted-foreground">등록된 태그가 없습니다</span>
-              }
-            </div>
-            <div className="flex gap-2">
-              <Input
-                placeholder="새 장소 태그 입력"
-                value={newTagName}
-                onChange={(e) => setNewTagName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && addTag()}
-                className="h-8 text-xs flex-1" />
-              <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={addTag} disabled={!newTagName.trim()}>
-                <Plus className="h-3 w-3" /> 추가
-              </Button>
-            </div>
-          </div>
 
   // Shared cell renderer for a single slot
   function renderSlotCell(slot: SlotInfo | undefined, date: string, timeKey: string, editable: boolean) {
