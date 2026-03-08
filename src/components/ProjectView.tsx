@@ -30,6 +30,7 @@ interface ProjectData {
   share_code: string | null;
   survey_type: string;
   allow_late_response: boolean;
+  created_by: string;
 }
 
 interface MemberProfile {
