@@ -17,6 +17,7 @@ interface UpcomingItem {
   endTime: string;
   label: string;
   sub?: string | null;
+  memo?: string | null;
   groupName: string;
 }
 
