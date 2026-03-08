@@ -881,11 +881,58 @@ const AssignmentEditor = ({
         <div className="flex flex-wrap gap-1">
           {assigned.map((a) => {
             const name = members.find((m) => m.user_id === a.user_id)?.display_name || "?";
+            const memo = getMemo(slot.id, a.user_id);
+            const isEditingThis = editingMemo?.slotId === slot.id && editingMemo?.userId === a.user_id;
             return (
-              <span key={a.user_id} className="inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold" title={a.reason}>
-                {name}
-                {editable && (<button onClick={() => removeAssignment(slot.id, a.user_id)} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>)}
-              </span>
+              <Popover key={a.user_id} open={isEditingThis} onOpenChange={(open) => { if (!open) setEditingMemo(null); }}>
+                <PopoverTrigger asChild>
+                  <span
+                    className={`inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold ${editable ? "cursor-pointer hover:bg-primary/80" : ""}`}
+                    title={memo || a.reason}
+                    onClick={(e) => { if (editable) { e.stopPropagation(); openMemoEditor(slot.id, a.user_id); } }}
+                  >
+                    {memo && <MessageSquare className="h-2.5 w-2.5 shrink-0 opacity-70" />}
+                    {name}
+                    {memo && <span className="opacity-80 text-[9px] max-w-[60px] truncate">({memo})</span>}
+                    {editable && (<button onClick={(e) => { e.stopPropagation(); removeAssignment(slot.id, a.user_id); }} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>)}
+                  </span>
+                </PopoverTrigger>
+                <PopoverContent className="w-64 p-3" align="start" onClick={(e) => e.stopPropagation()}>
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-foreground">{name} 메모</p>
+                    <Textarea
+                      value={memoInput}
+                      onChange={(e) => setMemoInput(e.target.value)}
+                      placeholder="메모 입력 (예: 장비 담당, 조기 퇴근)"
+                      className="text-xs min-h-[60px]"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setMemoScope("global")}
+                        className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "global" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}
+                      >
+                        {name} 전체 적용
+                      </button>
+                      <button
+                        onClick={() => setMemoScope("slot")}
+                        className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "slot" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}
+                      >
+                        이 슬롯만
+                      </button>
+                    </div>
+                    <div className="flex justify-end gap-1.5">
+                      {memoInput && (
+                        <button onClick={() => { setMemoInput(""); }} className="text-[10px] text-muted-foreground hover:text-foreground px-2 py-1">
+                          지우기
+                        </button>
+                      )}
+                      <button onClick={saveMemo} className="text-[10px] px-3 py-1 rounded bg-primary text-primary-foreground font-medium">
+                        확인
+                      </button>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
             );
           })}
         </div>
