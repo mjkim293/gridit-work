@@ -269,7 +269,7 @@ const Dashboard = () => {
                           <AlertDialogHeader>
                             <AlertDialogTitle>그룹 탈퇴</AlertDialogTitle>
                             <AlertDialogDescription>
-                              정말 "{group.name}" 그룹에서 탈퇴하시겠습니까? 탈퇴 후에는 다시 초대 코드로 참여해야 합니다.
+                              정말 {group.name} 그룹에서 탈퇴하시겠습니까? 탈퇴 후에는 다시 초대 코드로 참여해야 합니다.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
