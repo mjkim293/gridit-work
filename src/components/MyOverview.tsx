@@ -389,7 +389,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
           onOpenChange={(open) => { if (!open) setScheduleDialogDate(null); }}
           date={scheduleDialogDate}
           groups={groupIds.map((id) => ({ id, name: groupNames[id] || "" }))}
-          onAdded={() => setRefreshKey((k) => k + 1)}
+          onAdded={() => { setRefreshKey((k) => k + 1); onScheduleAdded?.(); }}
         />
       )}
     </Card>
