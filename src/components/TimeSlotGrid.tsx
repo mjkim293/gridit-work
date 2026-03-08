@@ -16,6 +16,7 @@ const generateMockData = (members: string[]): Slot[] => {
   const days = ["3/21 (금)", "3/22 (토)", "3/24 (월)", "3/25 (화)", "3/28 (금)"];
   const times = ["13:00-14:00", "14:00-15:00", "15:00-16:00", "16:00-17:00"];
 
+  // Deterministic "random" availability
   const slots: Slot[] = [];
   days.forEach((day, di) => {
     times.forEach((time, ti) => {
@@ -30,16 +31,19 @@ const generateMockData = (members: string[]): Slot[] => {
 };
 
 const autoAssign = (slots: Slot[], members: string[]): Map<string, string> => {
+  // key: "day-time", value: assigned member name
   const assignments = new Map<string, string>();
   const memberCounts: Record<string, number> = {};
   members.forEach((m) => (memberCounts[m] = 0));
 
+  // Sort slots by number of available people (fewest first = constrained first)
   const sortedSlots = [...slots]
     .filter((s) => s.available.length > 0)
     .sort((a, b) => a.available.length - b.available.length);
 
   for (const slot of sortedSlots) {
     const key = `${slot.day}|${slot.time}`;
+    // Pick the person with fewest assignments among available
     const candidate = slot.available
       .filter((m) => members.includes(m))
       .sort((a, b) => (memberCounts[a] || 0) - (memberCounts[b] || 0))[0];
@@ -70,6 +74,7 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
     <Card className="overflow-x-auto border">
       <div className="p-4">
         <div className="grid gap-1" style={{ gridTemplateColumns: `100px repeat(${days.length}, minmax(120px, 1fr))` }}>
+          {/* Header */}
           <div />
           {days.map((d) => (
             <div key={d} className="text-center text-xs font-semibold text-foreground py-2 px-1">
@@ -77,6 +82,7 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
             </div>
           ))}
 
+          {/* Rows */}
           {times.map((time) => (
             <>
               <div
@@ -103,9 +109,11 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
                     }`}
                   >
                     {autoScheduled && assigned ? (
-                      <span className="inline-block px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold">
-                        ✓ {assigned}
-                      </span>
+                      <div className="flex items-center gap-1">
+                        <span className="inline-block px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold">
+                          ✓ {assigned}
+                        </span>
+                      </div>
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {people.map((n) => (

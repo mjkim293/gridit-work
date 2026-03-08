@@ -22,7 +22,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="glass-nav sticky top-0 z-40">
+      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
         <div className="container mx-auto flex items-center h-14 px-6 gap-4">
           <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="h-5 w-5" />
@@ -65,7 +65,11 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </Card>
           </div>
 
-          <TimeSlotGrid members={members} autoScheduled={autoScheduled} />
+          {/* Time Slot Grid */}
+          <TimeSlotGrid
+            members={members}
+            autoScheduled={autoScheduled}
+          />
 
           {/* Member list */}
           <div className="mt-8">

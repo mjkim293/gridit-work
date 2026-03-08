@@ -33,8 +33,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Nav - glass effect */}
-      <nav className="fixed top-0 w-full z-50 glass-nav">
+      {/* Nav */}
+      <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b">
         <div className="container mx-auto flex items-center justify-between h-16 px-6">
           <div className="flex items-center gap-2">
             <Clock className="h-6 w-6 text-primary" />
@@ -200,6 +200,7 @@ const Index = () => {
 const TimeSlotPreview = () => {
   const days = ["3/21 (금)", "3/22 (토)", "3/24 (월)"];
   const times = ["13:00", "14:00", "15:00", "16:00"];
+  const names = ["김민수", "이서연", "박지훈", "최유진", "정하늘"];
 
   const filled: Record<string, string[]> = {
     "0-0": ["김민수", "이서연"],

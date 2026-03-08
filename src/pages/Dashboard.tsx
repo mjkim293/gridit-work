@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Plus, Users, FolderOpen, Clock, ChevronRight } from "lucide-react";
+import { Plus, Users, FolderOpen, Clock, ChevronRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
@@ -56,8 +56,8 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header - glass nav */}
-      <header className="glass-nav sticky top-0 z-40">
+      {/* Header */}
+      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
         <div className="container mx-auto flex items-center justify-between h-14 px-6">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 text-foreground">
             <Clock className="h-5 w-5 text-primary" />
