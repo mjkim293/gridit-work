@@ -220,7 +220,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       <span className="text-sm font-medium text-foreground whitespace-nowrap">
                         {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                       </span>
-                      {entry.slot.tag && (
+                      {entry.slot.tag && validTags.has(entry.slot.tag) && (
                         <span className="text-[10px] font-bold text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 whitespace-nowrap">
                           <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
                         </span>
