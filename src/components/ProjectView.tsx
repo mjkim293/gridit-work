@@ -36,6 +36,9 @@ interface ProjectData {
   survey_type: string;
   allow_late_response: boolean;
   created_by: string;
+  meeting_mode: string;
+  meeting_date_start: string | null;
+  meeting_date_end: string | null;
 }
 
 interface MemberProfile {
