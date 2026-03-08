@@ -46,11 +46,11 @@
     --sidebar-ring: 180 65% 42%;
 
     /* Custom tokens */
-    --primary-glow: 187 72% 55%;
-    --slot-available: 187 50% 92%;
-    --slot-selected: 187 72% 45%;
+    --primary-glow: 180 65% 52%;
+    --slot-available: 180 48% 92%;
+    --slot-selected: 180 65% 42%;
     --slot-conflict: 38 92% 50%;
-    --gradient-hero: linear-gradient(135deg, hsl(187 72% 45%), hsl(195 75% 50%));
+    --gradient-hero: linear-gradient(135deg, hsl(180 65% 42%), hsl(190 68% 48%));
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 20% 97%));
     --shadow-card: 0 1px 3px hsl(210 15% 89% / 0.5), 0 4px 12px hsl(210 15% 89% / 0.3);
     --shadow-elevated: 0 4px 16px hsl(210 15% 89% / 0.4), 0 12px 32px hsl(210 15% 89% / 0.2);
