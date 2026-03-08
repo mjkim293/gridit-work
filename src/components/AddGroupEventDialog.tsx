@@ -5,11 +5,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
-import { CalendarPlus } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { CalendarPlus, CalendarIcon } from "lucide-react";
 import { addDays, addWeeks, format, parseISO } from "date-fns";
+import { ko } from "date-fns/locale";
+
+// Generate time options every 30 minutes
+const TIME_OPTIONS: string[] = [];
+for (let h = 0; h < 24; h++) {
+  for (const m of [0, 30]) {
+    TIME_OPTIONS.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+  }
+}
+
+const formatDateDisplay = (d: string) => {
+  try {
+    return format(parseISO(d), "M월 d일 (EEE)", { locale: ko });
+  } catch {
+    return d;
+  }
+};
+
+const formatDateValue = (d: Date) => format(d, "yyyy-MM-dd");
 
 interface AddGroupEventDialogProps {
   groupId: string;
@@ -116,7 +138,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
           <div>
             <Label className="text-xs">제목 *</Label>
             <Input
-              placeholder="예: 랩미팅"
+              placeholder="일정 제목"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="h-9 text-sm mt-1"
@@ -125,12 +147,29 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-xs">날짜 *</Label>
-              <Input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="h-9 text-sm mt-1"
-              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full h-9 text-sm mt-1 justify-start text-left font-normal",
+                      !date && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                    {date ? formatDateDisplay(date) : "날짜 선택"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={date ? parseISO(date) : undefined}
+                    onSelect={(d) => d && setDate(formatDateValue(d))}
+                    initialFocus
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
             <div>
               <Label className="text-xs">반복</Label>
@@ -150,39 +189,61 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
           {recurrence !== "none" && (
             <div>
               <Label className="text-xs">반복 종료일</Label>
-              <Input
-                type="date"
-                value={recurrenceEndDate}
-                onChange={(e) => setRecurrenceEndDate(e.target.value)}
-                className="h-9 text-sm mt-1"
-                placeholder="미입력 시 12주"
-              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full h-9 text-sm mt-1 justify-start text-left font-normal",
+                      !recurrenceEndDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                    {recurrenceEndDate ? formatDateDisplay(recurrenceEndDate) : "미입력 시 12주"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={recurrenceEndDate ? parseISO(recurrenceEndDate) : undefined}
+                    onSelect={(d) => d && setRecurrenceEndDate(formatDateValue(d))}
+                    initialFocus
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label className="text-xs">시작 시간 *</Label>
-              <Input
-                type="time"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                className="h-9 text-sm mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-xs">종료 시간 *</Label>
-              <Input
-                type="time"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                className="h-9 text-sm mt-1"
-              />
+          <div>
+            <Label className="text-xs">시간 *</Label>
+            <div className="flex items-center gap-2 mt-1">
+              <Select value={startTime} onValueChange={setStartTime}>
+                <SelectTrigger className="h-9 text-sm flex-1">
+                  <SelectValue placeholder="시작" />
+                </SelectTrigger>
+                <SelectContent className="max-h-48">
+                  {TIME_OPTIONS.map((t) => (
+                    <SelectItem key={`s-${t}`} value={t}>{t}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <span className="text-muted-foreground text-sm">~</span>
+              <Select value={endTime} onValueChange={setEndTime}>
+                <SelectTrigger className="h-9 text-sm flex-1">
+                  <SelectValue placeholder="종료" />
+                </SelectTrigger>
+                <SelectContent className="max-h-48">
+                  {TIME_OPTIONS.map((t) => (
+                    <SelectItem key={`e-${t}`} value={t}>{t}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <div>
             <Label className="text-xs">장소</Label>
             <Input
-              placeholder="예: 301호"
+              placeholder="장소 입력"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               className="h-9 text-sm mt-1"
