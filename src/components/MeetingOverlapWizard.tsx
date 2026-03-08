@@ -187,7 +187,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
             key={d}
             onClick={() => setMinDuration(d)}
             className={cn(
-              "text-[11px] px-2 py-1 rounded border transition-colors",
+              "text-[11px] sm:text-xs px-2 py-1 rounded border transition-colors",
               minDuration === d
                 ? "border-primary bg-primary/10 text-primary font-medium"
                 : "border-border text-muted-foreground hover:border-primary/30"
