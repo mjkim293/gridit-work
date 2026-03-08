@@ -12,6 +12,7 @@ import { CalendarDays, User, Users, Calendar as CalendarIcon, Download } from "l
 interface MyScheduleViewProps {
   projectId: string;
   showAllAssignments: boolean;
+  projectName?: string;
 }
 
 interface AssignmentRow {
