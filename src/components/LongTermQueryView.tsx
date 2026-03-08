@@ -31,6 +31,8 @@ interface BlockedRow {
   user_id: string;
   start_date: string;
   end_date: string;
+  start_time: string | null;
+  end_time: string | null;
   memo: string | null;
 }
 
