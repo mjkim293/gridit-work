@@ -134,6 +134,22 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     toast({ title: newVal ? "'선호' 옵션을 활성화했습니다" : "'선호' 옵션을 비활성화했습니다" });
   };
 
+  const toggleShowAll = async () => {
+    if (!project) return;
+    const newVal = !project.show_all_assignments;
+    const { error } = await supabase
+      .from("projects")
+      .update({ show_all_assignments: newVal })
+      .eq("id", project.id);
+
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    setProject({ ...project, show_all_assignments: newVal });
+    toast({ title: newVal ? "전체 일정 공개 활성화" : "전체 일정 공개 비활성화" });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
