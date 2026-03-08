@@ -508,10 +508,11 @@ const Dashboard = () => {
                           
                                   <div className="flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                                      <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
+                                      <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", project.survey_type === "long_term" ? "bg-primary/10" : project.survey_type === "meeting" ? "bg-primary/10" : "bg-secondary")}>
                                         {project.survey_type === "long_term" ?
                                 <CalendarDays className="h-4 w-4 text-primary" /> :
-
+                                project.survey_type === "meeting" ?
+                                <Users className="h-4 w-4 text-primary" /> :
                                 <FolderOpen className="h-4 w-4 text-muted-foreground" />
                                 }
                                       </div>
