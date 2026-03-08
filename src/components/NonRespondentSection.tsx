@@ -9,8 +9,8 @@ interface NonRespondentSectionProps {
     survey_type: string;
     meeting_mode: string;
   };
-  members: { user_id: string; display_name: string | null }[];
-  gridAvailability: { user_id: string }[];
+  members: {user_id: string;display_name: string | null;}[];
+  gridAvailability: {user_id: string;}[];
   refreshKey: number;
 }
 
@@ -22,19 +22,19 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
     const fetchRespondents = async () => {
       if (project.survey_type === "long_term") {
         setLoading(true);
-        const { data } = await supabase
-          .from("weekly_availability")
-          .select("user_id")
-          .eq("project_id", project.id);
+        const { data } = await supabase.
+        from("weekly_availability").
+        select("user_id").
+        eq("project_id", project.id);
         const ids = new Set((data || []).map((d) => d.user_id));
         setRespondentIds(ids);
         setLoading(false);
       } else if (project.survey_type === "meeting" && project.meeting_mode === "free") {
         setLoading(true);
-        const { data } = await supabase
-          .from("meeting_availability")
-          .select("user_id")
-          .eq("project_id", project.id);
+        const { data } = await supabase.
+        from("meeting_availability").
+        select("user_id").
+        eq("project_id", project.id);
         const ids = new Set((data || []).map((d) => d.user_id));
         setRespondentIds(ids);
         setLoading(false);
@@ -55,21 +55,21 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
   return (
     <div className="mb-6 px-1">
       <div className="flex items-center gap-1.5 mb-3">
-        <span className="text-[11px] sm:text-xs text-muted-foreground font-medium tracking-wide">미응답</span>
-        <span className="text-[11px] sm:text-xs font-semibold text-destructive">{nonRespondents.length}</span>
+        <span className="text-[11px] text-muted-foreground font-medium tracking-wide sm:text-sm">미응답</span>
+        <span className="text-[11px] font-semibold text-destructive sm:text-sm">{nonRespondents.length}</span>
       </div>
       <div className="flex flex-wrap gap-2">
-        {nonRespondents.map((m) => (
-          <span
-            key={m.user_id}
-            className="px-3 py-1 text-[11px] sm:text-xs font-medium rounded-full text-muted-foreground/60 border border-dashed border-muted-foreground/25 bg-transparent"
-          >
+        {nonRespondents.map((m) =>
+        <span
+          key={m.user_id}
+          className="px-3 py-1 text-[11px] font-medium rounded-full text-muted-foreground/60 border border-dashed border-muted-foreground/25 bg-transparent sm:text-sm">
+          
             {m.display_name || "이름 없음"}
           </span>
-        ))}
+        )}
       </div>
-    </div>
-  );
+    </div>);
+
 };
 
 export default NonRespondentSection;

@@ -38,8 +38,8 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
   const [loading, setLoading] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [dragMode, setDragMode] = useState<"add" | "remove">("add");
-  const [dragStartCell, setDragStartCell] = useState<{ date: string; slot: string } | null>(null);
-  const [dragCurrentCell, setDragCurrentCell] = useState<{ date: string; slot: string } | null>(null);
+  const [dragStartCell, setDragStartCell] = useState<{date: string;slot: string;} | null>(null);
+  const [dragCurrentCell, setDragCurrentCell] = useState<{date: string;slot: string;} | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   const dates = (() => {
@@ -55,11 +55,11 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
   useEffect(() => {
     if (!user) return;
     const load = async () => {
-      const { data } = await supabase
-        .from("meeting_availability")
-        .select("date, start_time")
-        .eq("project_id", projectId)
-        .eq("user_id", user.id);
+      const { data } = await supabase.
+      from("meeting_availability").
+      select("date, start_time").
+      eq("project_id", projectId).
+      eq("user_id", user.id);
 
       const sel: Record<string, Set<string>> = {};
       (data || []).forEach((row: any) => {
@@ -119,7 +119,7 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
     const range = getDragRange();
     setSelected((prev) => {
       const next: Record<string, Set<string>> = {};
-      dates.forEach((d) => { next[d] = new Set(prev[d] || []); });
+      dates.forEach((d) => {next[d] = new Set(prev[d] || []);});
       range.forEach((key) => {
         const [dateStr, slot] = key.split("|");
         if (dragMode === "add") {
@@ -165,13 +165,13 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
     if (!user) return;
     setSaving(true);
     try {
-      await supabase
-        .from("meeting_availability")
-        .delete()
-        .eq("project_id", projectId)
-        .eq("user_id", user.id);
+      await supabase.
+      from("meeting_availability").
+      delete().
+      eq("project_id", projectId).
+      eq("user_id", user.id);
 
-      const rows: { project_id: string; user_id: string; date: string; start_time: string; end_time: string }[] = [];
+      const rows: {project_id: string;user_id: string;date: string;start_time: string;end_time: string;}[] = [];
       Object.entries(selected).forEach(([dateStr, slotSet]) => {
         slotSet.forEach((slot) => {
           const [h, m] = slot.split(":").map(Number);
@@ -207,20 +207,20 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
   return (
     <Card className="p-4 border">
       <div className="flex items-center justify-between mb-2">
-        <h4 className="text-sm font-semibold text-foreground">가능한 시간 선택</h4>
+        <h4 className="font-semibold text-foreground text-base">가능한 시간 선택</h4>
         <div className="flex items-center gap-2">
-          {totalSelected > 0 && (
-            <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
+          {totalSelected > 0 &&
+          <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
               초기화
             </Button>
-          )}
+          }
           <Button size="sm" className="gap-1 text-xs h-7" onClick={handleSave} disabled={saving}>
             <Save className="h-3 w-3" /> {saving ? "저장 중..." : "저장"}
           </Button>
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground mb-3">
+      <p className="text-muted-foreground mb-3 text-sm">
         클릭 또는 드래그하여 가능한 시간을 선택하세요. 다시 클릭하면 해제됩니다.
       </p>
 
@@ -228,8 +228,8 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
         ref={gridRef}
         className="select-none overflow-x-auto flex justify-center"
         onTouchMove={handleTouchMove}
-        onTouchEnd={handleMouseUp}
-      >
+        onTouchEnd={handleMouseUp}>
+        
         <div className="w-full" style={{ maxWidth: `${Math.min(dates.length * 80 + 44, 700)}px` }}>
           {/* Header row */}
           <div className="flex">
@@ -244,12 +244,12 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
                   className={cn(
                     "flex-1 text-center py-1.5 rounded-t-md",
                     isWeekend ? "text-muted-foreground bg-muted/30" : "text-foreground"
-                  )}
-                >
+                  )}>
+                  
                   <div className="text-[11px] sm:text-sm font-bold">{format(parsed, "EEE", { locale: ko })}</div>
                   <div className="text-[10px] sm:text-xs text-muted-foreground">{format(parsed, "M/d")}</div>
-                </div>
-              );
+                </div>);
+
             })}
           </div>
 
@@ -266,8 +266,8 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
                       "w-11 shrink-0 text-[10px] sm:text-xs font-medium text-muted-foreground text-center flex items-center justify-center",
                       isHour ? "border-t border-border/40" : ""
                     )}
-                    style={{ height: "18px" }}
-                  >
+                    style={{ height: "18px" }}>
+                    
                     {isHour ? `${hour}시` : ""}
                   </div>
 
@@ -276,9 +276,9 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
                     const isSelected = selected[dateStr]?.has(slot);
                     const cellKey = `${dateStr}|${slot}`;
                     const isInDragRange = dragRange.has(cellKey);
-                    const willBeSelected = isInDragRange
-                      ? dragMode === "add"
-                      : isSelected;
+                    const willBeSelected = isInDragRange ?
+                    dragMode === "add" :
+                    isSelected;
 
                     return (
                       <div
@@ -288,27 +288,27 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
                         className={cn(
                           "flex-1 border-l border-border/20 cursor-pointer transition-colors",
                           isHour && "border-t border-t-border/40",
-                          !isHour && "border-t border-t-border/10",
+                          !isHour && "border-t border-t-border/10"
                         )}
                         style={{ height: "18px" }}
                         onMouseDown={() => handleMouseDown(dateStr, slot)}
                         onMouseEnter={() => handleMouseEnter(dateStr, slot)}
-                        onTouchStart={() => handleMouseDown(dateStr, slot)}
-                      >
-                        {willBeSelected && (
-                          <div className="w-full h-full bg-primary/40" />
-                        )}
-                      </div>
-                    );
+                        onTouchStart={() => handleMouseDown(dateStr, slot)}>
+                        
+                        {willBeSelected &&
+                        <div className="w-full h-full bg-primary/40" />
+                        }
+                      </div>);
+
                   })}
-                </div>
-              );
+                </div>);
+
             })}
           </div>
         </div>
       </div>
-    </Card>
-  );
+    </Card>);
+
 };
 
 export default MeetingFreeInputGrid;

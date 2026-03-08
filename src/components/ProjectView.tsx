@@ -476,18 +476,18 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               {/* Mode toggle for admin */}
               {isAdmin &&
             <div className="flex items-center gap-2 mb-4">
-                  <span className="text-xs font-medium text-muted-foreground">모드:</span>
+                  <span className="font-medium text-muted-foreground text-sm">모드:</span>
                   <div className="flex items-center bg-muted/50 rounded-md p-0.5">
                     <button
                   onClick={async () => {
                     await supabase.from("projects").update({ meeting_mode: "vote" } as any).eq("id", project.id);
                     setProject({ ...project, meeting_mode: "vote" });
                   }}
-                  className={cn(
-                    "text-[11px] font-medium px-3 py-1.5 rounded transition-colors",
-                    project.meeting_mode === "vote" || !project.meeting_mode ?
-                    "bg-background text-foreground shadow-sm" :
-                    "text-muted-foreground hover:text-foreground"
+                  className={cn("font-medium px-3 py-1.5 rounded transition-colors text-sm",
+
+                  project.meeting_mode === "vote" || !project.meeting_mode ?
+                  "bg-background text-foreground shadow-sm" :
+                  "text-muted-foreground hover:text-foreground"
                   )}>
                   후보 투표</button>
                     <button
@@ -495,11 +495,11 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     await supabase.from("projects").update({ meeting_mode: "free" } as any).eq("id", project.id);
                     setProject({ ...project, meeting_mode: "free" });
                   }}
-                  className={cn(
-                    "text-[11px] font-medium px-3 py-1.5 rounded transition-colors",
-                    project.meeting_mode === "free" ?
-                    "bg-background text-foreground shadow-sm" :
-                    "text-muted-foreground hover:text-foreground"
+                  className={cn("font-medium px-3 py-1.5 rounded transition-colors text-sm",
+
+                  project.meeting_mode === "free" ?
+                  "bg-background text-foreground shadow-sm" :
+                  "text-muted-foreground hover:text-foreground"
                   )}>
                   자유 입력</button>
                   </div>
@@ -616,9 +616,9 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                       {/* Admin: show date range edit */}
                       {isAdmin &&
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>기간: {project.meeting_date_start} ~ {project.meeting_date_end}</span>
+                          <span className="text-sm">기간: {project.meeting_date_start} ~ {project.meeting_date_end}</span>
                           <button
-                    className="text-primary hover:underline text-[11px]"
+                    className="text-primary hover:underline text-sm"
                     onClick={async () => {
                       await supabase.from("projects").update({ meeting_date_start: null, meeting_date_end: null } as any).eq("id", project.id);
                       setProject({ ...project, meeting_date_start: null, meeting_date_end: null });

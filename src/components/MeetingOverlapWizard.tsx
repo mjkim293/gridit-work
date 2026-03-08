@@ -41,10 +41,10 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
   useEffect(() => {
     const fetch = async () => {
       // Get project members
-      const { data: pm } = await supabase
-        .from("project_members")
-        .select("user_id")
-        .eq("project_id", projectId);
+      const { data: pm } = await supabase.
+      from("project_members").
+      select("user_id").
+      eq("project_id", projectId);
       const memberIds = (pm || []).map((m) => m.user_id);
 
       if (memberIds.length === 0) {
@@ -53,30 +53,30 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
       }
 
       // Get profiles
-      const { data: gmData } = await supabase
-        .from("group_members")
-        .select("user_id, display_name")
-        .eq("group_id", groupId)
-        .in("user_id", memberIds);
-      const { data: profData } = await supabase
-        .from("profiles")
-        .select("user_id, display_name")
-        .in("user_id", memberIds);
+      const { data: gmData } = await supabase.
+      from("group_members").
+      select("user_id, display_name").
+      eq("group_id", groupId).
+      in("user_id", memberIds);
+      const { data: profData } = await supabase.
+      from("profiles").
+      select("user_id, display_name").
+      in("user_id", memberIds);
 
       const profiles: MemberProfile[] = memberIds.map((uid) => ({
         user_id: uid,
         display_name:
-          gmData?.find((g) => g.user_id === uid)?.display_name ||
-          profData?.find((p) => p.user_id === uid)?.display_name ||
-          "이름 없음",
+        gmData?.find((g) => g.user_id === uid)?.display_name ||
+        profData?.find((p) => p.user_id === uid)?.display_name ||
+        "이름 없음"
       }));
       setMembers(profiles);
 
       // Get availability
-      const { data: avail } = await supabase
-        .from("meeting_availability")
-        .select("user_id, date, start_time")
-        .eq("project_id", projectId);
+      const { data: avail } = await supabase.
+      from("meeting_availability").
+      select("user_id, date, start_time").
+      eq("project_id", projectId);
       setAvailability(avail || []);
       setLoading(false);
     };
@@ -118,7 +118,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
         for (let j = 1; j < slotsNeeded; j++) {
           const [h1, m1] = times[i + j - 1].split(":").map(Number);
           const [h2, m2] = times[i + j].split(":").map(Number);
-          if ((h2 * 60 + m2) - (h1 * 60 + m1) !== 30) {
+          if (h2 * 60 + m2 - (h1 * 60 + m1) !== 30) {
             consecutive = false;
             break;
           }
@@ -144,7 +144,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
             startTime: times[i],
             endTime,
             availableMembers: [...commonUsers],
-            totalMembers: memberIds.length,
+            totalMembers: memberIds.length
           });
         }
       }
@@ -153,7 +153,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
     // Sort by most available members, then by date
     results.sort((a, b) => {
       if (b.availableMembers.length !== a.availableMembers.length)
-        return b.availableMembers.length - a.availableMembers.length;
+      return b.availableMembers.length - a.availableMembers.length;
       if (a.date !== b.date) return a.date.localeCompare(b.date);
       return a.startTime.localeCompare(b.startTime);
     });
@@ -172,61 +172,61 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
   return (
     <Card className="p-4 border">
       <div className="flex items-center gap-2 mb-4">
-        <Sparkles className="h-4 w-4 text-primary" />
-        <h4 className="text-sm font-semibold text-foreground">겹치는 시간 찾기</h4>
-        <span className="text-[10px] sm:text-xs text-muted-foreground ml-auto">
+        <Sparkles className="text-primary w-[17px] h-[17px]" />
+        <h4 className="font-semibold text-foreground text-base">겹치는 시간 찾기</h4>
+        <span className="text-[10px] text-muted-foreground ml-auto sm:text-sm">
           {respondedCount}/{members.length}명 응답
         </span>
       </div>
 
       {/* Duration filter */}
       <div className="flex items-center gap-2 mb-4">
-        <span className="text-xs text-muted-foreground">최소 시간:</span>
-        {[30, 60, 90, 120, 150, 180].map((d) => (
-          <button
-            key={d}
-            onClick={() => setMinDuration(d)}
-            className={cn(
-              "text-[11px] sm:text-xs px-2 py-1 rounded border transition-colors",
-              minDuration === d
-                ? "border-primary bg-primary/10 text-primary font-medium"
-                : "border-border text-muted-foreground hover:border-primary/30"
-            )}
-          >
+        <span className="text-muted-foreground text-sm">최소 시간:</span>
+        {[30, 60, 90, 120, 150, 180].map((d) =>
+        <button
+          key={d}
+          onClick={() => setMinDuration(d)}
+          className={cn("text-[11px] px-2 py-1 rounded border transition-colors sm:text-sm",
+
+          minDuration === d ?
+          "border-primary bg-primary/10 text-primary font-medium" :
+          "border-border text-muted-foreground hover:border-primary/30"
+          )}>
+          
             {d >= 60 ? `${d / 60}시간` : `${d}분`}
           </button>
-        ))}
+        )}
       </div>
 
-      {respondedCount === 0 ? (
-        <div className="text-center py-6 text-muted-foreground text-sm">
+      {respondedCount === 0 ?
+      <div className="text-center py-6 text-muted-foreground text-sm">
           아직 아무도 가용 시간을 입력하지 않았습니다
-        </div>
-      ) : candidates.length === 0 ? (
-        <div className="text-center py-6 text-muted-foreground text-sm">
+        </div> :
+      candidates.length === 0 ?
+      <div className="text-center py-6 text-muted-foreground text-sm">
           {minDuration}분 이상 겹치는 시간이 없습니다. 최소 시간을 줄여보세요.
-        </div>
-      ) : (
-        <div className="space-y-2 max-h-[400px] overflow-y-auto">
-          {candidates.map((c, idx) => {
-            const ratio = c.availableMembers.length / c.totalMembers;
-            const isAll = ratio === 1;
-            const isBest = idx === 0;
-            const isExpanded = expandedIdx === idx;
+        </div> :
 
-            return (
-              <div
-                key={`${c.date}-${c.startTime}-${idx}`}
-                className={cn(
-                  "rounded-lg border p-3 transition-all cursor-pointer",
-                  isAll
-                    ? "border-primary bg-primary/5"
-                    : isBest
-                    ? "border-primary/50 bg-primary/3"
-                    : "border-border hover:border-primary/30"
-                )}
-                onClick={() => setExpandedIdx(isExpanded ? null : idx)}
-              >
+      <div className="space-y-2 max-h-[400px] overflow-y-auto">
+          {candidates.map((c, idx) => {
+          const ratio = c.availableMembers.length / c.totalMembers;
+          const isAll = ratio === 1;
+          const isBest = idx === 0;
+          const isExpanded = expandedIdx === idx;
+
+          return (
+            <div
+              key={`${c.date}-${c.startTime}-${idx}`}
+              className={cn(
+                "rounded-lg border p-3 transition-all cursor-pointer",
+                isAll ?
+                "border-primary bg-primary/5" :
+                isBest ?
+                "border-primary/50 bg-primary/3" :
+                "border-border hover:border-primary/30"
+              )}
+              onClick={() => setExpandedIdx(isExpanded ? null : idx)}>
+              
                 <div className="flex items-center gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -241,9 +241,9 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                     <div className="flex items-center gap-2 mt-1">
                       <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
                         <div
-                          className={cn("h-full rounded-full transition-all", isAll ? "bg-primary" : "bg-primary/60")}
-                          style={{ width: `${ratio * 100}%` }}
-                        />
+                        className={cn("h-full rounded-full transition-all", isAll ? "bg-primary" : "bg-primary/60")}
+                        style={{ width: `${ratio * 100}%` }} />
+                      
                       </div>
                       <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium shrink-0">
                         <Users className="h-3 w-3" />
@@ -254,56 +254,56 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {isAll && (
-                      <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-medium">
+                    {isAll &&
+                  <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-medium">
                         전원 가능
                       </span>
-                    )}
-                    {!isAll && isBest && (
-                      <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
+                  }
+                    {!isAll && isBest &&
+                  <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
                         최적
                       </span>
-                    )}
+                  }
                     {isExpanded ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
                   </div>
                 </div>
 
-                {isExpanded && (
-                  <div className="mt-3 pt-2 border-t border-border space-y-1.5">
+                {isExpanded &&
+              <div className="mt-3 pt-2 border-t border-border space-y-1.5">
                     <div>
                       <span className="text-[10px] sm:text-xs font-medium text-primary">가능 ({c.availableMembers.length}명)</span>
                       <div className="flex flex-wrap gap-1 mt-1">
-                        {c.availableMembers.map((uid) => (
-                          <span key={uid} className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium flex items-center gap-0.5">
+                        {c.availableMembers.map((uid) =>
+                    <span key={uid} className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium flex items-center gap-0.5">
                             <Check className="h-2.5 w-2.5" />
                             {getMemberName(uid)}
                           </span>
-                        ))}
+                    )}
                       </div>
                     </div>
-                    {c.availableMembers.length < c.totalMembers && (
-                      <div>
+                    {c.availableMembers.length < c.totalMembers &&
+                <div>
                         <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">불가</span>
                         <div className="flex flex-wrap gap-1 mt-1">
-                          {members
-                            .filter((m) => !c.availableMembers.includes(m.user_id))
-                            .map((m) => (
-                              <span key={m.user_id} className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                          {members.
+                    filter((m) => !c.availableMembers.includes(m.user_id)).
+                    map((m) =>
+                    <span key={m.user_id} className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                                 {m.display_name}
                               </span>
-                            ))}
+                    )}
                         </div>
                       </div>
-                    )}
+                }
                   </div>
-                )}
-              </div>
-            );
-          })}
+              }
+              </div>);
+
+        })}
         </div>
-      )}
-    </Card>
-  );
+      }
+    </Card>);
+
 };
 
 export default MeetingOverlapWizard;
