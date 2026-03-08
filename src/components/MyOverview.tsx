@@ -31,7 +31,7 @@ function buildGoogleCalendarUrl(item: UpcomingItem): string {
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dateStr}T${startStr}/${dateStr}T${endStr}&details=${details}&location=${location}`;
 }
 
-const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: Record<string, string> }) => {
+const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: string[]; groupNames: Record<string, string>; onScheduleAdded?: () => void }) => {
   const { user } = useAuth();
   const [items, setItems] = useState<UpcomingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -389,7 +389,7 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
           onOpenChange={(open) => { if (!open) setScheduleDialogDate(null); }}
           date={scheduleDialogDate}
           groups={groupIds.map((id) => ({ id, name: groupNames[id] || "" }))}
-          onAdded={() => setRefreshKey((k) => k + 1)}
+          onAdded={() => { setRefreshKey((k) => k + 1); onScheduleAdded?.(); }}
         />
       )}
     </Card>

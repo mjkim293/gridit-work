@@ -285,6 +285,7 @@ const Dashboard = () => {
               <MyOverview
                 groupIds={groups.map((g) => g.id)}
                 groupNames={Object.fromEntries(groups.map((g) => [g.id, g.name]))}
+                onScheduleAdded={() => setCalendarRefreshKey((k) => k + 1)}
               />
               {groups.map((group) => (
                 <section key={group.id}>
