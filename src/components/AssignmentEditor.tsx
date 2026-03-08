@@ -473,7 +473,7 @@ const AssignmentEditor = ({
                 <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
               </h4>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-muted-foreground whitespace-nowrap">일괄</span>
+                <span className="text-[11px] sm:text-xs text-muted-foreground whitespace-nowrap">일괄</span>
                 <div className="flex items-center border border-border rounded-md overflow-hidden">
                   <button
                     onClick={() => setBulkReq((v) => Math.max(0, v - 1))}
