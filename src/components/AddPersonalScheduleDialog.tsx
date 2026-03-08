@@ -8,6 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+import { MapPin, Clock, Check } from "lucide-react";
 
 interface Project {
   id: string;
@@ -19,6 +21,15 @@ interface Project {
 interface Tag {
   id: string;
   name: string;
+  project_id: string;
+}
+
+interface TimeSlot {
+  id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  tag: string | null;
   project_id: string;
 }
 
@@ -47,6 +58,15 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // Slot selection for non-long-term projects
+  const [existingSlots, setExistingSlots] = useState<TimeSlot[]>([]);
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+
+  const selectedProject = projects.find((p) => p.id === selectedProjectId);
+  const isLongTerm = selectedProject?.survey_type === "long_term";
+  const isSlotBased = selectedProject && !isLongTerm;
+
   // Fetch projects when group changes
   useEffect(() => {
     if (!selectedGroupId) {
@@ -65,27 +85,56 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
       setSelectedProjectId("");
       setTags([]);
       setSelectedTag("");
+      setExistingSlots([]);
+      setSelectedSlotId(null);
     };
     fetch();
   }, [selectedGroupId]);
 
-  // Fetch tags when project changes
+  // Fetch tags (for long_term) or existing slots (for other types) when project changes
   useEffect(() => {
     if (!selectedProjectId) {
       setTags([]);
       setSelectedTag("");
+      setExistingSlots([]);
+      setSelectedSlotId(null);
       return;
     }
-    const fetch = async () => {
-      const { data } = await supabase
-        .from("project_tags")
-        .select("id, name, project_id")
-        .eq("project_id", selectedProjectId);
-      setTags(data || []);
+
+    const proj = projects.find((p) => p.id === selectedProjectId);
+
+    if (proj?.survey_type === "long_term") {
+      // Fetch tags for long-term
+      const fetchTags = async () => {
+        const { data } = await supabase
+          .from("project_tags")
+          .select("id, name, project_id")
+          .eq("project_id", selectedProjectId);
+        setTags(data || []);
+        setSelectedTag("");
+      };
+      fetchTags();
+      setExistingSlots([]);
+      setSelectedSlotId(null);
+    } else {
+      // Fetch existing time slots for this project on this date
+      setLoadingSlots(true);
+      const fetchSlots = async () => {
+        const { data } = await supabase
+          .from("time_slots")
+          .select("id, date, start_time, end_time, tag, project_id")
+          .eq("project_id", selectedProjectId)
+          .eq("date", date)
+          .order("start_time");
+        setExistingSlots(data || []);
+        setSelectedSlotId(null);
+        setLoadingSlots(false);
+      };
+      fetchSlots();
+      setTags([]);
       setSelectedTag("");
-    };
-    fetch();
-  }, [selectedProjectId]);
+    }
+  }, [selectedProjectId, date, projects]);
 
   // Reset on open
   useEffect(() => {
@@ -98,11 +147,44 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
       setStartMin("00");
       setEndHour("10");
       setEndMin("00");
+      setContent("");
+      setExistingSlots([]);
+      setSelectedSlotId(null);
     }
   }, [open]);
 
   const handleSave = async () => {
     if (!user || !selectedProjectId) return;
+
+    // Slot-based: self-assign to existing slot
+    if (isSlotBased) {
+      if (!selectedSlotId) {
+        toast({ title: "슬롯을 선택해주세요", variant: "destructive" });
+        return;
+      }
+      setSaving(true);
+      try {
+        const { error } = await supabase
+          .from("assignments")
+          .insert({
+            time_slot_id: selectedSlotId,
+            user_id: user.id,
+            assigned_by: "self",
+            self_registered: true,
+          });
+        if (error) throw error;
+        toast({ title: "일정이 등록되었습니다" });
+        onAdded();
+        onOpenChange(false);
+      } catch (e: any) {
+        toast({ title: "오류", description: e.message, variant: "destructive" });
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
+    // Long-term: create slot + self-assign
     const startTime = `${startHour}:${startMin}`;
     const endTime = `${endHour}:${endMin}`;
     if (startTime >= endTime) {
@@ -112,7 +194,6 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
 
     setSaving(true);
     try {
-      // Create time slot
       const { data: slot, error: slotErr } = await supabase
         .from("time_slots")
         .insert({
@@ -128,7 +209,6 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
 
       if (slotErr) throw slotErr;
 
-      // Self-assign
       const { error: assignErr } = await supabase
         .from("assignments")
         .insert({
@@ -157,6 +237,8 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
       return date;
     }
   })();
+
+  const formatSlotTime = (t: string) => t.slice(0, 5);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -192,7 +274,8 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
                 <SelectContent>
                   {projects.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name} {p.survey_type === "long_term" ? "📅" : ""}
+                      {p.name}
+                      {p.survey_type === "long_term" ? " 📅" : p.survey_type === "meeting" ? " 🤝" : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -200,8 +283,67 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
             </div>
           )}
 
-          {/* Tag select */}
-          {selectedProjectId && tags.length > 0 && (
+          {/* Slot-based projects: show existing slots to pick */}
+          {isSlotBased && (
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                시간대 선택
+              </label>
+              {loadingSlots ? (
+                <p className="text-xs text-muted-foreground py-3 text-center">로딩 중...</p>
+              ) : existingSlots.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-border p-4 text-center">
+                  <p className="text-xs text-muted-foreground">해당 날짜에 등록된 시간대가 없습니다</p>
+                </div>
+              ) : (
+                <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
+                  {existingSlots.map((slot) => {
+                    const isSelected = selectedSlotId === slot.id;
+                    return (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        onClick={() => setSelectedSlotId(isSelected ? null : slot.id)}
+                        className={cn(
+                          "w-full flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all",
+                          isSelected
+                            ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                            : "border-border hover:border-primary/30 hover:bg-muted/30"
+                        )}
+                      >
+                        <div className={cn(
+                          "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
+                          isSelected ? "border-primary bg-primary" : "border-muted-foreground/30"
+                        )}>
+                          {isSelected && <Check className="h-3 w-3 text-primary-foreground" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <Clock className="h-3 w-3 text-muted-foreground shrink-0" />
+                            <span className={cn(
+                              "text-sm font-medium",
+                              isSelected ? "text-primary" : "text-foreground"
+                            )}>
+                              {formatSlotTime(slot.start_time)} - {formatSlotTime(slot.end_time)}
+                            </span>
+                          </div>
+                          {slot.tag && (
+                            <div className="flex items-center gap-1 mt-0.5">
+                              <MapPin className="h-2.5 w-2.5 text-muted-foreground shrink-0" />
+                              <span className="text-[11px] text-muted-foreground truncate">{slot.tag}</span>
+                            </div>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Long-term: tag select */}
+          {isLongTerm && tags.length > 0 && (
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">태그</label>
               <Select value={selectedTag} onValueChange={setSelectedTag}>
@@ -217,8 +359,8 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
             </div>
           )}
 
-          {/* Time */}
-          {selectedProjectId && (
+          {/* Long-term: manual time entry */}
+          {isLongTerm && (
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">시간</label>
               <div className="flex flex-wrap items-center gap-2">
@@ -249,8 +391,8 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
             </div>
           )}
 
-          {/* Content */}
-          {selectedProjectId && (
+          {/* Long-term: content */}
+          {isLongTerm && (
             <div>
               <label className="text-xs font-medium text-muted-foreground mb-1.5 block">내용</label>
               <Input
@@ -264,7 +406,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
 
           <Button
             onClick={handleSave}
-            disabled={!selectedProjectId || saving}
+            disabled={!selectedProjectId || saving || (isSlotBased && !selectedSlotId)}
             className="w-full"
             size="sm"
           >
