@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const PROJECT_COLORS = [
   // Warm tones
@@ -98,6 +99,8 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [groupEvents, setGroupEvents] = useState<GroupEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
+  const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
+  const [currentMonth, setCurrentMonth] = useState(new Date());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
 
   const assignedProjects = useMemo(
@@ -286,48 +289,72 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   };
   const formatTime = (t: string) => t.slice(0, 5);
   const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+  const todayStr = format(startOfToday(), "yyyy-MM-dd");
+
+  const monthDays = useMemo(() => {
+    const ms = startOfMonth(currentMonth);
+    const calStart = startOfWeek(ms, { weekStartsOn: 1 });
+    return Array.from({ length: 42 }, (_, i) => format(addDays(calStart, i), "yyyy-MM-dd"));
+  }, [currentMonth]);
 
   if (loading) return null;
-  // Show calendar if there are any events or assigned slots
   const hasAnyContent = groupEvents.length > 0 || assignments.length > 0;
   if (!hasAnyContent) return null;
-  if (weeks.length === 0) return null;
 
   const weekDates = weeks[currentWeekIdx] || weeks[0];
+  const activeDates = calMode === "weekly" ? weekDates : monthDays;
 
   return (
     <Card className="p-4 border mb-6">
-      <div className="flex items-center gap-2 mb-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3">
         <CalendarDays className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-semibold text-foreground">전체 프로젝트 달력</h3>
+        <h3 className="text-sm font-semibold text-foreground mr-auto">전체 프로젝트 달력</h3>
+        <div className="flex items-center bg-muted/50 rounded-md p-0.5">
+          <button
+            onClick={() => setCalMode("weekly")}
+            className={cn(
+              "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+              calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >주간</button>
+          <button
+            onClick={() => setCalMode("monthly")}
+            className={cn(
+              "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+              calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >월간</button>
+        </div>
       </div>
 
-      {/* Week navigation */}
-      <div className="flex items-center justify-between mb-3">
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-2"
-          disabled={currentWeekIdx === 0}
-          onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        <span className="text-xs font-semibold text-foreground">
-          {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
-        </span>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-2"
-          disabled={currentWeekIdx >= weeks.length - 1}
-          onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
+      {/* Navigation */}
+      {calMode === "weekly" ? (
+        <div className="flex items-center justify-between mb-3">
+          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs font-semibold text-foreground">
+            {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
+          </span>
+          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between mb-3">
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs font-semibold text-foreground">
+            {format(currentMonth, "yyyy년 M월", { locale: ko })}
+          </span>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, 1))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
 
-      {/* Weekly grid */}
+      {/* Grid */}
       <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {dayLabels.map((label, i) => (
           <div
@@ -338,7 +365,8 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           </div>
         ))}
 
-        {weekDates.map((date) => {
+        {activeDates.map((date, idx) => {
+          const inMonth = calMode === "monthly" ? isSameMonth(parseISO(date), currentMonth) : true;
           const daySlots = slots.filter((s) => s.date === date);
           const assignedDaySlots = daySlots.filter((s) => assignedSlotIds.has(s.slotId));
           const dayEvents = groupEvents.filter((e) => e.date === date);
@@ -354,12 +382,19 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
           return (
             <div
-              key={date}
-              className={`rounded-lg p-1 sm:p-1.5 min-h-[60px] sm:min-h-[80px] border text-xs transition-all ${
+              key={date + idx}
+              className={cn(
+                "rounded-lg p-1 sm:p-1.5 border text-xs transition-all",
+                calMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[60px] sm:min-h-[80px]",
+                !inMonth && "opacity-30",
+                date === todayStr ? "bg-primary/5 border-primary/30" :
                 hasData ? "bg-card border-border/50" : "bg-muted/10 border-transparent"
-              }`}
+              )}
             >
-              <div className={`text-[10px] font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>
+              <div className={cn(
+                "text-[10px] font-semibold mb-1",
+                date === todayStr ? "text-primary" : hasData ? "text-foreground" : "text-muted-foreground/40"
+              )}>
                 {dayNum}
               </div>
 
@@ -478,13 +513,13 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
       {/* Legend - only show items visible in current week */}
       {(() => {
-        const weekDateSet = new Set(weekDates);
+        const activeDateSet = new Set(activeDates);
         const weekEventCategories = [...new Set(
-          groupEvents.filter((e) => weekDateSet.has(e.date)).map((e) => e.category)
+          groupEvents.filter((e) => activeDateSet.has(e.date)).map((e) => e.category)
         )];
         const weekProjectIds = new Set<string>();
         slots.forEach((s) => {
-          if (weekDateSet.has(s.date) && assignedSlotIds.has(s.slotId)) {
+          if (activeDateSet.has(s.date) && assignedSlotIds.has(s.slotId)) {
             weekProjectIds.add(s.projectId);
           }
         });
