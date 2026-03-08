@@ -33,11 +33,19 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
     if (!name.trim() || !user) return;
     setLoading(true);
     try {
+      let deadlineISO: string | null = null;
+      if (deadlineDate) {
+        const [h, m] = deadlineTime.split(":").map(Number);
+        const d = new Date(deadlineDate);
+        d.setHours(h || 23, m || 59, 0, 0);
+        deadlineISO = d.toISOString();
+      }
+
       const { error } = await supabase.from("projects").insert({
         group_id: groupId,
         name: name.trim(),
         description: description.trim() || null,
-        response_deadline: deadline || null,
+        response_deadline: deadlineISO,
         created_by: user.id,
         survey_type: surveyType,
       } as any);
