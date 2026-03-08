@@ -632,7 +632,7 @@ const AssignmentEditor = ({
                         </>
                       )}
 
-                      {assigned.length === 0 && (
+                      {assigned.length === 0 && !editable && (
                         <span className="text-[10px] text-muted-foreground/50">배정 없음</span>
                       )}
                     </div>
