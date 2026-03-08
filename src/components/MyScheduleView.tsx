@@ -340,7 +340,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 </div>
                 {daySlots.map((slot) => {
                   const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
-                  if (slotAssigns.length === 0 && !hasData) return null;
+                  if (slotAssigns.length === 0) return null;
                   return (
                     <div key={slot.id} className="mb-1">
                       <div className="text-[9px] text-muted-foreground font-medium">
@@ -360,7 +360,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                               className={`px-1 py-0.5 rounded text-[9px] font-semibold ${
                                 isMe
                                   ? "bg-primary text-primary-foreground"
-                                  : "bg-secondary text-secondary-foreground"
+                                  : "bg-primary/15 text-primary"
                               }`}
                             >
                               {getName(a.user_id)}
