@@ -218,20 +218,23 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
             <div>
               <Label className="text-xs">시작 시간 *</Label>
               <Input
-                type="time"
+                type="text"
+                inputMode="numeric"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
+                placeholder="14:00"
                 className="h-9 text-sm mt-1"
               />
             </div>
             <div>
               <Label className="text-xs">종료 시간</Label>
               <Input
-                type="time"
+                type="text"
+                inputMode="numeric"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
+                placeholder="15:00"
                 className="h-9 text-sm mt-1"
-                placeholder="선택"
               />
             </div>
           </div>
