@@ -128,7 +128,6 @@ const Dashboard = () => {
 
   const leaveGroup = async (groupId: string, groupName: string, role: "admin" | "member", memberCount: number) => {
     if (role === "admin" && memberCount > 1) {
-      // Check if this user is the only admin
       const { data: admins } = await supabase
         .from("group_members")
         .select("id")
@@ -143,7 +142,6 @@ const Dashboard = () => {
         return;
       }
     }
-    if (!confirm(`정말 "${groupName}" 그룹에서 탈퇴하시겠습니까?`)) return;
     try {
       const { error } = await supabase
         .from("group_members")
