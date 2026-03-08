@@ -24,8 +24,8 @@ const PROJECT_COLORS = [
   { key: "blue", label: "파랑", bg: "bg-blue-500/15", border: "border-blue-500/30", text: "text-blue-600", dot: "bg-blue-500" },
   { key: "violet", label: "보라", bg: "bg-violet-500/15", border: "border-violet-500/30", text: "text-violet-600", dot: "bg-violet-500" },
   // Mono
-  { key: "gray", label: "연모노", bg: "bg-gray-300/20", border: "border-gray-300/40", text: "text-gray-500", dot: "bg-gray-400" },
   { key: "slate", label: "모노", bg: "bg-slate-500/15", border: "border-slate-500/30", text: "text-slate-600", dot: "bg-slate-500" },
+  { key: "gray", label: "연모노", bg: "bg-gray-300/20", border: "border-gray-300/40", text: "text-gray-500", dot: "bg-gray-400" },
 ];
 
 // Default style for group events (can be overridden by user color choice)
