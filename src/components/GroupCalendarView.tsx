@@ -474,9 +474,6 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                     key={`${slot.slotId}-${a.userId}`}
                                     className={`px-0.5 sm:px-1 py-0.5 rounded text-[9px] sm:text-xs font-semibold truncate max-w-full ${
                                     isMe ? `${color.dot} text-white` : `${color.bg} ${color.text}`}`}
-                                    isMe ? `${color.dot} text-white` : `${color.bg} ${color.text}`}`
-
-                                    }
                                     title={inlineNote || undefined}>
                                     
                                   {nameText}{inlineNote && <span className="opacity-80 hidden sm:inline">({inlineNote})</span>}
