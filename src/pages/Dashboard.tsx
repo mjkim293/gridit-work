@@ -228,8 +228,31 @@ const Dashboard = () => {
             <div className="flex items-center gap-1.5 sm:gap-2">
               <Avatar className="h-7 w-7">
                 <AvatarImage src={avatarUrl} />
-                <AvatarFallback className="text-xs">{displayName.charAt(0)}</AvatarFallback>
+                <AvatarFallback className="text-xs">{profileName.charAt(0)}</AvatarFallback>
               </Avatar>
+              {editingName ? (
+                <form
+                  onSubmit={(e) => { e.preventDefault(); saveProfileName(); }}
+                  className="flex items-center gap-1"
+                >
+                  <input
+                    autoFocus
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    onBlur={saveProfileName}
+                    className="h-7 w-24 sm:w-32 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </form>
+              ) : (
+                <button
+                  onClick={() => { setNameInput(profileName); setEditingName(true); }}
+                  className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  title="이름 수정"
+                >
+                  <span className="max-w-[100px] truncate">{profileName}</span>
+                  <Pencil className="h-3 w-3" />
+                </button>
+              )}
               <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground px-2">
                 <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">로그아웃</span>
               </Button>
