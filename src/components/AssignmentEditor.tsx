@@ -493,7 +493,7 @@ const AssignmentEditor = ({
             <Switch
             id="prevent-consecutive"
             checked={preventConsecutive}
-            onCheckedChange={setPreventConsecutive}
+            onCheckedChange={(v) => { setPreventConsecutive(v); if (v) setClusterEnabled(false); }}
             className="mt-0.5 shrink-0" />
           
             <div>
