@@ -625,7 +625,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
         <div className="text-center py-4">
               <p className="text-xs text-muted-foreground mb-3">등록된 불가 일정이 없습니다.</p>
               <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => setIsEditingBlocked(true)}>
-                <Plus className="h-3 w-3" /> 불가 일정 추가하기
+                <Plus className="h-3 w-3" /> 일정 추가하기
               </Button>
             </div>) : (
 
