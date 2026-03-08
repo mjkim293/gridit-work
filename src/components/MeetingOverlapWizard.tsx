@@ -274,7 +274,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                       <span className="text-[10px] sm:text-xs font-medium text-primary">가능 ({c.availableMembers.length}명)</span>
                       <div className="flex flex-wrap gap-1 mt-1">
                         {c.availableMembers.map((uid) => (
-                          <span key={uid} className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium flex items-center gap-0.5">
+                          <span key={uid} className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium flex items-center gap-0.5">
                             <Check className="h-2.5 w-2.5" />
                             {getMemberName(uid)}
                           </span>
