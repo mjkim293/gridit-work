@@ -15,17 +15,13 @@ import {
   RotateCcw,
   X,
   Plus,
-  BarChart3,
   ChevronRight,
   ChevronLeft,
   UserMinus,
   Minus,
   Settings2,
   MapPin,
-  MessageSquare,
   Info,
-  GripVertical,
-  ChevronDown,
   Check } from
 "lucide-react";
 import { Input } from "@/components/ui/input";
