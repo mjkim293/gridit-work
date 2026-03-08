@@ -38,12 +38,12 @@
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 187 72% 45%;
+    --sidebar-primary: 180 65% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 187 50% 92%;
-    --sidebar-accent-foreground: 187 72% 28%;
+    --sidebar-accent: 180 48% 92%;
+    --sidebar-accent-foreground: 180 65% 26%;
     --sidebar-border: 210 15% 89%;
-    --sidebar-ring: 187 72% 45%;
+    --sidebar-ring: 180 65% 42%;
 
     /* Custom tokens */
     --primary-glow: 187 72% 55%;
