@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Plus, Users, FolderOpen, Clock, ChevronRight, ArrowLeft } from "lucide-react";
+import { Plus, Users, FolderOpen, Clock, ChevronRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ProjectView from "@/components/ProjectView";
 
 interface Project {
