@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -27,6 +28,7 @@ interface Project {
   response_deadline: string | null;
   group_id: string;
   hidden: boolean;
+  survey_type: string;
 }
 
 interface Group {
@@ -138,7 +140,7 @@ const Dashboard = () => {
       // Get projects
       const { data: projectsData } = await supabase
         .from("projects")
-        .select("id, name, status, description, response_deadline, group_id, hidden")
+        .select("id, name, status, description, response_deadline, group_id, hidden, survey_type")
         .in("group_id", groupIds)
         .order("created_at", { ascending: false });
 
@@ -369,7 +371,8 @@ const Dashboard = () => {
                     <>
                       <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={group.projects} />
                       {(() => {
-                        const visibleProjects = group.projects.filter((p) => !p.hidden);
+                        const visibleProjects = group.projects.filter((p) => !p.hidden)
+                          .sort((a, b) => (a.survey_type === "long_term" ? -1 : b.survey_type === "long_term" ? 1 : 0));
                         const hiddenProjects = group.projects.filter((p) => p.hidden);
                         const isShowingHidden = showHidden[group.id];
 
@@ -384,11 +387,20 @@ const Dashboard = () => {
                                 >
                                   <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                      <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
-                                        <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                                      <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
+                                        {project.survey_type === "long_term" ? (
+                                          <CalendarDays className="h-4 w-4 text-primary" />
+                                        ) : (
+                                          <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                                        )}
                                       </div>
                                       <div>
-                                        <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
+                                        <div className="flex items-center gap-1.5">
+                                          <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
+                                          {project.survey_type === "long_term" && (
+                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">장기</span>
+                                          )}
+                                        </div>
                                         {project.description && (
                                           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
                                         )}
