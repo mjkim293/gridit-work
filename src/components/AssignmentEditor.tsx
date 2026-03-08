@@ -752,6 +752,28 @@ const AssignmentEditor = ({
     </Card>
   );
 
+  const updateAssignmentMemo = (slotId: string, userId: string, memo: string) => {
+    setAssignments((prev) =>
+      prev.map((a) =>
+        a.time_slot_id === slotId && a.user_id === userId
+          ? { ...a, reason: memo }
+          : a
+      )
+    );
+  };
+
+  const openMemoEdit = (slotId: string, userId: string) => {
+    const current = assignments.find((a) => a.time_slot_id === slotId && a.user_id === userId);
+    setMemoInput(current?.reason || "");
+    setEditingMemo({ slotId, userId });
+  };
+
+  const saveMemo = () => {
+    if (!editingMemo) return;
+    updateAssignmentMemo(editingMemo.slotId, editingMemo.userId, memoInput.trim());
+    setEditingMemo(null);
+  };
+
 
   // Shared cell renderer for a single slot
   function renderSlotCell(slot: SlotInfo | undefined, date: string, timeKey: string, editable: boolean) {
