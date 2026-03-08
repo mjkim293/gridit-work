@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -6,8 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock, ImageDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import html2canvas from "html2canvas";
 
 const PROJECT_COLORS = [
   // Warm tones
