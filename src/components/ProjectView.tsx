@@ -26,6 +26,7 @@ interface ProjectData {
   response_deadline: string | null;
   group_id: string;
   use_preference: boolean;
+  show_all_assignments: boolean;
 }
 
 interface MemberProfile {
