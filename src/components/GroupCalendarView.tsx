@@ -289,11 +289,6 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   };
   const formatTime = (t: string) => t.slice(0, 5);
   const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
-
-  if (loading) return null;
-  // Show calendar if there are any events or assigned slots
-  const hasAnyContent = groupEvents.length > 0 || assignments.length > 0;
-  if (!hasAnyContent) return null;
   const todayStr = format(startOfToday(), "yyyy-MM-dd");
 
   const monthDays = useMemo(() => {
@@ -301,6 +296,10 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     const calStart = startOfWeek(ms, { weekStartsOn: 1 });
     return Array.from({ length: 42 }, (_, i) => format(addDays(calStart, i), "yyyy-MM-dd"));
   }, [currentMonth]);
+
+  if (loading) return null;
+  const hasAnyContent = groupEvents.length > 0 || assignments.length > 0;
+  if (!hasAnyContent) return null;
 
   const weekDates = weeks[currentWeekIdx] || weeks[0];
   const activeDates = calMode === "weekly" ? weekDates : monthDays;
