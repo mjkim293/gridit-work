@@ -660,6 +660,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                       <div className="flex items-center gap-2">
                         <Check className="h-3.5 w-3.5 text-primary" />
                         <span className="font-medium text-foreground">{r.display_name}</span>
+                        {cnt > 0 && (
+                          <span className="text-[10px] text-muted-foreground">이번달 {cnt}회</span>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         {r.chunks.length > 0 && (
@@ -672,7 +675,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         </span>
                       </div>
                     </button>
-                  ))}
+                    );
+                  })}
                   {available.length === 0 && (
                     <p className="text-xs text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
                   )}
