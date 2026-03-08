@@ -416,14 +416,14 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         });
         const visibleProjects = assignedProjects.filter((p) => weekProjectIds.has(p.id));
 
-        if (weekEventTitles.length === 0 && visibleProjects.length === 0) return null;
+        if (weekEventCategories.length === 0 && visibleProjects.length === 0) return null;
 
         return (
           <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
-            {weekEventTitles.map((title) => (
-              <div key={`evt-${title}`} className="flex items-center gap-1.5">
+            {weekEventCategories.map((cat) => (
+              <div key={`evt-${cat}`} className="flex items-center gap-1.5">
                 <div className={`w-2.5 h-2.5 rounded-full ${EVENT_STYLE.dot}`} />
-                <span className="text-[11px] font-medium text-foreground">{title}</span>
+                <span className="text-[11px] font-medium text-foreground">{cat}</span>
               </div>
             ))}
             {visibleProjects.map((p) => {
