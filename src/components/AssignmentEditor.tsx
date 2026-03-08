@@ -411,7 +411,7 @@ const AssignmentEditor = ({
 
           {/* Run button */}
           <div className="flex justify-end pt-2">
-            <Button className="gap-1.5" onClick={handleRun}>
+            <Button className="gap-1.5" onClick={() => handleRun()}>
               <Wand2 className="h-4 w-4" /> 자동 배정 실행
               <ChevronRight className="h-4 w-4" />
             </Button>
