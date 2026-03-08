@@ -885,11 +885,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 : 0}건
             </Badge>
           </div>
-          {myAssignmentsByDate.size === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">배정된 일정이 없습니다</p>
-          ) : (
-            renderMyCalendar()
-          )}
+          {renderMyCalendar()}
         </Card>
       </TabsContent>
 
