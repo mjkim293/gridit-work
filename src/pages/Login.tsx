@@ -66,12 +66,14 @@ const Login = () => {
       >
         <Card className="p-8 border shadow-elevated">
           <div className="text-center mb-8">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <Clock className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-bold text-foreground">TimeSync</span>
+            <div className="flex items-center justify-center gap-2.5 mb-4">
+              <div className="w-9 h-9 rounded-lg gradient-hero flex items-center justify-center">
+                <Clock className="h-4.5 w-4.5 text-primary-foreground" />
+              </div>
+              <span className="text-2xl font-extrabold tracking-tight text-foreground">Cordi</span>
             </div>
             <p className="text-muted-foreground text-sm">
-              팀 스케줄링을 더 쉽고 공정하게
+              팀 스케줄링을 코디합니다
             </p>
           </div>
 
