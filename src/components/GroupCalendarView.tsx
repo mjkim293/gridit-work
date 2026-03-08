@@ -56,6 +56,7 @@ interface SlotWithProject {
 interface Assignment {
   userId: string;
   slotId: string;
+  reason: string | null;
 }
 
 interface GroupEvent {
