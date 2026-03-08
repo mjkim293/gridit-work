@@ -287,7 +287,7 @@ const AssignmentEditor = ({
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
-    setStep("preview");
+    setStep("edit");
     toast({ title: shuffle ? "셔플 완료" : "자동 배정 완료", description: `${result.length}건 배정됨` });
   };
 
@@ -954,15 +954,15 @@ const AssignmentEditor = ({
         })()}
 
           <div className="flex justify-between pt-2">
-            <Button variant="ghost" className="gap-1 text-xs" onClick={() => setStep("preview")}>
-              <ChevronLeft className="h-4 w-4" /> 미리보기
+            <Button variant="ghost" className="gap-1 text-xs" onClick={handleReset}>
+              <ChevronLeft className="h-4 w-4" /> 다시 설정
             </Button>
             <div className="flex gap-2">
-              <Button variant="ghost" className="gap-1 text-xs" onClick={handleReset}>
-                <RotateCcw className="h-3.5 w-3.5" /> 처음부터
+              <Button variant="outline" className="gap-1 text-xs" onClick={() => handleRun(true)}>
+                <RotateCcw className="h-3.5 w-3.5" /> 셔플
               </Button>
               <Button className="gap-1 text-xs" onClick={handleSave} disabled={saving}>
-                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "저장"}
+                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "이대로 저장"}
               </Button>
             </div>
           </div>
