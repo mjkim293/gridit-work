@@ -40,6 +40,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [assignments, setAssignments] = useState<AssignmentRow[]>([]);
   const [slots, setSlots] = useState<SlotRow[]>([]);
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
+  const [validTags, setValidTags] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
