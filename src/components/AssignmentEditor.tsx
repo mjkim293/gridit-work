@@ -98,6 +98,8 @@ const AssignmentEditor = ({
   const [preventConsecutive, setPreventConsecutive] = useState(false);
   const [maxPerDayEnabled, setMaxPerDayEnabled] = useState(false);
   const [maxPerDay, setMaxPerDay] = useState(3);
+  const [clusterEnabled, setClusterEnabled] = useState(false);
+  const [clusterMaxGap, setClusterMaxGap] = useState(1);
   const [excludedMembers, setExcludedMembers] = useState<Set<string>>(new Set());
   const [conflicts, setConflicts] = useState<ExternalConflict[]>([]);
   const [slotRequirements, setSlotRequirements] = useState<Map<string, number>>(() => {
@@ -280,7 +282,8 @@ const AssignmentEditor = ({
       usePreference,
       useUnavailable,
       allowUnresponded: useUnavailable && allowUnresponded,
-      maxPerDay: maxPerDayEnabled ? maxPerDay : undefined
+      maxPerDay: maxPerDayEnabled ? maxPerDay : undefined,
+      clusterMaxGap: clusterEnabled ? clusterMaxGap : undefined
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
@@ -500,6 +503,39 @@ const AssignmentEditor = ({
               <p className="text-xs text-muted-foreground mt-0.5">
                 같은 사람이 연속된 시간대에 배정되지 않도록 합니다
               </p>
+            </div>
+          </div>
+
+          {/* Option: cluster consecutive slots */}
+          <div className="flex items-start gap-3">
+            <Switch
+              id="cluster-slots"
+              checked={clusterEnabled}
+              onCheckedChange={setClusterEnabled}
+              className="mt-0.5 shrink-0" />
+            <div className="flex-1">
+              <Label htmlFor="cluster-slots" className="text-sm cursor-pointer">
+                연속 배정 선호
+              </Label>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                최대한 연속하여 배정합니다. 지정한 칸 이상 떨어지지 않도록 합니다
+              </p>
+              {clusterEnabled && (
+                <div className="flex items-center gap-0.5 mt-1.5">
+                  <button
+                    onClick={() => setClusterMaxGap(Math.max(1, clusterMaxGap - 1))}
+                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                    <Minus className="h-3 w-3" />
+                  </button>
+                  <span className="text-xs font-semibold text-foreground w-6 text-center">{clusterMaxGap}</span>
+                  <button
+                    onClick={() => setClusterMaxGap(clusterMaxGap + 1)}
+                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                    <Plus className="h-3 w-3" />
+                  </button>
+                  <span className="text-[10px] text-muted-foreground ml-1">칸</span>
+                </div>
+              )}
             </div>
           </div>
 
