@@ -436,8 +436,8 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
                 <div
                   key={day}
                   className={cn(
-                    "flex-1 text-center text-[11px] font-bold py-1",
-                    day >= 5 ? "text-muted-foreground" : "text-foreground"
+                    "flex-1 text-center text-[11px] font-bold py-1.5 rounded-t-md",
+                    day >= 5 ? "text-muted-foreground bg-muted/30" : "text-foreground"
                   )}
                 >
                   {label}
@@ -446,19 +446,20 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
             </div>
 
             {/* Grid body */}
-            <div className="border border-border rounded-md overflow-hidden">
-              {TIME_SLOTS.map((slot, slotIdx) => {
+            <div className="border border-border/60 rounded-lg overflow-hidden bg-muted/10">
+              {TIME_SLOTS.map((slot) => {
                 const isHour = slot.endsWith(":00");
+                const hour = parseInt(slot.slice(0, 2));
                 return (
                   <div key={slot} className="flex">
                     {/* Time label */}
                     <div className={cn(
                       "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
-                      isHour ? "border-t border-border/50" : ""
+                      isHour ? "border-t border-border/40" : ""
                     )}
-                    style={{ height: "16px" }}
+                    style={{ height: "18px" }}
                     >
-                      {isHour ? `${parseInt(slot.slice(0, 2))}시` : ""}
+                      {isHour ? `${hour}시` : ""}
                     </div>
 
                     {/* Day cells */}
@@ -470,25 +471,38 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
                         ? dragMode === "add"
                         : isSelected;
 
+                      // Check adjacency for rounded corners
+                      const slotIdx = TIME_SLOTS.indexOf(slot);
+                      const prevSlot = slotIdx > 0 ? TIME_SLOTS[slotIdx - 1] : null;
+                      const nextSlot = slotIdx < TIME_SLOTS.length - 1 ? TIME_SLOTS[slotIdx + 1] : null;
+                      const isPrevSelected = prevSlot ? (isInDragRange ? (dragMode === "add") : gridSlots[day].has(prevSlot)) : false;
+                      const isNextSelected = nextSlot ? (isInDragRange ? (dragMode === "add") : gridSlots[day].has(nextSlot)) : false;
+
                       return (
                         <div
                           key={day}
                           data-day={day}
                           data-slot={slot}
                           className={cn(
-                            "flex-1 border-l transition-colors cursor-pointer",
-                            isHour ? "border-t border-border/50" : "border-t border-border/20",
-                            willBeSelected
-                              ? "bg-primary/50"
-                              : isInDragRange && dragMode === "remove"
-                              ? "bg-muted"
-                              : "bg-background hover:bg-muted/40"
+                            "flex-1 border-l border-border/20 cursor-pointer transition-colors",
+                            isHour && "border-t border-t-border/40",
+                            !isHour && "border-t border-t-border/10",
                           )}
-                          style={{ height: "16px" }}
+                          style={{ height: "18px" }}
                           onMouseDown={() => handleMouseDown(day, slot)}
                           onMouseEnter={() => handleMouseEnter(day, slot)}
                           onTouchStart={() => handleTouchStart(day, slot)}
-                        />
+                        >
+                          {willBeSelected && (
+                            <div
+                              className={cn(
+                                "w-full h-full bg-primary/40",
+                                !isPrevSelected && "rounded-t-sm",
+                                !isNextSelected && "rounded-b-sm",
+                              )}
+                            />
+                          )}
+                        </div>
                       );
                     })}
                   </div>
