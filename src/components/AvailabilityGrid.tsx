@@ -402,7 +402,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
                     if (!slot) {
                       return (
                         <div key={`${date}-${timeKey}`} className="rounded-lg min-h-[56px] bg-muted/10 border border-dashed border-muted-foreground/10 flex items-center justify-center">
-                            <span className="text-muted-foreground/30 text-[10px]">슬롯 없음</span>
+                            <span className="text-muted-foreground/30 text-sm">슬롯 없음</span>
                           </div>);
 
                     }
