@@ -89,6 +89,8 @@ const AssignmentEditor = ({
   const [bulkReq, setBulkReq] = useState(1);
   const [allowUnresponded, setAllowUnresponded] = useState(false);
   const [gridDateIdx, setGridDateIdx] = useState(0);
+  const [editingMemo, setEditingMemo] = useState<{ slotId: string; userId: string } | null>(null);
+  const [memoInput, setMemoInput] = useState("");
 
   // Fetch cross-project conflicts from same group
   useEffect(() => {
