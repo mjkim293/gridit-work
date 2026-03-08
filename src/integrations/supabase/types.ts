@@ -89,6 +89,7 @@ export type Database = {
       }
       group_events: {
         Row: {
+          category: string | null
           created_at: string
           created_by: string
           date: string
@@ -103,6 +104,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          category?: string | null
           created_at?: string
           created_by: string
           date: string
@@ -117,6 +119,7 @@ export type Database = {
           title: string
         }
         Update: {
+          category?: string | null
           created_at?: string
           created_by?: string
           date?: string
