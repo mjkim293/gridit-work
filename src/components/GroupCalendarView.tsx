@@ -349,6 +349,11 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             )}
           >월간</button>
         </div>
+        {calMode === "monthly" && (
+          <Button size="sm" variant="outline" className="gap-1 text-[11px] h-7" onClick={saveCalendarAsImage}>
+            <ImageDown className="h-3 w-3" /> 이미지 저장
+          </Button>
+        )}
       </div>
 
       {/* Navigation */}
