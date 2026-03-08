@@ -85,6 +85,10 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   const [calDate, setCalDate] = useState<Date>(new Date());
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
 
+  // Timeline axis settings (hours)
+  const [timelineStartHour, setTimelineStartHour] = useState(6);
+  const [timelineEndHour, setTimelineEndHour] = useState(24);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
