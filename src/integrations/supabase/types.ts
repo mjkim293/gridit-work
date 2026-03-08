@@ -184,6 +184,7 @@ export type Database = {
           response_deadline: string | null
           status: string
           updated_at: string
+          use_preference: boolean
         }
         Insert: {
           created_at?: string
@@ -195,6 +196,7 @@ export type Database = {
           response_deadline?: string | null
           status?: string
           updated_at?: string
+          use_preference?: boolean
         }
         Update: {
           created_at?: string
@@ -206,6 +208,7 @@ export type Database = {
           response_deadline?: string | null
           status?: string
           updated_at?: string
+          use_preference?: boolean
         }
         Relationships: [
           {
