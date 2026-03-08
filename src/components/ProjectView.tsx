@@ -251,7 +251,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           )}
 
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-4 mb-8 max-w-lg">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-8 max-w-lg">
             <Card className="p-3 text-center border">
               <p className="text-2xl font-bold text-foreground">{members.length}</p>
               <p className="text-xs text-muted-foreground">참여 인원</p>

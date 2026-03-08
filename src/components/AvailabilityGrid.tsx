@@ -248,7 +248,7 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
               const [start, end] = timeKey.split("|");
               return (
                 <div key={timeKey} className="contents">
-                  <div className="text-xs text-muted-foreground flex items-start justify-end pr-3 pt-2 font-medium">
+                  <div className="text-[11px] sm:text-xs text-muted-foreground flex items-start justify-end pr-2 sm:pr-3 pt-2 font-medium whitespace-nowrap">
                     {formatTime(start)}-{formatTime(end)}
                   </div>
                   {dates.map((date) => {
