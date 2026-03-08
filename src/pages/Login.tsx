@@ -25,7 +25,7 @@ const Login = () => {
     setSigningIn(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin + "/dashboard",
+        redirect_uri: window.location.origin + redirectTo,
       });
       if (result.error) {
         toast({
