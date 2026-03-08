@@ -157,7 +157,7 @@ const MeetingResultView = ({
           <div className="flex items-center gap-1.5">
             {isAnonymous ? <EyeOff className="h-3.5 w-3.5 text-muted-foreground" /> : <Eye className="h-3.5 w-3.5 text-muted-foreground" />}
             <Label htmlFor="toggle-anon" className="text-xs cursor-pointer">
-              {isAnonymous ? "무기명 (인원수만 표시)" : "유기명 (이름 표시)"}
+              {isAnonymous ? "무기명 투표 (인원수만 표시)" : "기명 (이름 표시)"}
             </Label>
           </div>
           <Switch
