@@ -77,7 +77,7 @@ const Index = () => {
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/8 border border-primary/15 text-primary text-sm font-medium mb-8">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              팀 스케줄링, 이제 Cordi로
+              팀 스케줄링, 이제 Gridit으로
             </div>
             <h1 className="text-[1.75rem] sm:text-5xl md:text-6xl font-extrabold text-foreground leading-[1.2] sm:leading-[1.15] mb-5 sm:mb-6 tracking-tight">
               복잡한 일정 조율,
