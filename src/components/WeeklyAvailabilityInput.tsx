@@ -424,11 +424,11 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         {/* Time Grid */}
         <div
           ref={gridRef}
-          className="select-none overflow-x-auto"
+          className="select-none overflow-x-auto flex justify-center"
           onTouchMove={handleTouchMove}
           onTouchEnd={handleMouseUp}
         >
-          <div className="min-w-[400px]">
+          <div className="w-full max-w-[560px]">
             {/* Header row */}
             <div className="flex">
               <div className="w-10 shrink-0" />
