@@ -6,9 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock, ImageDown } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
-import html2canvas from "html2canvas";
 
 const PROJECT_COLORS = [
 { key: "pink", label: "분홍", bg: "bg-pink-500/15", border: "border-pink-500/30", text: "text-pink-600", dot: "bg-pink-500" },
