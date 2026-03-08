@@ -256,7 +256,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             .in("time_slot_id", slotIds);
 
           setAssignments(
-            (assignData || []).map((a) => ({ userId: a.user_id, slotId: a.time_slot_id }))
+            (assignData || []).map((a) => ({ userId: a.user_id, slotId: a.time_slot_id, reason: a.reason }))
           );
 
           const userIds = [...new Set((assignData || []).map((a) => a.user_id))];
