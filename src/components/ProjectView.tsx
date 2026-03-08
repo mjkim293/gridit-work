@@ -42,6 +42,15 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [gridSlots, setGridSlots] = useState<any[]>([]);
+  const [gridAvailability, setGridAvailability] = useState<any[]>([]);
+  const [gridMembers, setGridMembers] = useState<any[]>([]);
+
+  const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
+    setGridSlots(slots);
+    setGridAvailability(avail);
+    setGridMembers(mems.map((m: any) => ({ user_id: m.user_id, display_name: m.display_name || "이름 없음" })));
+  }, []);
 
   const fetchProject = async () => {
     try {
