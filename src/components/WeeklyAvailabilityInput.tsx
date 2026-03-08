@@ -487,7 +487,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                 <div
                   key={day}
                   className={cn(
-                    "flex-1 text-center text-[11px] font-bold py-1.5 rounded-t-md",
+                    "flex-1 text-center text-[11px] sm:text-sm font-bold py-1.5 rounded-t-md",
                     day >= 5 ? "text-muted-foreground bg-muted/30" : "text-foreground"
                   )}>
                   
