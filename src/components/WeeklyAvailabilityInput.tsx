@@ -454,9 +454,9 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         )}
       </Card>
 
-      {/* Save button */}
-      <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={saving} className="gap-1.5">
+      {/* Sticky save button */}
+      <div className="sticky bottom-0 z-10 pt-3 pb-2 -mx-4 px-4 bg-gradient-to-t from-background via-background to-transparent">
+        <Button onClick={handleSave} disabled={saving} className="w-full gap-1.5 h-10 text-sm font-medium shadow-md">
           <Save className="h-4 w-4" /> {saving ? "저장 중..." : "저장하기"}
         </Button>
       </div>
