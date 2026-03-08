@@ -27,6 +27,7 @@ interface Project {
   response_deadline: string | null;
   group_id: string;
   hidden: boolean;
+  survey_type: string;
 }
 
 interface Group {
