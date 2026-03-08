@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN survey_type text NOT NULL DEFAULT 'time';

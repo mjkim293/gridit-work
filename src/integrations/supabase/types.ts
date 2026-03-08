@@ -185,6 +185,7 @@ export type Database = {
           share_code: string | null
           show_all_assignments: boolean
           status: string
+          survey_type: string
           updated_at: string
           use_preference: boolean
         }
@@ -199,6 +200,7 @@ export type Database = {
           share_code?: string | null
           show_all_assignments?: boolean
           status?: string
+          survey_type?: string
           updated_at?: string
           use_preference?: boolean
         }
@@ -213,6 +215,7 @@ export type Database = {
           share_code?: string | null
           show_all_assignments?: boolean
           status?: string
+          survey_type?: string
           updated_at?: string
           use_preference?: boolean
         }
