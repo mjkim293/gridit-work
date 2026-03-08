@@ -38,6 +38,7 @@ import {
   type MemberInfo,
   type Assignment,
   type AssignOptions,
+  type ExternalConflict,
 } from "@/lib/autoAssign";
 
 interface AssignmentEditorProps {
