@@ -81,6 +81,7 @@ const AssignmentEditor = ({
     slots.forEach((s) => m.set(s.id, s.required_members));
     return m;
   });
+  const [slotDateIdx, setSlotDateIdx] = useState(0);
 
   // Fetch cross-project conflicts from same group
   useEffect(() => {
@@ -381,7 +382,44 @@ const AssignmentEditor = ({
             <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
               <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
             </h4>
-            <div className="overflow-x-auto">
+
+            {/* Mobile: single date view */}
+            <div className="sm:hidden">
+              <div className="flex items-center justify-between mb-2">
+                <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setSlotDateIdx((i) => Math.max(0, i - 1))} disabled={slotDateIdx === 0}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-xs font-semibold text-foreground">
+                  {formatDate(dates[slotDateIdx] || "")} ({slotDateIdx + 1}/{dates.length})
+                </span>
+                <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setSlotDateIdx((i) => Math.min(dates.length - 1, i + 1))} disabled={slotDateIdx >= dates.length - 1}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="space-y-1">
+                {allTimes.map((timeKey) => {
+                  const [start, end] = timeKey.split("|");
+                  const date = dates[slotDateIdx];
+                  const slot = slots.find((s) => s.date === date && s.start_time === start && s.end_time === end);
+                  if (!slot) return null;
+                  const req = slotRequirements.get(slot.id) ?? 1;
+                  const noResponse = slotsWithNoResponse.has(slot.id);
+                  return (
+                    <div key={timeKey} className={`flex items-center justify-between rounded-lg border px-3 h-9 ${noResponse ? "bg-transparent border-dashed border-muted-foreground/50" : "bg-secondary/50 border-border/50"}`}>
+                      <span className="text-xs text-muted-foreground font-medium">{formatTime(start)}-{formatTime(end)}</span>
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => updateRequired(slot.id, -1)} className="text-muted-foreground hover:text-foreground p-1"><Minus className="h-3.5 w-3.5" /></button>
+                        <span className="text-sm font-semibold text-foreground w-4 text-center">{req}</span>
+                        <button onClick={() => updateRequired(slot.id, 1)} className="text-muted-foreground hover:text-foreground p-1"><Plus className="h-3.5 w-3.5" /></button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop: grid view */}
+            <div className="hidden sm:block overflow-x-auto">
               <div
                 className="grid gap-1"
                 style={{
@@ -398,7 +436,7 @@ const AssignmentEditor = ({
                   const [start, end] = timeKey.split("|");
                   return (
                     <div key={timeKey} className="contents">
-                      <div className="text-[9px] sm:text-[11px] text-muted-foreground flex items-center justify-end pr-1 sm:pr-2 font-medium whitespace-nowrap">
+                      <div className="text-[11px] text-muted-foreground flex items-center justify-end pr-2 font-medium whitespace-nowrap">
                         {formatTime(start)}-{formatTime(end)}
                       </div>
                       {dates.map((date) => {
