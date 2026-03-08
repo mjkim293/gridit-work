@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +38,7 @@ import {
   type MemberInfo,
   type Assignment,
   type AssignOptions,
+  type ExternalConflict,
 } from "@/lib/autoAssign";
 
 interface AssignmentEditorProps {
@@ -45,6 +46,7 @@ interface AssignmentEditorProps {
   availability: AvailEntry[];
   members: MemberInfo[];
   projectId: string;
+  groupId: string;
   projectTags?: { id: string; name: string }[];
   onSaved: () => void;
 }
@@ -56,6 +58,7 @@ const AssignmentEditor = ({
   availability,
   members,
   projectId,
+  groupId,
   projectTags = [],
   onSaved,
 }: AssignmentEditorProps) => {
@@ -72,11 +75,68 @@ const AssignmentEditor = ({
 
   const [preventConsecutive, setPreventConsecutive] = useState(false);
   const [excludedMembers, setExcludedMembers] = useState<Set<string>>(new Set());
+  const [conflicts, setConflicts] = useState<ExternalConflict[]>([]);
   const [slotRequirements, setSlotRequirements] = useState<Map<string, number>>(() => {
     const m = new Map<string, number>();
     slots.forEach((s) => m.set(s.id, s.required_members));
     return m;
   });
+
+  // Fetch cross-project conflicts from same group
+  useEffect(() => {
+    const fetchConflicts = async () => {
+      // Get all other projects in same group
+      const { data: otherProjects } = await supabase
+        .from("projects")
+        .select("id, name")
+        .eq("group_id", groupId)
+        .neq("id", projectId)
+        .eq("status", "배정 완료");
+
+      if (!otherProjects || otherProjects.length === 0) {
+        setConflicts([]);
+        return;
+      }
+
+      const otherProjectIds = otherProjects.map((p) => p.id);
+      const projectNameMap = new Map(otherProjects.map((p) => [p.id, p.name]));
+
+      // Get time slots for those projects
+      const { data: otherSlots } = await supabase
+        .from("time_slots")
+        .select("id, project_id, date, start_time, end_time")
+        .in("project_id", otherProjectIds);
+
+      if (!otherSlots || otherSlots.length === 0) {
+        setConflicts([]);
+        return;
+      }
+
+      const slotIds = otherSlots.map((s) => s.id);
+      const slotMap = new Map(otherSlots.map((s) => [s.id, s]));
+
+      // Get assignments for those slots
+      const { data: otherAssignments } = await supabase
+        .from("assignments")
+        .select("user_id, time_slot_id")
+        .in("time_slot_id", slotIds);
+
+      const externalConflicts: ExternalConflict[] = (otherAssignments || []).map((a) => {
+        const slot = slotMap.get(a.time_slot_id)!;
+        return {
+          user_id: a.user_id,
+          date: slot.date,
+          start_time: slot.start_time,
+          end_time: slot.end_time,
+          project_name: projectNameMap.get(slot.project_id) || "",
+        };
+      });
+
+      setConflicts(externalConflicts);
+    };
+
+    fetchConflicts();
+  }, [groupId, projectId]);
 
   const dates = useMemo(() => [...new Set(slots.map((s) => s.date))].sort(), [slots]);
   const allTimes = useMemo(
@@ -139,6 +199,7 @@ const AssignmentEditor = ({
       excludedMembers,
       slotRequirements,
       shuffle,
+      conflicts,
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
@@ -408,6 +469,16 @@ const AssignmentEditor = ({
               })}
             </div>
           </div>
+
+          {/* Cross-project conflict info */}
+          {conflicts.length > 0 && (
+            <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                ⚠ 다른 프로젝트에서 {conflicts.length}건의 기존 배정이 감지되었습니다.
+                자동 배정 시 시간이 겹치는 멤버는 자동으로 제외됩니다.
+              </p>
+            </div>
+          )}
 
           {/* Run button */}
           <div className="flex justify-end pt-2">

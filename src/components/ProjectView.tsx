@@ -476,6 +476,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                         availability={gridAvailability}
                         members={gridMembers}
                         projectId={project.id}
+                        groupId={project.group_id}
                         projectTags={projectTags}
                         onSaved={() => setRefreshKey((k) => k + 1)}
                       />

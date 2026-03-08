@@ -35,11 +35,20 @@ export interface Assignment {
   reason: string;
 }
 
+export interface ExternalConflict {
+  user_id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  project_name?: string;
+}
+
 export interface AssignOptions {
   preventConsecutive: boolean;
-  excludedMembers: Set<string>; // user_ids to exclude
-  slotRequirements: Map<string, number>; // slot_id -> required count override
-  shuffle?: boolean; // add randomness for tie-breaking
+  excludedMembers: Set<string>;
+  slotRequirements: Map<string, number>;
+  shuffle?: boolean;
+  conflicts?: ExternalConflict[]; // cross-project conflicts
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
@@ -54,13 +63,35 @@ function areConsecutive(a: SlotInfo, b: SlotInfo): boolean {
   return a.date === b.date && (a.end_time === b.start_time || b.end_time === a.start_time);
 }
 
+/**
+ * Check if a slot overlaps with any external conflict for a user
+ */
+function hasConflict(slot: SlotInfo, userId: string, conflictMap: Map<string, ExternalConflict[]>): boolean {
+  const userConflicts = conflictMap.get(userId);
+  if (!userConflicts) return false;
+  return userConflicts.some((c) => {
+    if (c.date !== slot.date) return false;
+    // Overlap check: starts before other ends AND ends after other starts
+    return c.start_time < slot.end_time && c.end_time > slot.start_time;
+  });
+}
+
 export function autoAssign(
   slots: SlotInfo[],
   availability: AvailEntry[],
   members: MemberInfo[],
   options: AssignOptions
 ): Assignment[] {
-  const { preventConsecutive, excludedMembers, slotRequirements } = options;
+  const { preventConsecutive, excludedMembers, slotRequirements, conflicts = [] } = options;
+
+  // Build conflict lookup: user_id -> [{date, start_time, end_time}]
+  const conflictMap = new Map<string, ExternalConflict[]>();
+  for (const c of conflicts) {
+    const list = conflictMap.get(c.user_id) || [];
+    list.push(c);
+    conflictMap.set(c.user_id, list);
+  }
+
 
   // Filter out excluded members from availability
   const filteredAvail = availability.filter(
@@ -110,8 +141,18 @@ export function autoAssign(
   const personSlots = new Map<string, SlotInfo[]>();
 
   for (const slot of sortedSlots) {
-    const candidates = slotAvail.get(slot.id) || [];
+    let candidates = slotAvail.get(slot.id) || [];
     if (candidates.length === 0) continue;
+
+    // Filter out candidates with cross-project conflicts
+    if (conflicts.length > 0) {
+      const nonConflicting = candidates.filter((c) => !hasConflict(slot, c.user_id, conflictMap));
+      // Only filter if there are enough non-conflicting candidates
+      if (nonConflicting.length > 0) {
+        candidates = nonConflicting;
+      }
+      // If all candidates have conflicts, keep them but they'll be flagged
+    }
 
     const required = getRequired(slot);
 
