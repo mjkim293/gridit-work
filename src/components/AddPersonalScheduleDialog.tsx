@@ -101,6 +101,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
     }
   }, [open]);
 
+  const handleSave = async () => {
     if (!user || !selectedProjectId) return;
     const startTime = `${startHour}:${startMin}`;
     const endTime = `${endHour}:${endMin}`;
