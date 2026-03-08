@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Trash2, CalendarIcon, Save, Ban } from "lucide-react";
+import { Plus, Trash2, CalendarIcon, Save, Ban, Pencil } from "lucide-react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -121,6 +121,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
   const [newBlockedStartTime, setNewBlockedStartTime] = useState("09:00");
   const [newBlockedEndTime, setNewBlockedEndTime] = useState("18:00");
   const [newBlockedSingleDay, setNewBlockedSingleDay] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
 
   // Grid selection state
   const [gridSlots, setGridSlots] = useState<Record<number, Set<string>>>(() => {
@@ -155,6 +156,10 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
         });
       });
       setWeekly(newWeekly);
+
+      // If no data exists, start in editing mode
+      const hasData = (wa || []).length > 0;
+      if (!hasData) setIsEditing(true);
 
       // Initialize grid from chunks
       const newGrid: Record<number, Set<string>> = {};
@@ -351,6 +356,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
         if (error) throw error;
       }
       toast({ title: "주간 가용 시간이 저장되었습니다" });
+      setIsEditing(false);
       fetchData();
       onSaved?.();
     } catch (e: any) {
@@ -415,128 +421,164 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
         <div className="flex items-center justify-between mb-2">
           <h4 className="text-sm font-semibold text-foreground">📅 주간 가용 시간</h4>
           <div className="flex gap-1.5">
-            <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
-              초기화
-            </Button>
+            {!isEditing && summaryLines.length > 0 && (
+              <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditing(true)}>
+                <Pencil className="h-3 w-3" /> 수정하기
+              </Button>
+            )}
+            {isEditing && (
+              <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
+                초기화
+              </Button>
+            )}
           </div>
         </div>
-        <p className="text-xs text-muted-foreground mb-3">
-          클릭 또는 드래그하여 가능한 시간을 선택하세요. 다시 클릭하면 해제됩니다.
-        </p>
 
-        {/* Time Grid */}
-        <div
-          ref={gridRef}
-          className="select-none overflow-x-auto flex justify-center"
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleMouseUp}
-        >
-          <div className="w-full max-w-[560px]">
-            {/* Header row */}
-            <div className="flex">
-              <div className="w-11 shrink-0" />
-              {DAY_LABELS.map((label, day) => (
-                <div
-                  key={day}
-                  className={cn(
-                    "flex-1 text-center text-[11px] font-bold py-1.5 rounded-t-md",
-                    day >= 5 ? "text-muted-foreground bg-muted/30" : "text-foreground"
-                  )}
-                >
-                  {label}
-                </div>
-              ))}
-            </div>
-
-            {/* Grid body */}
-            <div className="border border-border/60 rounded-lg overflow-hidden bg-muted/10">
-              {TIME_SLOTS.map((slot) => {
-                const isHour = slot.endsWith(":00");
-                const hour = parseInt(slot.slice(0, 2));
-                return (
-                  <div key={slot} className="flex">
-                    {/* Time label */}
-                    <div className={cn(
-                      "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
-                      isHour ? "border-t border-border/40" : ""
-                    )}
-                    style={{ height: "18px" }}
-                    >
-                      {isHour ? `${hour}시` : ""}
+        {!isEditing ? (
+          /* Read-only summary view */
+          summaryLines.length > 0 ? (
+            <div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {summaryLines.map((item: any) => (
+                  <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
+                    <span className="text-[10px] font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
+                    <div className="flex flex-col gap-0">
+                      {item.chunks.map((c: TimeChunk, i: number) => (
+                        <span key={i} className="text-[10px] text-accent-foreground/80">
+                          {c.start_time}~{c.end_time}
+                        </span>
+                      ))}
                     </div>
-
-                    {/* Day cells */}
-                    {DAY_LABELS.map((_, day) => {
-                      const isSelected = gridSlots[day].has(slot);
-                      const cellKey = `${day}-${slot}`;
-                      const isInDragRange = dragRange.has(cellKey);
-                      const willBeSelected = isInDragRange
-                        ? dragMode === "add"
-                        : isSelected;
-
-                      // Check adjacency for rounded corners
-                      const slotIdx = TIME_SLOTS.indexOf(slot);
-                      const prevSlot = slotIdx > 0 ? TIME_SLOTS[slotIdx - 1] : null;
-                      const nextSlot = slotIdx < TIME_SLOTS.length - 1 ? TIME_SLOTS[slotIdx + 1] : null;
-                      const isPrevSelected = prevSlot ? (isInDragRange ? (dragMode === "add") : gridSlots[day].has(prevSlot)) : false;
-                      const isNextSelected = nextSlot ? (isInDragRange ? (dragMode === "add") : gridSlots[day].has(nextSlot)) : false;
-
-                      return (
-                        <div
-                          key={day}
-                          data-day={day}
-                          data-slot={slot}
-                          className={cn(
-                            "flex-1 border-l border-border/20 cursor-pointer transition-colors",
-                            isHour && "border-t border-t-border/40",
-                            !isHour && "border-t border-t-border/10",
-                          )}
-                          style={{ height: "18px" }}
-                          onMouseDown={() => handleMouseDown(day, slot)}
-                          onMouseEnter={() => handleMouseEnter(day, slot)}
-                          onTouchStart={() => handleTouchStart(day, slot)}
-                        >
-                          {willBeSelected && (
-                            <div
-                               className="w-full h-full bg-primary/40"
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
+          ) : (
+            <div className="text-center py-6">
+              <p className="text-xs text-muted-foreground mb-3">아직 가용 시간이 설정되지 않았습니다.</p>
+              <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => setIsEditing(true)}>
+                <Pencil className="h-3 w-3" /> 가용 시간 설정하기
+              </Button>
+            </div>
+          )
+        ) : (
+          /* Editing view */
+          <>
+            <p className="text-xs text-muted-foreground mb-3">
+              클릭 또는 드래그하여 가능한 시간을 선택하세요. 다시 클릭하면 해제됩니다.
+            </p>
 
-        {/* Summary */}
-        {summaryLines.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-border/30">
-            <p className="text-[10px] font-medium text-muted-foreground mb-2">선택된 시간</p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              {summaryLines.map((item: any) => (
-                <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
-                  <span className="text-[10px] font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
-                  <div className="flex flex-col gap-0">
-                    {item.chunks.map((c: TimeChunk, i: number) => (
-                      <span key={i} className="text-[10px] text-accent-foreground/80">
-                        {c.start_time}~{c.end_time}
-                      </span>
-                    ))}
-                  </div>
+            {/* Time Grid */}
+            <div
+              ref={gridRef}
+              className="select-none overflow-x-auto flex justify-center"
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleMouseUp}
+            >
+              <div className="w-full max-w-[560px]">
+                {/* Header row */}
+                <div className="flex">
+                  <div className="w-11 shrink-0" />
+                  {DAY_LABELS.map((label, day) => (
+                    <div
+                      key={day}
+                      className={cn(
+                        "flex-1 text-center text-[11px] font-bold py-1.5 rounded-t-md",
+                        day >= 5 ? "text-muted-foreground bg-muted/30" : "text-foreground"
+                      )}
+                    >
+                      {label}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
 
-        <div className="flex justify-end mt-4">
-          <Button onClick={handleSaveWeekly} disabled={savingWeekly} size="sm" className="gap-1.5 text-xs">
-            <Save className="h-3.5 w-3.5" /> {savingWeekly ? "저장 중..." : "저장하기"}
-          </Button>
-        </div>
+                {/* Grid body */}
+                <div className="border border-border/60 rounded-lg overflow-hidden bg-muted/10">
+                  {TIME_SLOTS.map((slot) => {
+                    const isHour = slot.endsWith(":00");
+                    const hour = parseInt(slot.slice(0, 2));
+                    return (
+                      <div key={slot} className="flex">
+                        {/* Time label */}
+                        <div className={cn(
+                          "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
+                          isHour ? "border-t border-border/40" : ""
+                        )}
+                        style={{ height: "18px" }}
+                        >
+                          {isHour ? `${hour}시` : ""}
+                        </div>
+
+                        {/* Day cells */}
+                        {DAY_LABELS.map((_, day) => {
+                          const isSelected = gridSlots[day].has(slot);
+                          const cellKey = `${day}-${slot}`;
+                          const isInDragRange = dragRange.has(cellKey);
+                          const willBeSelected = isInDragRange
+                            ? dragMode === "add"
+                            : isSelected;
+
+                          return (
+                            <div
+                              key={day}
+                              data-day={day}
+                              data-slot={slot}
+                              className={cn(
+                                "flex-1 border-l border-border/20 cursor-pointer transition-colors",
+                                isHour && "border-t border-t-border/40",
+                                !isHour && "border-t border-t-border/10",
+                              )}
+                              style={{ height: "18px" }}
+                              onMouseDown={() => handleMouseDown(day, slot)}
+                              onMouseEnter={() => handleMouseEnter(day, slot)}
+                              onTouchStart={() => handleTouchStart(day, slot)}
+                            >
+                              {willBeSelected && (
+                                <div className="w-full h-full bg-primary/40" />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Summary */}
+            {summaryLines.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-border/30">
+                <p className="text-[10px] font-medium text-muted-foreground mb-2">선택된 시간</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {summaryLines.map((item: any) => (
+                    <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
+                      <span className="text-[10px] font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
+                      <div className="flex flex-col gap-0">
+                        {item.chunks.map((c: TimeChunk, i: number) => (
+                          <span key={i} className="text-[10px] text-accent-foreground/80">
+                            {c.start_time}~{c.end_time}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 mt-4">
+              {summaryLines.length > 0 && (
+                <Button size="sm" variant="ghost" className="text-xs" onClick={() => { fetchData(); setIsEditing(false); }}>
+                  취소
+                </Button>
+              )}
+              <Button onClick={handleSaveWeekly} disabled={savingWeekly} size="sm" className="gap-1.5 text-xs">
+                <Save className="h-3.5 w-3.5" /> {savingWeekly ? "저장 중..." : "저장하기"}
+              </Button>
+            </div>
+          </>
+        )}
       </Card>
 
       {/* Blocked dates */}
