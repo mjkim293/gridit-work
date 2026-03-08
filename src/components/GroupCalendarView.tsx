@@ -364,24 +364,27 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
               </div>
 
               {/* Group events */}
-              {dayEvents.map((evt) => (
-                <div
-                  key={evt.id}
-                  className={`mb-1 rounded px-1 py-0.5 ${EVENT_STYLE.bg} border border-transparent`}
-                >
-                  <div className={`text-[9px] font-semibold ${EVENT_STYLE.text}`}>
-                    {evt.title}
-                  </div>
-                  <div className={`text-[8px] ${EVENT_STYLE.text}`}>
-                    {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
-                  </div>
-                  {evt.location && (
-                    <div className={`text-[8px] ${EVENT_STYLE.text} flex items-center gap-0.5`}>
-                      <MapPin className="h-2 w-2 shrink-0" />{evt.location}
+              {dayEvents.map((evt) => {
+                const evtColor = getEventCategoryColor(evt.category);
+                return (
+                  <div
+                    key={evt.id}
+                    className={`mb-1 rounded px-1 py-0.5 ${evtColor.bg} border border-transparent`}
+                  >
+                    <div className={`text-[9px] font-semibold ${evtColor.text}`}>
+                      {evt.title}
                     </div>
-                  )}
-                </div>
-              ))}
+                    <div className={`text-[8px] ${evtColor.text}`}>
+                      {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
+                    </div>
+                    {evt.location && (
+                      <div className={`text-[8px] ${evtColor.text} flex items-center gap-0.5`}>
+                        <MapPin className="h-2 w-2 shrink-0" />{evt.location}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
 
               {/* Project slots */}
               {[...slotsByProject.entries()].map(([projectId, projectSlots]) => {
