@@ -59,13 +59,17 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
   const allGridRef = useRef<HTMLDivElement>(null);
   const myGridRef = useRef<HTMLDivElement>(null);
+  const [isCapturing, setIsCapturing] = useState(false);
 
   const saveCalendarAsImage = useCallback(async (ref: React.RefObject<HTMLDivElement | null>, filename: string) => {
     if (!ref.current) return;
+    setIsCapturing(true);
+    // Wait for re-render with uniform styles
+    await new Promise((r) => setTimeout(r, 50));
     try {
       const canvas = await html2canvas(ref.current, {
-        backgroundColor: null,
-        scale: 2,
+        backgroundColor: "#ffffff",
+        scale: 3,
         useCORS: true,
       });
       const link = document.createElement("a");
@@ -74,6 +78,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       link.click();
     } catch (e) {
       console.error("Image save failed", e);
+    } finally {
+      setIsCapturing(false);
     }
   }, []);
 
