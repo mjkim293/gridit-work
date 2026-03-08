@@ -1053,7 +1053,7 @@ const AssignmentEditor = ({
                     className={`inline-flex flex-col px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold max-w-full overflow-hidden ${editable ? "cursor-pointer hover:bg-primary/80" : ""}`}
                     title={memo || a.reason}
                     onClick={(e) => {if (editable) {e.stopPropagation();openMemoEditor(slot.id, a.user_id);}}}>
-                    <span className="inline-flex items-center gap-0.5 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-0.5 overflow-hidden">
                       {name}
                       {editable && <button onClick={(e) => {e.stopPropagation();removeAssignment(slot.id, a.user_id);}} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>}
                     </span>
