@@ -1037,7 +1037,7 @@ const AssignmentEditor = ({
                 </SelectContent>
               </Select> :
 
-          <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => {const val = e.target.value;setSlotTags((prev) => {const next = new Map(prev);if (val) next.set(slot.id, val);else next.delete(slot.id);return next;});}} className="h-6 text-[10px]" />
+          <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => {const val = e.target.value;setSlotTags((prev) => {const next = new Map(prev);if (val) next.set(slot.id, val);else next.delete(slot.id);return next;});}} className="h-6 text-[9px]" />
           }
           </div>
         }
