@@ -171,7 +171,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
 
   const handleSubmit = async () => {
     if (totalSlots === 0) {
-      toast({ title: "시간대를 입력해주세요", variant: "destructive" });
+      toast({ title: isDateOnly ? "날짜를 선택해주세요" : "시간대를 입력해주세요", variant: "destructive" });
       return;
     }
 
