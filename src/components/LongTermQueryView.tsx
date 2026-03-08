@@ -687,29 +687,17 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   )}
                 </div>
 
-                {/* Unavailable members - compact collapsed */}
+                {/* Unavailable members - horizontal inline */}
                 {unavailable.length > 0 && (
-                  <details className="group">
-                    <summary className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1.5 select-none py-1">
+                  <div className="flex flex-wrap items-start gap-x-1 gap-y-0.5 text-[11px] text-muted-foreground">
+                    <span className="flex items-center gap-1 font-medium shrink-0">
                       <X className="h-3 w-3" />
-                      <span>불가 {unavailable.length}명</span>
-                      <span className="text-[10px] text-muted-foreground/60 ml-1">
-                        ({unavailable.map((r) => r.display_name).join(", ")})
-                      </span>
-                    </summary>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {unavailable.map((r) => (
-                        <span
-                          key={r.user_id}
-                          className="inline-flex items-center gap-1 text-[10px] text-muted-foreground px-2 py-1 rounded-md bg-muted/40 border border-border/30"
-                        >
-                          <X className="h-2.5 w-2.5" />
-                          {r.display_name}
-                          <span className="text-muted-foreground/60">({r.reason})</span>
-                        </span>
-                      ))}
-                    </div>
-                  </details>
+                      불가 {unavailable.length}명
+                    </span>
+                    <span className="text-[10px] text-muted-foreground/70">
+                      {unavailable.map((r) => `${r.display_name}(${r.reason})`).join(", ")}
+                    </span>
+                  </div>
                 )}
 
                 <p className="text-[10px] text-muted-foreground">
