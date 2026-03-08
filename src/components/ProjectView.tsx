@@ -43,6 +43,12 @@ interface MemberProfile {
   role: string;
 }
 
+interface AllGroupMember {
+  user_id: string;
+  display_name: string | null;
+  role: string;
+}
+
 const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const { user } = useAuth();
   const [project, setProject] = useState<ProjectData | null>(null);
