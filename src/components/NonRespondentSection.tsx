@@ -53,24 +53,22 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
   if (loading || nonRespondents.length === 0) return null;
 
   return (
-    <Card className="p-4 border border-destructive/20 bg-destructive/5 mb-6">
-      <div className="flex items-center gap-2 mb-2.5">
-        <Users className="h-3.5 w-3.5 text-destructive/60" />
-        <h4 className="text-xs font-medium text-foreground">
-          미응답 <span className="text-destructive font-bold">{nonRespondents.length}명</span>
-        </h4>
+    <div className="mb-6 px-1">
+      <div className="flex items-center gap-1.5 mb-3">
+        <span className="text-[11px] text-muted-foreground tracking-wide">미응답</span>
+        <span className="text-[11px] font-bold text-destructive">{nonRespondents.length}</span>
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {nonRespondents.map((m) => (
           <span
             key={m.user_id}
-            className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-background text-muted-foreground border border-destructive/20"
+            className="px-3 py-1 text-[11px] font-medium rounded-full text-muted-foreground bg-muted/60 ring-1 ring-inset ring-destructive/15 transition-colors hover:ring-destructive/30"
           >
             {m.display_name || "이름 없음"}
           </span>
         ))}
       </div>
-    </Card>
+    </div>
   );
 };
 
