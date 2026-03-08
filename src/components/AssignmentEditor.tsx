@@ -408,7 +408,7 @@ const AssignmentEditor = ({
             const unassigned = stats.filter((s) => s.count === 0);
             if (unassigned.length === 0) return null;
             return (
-              <div className="rounded-lg bg-muted border border-border p-3">
+              <div className="rounded-lg bg-transparent border border-dashed border-border p-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1.5">
                   미배정 멤버 ({unassigned.length}명)
                 </p>
