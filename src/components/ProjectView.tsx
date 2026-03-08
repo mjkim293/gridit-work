@@ -213,6 +213,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </Button>
                 <AddTimeSlotsDialog
                   projectId={project.id}
+                  surveyType={(project as any).survey_type || "time"}
                   onCreated={() => setRefreshKey((k) => k + 1)}
                 />
               </>
