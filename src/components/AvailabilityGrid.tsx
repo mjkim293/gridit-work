@@ -10,6 +10,7 @@ interface AvailabilityGridProps {
   projectId: string;
   usePreference: boolean;
   isAdmin: boolean;
+  surveyType?: "time" | "date";
   onDataLoaded?: (slots: TimeSlot[], availability: AvailabilityEntry[], members: MemberProfile[]) => void;
 }
 
