@@ -236,7 +236,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         const dow = toDayOfWeek(date);
         const dateStr = format(date, "yyyy-MM-dd");
         const chunks = weeklyData.filter((w) => w.user_id === m.user_id && w.day_of_week === dow);
-        if (chunks.length === 0) return { ...m, available: false, reason: "설정 없음", chunks: [] as WeeklyRow[] };
+        if (chunks.length === 0) return { ...m, available: false, reason: "당일 불가", chunks: [] as WeeklyRow[] };
 
         const blockedEntries = blockedData.filter(
           (b) => b.user_id === m.user_id && isDateInRange(dateStr, b.start_date, b.end_date)
