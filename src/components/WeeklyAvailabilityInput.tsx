@@ -121,6 +121,37 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
     }));
   };
 
+  const startCopy = (day: number) => {
+    if (weekly[day].length === 0) return;
+    setCopySource(day);
+    setCopyTargets([]);
+  };
+
+  const toggleCopyTarget = (day: number) => {
+    setCopyTargets((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    );
+  };
+
+  const applyCopy = () => {
+    if (copySource === null) return;
+    const sourceChunks = weekly[copySource].map((c) => ({
+      start_time: c.start_time,
+      end_time: c.end_time,
+      memo: c.memo,
+    }));
+    setWeekly((prev) => {
+      const next = { ...prev };
+      copyTargets.forEach((day) => {
+        next[day] = [...sourceChunks];
+      });
+      return next;
+    });
+    toast({ title: `${copyTargets.length}개 요일에 복사 완료` });
+    setCopySource(null);
+    setCopyTargets([]);
+  };
+
   const addBlockedDate = () => {
     if (!newBlockedStart) return;
     const startStr = format(newBlockedStart, "yyyy-MM-dd");
