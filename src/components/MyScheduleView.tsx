@@ -410,7 +410,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             {date.getDate()}
           </div>
           {entries.map((entry, idx) => (
-            <div key={idx} className="text-[9px] text-primary font-medium truncate">
+            <div key={idx} className="text-[9px] sm:text-[11px] text-primary font-medium truncate">
               {formatTime(entry.slot.start_time)}-{formatTime(entry.slot.end_time)}
               {entry.slot.tag && validTags.has(entry.slot.tag) && (
                 <span className="text-muted-foreground ml-0.5">{entry.slot.tag}</span>
