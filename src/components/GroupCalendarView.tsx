@@ -400,7 +400,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                       key={slot.slotId}
                       className={`mb-1 rounded px-1 py-0.5 ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}
                     >
-                      <div className={`text-[9px] font-medium ${color.text}`}>
+                      <div className={`text-[8px] sm:text-[9px] font-medium ${color.text} truncate`}>
                         {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                       </div>
                       {slot.tag && (
