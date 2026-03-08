@@ -189,15 +189,11 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
     setBlocked((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const handleSave = async () => {
+  const handleSaveWeekly = async () => {
     if (!user) return;
-    setSaving(true);
+    setSavingWeekly(true);
     try {
-      // Delete existing and re-insert
       await supabase.from("weekly_availability").delete().eq("project_id", projectId).eq("user_id", user.id);
-      await supabase.from("blocked_dates").delete().eq("project_id", projectId).eq("user_id", user.id);
-
-      // Insert weekly chunks
       const waRows: any[] = [];
       for (let day = 0; day < 7; day++) {
         for (const chunk of weekly[day]) {
@@ -215,8 +211,20 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         const { error } = await supabase.from("weekly_availability").insert(waRows);
         if (error) throw error;
       }
+      toast({ title: "주간 가용 시간이 저장되었습니다" });
+      fetchData();
+    } catch (e: any) {
+      toast({ title: "저장 오류", description: e.message, variant: "destructive" });
+    } finally {
+      setSavingWeekly(false);
+    }
+  };
 
-      // Insert blocked dates
+  const handleSaveBlocked = async () => {
+    if (!user) return;
+    setSavingBlocked(true);
+    try {
+      await supabase.from("blocked_dates").delete().eq("project_id", projectId).eq("user_id", user.id);
       if (blocked.length > 0) {
         const bdRows = blocked.map((b) => ({
           project_id: projectId,
@@ -230,13 +238,12 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         const { error } = await supabase.from("blocked_dates").insert(bdRows);
         if (error) throw error;
       }
-
-      toast({ title: "가용 시간이 저장되었습니다" });
+      toast({ title: "불가능한 일정이 저장되었습니다" });
       fetchData();
     } catch (e: any) {
       toast({ title: "저장 오류", description: e.message, variant: "destructive" });
     } finally {
-      setSaving(false);
+      setSavingBlocked(false);
     }
   };
 
