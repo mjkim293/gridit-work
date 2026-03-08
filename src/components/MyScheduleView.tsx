@@ -55,6 +55,13 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
         setSlots(slotsData || []);
 
+        // Fetch valid project tags
+        const { data: tagsData } = await supabase
+          .from("project_tags")
+          .select("name")
+          .eq("project_id", projectId);
+        setValidTags(new Set((tagsData || []).map((t: any) => t.name)));
+
         if (slotsData && slotsData.length > 0) {
           const slotIds = slotsData.map((s) => s.id);
 
