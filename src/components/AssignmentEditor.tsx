@@ -840,7 +840,7 @@ const AssignmentEditor = ({
                     onSaved();
                   }} className="px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
                 )}
-                <button onClick={() => setAddingSlot(null)} className="text-[10px] text-muted-foreground hover:text-foreground">취소</button>
+                <button onClick={() => setAddingSlot(null)} className="text-[10px] sm:text-xs text-muted-foreground hover:text-foreground">취소</button>
               </div>
             </div>
           ) : (
