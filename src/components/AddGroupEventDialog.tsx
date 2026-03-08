@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +57,23 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
   const [recurrence, setRecurrence] = useState("none");
   const [recurrenceEndDate, setRecurrenceEndDate] = useState("");
   const [saving, setSaving] = useState(false);
+  const [existingCategories, setExistingCategories] = useState<string[]>([]);
+  const [showCategoryInput, setShowCategoryInput] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      supabase
+        .from("group_events")
+        .select("category")
+        .eq("group_id", groupId)
+        .then(({ data }) => {
+          if (data) {
+            const unique = [...new Set(data.map((d) => d.category).filter(Boolean))] as string[];
+            setExistingCategories(unique);
+          }
+        });
+    }
+  }, [open, groupId]);
 
   const reset = () => {
     setTitle("");
@@ -66,6 +83,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
     setLocation("");
     setMemo("");
     setCategory("");
+    setShowCategoryInput(false);
     setRecurrence("none");
     setRecurrenceEndDate("");
   };
@@ -156,12 +174,48 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
             </div>
             <div>
               <Label className="text-xs">범주</Label>
-              <Input
-                placeholder="그룹 일정"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="h-9 text-sm mt-1"
-              />
+              {showCategoryInput ? (
+                <div className="flex gap-1 mt-1">
+                  <Input
+                    placeholder="새 범주 입력"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="h-9 text-sm"
+                    autoFocus
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 px-2 text-xs shrink-0"
+                    onClick={() => { setShowCategoryInput(false); setCategory(""); }}
+                  >
+                    목록
+                  </Button>
+                </div>
+              ) : (
+                <Select
+                  value={category}
+                  onValueChange={(v) => {
+                    if (v === "__new__") {
+                      setShowCategoryInput(true);
+                      setCategory("");
+                    } else {
+                      setCategory(v);
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-9 text-sm mt-1">
+                    <SelectValue placeholder="그룹 일정" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {existingCategories.map((c) => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                    <SelectItem value="__new__">+ 새 범주 입력</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
