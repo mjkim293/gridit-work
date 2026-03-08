@@ -710,7 +710,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-xs font-semibold text-foreground">
+            <span className="text-sm font-semibold text-foreground">
               {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
             </span>
             <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
