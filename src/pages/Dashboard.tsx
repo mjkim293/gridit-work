@@ -13,6 +13,7 @@ import JoinGroupDialog from "@/components/JoinGroupDialog";
 import CreateProjectDialog from "@/components/CreateProjectDialog";
 import ProjectView from "@/components/ProjectView";
 import ManageMembersDialog from "@/components/ManageMembersDialog";
+import GroupCalendarView from "@/components/GroupCalendarView";
 
 interface Project {
   id: string;
