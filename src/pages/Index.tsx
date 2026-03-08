@@ -84,7 +84,7 @@ const Index = () => {
               <br />
               <span className="text-primary">깔끔하게 코디합니다</span>
             </h1>
-            <p className="text-sm sm:text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
+            <p className="text-xs sm:text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
               가용 시간 수집부터 자동 배정까지.
               <br />
               그룹 스케줄링의 모든 과정을 하나로 연결합니다.
