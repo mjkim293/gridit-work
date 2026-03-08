@@ -840,8 +840,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           </div>
           <div className="flex-1 min-w-0">
             {slot.tag && validTags.has(slot.tag) && (
-              <div className="text-[11px] font-bold text-primary flex items-center gap-0.5 mb-1">
-                <MapPin className="h-3 w-3 shrink-0" />{slot.tag}
+              <div className="text-[11px] font-bold text-primary mb-1">
+                {slot.tag}
               </div>
             )}
             <div className="flex flex-wrap gap-1">
