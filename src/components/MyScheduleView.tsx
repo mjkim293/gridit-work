@@ -211,6 +211,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
   const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
 
+  if (loading) {
     return <div className="text-center py-8 text-muted-foreground text-sm">로딩 중...</div>;
   }
 
