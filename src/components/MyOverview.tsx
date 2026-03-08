@@ -416,8 +416,13 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                 {dayItems.map((item) =>
               <div
                 key={item.id}
+                onClick={() => {
+                  if (item.projectId && onSelectProject) {
+                    onSelectProject(item.projectId);
+                  }
+                }}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg px-3 py-2 text-xs",
+                  "flex items-center gap-2 rounded-lg px-3 py-2 text-xs cursor-pointer hover:opacity-80 transition-opacity",
                   item.type === "assignment" ?
                   "bg-primary/8 border border-primary/20" :
                   "bg-muted/20 border border-border/50"
