@@ -500,7 +500,7 @@ const AssignmentEditor = ({
                     });
                     toast({ title: `전체 슬롯 ${bulkReq}명으로 설정` });
                   }}
-                  className="h-7 px-2.5 text-[11px] font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
+                  className="h-7 px-2.5 text-[11px] sm:text-xs font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
                 >
                   적용
                 </button>
