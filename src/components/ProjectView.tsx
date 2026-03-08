@@ -215,20 +215,37 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           {isAdmin && showSettings && (
             <Card className="p-4 border mb-6">
               <h4 className="text-sm font-semibold text-foreground mb-3">프로젝트 설정</h4>
-              <div className="flex items-center gap-3">
-                <Switch
-                  id="use-preference"
-                  checked={project.use_preference}
-                  onCheckedChange={togglePreference}
-                />
-                <Label htmlFor="use-preference" className="text-sm cursor-pointer">
-                  '선호' 옵션 사용
-                </Label>
-                <span className="text-xs text-muted-foreground">
-                  {project.use_preference
-                    ? "구성원이 가능 / 선호 / 불가 중 선택"
-                    : "구성원이 가능 / 불가 중 선택"}
-                </span>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="use-preference"
+                    checked={project.use_preference}
+                    onCheckedChange={togglePreference}
+                  />
+                  <Label htmlFor="use-preference" className="text-sm cursor-pointer">
+                    '선호' 옵션 사용
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    {project.use_preference
+                      ? "구성원이 가능 / 선호 / 불가 중 선택"
+                      : "구성원이 가능 / 불가 중 선택"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="show-all"
+                    checked={project.show_all_assignments}
+                    onCheckedChange={toggleShowAll}
+                  />
+                  <Label htmlFor="show-all" className="text-sm cursor-pointer">
+                    전체 일정 공개
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    {project.show_all_assignments
+                      ? "모든 구성원이 전체 배정 일정을 볼 수 있음"
+                      : "각자 자신의 배정 일정만 볼 수 있음"}
+                  </span>
+                </div>
               </div>
             </Card>
           )}
