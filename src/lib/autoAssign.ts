@@ -55,6 +55,7 @@ export interface AssignOptions {
   usePreference?: boolean; // when true, preference is last tiebreaker
   useUnavailable?: boolean; // when true, "불가" responses exist and are respected
   allowUnresponded?: boolean; // when true + useUnavailable, unresponded members can be assigned
+  maxPerDay?: number; // max assignments per person per day
 }
 
 const STATUS_PRIORITY: Record<string, number> = {

@@ -503,6 +503,38 @@ const AssignmentEditor = ({
             </div>
           </div>
 
+          {/* Option: max assignments per day */}
+          <div className="flex items-start gap-3">
+            <Switch
+              id="max-per-day"
+              checked={maxPerDayEnabled}
+              onCheckedChange={setMaxPerDayEnabled}
+              className="mt-0.5 shrink-0" />
+            <div className="flex-1">
+              <Label htmlFor="max-per-day" className="text-sm cursor-pointer">
+                하루 최대 배정 횟수 제한
+              </Label>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                개인별 하루 최대 배정 횟수를 정합니다
+              </p>
+              {maxPerDayEnabled && (
+                <div className="flex items-center gap-1 mt-2">
+                  <button
+                    onClick={() => setMaxPerDay(Math.max(1, maxPerDay - 1))}
+                    className="h-7 w-7 flex items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground">
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="text-sm font-semibold text-foreground w-7 text-center">{maxPerDay}</span>
+                  <button
+                    onClick={() => setMaxPerDay(maxPerDay + 1)}
+                    className="h-7 w-7 flex items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground">
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Allow unresponded assignment (only when useUnavailable is on) */}
           {useUnavailable &&
         <div className="flex items-start gap-3">
