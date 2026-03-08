@@ -113,6 +113,8 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
         response_deadline: deadlineISO,
         created_by: user.id,
         survey_type: surveyType,
+        anonymous_results: surveyType === "meeting" ? anonymousResults : false,
+        allow_visibility_change: surveyType === "meeting" ? allowVisibilityChange : true,
       } as any).select("id").single();
 
       if (error) throw error;
