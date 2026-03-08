@@ -416,7 +416,7 @@ const Dashboard = () => {
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{group.memberCount}명</span>
                         {group.myRole === "admin" &&
-                    <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">관리자</span>
+                    <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] sm:text-xs font-medium">관리자</span>
                     }
                       </div>
                     </div>
