@@ -535,6 +535,11 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                                 <span>{entry.slot.tag}</span>
                               </div>
                             )}
+                            {entry.reason && entry.reason !== "수동 배정" && entry.reason !== "자동 배정" && (
+                              <div className="text-[11px] text-muted-foreground mt-1">
+                                📝 {entry.reason}
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -662,23 +667,28 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   <div>
                     <div className="space-y-2">
                       {entries.map((entry, idx) => (
-                        <div key={`${entry.slot.id}-${idx}`} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/8 border border-primary/20">
-                          <span className="text-sm font-medium text-foreground whitespace-nowrap">
-                            {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
-                          </span>
-                          {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                            <span className="text-[11px] font-bold text-primary flex items-center gap-0.5 truncate">
-                              <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
+                        <div key={`${entry.slot.id}-${idx}`} className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-primary/8 border border-primary/20">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-foreground whitespace-nowrap">
+                              {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                             </span>
+                            {entry.slot.tag && validTags.has(entry.slot.tag) && (
+                              <span className="text-[11px] font-bold text-primary flex items-center gap-0.5 truncate">
+                                <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
+                              </span>
+                            )}
+                            <a
+                              href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ml-auto shrink-0 text-muted-foreground hover:text-primary"
+                            >
+                              <CalendarIcon className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
+                          {entry.reason && entry.reason !== "수동 배정" && entry.reason !== "자동 배정" && (
+                            <span className="text-[10px] text-muted-foreground">📝 {entry.reason}</span>
                           )}
-                          <a
-                            href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="ml-auto shrink-0 text-muted-foreground hover:text-primary"
-                          >
-                            <CalendarIcon className="h-3.5 w-3.5" />
-                          </a>
                         </div>
                       ))}
                     </div>
@@ -833,9 +843,10 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       <div className="flex flex-wrap gap-0.5">
                         {slotAssigns.map((a) => {
                           const isMe = user && a.user_id === user.id;
+                          const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
                           return (
-                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
-                              {getName(a.user_id)}
+                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                              {getName(a.user_id)}{reasonText && <span className="hidden sm:inline opacity-80">({reasonText})</span>}
                             </span>
                           );
                         })}
@@ -871,9 +882,10 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             <div className="flex flex-wrap gap-1">
               {slotAssigns.map((a) => {
                 const isMe = user && a.user_id === user.id;
+                const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
                 return (
-                  <span key={a.id} className={`px-2 py-1 rounded text-[11px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
-                    {getName(a.user_id)}
+                  <span key={a.id} className={`px-2 py-1 rounded text-[11px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                    {getName(a.user_id)}{reasonText && <span className="opacity-80 text-[9px] ml-0.5">({reasonText})</span>}
                   </span>
                 );
               })}
@@ -914,9 +926,10 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   <div className="flex flex-wrap gap-0.5 mt-0.5">
                     {slotAssigns.map((a) => {
                       const isMe = user && a.user_id === user.id;
+                      const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
                       return (
-                        <span key={a.id} className={`px-1 py-0.5 rounded text-[9px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
-                          {getName(a.user_id)}
+                        <span key={a.id} className={`px-1 py-0.5 rounded text-[9px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                          {getName(a.user_id)}{reasonText && <span className="opacity-80">({reasonText})</span>}
                         </span>
                       );
                     })}

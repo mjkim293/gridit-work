@@ -17,6 +17,7 @@ interface UpcomingItem {
   endTime: string;
   label: string;
   sub?: string | null;
+  memo?: string | null;
   groupName: string;
 }
 
@@ -58,11 +59,12 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
 
       const { data: myAssignments } = await supabase
         .from("assignments")
-        .select("time_slot_id")
+        .select("time_slot_id, reason")
         .eq("user_id", user.id);
 
       if (myAssignments && myAssignments.length > 0) {
         const slotIds = myAssignments.map((a) => a.time_slot_id);
+        const reasonMap = new Map(myAssignments.map((a) => [a.time_slot_id, a.reason]));
         const { data: slots } = await supabase
           .from("time_slots")
           .select("id, date, start_time, end_time, tag, project_id")
@@ -82,6 +84,8 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
           slots.forEach((s) => {
             const proj = projMap.get(s.project_id);
             if (!proj) return;
+            const reason = reasonMap.get(s.id);
+            const memoText = reason && reason !== "수동 배정" && reason !== "자동 배정" ? reason : null;
             results.push({
               id: `a-${s.id}`,
               type: "assignment",
@@ -90,6 +94,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
               endTime: s.end_time,
               label: proj.name,
               sub: s.tag,
+              memo: memoText,
               groupName: groupNames[proj.group_id] || "",
             });
           });
@@ -346,6 +351,9 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
                         <span className="truncate">{item.sub}</span>
                       </div>
                     )}
+                    {item.memo && (
+                      <div className="text-[7px] text-muted-foreground truncate">📝 {item.memo}</div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -394,6 +402,9 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
                           <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
                             <MapPin className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
+                        )}
+                        {item.memo && (
+                          <span className="text-[10px] text-muted-foreground">📝 {item.memo}</span>
                         )}
                         <span className="text-[10px] text-muted-foreground/60">{item.groupName}</span>
                       </div>
@@ -480,6 +491,9 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
                           <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
                             <MapPin className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
+                        )}
+                        {item.memo && (
+                          <span className="text-[10px] text-muted-foreground">📝 {item.memo}</span>
                         )}
                         <span className="text-[10px] text-muted-foreground/60">{item.groupName}</span>
                       </div>
