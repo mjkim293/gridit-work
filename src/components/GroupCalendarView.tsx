@@ -450,7 +450,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                       <div
                         className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${evtColor.bg} border border-transparent`}
                       >
-                        <div className={`text-[8px] sm:text-[11px] font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
+                        <div className={`text-[8px] sm:text-xs font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
                           {evt.title}
                         </div>
                         <div className={`hidden sm:block text-[10px] ${evtColor.text}`}>
