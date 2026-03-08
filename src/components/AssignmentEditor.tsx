@@ -125,6 +125,70 @@ const AssignmentEditor = ({
   const [bulkReq, setBulkReq] = useState(1);
   const [allowUnresponded, setAllowUnresponded] = useState(false);
   const [gridDateIdx, setGridDateIdx] = useState(0);
+  // Priority ordering
+  const [priorities, setPriorities] = useState<PriorityFactor[]>(DEFAULT_PRIORITIES);
+  const [presets, setPresets] = useState<{id: string; name: string; priorities: PriorityFactor[]}[]>([]);
+  const [presetName, setPresetName] = useState("");
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
+
+  // Load presets on mount
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("assignment_presets" as any)
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true })
+      .then(({ data }) => {
+        if (data) {
+          setPresets(data.map((d: any) => ({ id: d.id, name: d.name, priorities: d.priorities as PriorityFactor[] })));
+        }
+      });
+  }, [user]);
+
+  const savePreset = async () => {
+    if (!user || !presetName.trim()) return;
+    const { data, error } = await supabase
+      .from("assignment_presets" as any)
+      .upsert({ user_id: user.id, name: presetName.trim(), priorities, updated_at: new Date().toISOString() } as any, { onConflict: "user_id,name" })
+      .select()
+      .single();
+    if (error) {
+      toast({ title: "저장 오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    if (data) {
+      const d = data as any;
+      setPresets((prev) => {
+        const exists = prev.find((p) => p.id === d.id);
+        if (exists) return prev.map((p) => p.id === d.id ? { id: d.id, name: d.name, priorities: d.priorities } : p);
+        return [...prev, { id: d.id, name: d.name, priorities: d.priorities }];
+      });
+    }
+    setPresetName("");
+    toast({ title: "프리셋 저장 완료" });
+  };
+
+  const loadPreset = (preset: {priorities: PriorityFactor[]}) => {
+    setPriorities([...preset.priorities]);
+    toast({ title: "프리셋 적용됨" });
+  };
+
+  const deletePreset = async (id: string) => {
+    await supabase.from("assignment_presets" as any).delete().eq("id", id);
+    setPresets((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const movePriority = (fromIdx: number, toIdx: number) => {
+    setPriorities((prev) => {
+      const next = [...prev];
+      const [item] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, item);
+      return next;
+    });
+  };
+
   // Memo state: global per member and per slot+member
   const [globalMemos, setGlobalMemos] = useState<Map<string, string>>(new Map());
   const [slotMemos, setSlotMemos] = useState<Map<string, string>>(new Map());
