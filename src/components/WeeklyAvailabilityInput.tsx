@@ -557,7 +557,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   {summaryLines.map((item: any) =>
               <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
-                      <span className="text-[10px] font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
+                      <span className="text-[10px] sm:text-xs font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
                       <div className="flex flex-col gap-0">
                         {item.chunks.map((c: TimeChunk, i: number) =>
                   <span key={i} className="text-[10px] text-accent-foreground/80">
