@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check, MapPin, X, Plus } from "lucide-react";
+import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check, MapPin, X, Plus, UserPlus, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
