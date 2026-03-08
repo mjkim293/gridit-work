@@ -182,7 +182,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
       {/* Duration filter */}
       <div className="flex items-center gap-2 mb-4">
         <span className="text-xs text-muted-foreground">최소 시간:</span>
-        {[30, 60, 90, 120].map((d) => (
+        {[30, 60, 90, 120, 150, 180].map((d) => (
           <button
             key={d}
             onClick={() => setMinDuration(d)}
