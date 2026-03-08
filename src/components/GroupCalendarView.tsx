@@ -56,6 +56,7 @@ interface SlotWithProject {
 interface Assignment {
   userId: string;
   slotId: string;
+  reason: string | null;
 }
 
 interface GroupEvent {
@@ -251,11 +252,11 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           const slotIds = allSlots.map((s) => s.slotId);
           const { data: assignData } = await supabase
             .from("assignments")
-            .select("user_id, time_slot_id")
+            .select("user_id, time_slot_id, reason")
             .in("time_slot_id", slotIds);
 
           setAssignments(
-            (assignData || []).map((a) => ({ userId: a.user_id, slotId: a.time_slot_id }))
+            (assignData || []).map((a) => ({ userId: a.user_id, slotId: a.time_slot_id, reason: a.reason }))
           );
 
           const userIds = [...new Set((assignData || []).map((a) => a.user_id))];
@@ -509,6 +510,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           <div className="flex flex-wrap gap-0.5 mt-0.5">
                             {slotAssigns.map((a) => {
                               const isMe = user && a.userId === user.id;
+                              const hasMemo = a.reason && !["자동 배정", "수동 배정", "선호 우선", "공정 배정"].includes(a.reason);
                               return (
                                 <span
                                   key={`${slot.slotId}-${a.userId}`}
@@ -519,8 +521,10 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                       ? `${color.dot} text-white`
                                       : `${color.bg} ${color.text}`
                                   }`}
+                                  title={hasMemo ? a.reason! : undefined}
                                 >
                                   {profiles.get(a.userId) || "이름 없음"}
+                                  {hasMemo && <span className="text-[6px] sm:text-[8px] opacity-75 ml-0.5">({a.reason})</span>}
                                 </span>
                               );
                             })}
@@ -538,11 +542,19 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                             </div>
                           )}
                           <div className="flex flex-wrap gap-1 mt-1">
-                            {slotAssigns.map((a) => (
-                              <span key={a.userId} className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.bg} ${color.text}`}>
-                                {profiles.get(a.userId) || "이름 없음"}
-                              </span>
-                            ))}
+                            {slotAssigns.map((a) => {
+                              const hasMemo = a.reason && !["자동 배정", "수동 배정", "선호 우선", "공정 배정"].includes(a.reason);
+                              return (
+                                <div key={a.userId} className="flex flex-col">
+                                  <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.bg} ${color.text}`}>
+                                    {profiles.get(a.userId) || "이름 없음"}
+                                  </span>
+                                  {hasMemo && (
+                                    <span className={`text-[9px] px-1.5 ${color.text} opacity-70`}>{a.reason}</span>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       </PopoverContent>
