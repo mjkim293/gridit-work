@@ -535,18 +535,136 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-        <div className="grid grid-cols-7 gap-1">
-          {dayLabels.map((label, i) => (
-            <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
-          ))}
-          {myMonthDays.map((date) => {
-            const inMonth = isSameMonth(date, myMonth);
+        {/* Mobile: grid + expandable detail */}
+        <div className="sm:hidden">
+          <div className="grid grid-cols-7 gap-1">
+            {dayLabels.map((label, i) => (
+              <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+            ))}
+            {myMonthDays.map((date) => {
+              const inMonth = isSameMonth(date, myMonth);
+              const dateStr = format(date, "yyyy-MM-dd");
+              const entries = myAssignmentsByDate.get(dateStr) || [];
+              const hasEntries = entries.length > 0;
+              const isExpanded = expandedDate === dateStr;
+
+              return (
+                <button
+                  key={dateStr}
+                  onClick={() => setExpandedDate(isExpanded ? null : dateStr)}
+                  className={cn(
+                    "rounded-lg p-1 border text-xs transition-all min-h-[44px] text-left",
+                    !inMonth && "opacity-30",
+                    isExpanded
+                      ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30"
+                      : hasEntries
+                      ? "bg-primary/10 border-primary/30"
+                      : "bg-muted/10 border-transparent"
+                  )}
+                >
+                  <div className={cn(
+                    "text-[10px] font-semibold",
+                    isExpanded ? "text-primary-foreground" : hasEntries ? "text-foreground" : "text-muted-foreground/40"
+                  )}>
+                    {date.getDate()}
+                  </div>
+                  {hasEntries && !isExpanded && (
+                    <div className="flex gap-0.5 mt-0.5">
+                      {entries.slice(0, 3).map((_, idx) => (
+                        <span key={idx} className="w-1 h-1 rounded-full bg-primary" />
+                      ))}
+                      {entries.length > 3 && <span className="text-[8px] text-primary">+{entries.length - 3}</span>}
+                    </div>
+                  )}
+                  {isExpanded && (
+                    <div className="text-[9px] text-primary-foreground/80 mt-0.5">{entries.length}건</div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Expanded date detail */}
+          {expandedDate && (() => {
+            const entries = myAssignmentsByDate.get(expandedDate) || [];
             return (
-              <div key={format(date, "yyyy-MM-dd")} className={cn(!inMonth && "opacity-30")}>
-                {renderDayCell(date, true)}
+              <div className="mt-3 p-3 rounded-xl bg-secondary/50 border border-border animate-in slide-in-from-top-2 duration-200">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-semibold text-foreground">
+                    {formatDateLong(expandedDate)}
+                  </span>
+                  <button onClick={() => setExpandedDate(null)} className="text-muted-foreground hover:text-foreground">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                {entries.length === 0 ? (
+                  <div className="text-center py-3">
+                    <p className="text-xs text-muted-foreground mb-2">일정 없음</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5 text-xs"
+                      onClick={() => { setAddScheduleDate(expandedDate); setAddScheduleOpen(true); }}
+                    >
+                      <Plus className="h-3.5 w-3.5" /> 일정 추가
+                    </Button>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="space-y-2">
+                      {entries.map((entry, idx) => (
+                        <div key={`${entry.slot.id}-${idx}`} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/8 border border-primary/20">
+                          <span className="text-sm font-medium text-foreground whitespace-nowrap">
+                            {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
+                          </span>
+                          {entry.slot.tag && validTags.has(entry.slot.tag) && (
+                            <span className="text-[11px] font-bold text-primary flex items-center gap-0.5 truncate">
+                              <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
+                            </span>
+                          )}
+                          <a
+                            href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ml-auto shrink-0 text-muted-foreground hover:text-primary"
+                          >
+                            <CalendarIcon className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-2 text-center">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="gap-1.5 text-xs text-muted-foreground"
+                        onClick={() => { setAddScheduleDate(expandedDate); setAddScheduleOpen(true); }}
+                      >
+                        <Plus className="h-3.5 w-3.5" /> 일정 추가
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             );
-          })}
+          })()}
+        </div>
+
+        {/* Desktop: full grid */}
+        <div className="hidden sm:block">
+          <div className="grid grid-cols-7 gap-1">
+            {dayLabels.map((label, i) => (
+              <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+            ))}
+            {myMonthDays.map((date) => {
+              const inMonth = isSameMonth(date, myMonth);
+              return (
+                <div key={format(date, "yyyy-MM-dd")} className={cn(!inMonth && "opacity-30")}>
+                  {renderDayCell(date, true)}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     );
