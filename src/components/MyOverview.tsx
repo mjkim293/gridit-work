@@ -19,6 +19,8 @@ interface UpcomingItem {
   sub?: string | null;
   memo?: string | null;
   groupName: string;
+  projectId?: string | null;
+  groupId?: string | null;
 }
 
 function buildGoogleCalendarUrl(item: UpcomingItem): string {
@@ -32,7 +34,7 @@ function buildGoogleCalendarUrl(item: UpcomingItem): string {
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dateStr}T${startStr}/${dateStr}T${endStr}&details=${details}&location=${location}`;
 }
 
-const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string[];groupNames: Record<string, string>;onScheduleAdded?: () => void;}) => {
+const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: {groupIds: string[];groupNames: Record<string, string>;onScheduleAdded?: () => void;onSelectProject?: (projectId: string) => void;}) => {
   const { user } = useAuth();
   const [items, setItems] = useState<UpcomingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,6 +49,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
   const [scheduleDialogDate, setScheduleDialogDate] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [expandedDate, setExpandedDate] = useState<string | null>(null);
+  const [addingMode, setAddingMode] = useState(false);
 
   useEffect(() => {
     if (!user || groupIds.length === 0) {
@@ -95,7 +98,9 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
               label: proj.name,
               sub: s.tag,
               memo: memoText,
-              groupName: groupNames[proj.group_id] || ""
+              groupName: groupNames[proj.group_id] || "",
+              projectId: s.project_id,
+              groupId: proj.group_id
             });
           });
         }
@@ -117,7 +122,8 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
           endTime: e.end_time,
           label: e.title,
           sub: e.location,
-          groupName: groupNames[e.group_id] || ""
+          groupName: groupNames[e.group_id] || "",
+          groupId: e.group_id
         });
       });
 
@@ -189,6 +195,13 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <CalendarCheck className="text-primary w-[17px] h-[17px]" />
         <h3 className="font-semibold text-foreground mr-auto text-base">내 일정</h3>
+        <Button
+          size="sm"
+          variant={addingMode ? "default" : "outline"}
+          className="gap-1 text-xs h-7"
+          onClick={() => setAddingMode((v) => !v)}>
+          <Plus className="h-3 w-3" /> 일정 추가
+        </Button>
         <div className="flex items-center bg-muted/50 rounded-md p-0.5">
           <button
             onClick={() => switchCalMode("weekly")}
@@ -206,6 +219,12 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
             월간</button>
         </div>
       </div>
+
+      {addingMode &&
+      <div className="mb-3 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20 text-xs text-primary font-medium">
+        📅 추가할 날짜를 클릭하세요
+      </div>
+      }
 
       {/* Navigation */}
       {calMode === "weekly" ?
@@ -256,7 +275,12 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
             <div
               key={date + idx}
               onClick={() => {
-                setExpandedDate(isExpanded ? null : date);
+                if (addingMode) {
+                  setScheduleDialogDate(date);
+                  setAddingMode(false);
+                } else {
+                  setExpandedDate(isExpanded ? null : date);
+                }
               }}
               className={cn(
                 "rounded-lg p-1 sm:p-1.5 border text-xs transition-all cursor-pointer hover:border-primary/40",
@@ -317,8 +341,14 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                 {dayItems.map((item) =>
                 <div
                   key={item.id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (item.projectId && onSelectProject) {
+                      onSelectProject(item.projectId);
+                    }
+                  }}
                   className={cn(
-                    "mb-1.5 rounded-md px-1.5 py-1",
+                    "mb-1.5 rounded-md px-1.5 py-1 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity",
                     item.type === "assignment" ?
                     "bg-primary/15 border border-primary/20" :
                     "bg-muted/30"
@@ -326,7 +356,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                   
                     <div
                     className={cn(
-                      "text-xs font-bold",
+                      "text-xs font-bold overflow-hidden whitespace-nowrap",
                       item.type === "assignment" ? "text-primary" : "text-foreground/80"
                     )}>
                     
@@ -341,13 +371,13 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                       {formatTime(item.startTime)}-{formatTime(item.endTime)}
                     </div>
                     {item.sub &&
-                  <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium">
+                  <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium overflow-hidden whitespace-nowrap">
                         <Pin className="h-2.5 w-2.5 shrink-0" />
                         <span>{item.sub}</span>
                       </div>
                   }
                     {item.memo &&
-                  <div className="text-[10px] text-foreground/70 font-semibold">{item.memo}</div>
+                  <div className="text-[10px] text-foreground/70 font-semibold overflow-hidden whitespace-nowrap">{item.memo}</div>
                   }
                   </div>
                 )}
@@ -386,8 +416,13 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                 {dayItems.map((item) =>
               <div
                 key={item.id}
+                onClick={() => {
+                  if (item.projectId && onSelectProject) {
+                    onSelectProject(item.projectId);
+                  }
+                }}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg px-3 py-2 text-xs",
+                  "flex items-center gap-2 rounded-lg px-3 py-2 text-xs cursor-pointer hover:opacity-80 transition-opacity",
                   item.type === "assignment" ?
                   "bg-primary/8 border border-primary/20" :
                   "bg-muted/20 border border-border/50"
@@ -429,18 +464,6 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
 
       })()}
 
-      {/* Add button (when no date expanded) */}
-      {!expandedDate &&
-      <div className="flex justify-end mt-3">
-        <Button
-          size="sm"
-          variant="outline"
-          className="gap-1.5 text-xs"
-          onClick={() => setScheduleDialogDate(format(new Date(), "yyyy-MM-dd"))}>
-          <Plus className="h-3.5 w-3.5" /> 일정 추가
-        </Button>
-      </div>
-      }
 
       {/* Schedule List */}
       {viewItems.length > 0 &&
