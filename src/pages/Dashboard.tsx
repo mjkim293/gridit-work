@@ -261,12 +261,15 @@ const Dashboard = () => {
                   </div>
 
                   {group.projects.length === 0 ? (
-                    <Card className="p-6 text-center border">
-                      <p className="text-sm text-muted-foreground">아직 프로젝트가 없습니다</p>
-                    </Card>
+                    <>
+                      <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={[]} />
+                      <Card className="p-6 text-center border">
+                        <p className="text-sm text-muted-foreground">아직 프로젝트가 없습니다</p>
+                      </Card>
+                    </>
                   ) : (
                     <>
-                      <GroupCalendarView groupId={group.id} projects={group.projects} />
+                      <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={group.projects} />
                       <div className="grid gap-3">
                         {group.projects.map((project) => (
                           <Card
