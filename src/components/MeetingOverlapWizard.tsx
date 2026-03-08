@@ -174,7 +174,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="h-4 w-4 text-primary" />
         <h4 className="text-sm font-semibold text-foreground">겹치는 시간 찾기</h4>
-        <span className="text-[10px] text-muted-foreground ml-auto">
+        <span className="text-[10px] sm:text-xs text-muted-foreground ml-auto">
           {respondedCount}/{members.length}명 응답
         </span>
       </div>
