@@ -17,6 +17,8 @@ import MyScheduleView from "./MyScheduleView";
 import WeeklyAvailabilityInput from "./WeeklyAvailabilityInput";
 import LongTermQueryView from "./LongTermQueryView";
 import MeetingResultView from "./MeetingResultView";
+import MeetingFreeInputGrid from "./MeetingFreeInputGrid";
+import MeetingOverlapWizard from "./MeetingOverlapWizard";
 
 interface ProjectViewProps {
   projectId: string;
