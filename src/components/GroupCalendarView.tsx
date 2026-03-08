@@ -510,6 +510,8 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           <div className="flex flex-wrap gap-0.5 mt-0.5">
                             {slotAssigns.map((a) => {
                               const isMe = user && a.userId === user.id;
+                              const nameText = profiles.get(a.userId) || "이름 없음";
+                              const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
                               return (
                                 <span
                                   key={`${slot.slotId}-${a.userId}`}
@@ -520,8 +522,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                       ? `${color.dot} text-white`
                                       : `${color.bg} ${color.text}`
                                   }`}
+                                  title={reasonText || undefined}
                                 >
-                                  {profiles.get(a.userId) || "이름 없음"}
+                                  {nameText}{reasonText && <span className="opacity-80 hidden sm:inline"> ({reasonText})</span>}
                                 </span>
                               );
                             })}
