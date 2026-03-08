@@ -203,30 +203,35 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
           </div>
         ))}
 
-        {weekDates.map((date) => {
+        {(calMode === "weekly" ? weekDates : monthDays.map((d) => format(d, "yyyy-MM-dd"))).map((date, idx) => {
           const dayItems = items.filter((i) => i.date === date);
           const isToday = date === todayStr;
           const dayNum = parseISO(date).getDate();
+          const inMonth = calMode === "monthly" ? isSameMonth(parseISO(date), currentMonth) : true;
 
           return (
             <div
-              key={date}
-              className={`rounded-lg p-1.5 min-h-[70px] border text-xs transition-all ${
+              key={date + idx}
+              className={cn(
+                "rounded-lg p-1.5 border text-xs transition-all",
+                calMode === "monthly" ? "min-h-[52px]" : "min-h-[70px]",
+                !inMonth && "opacity-30",
                 isToday
                   ? "bg-primary/5 border-primary/30"
                   : dayItems.length > 0
                   ? "bg-card border-border/50"
                   : "bg-muted/10 border-transparent"
-              }`}
+              )}
             >
               <div
-                className={`text-[10px] font-semibold mb-1 ${
+                className={cn(
+                  "text-[10px] font-semibold mb-1",
                   isToday
                     ? "text-primary"
                     : dayItems.length > 0
                     ? "text-foreground"
                     : "text-muted-foreground/40"
-                }`}
+                )}
               >
                 {dayNum}
               </div>
@@ -234,23 +239,26 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
               {dayItems.map((item) => (
                 <div
                   key={item.id}
-                  className={`mb-1 rounded px-1 py-0.5 ${
+                  className={cn(
+                    "mb-1 rounded px-1 py-0.5",
                     item.type === "assignment"
                       ? "bg-primary/15 border border-primary/20"
-                      : "bg-slate-500/15"
-                  }`}
+                      : "bg-muted/30"
+                  )}
                 >
                   <div
-                    className={`text-[9px] font-semibold truncate ${
-                      item.type === "assignment" ? "text-primary" : "text-slate-600"
-                    }`}
+                    className={cn(
+                      "text-[9px] font-semibold truncate",
+                      item.type === "assignment" ? "text-primary" : "text-muted-foreground"
+                    )}
                   >
                     {item.label}
                   </div>
                   <div
-                    className={`text-[8px] ${
-                      item.type === "assignment" ? "text-primary/70" : "text-slate-500"
-                    }`}
+                    className={cn(
+                      "text-[8px]",
+                      item.type === "assignment" ? "text-primary/70" : "text-muted-foreground"
+                    )}
                   >
                     {formatTime(item.startTime)}-{formatTime(item.endTime)}
                   </div>
