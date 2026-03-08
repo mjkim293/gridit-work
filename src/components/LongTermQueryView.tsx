@@ -469,7 +469,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             // Build per-member bars
             const memberBars = members.map((m) => {
               const chunks = weeklyData.filter((w) => w.user_id === m.user_id && w.day_of_week === dow);
-              if (chunks.length === 0) return { ...m, bars: [] as { start: number; end: number; type: "available" | "blocked" | "assigned" }[] };
+              if (chunks.length === 0) return { ...m, bars: [] as { start: number; end: number; type: "available" | "blocked" | "assigned"; project_name?: string }[] };
 
               // Check full-day block
               const userBlocked = blockedData.filter(
