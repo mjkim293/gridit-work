@@ -100,7 +100,7 @@ const AssignmentEditor = ({
   const [globalMemos, setGlobalMemos] = useState<Map<string, string>>(new Map());
   const [slotMemos, setSlotMemos] = useState<Map<string, string>>(new Map());
   const [memoInput, setMemoInput] = useState("");
-  const [memoScope, setMemoScope] = useState<"global" | "slot">("global");
+  const [memoScope, setMemoScope] = useState<"global" | "slot">("slot");
   const [editingMemo, setEditingMemo] = useState<{ slotId: string; userId: string } | null>(null);
 
   const getMemo = (slotId: string, userId: string): string => {
@@ -911,16 +911,16 @@ const AssignmentEditor = ({
                     />
                     <div className="flex gap-2">
                       <button
-                        onClick={() => setMemoScope("global")}
-                        className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "global" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}
-                      >
-                        {name} 전체 적용
-                      </button>
-                      <button
                         onClick={() => setMemoScope("slot")}
                         className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "slot" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}
                       >
                         이 슬롯만
+                      </button>
+                      <button
+                        onClick={() => setMemoScope("global")}
+                        className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "global" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}
+                      >
+                        {name} 전체 적용
                       </button>
                     </div>
                     <div className="flex justify-end gap-1.5">
