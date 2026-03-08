@@ -513,7 +513,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {item.sub &&
                   <span className="text-muted-foreground flex items-center gap-0.5 text-xs">
-                            <Check className="h-2.5 w-2.5 shrink-0" />{item.sub}
+                            {item.sub}
                           </span>
                   }
                         {item.memo &&
