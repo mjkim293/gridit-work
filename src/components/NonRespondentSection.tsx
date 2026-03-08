@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { AlertCircle } from "lucide-react";
+import { Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -18,9 +18,6 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
   const [respondentIds, setRespondentIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
 
-  // For regular/meeting-vote: use gridAvailability directly
-  // For meeting-free: check meeting_availability table
-  // For long_term: check weekly_availability table
   useEffect(() => {
     const fetchRespondents = async () => {
       if (project.survey_type === "long_term") {
@@ -42,7 +39,6 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
         setRespondentIds(ids);
         setLoading(false);
       } else {
-        // Use gridAvailability passed from parent
         const ids = new Set(gridAvailability.map((a) => a.user_id));
         setRespondentIds(ids);
       }
@@ -57,18 +53,18 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
   if (loading || nonRespondents.length === 0) return null;
 
   return (
-    <Card className="p-4 border border-destructive/20 bg-destructive/5 mb-6">
-      <div className="flex items-center gap-2 mb-2">
-        <AlertCircle className="h-4 w-4 text-destructive" />
-        <h4 className="text-sm font-semibold text-foreground">
-          미응답자 ({nonRespondents.length}명)
+    <Card className="p-4 border border-muted mb-6">
+      <div className="flex items-center gap-2 mb-2.5">
+        <Users className="h-3.5 w-3.5 text-muted-foreground" />
+        <h4 className="text-xs font-medium text-muted-foreground">
+          미응답 <span className="text-foreground font-semibold">{nonRespondents.length}명</span>
         </h4>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {nonRespondents.map((m) => (
           <span
             key={m.user_id}
-            className="px-2.5 py-1 text-xs font-medium rounded-full bg-destructive/10 text-destructive border border-destructive/20"
+            className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-destructive/8 text-destructive/70 border border-destructive/15"
           >
             {m.display_name || "이름 없음"}
           </span>
