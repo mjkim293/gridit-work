@@ -170,6 +170,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     toast({ title: newVal ? "마감일 이후에도 응답 가능" : "마감일 이후 응답 차단" });
   };
 
+  const copyShareLink = () => {
     if (!project?.share_code) return;
     const url = `${window.location.origin}/p/${project.share_code}`;
     navigator.clipboard.writeText(url);
