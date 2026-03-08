@@ -114,6 +114,45 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           display_name: m.display_name || profiles?.find((p: any) => p.user_id === m.user_id)?.display_name || "이름 없음",
         }))
       );
+
+      // Fetch assignments from other projects in the same group
+      const { data: otherProjects } = await supabase
+        .from("projects")
+        .select("id")
+        .eq("group_id", groupId)
+        .neq("id", projectId);
+
+      const otherProjectIds = (otherProjects || []).map((p: any) => p.id);
+      if (otherProjectIds.length > 0) {
+        const { data: slots } = await supabase
+          .from("time_slots")
+          .select("id, date, start_time, end_time")
+          .in("project_id", otherProjectIds);
+
+        if (slots && slots.length > 0) {
+          const slotIds = slots.map((s: any) => s.id);
+          const { data: assignments } = await supabase
+            .from("assignments")
+            .select("user_id, time_slot_id")
+            .in("time_slot_id", slotIds);
+
+          const slotMap = new Map(slots.map((s: any) => [s.id, s]));
+          const assigned: AssignedSlot[] = (assignments || []).map((a: any) => {
+            const slot = slotMap.get(a.time_slot_id);
+            return {
+              user_id: a.user_id,
+              date: slot?.date || "",
+              start_time: slot?.start_time?.slice(0, 5) || "",
+              end_time: slot?.end_time?.slice(0, 5) || "",
+            };
+          });
+          setAssignedSlots(assigned);
+        } else {
+          setAssignedSlots([]);
+        }
+      } else {
+        setAssignedSlots([]);
+      }
     } catch (e) {
       console.error(e);
     } finally {
