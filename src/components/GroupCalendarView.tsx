@@ -402,7 +402,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         {dayLabels.map((label, i) =>
           <div
             key={label}
-            className={`text-center text-[11px] sm:text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+            className={`text-center text-[11px] sm:text-base font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
             
             {label}
           </div>
@@ -435,7 +435,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                 )}>
                 
               <div className={cn(
-                  "text-[10px] sm:text-sm font-semibold mb-1",
+                  "text-[10px] sm:text-base font-semibold mb-1",
                   date === todayStr ? "text-primary" : hasData ? "text-foreground" : "text-muted-foreground/40"
                 )}>
                 {dayNum}
@@ -450,10 +450,10 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                       <div
                           className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${evtColor.bg} border border-transparent`}>
                           
-                        <div className={`${isCapturing ? "block" : "hidden sm:block"} text-xs ${evtColor.text}`}>
+                        <div className={`${isCapturing ? "block" : "hidden sm:block"} text-sm ${evtColor.text}`}>
                           {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
                         </div>
-                        <div className={`text-[10px] sm:text-xs font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
+                        <div className={`text-[10px] sm:text-sm font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
                           {evt.title}
                         </div>
                         {evt.location &&
@@ -499,7 +499,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                         <div
                             className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}>
                             
-                          <div className={`${isCapturing ? "block" : "hidden sm:block"} text-xs font-medium ${isCapturing ? "text-foreground" : color.text} truncate`}>
+                          <div className={`${isCapturing ? "block" : "hidden sm:block"} text-sm font-medium ${isCapturing ? "text-foreground" : color.text} truncate`}>
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
                           <div className={`flex flex-wrap gap-0.5 mt-0.5 ${isCapturing ? "flex-col" : ""}`}>
@@ -514,7 +514,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                     key={`${slot.slotId}-${a.userId}`}
                                     className={isCapturing ?
                                     "text-[11px] font-medium text-foreground truncate max-w-full" :
-                                    `px-0.5 sm:px-1 py-0.5 rounded text-[9px] sm:text-xs font-semibold truncate max-w-full ${
+                                    `px-0.5 sm:px-1 py-0.5 rounded text-[9px] sm:text-sm font-semibold truncate max-w-full ${
                                     isMe ? `${color.dot} text-white` : `${color.bg} ${color.text}`}`
 
                                     }
