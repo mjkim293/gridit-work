@@ -619,7 +619,18 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
           {/* Search results */}
           {searchResults && (() => {
-            const available = searchResults.filter((r) => r.available);
+            // Count current project assignments for the search month
+            const searchMonthStr = searchDate ? format(searchDate, "yyyy-MM") : "";
+            const monthAssignCounts = new Map<string, number>();
+            currentProjectAssignments.forEach((a) => {
+              if (a.date.startsWith(searchMonthStr)) {
+                monthAssignCounts.set(a.user_id, (monthAssignCounts.get(a.user_id) || 0) + 1);
+              }
+            });
+            const getMonthCount = (uid: string) => monthAssignCounts.get(uid) || 0;
+
+            const available = searchResults.filter((r) => r.available)
+              .sort((a, b) => getMonthCount(a.user_id) - getMonthCount(b.user_id));
             const unavailable = searchResults.filter((r) => !r.available);
             return (
               <div className="space-y-3 pb-3 border-b border-border/30">
@@ -628,9 +639,11 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   {searchTime && ` ${searchTime}`} 결과
                 </p>
 
-                {/* Available members - full list */}
+                {/* Available members - sorted by least assigned */}
                 <div className="space-y-1">
-                  {available.map((r) => (
+                  {available.map((r) => {
+                    const cnt = getMonthCount(r.user_id);
+                    return (
                     <button
                       key={r.user_id}
                       onClick={() => {
