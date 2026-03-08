@@ -422,7 +422,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             <select
               value={timelineEndHour}
               onChange={(e) => setTimelineEndHour(Number(e.target.value))}
-              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]">
+              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-xs">
               
               {Array.from({ length: 24 }, (_, i) => i + 1).map((h) =>
               <option key={h} value={h}>{h}시</option>
