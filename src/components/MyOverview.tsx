@@ -186,7 +186,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
         <h3 className="text-sm font-semibold text-foreground mr-auto">내 일정</h3>
         <div className="flex items-center bg-muted/50 rounded-md p-0.5">
           <button
-            onClick={() => setCalMode("weekly")}
+            onClick={() => switchCalMode("weekly")}
             className={cn(
               "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
               calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
