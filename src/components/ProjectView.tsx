@@ -256,7 +256,20 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 projectId={project.id}
                 usePreference={project.use_preference}
                 isAdmin={isAdmin}
+                onDataLoaded={handleDataLoaded}
               />
+              {/* Assignment editor for admins */}
+              {isAdmin && gridSlots.length > 0 && (
+                <div className="mt-6">
+                  <AssignmentEditor
+                    slots={gridSlots}
+                    availability={gridAvailability}
+                    members={gridMembers}
+                    projectId={project.id}
+                    onSaved={() => setRefreshKey((k) => k + 1)}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <Card className="p-8 text-center border mb-8">
