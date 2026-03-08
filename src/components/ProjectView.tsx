@@ -302,10 +302,23 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
 
           {/* Deadline */}
           {project.response_deadline && (
-            <div className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              <span>응답 마감: {new Date(project.response_deadline).toLocaleString("ko-KR")}</span>
-            </div>
+            <Card className="mb-6 p-4 border border-primary/20 bg-primary/5">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-full bg-primary/10">
+                  <Clock className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">응답 마감</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {new Date(project.response_deadline).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "short" })}
+                    {" "}
+                    <span className="text-primary">
+                      {new Date(project.response_deadline).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false })}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </Card>
           )}
 
           {/* Availability Grid */}
