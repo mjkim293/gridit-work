@@ -213,8 +213,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                         {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                       </span>
                       {entry.slot.tag && (
-                        <span className="text-[11px] font-bold text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 whitespace-nowrap">
-                          <MapPin className="h-3 w-3 shrink-0" />{entry.slot.tag}
+                        <span className="text-[10px] font-bold text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 whitespace-nowrap">
+                          <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
                         </span>
                       )}
                     </div>
@@ -285,8 +285,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     }`}
                   >
                     {matchingSlots.some(s => s.tag) && (
-                      <div className="text-[11px] font-bold text-primary flex items-center gap-0.5 mb-1">
-                        <MapPin className="h-3 w-3 shrink-0" /><span className="break-all">{matchingSlots.find(s => s.tag)?.tag}</span>
+                      <div className="text-[10px] font-bold text-primary flex items-center gap-0.5 mb-1">
+                        <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="break-all">{matchingSlots.find(s => s.tag)?.tag}</span>
                       </div>
                     )}
                     <div className="flex flex-wrap gap-1">

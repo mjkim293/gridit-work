@@ -203,6 +203,15 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   };
 
   const removeTag = async (tagId: string) => {
+    const tag = projectTags.find((t) => t.id === tagId);
+    if (tag && project) {
+      // Clear this tag from all time_slots that use it
+      await supabase
+        .from("time_slots")
+        .update({ tag: null })
+        .eq("project_id", project.id)
+        .eq("tag", tag.name);
+    }
     await supabase.from("project_tags").delete().eq("id", tagId);
     fetchTags();
   };
