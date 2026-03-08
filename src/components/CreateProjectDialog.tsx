@@ -239,9 +239,39 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
             />
           </div>
 
-          {/* Meeting anonymity options */}
+          {/* Meeting mode & anonymity options */}
           {surveyType === "meeting" && (
             <div className="space-y-3 rounded-lg border border-border bg-secondary/30 p-3">
+              <div>
+                <p className="text-xs font-medium text-foreground mb-2">입력 모드</p>
+                <div className="flex items-center bg-muted/50 rounded-md p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setMeetingMode("vote")}
+                    className={cn("flex-1 font-medium px-3 py-1.5 rounded transition-colors text-xs",
+                      meetingMode === "vote"
+                        ? "bg-background text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}>
+                    후보 투표
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMeetingMode("free")}
+                    className={cn("flex-1 font-medium px-3 py-1.5 rounded transition-colors text-xs",
+                      meetingMode === "free"
+                        ? "bg-background text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}>
+                    자유 입력
+                  </button>
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-1.5">
+                  {meetingMode === "vote"
+                    ? "관리자가 후보 시간대를 등록하면 멤버가 가능 여부를 투표합니다"
+                    : "멤버가 자유롭게 가능한 시간을 드래그하여 입력합니다"}
+                </p>
+              </div>
               <p className="text-xs font-medium text-foreground flex items-center gap-1.5">
                 <EyeOff className="h-3.5 w-3.5" /> 결과 공개 설정
               </p>
