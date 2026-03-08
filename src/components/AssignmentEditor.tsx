@@ -139,20 +139,24 @@ const AssignmentEditor = ({
   const getSlotAssignments = (slotId: string) =>
     assignments.filter((a) => a.time_slot_id === slotId);
 
-  const getUnassignedAvailable = (slotId: string) => {
+  const getUnassignedForSlot = (slotId: string) => {
     const assigned = new Set(getSlotAssignments(slotId).map((a) => a.user_id));
-    return availability
-      .filter(
-        (a) =>
-          a.time_slot_id === slotId &&
-          a.status !== "불가" &&
-          !assigned.has(a.user_id) &&
-          !excludedMembers.has(a.user_id)
-      )
-      .map((a) => {
-        const m = members.find((m) => m.user_id === a.user_id);
-        return { user_id: a.user_id, display_name: m?.display_name || "?", status: a.status };
-      });
+    
+    // Members who marked available for this slot
+    const availableSet = new Set(
+      availability
+        .filter((a) => a.time_slot_id === slotId && a.status !== "불가")
+        .map((a) => a.user_id)
+    );
+
+    return activeMembers
+      .filter((m) => !assigned.has(m.user_id))
+      .map((m) => ({
+        user_id: m.user_id,
+        display_name: m.display_name,
+        isAvailable: availableSet.has(m.user_id),
+      }))
+      .sort((a, b) => (a.isAvailable === b.isAvailable ? 0 : a.isAvailable ? -1 : 1));
   };
 
   const handleSave = async () => {
