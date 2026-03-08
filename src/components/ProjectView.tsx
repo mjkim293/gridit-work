@@ -337,7 +337,6 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               {copiedLink ? "복사됨" : "공유"}
             </Button>
           </div>
-          </div>
         </div>
       </header>
 
