@@ -40,7 +40,7 @@ const Index = () => {
             <Clock className="h-6 w-6 text-primary" />
             <span className="text-lg font-bold text-foreground">TimeSync</span>
           </div>
-          <Button onClick={() => navigate("/dashboard")} size="sm">
+          <Button onClick={() => navigate("/login")} size="sm">
             시작하기
           </Button>
         </div>
