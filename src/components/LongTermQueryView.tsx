@@ -557,56 +557,75 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           </div>
 
           {/* Search results */}
-          {searchResults && (
-            <div className="space-y-2 pb-3 border-b border-border/30">
-              <p className="text-xs text-muted-foreground">
-                {format(searchDate!, "M월 d일 (EEE)", { locale: ko })}
-                {searchTime && ` ${searchTime}`} 결과
-              </p>
-              <div className="space-y-1">
-                {searchResults
-                  .sort((a, b) => (a.available === b.available ? 0 : a.available ? -1 : 1))
-                  .map((r) => (
+          {searchResults && (() => {
+            const available = searchResults.filter((r) => r.available);
+            const unavailable = searchResults.filter((r) => !r.available);
+            return (
+              <div className="space-y-3 pb-3 border-b border-border/30">
+                <p className="text-xs text-muted-foreground">
+                  {format(searchDate!, "M월 d일 (EEE)", { locale: ko })}
+                  {searchTime && ` ${searchTime}`} 결과
+                </p>
+
+                {/* Available members - full list */}
+                <div className="space-y-1">
+                  {available.map((r) => (
                     <div
                       key={r.user_id}
-                      className={cn(
-                        "flex items-center justify-between px-3 py-2 rounded-lg text-xs",
-                        r.available
-                          ? "bg-primary/10 border border-primary/20"
-                          : "bg-muted/30 border border-transparent"
-                      )}
+                      className="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20"
                     >
                       <div className="flex items-center gap-2">
-                        {r.available ? (
-                          <Check className="h-3.5 w-3.5 text-primary" />
-                        ) : (
-                          <X className="h-3.5 w-3.5 text-muted-foreground" />
-                        )}
-                        <span className={cn("font-medium", r.available ? "text-foreground" : "text-muted-foreground")}>
-                          {r.display_name}
-                        </span>
+                        <Check className="h-3.5 w-3.5 text-primary" />
+                        <span className="font-medium text-foreground">{r.display_name}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        {r.available && r.chunks.length > 0 && (
+                        {r.chunks.length > 0 && (
                           <span className="text-[10px] text-muted-foreground">
                             {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                           </span>
                         )}
-                        <span className={cn(
-                          "text-[10px] px-1.5 py-0.5 rounded",
-                          r.available ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
-                        )}>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary">
                           {r.reason}
                         </span>
                       </div>
                     </div>
                   ))}
+                  {available.length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
+                  )}
+                </div>
+
+                {/* Unavailable members - compact collapsed */}
+                {unavailable.length > 0 && (
+                  <details className="group">
+                    <summary className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1.5 select-none py-1">
+                      <X className="h-3 w-3" />
+                      <span>불가 {unavailable.length}명</span>
+                      <span className="text-[10px] text-muted-foreground/60 ml-1">
+                        ({unavailable.map((r) => r.display_name).join(", ")})
+                      </span>
+                    </summary>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {unavailable.map((r) => (
+                        <span
+                          key={r.user_id}
+                          className="inline-flex items-center gap-1 text-[10px] text-muted-foreground px-2 py-1 rounded-md bg-muted/40 border border-border/30"
+                        >
+                          <X className="h-2.5 w-2.5" />
+                          {r.display_name}
+                          <span className="text-muted-foreground/60">({r.reason})</span>
+                        </span>
+                      ))}
+                    </div>
+                  </details>
+                )}
+
+                <p className="text-[10px] text-muted-foreground">
+                  가능: {available.length}명 / 전체: {searchResults.length}명
+                </p>
               </div>
-              <p className="text-[10px] text-muted-foreground">
-                가능: {searchResults.filter((r) => r.available).length}명 / 전체: {searchResults.length}명
-              </p>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Calendar header with weekly/monthly toggle */}
           <div className="flex items-center justify-between">
