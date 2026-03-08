@@ -1057,7 +1057,7 @@ const AssignmentEditor = ({
     return (
       <div key={slot.id} className={`rounded-lg p-2 min-h-[56px] text-xs border transition-all ${assigned.length > 0 ? isFull ? "bg-primary/10 border-primary/30" : "bg-slot-conflict/10 border-slot-conflict/30" : "bg-muted/30 border-transparent"}`}>
         <div className="flex items-center justify-between gap-1 mb-1 min-w-0">
-          <span className="text-[9px] text-muted-foreground whitespace-nowrap shrink-0">{assigned.length}/{req}명</span>
+          <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap shrink-0">{assigned.length}/{req}명</span>
           {slotTags.get(slot.id) && !editable &&
           <span className="text-[9px] font-medium text-primary flex items-center gap-0.5 max-w-[100px] truncate" title={slotTags.get(slot.id)}>
               <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{slotTags.get(slot.id)}</span>
@@ -1068,14 +1068,14 @@ const AssignmentEditor = ({
         <div className="mb-1">
             {projectTags.length > 0 ?
           <Select value={slotTags.get(slot.id) || "__none__"} onValueChange={(v) => {setSlotTags((prev) => {const next = new Map(prev);if (v === "__none__") next.delete(slot.id);else next.set(slot.id, v);return next;});}}>
-                <SelectTrigger className="h-6 text-[9px] w-full"><SelectValue placeholder="장소 태그" /></SelectTrigger>
+                <SelectTrigger className="h-6 text-[10px] w-full"><SelectValue placeholder="장소 태그" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">태그 없음</SelectItem>
                   {projectTags.map((t) => <SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>)}
                 </SelectContent>
               </Select> :
 
-          <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => {const val = e.target.value;setSlotTags((prev) => {const next = new Map(prev);if (val) next.set(slot.id, val);else next.delete(slot.id);return next;});}} className="h-6 text-[9px]" />
+          <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => {const val = e.target.value;setSlotTags((prev) => {const next = new Map(prev);if (val) next.set(slot.id, val);else next.delete(slot.id);return next;});}} className="h-6 text-[10px]" />
           }
           </div>
         }
