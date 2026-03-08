@@ -56,8 +56,17 @@ import {
   type MemberInfo,
   type Assignment,
   type AssignOptions,
-  type ExternalConflict } from
+  type ExternalConflict,
+  type PriorityFactor,
+  PRIORITY_FACTOR_LABELS,
+  DEFAULT_PRIORITIES } from
 "@/lib/autoAssign";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
