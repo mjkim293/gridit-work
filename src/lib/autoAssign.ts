@@ -63,6 +63,19 @@ function areConsecutive(a: SlotInfo, b: SlotInfo): boolean {
   return a.date === b.date && (a.end_time === b.start_time || b.end_time === a.start_time);
 }
 
+/**
+ * Check if a slot overlaps with any external conflict for a user
+ */
+function hasConflict(slot: SlotInfo, userId: string, conflictMap: Map<string, ExternalConflict[]>): boolean {
+  const userConflicts = conflictMap.get(userId);
+  if (!userConflicts) return false;
+  return userConflicts.some((c) => {
+    if (c.date !== slot.date) return false;
+    // Overlap check: starts before other ends AND ends after other starts
+    return c.start_time < slot.end_time && c.end_time > slot.start_time;
+  });
+}
+
 export function autoAssign(
   slots: SlotInfo[],
   availability: AvailEntry[],
