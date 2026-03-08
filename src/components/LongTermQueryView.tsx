@@ -439,7 +439,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   return (
                     <span
                       key={h}
-                      className="absolute text-[10px] text-muted-foreground -translate-x-1/2 whitespace-nowrap"
+                      className="absolute text-xs text-muted-foreground -translate-x-1/2 whitespace-nowrap"
                       style={{ left: `${left}%` }}>
                       
                   {Math.floor(h / 60)}시
