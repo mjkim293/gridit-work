@@ -360,7 +360,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                     </div>
                     <div
                     className={cn(
-                      "text-xs sm:text-sm font-bold overflow-hidden whitespace-nowrap",
+                      "text-xs sm:text-xs font-bold overflow-hidden whitespace-nowrap",
                       item.type === "assignment" ? "text-primary" : "text-foreground/80"
                     )}>
                     
