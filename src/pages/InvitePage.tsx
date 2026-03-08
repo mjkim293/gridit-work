@@ -62,10 +62,18 @@ const InvitePage = () => {
 
       setStatus("joining");
 
+      // Get profile name as default group display name
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("user_id", user.id)
+        .single();
+
       const { error } = await supabase.from("group_members").insert({
         group_id: group.id,
         user_id: user.id,
         role: "member",
+        display_name: profile?.display_name || user.user_metadata?.full_name || user.email,
       } as any);
 
       if (error) {
