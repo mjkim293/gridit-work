@@ -41,6 +41,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
   const [showList, setShowList] = useState(true);
   const [scheduleDialogDate, setScheduleDialogDate] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [expandedDate, setExpandedDate] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user || groupIds.length === 0) {
