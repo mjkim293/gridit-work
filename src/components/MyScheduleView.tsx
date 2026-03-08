@@ -50,6 +50,27 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [myMonth, setMyMonth] = useState(new Date());
   const [allDayIdx, setAllDayIdx] = useState(0);
   const [mobileMyDayIdx, setMobileMyDayIdx] = useState(0);
+  const [expandedDate, setExpandedDate] = useState<string | null>(null);
+  const [addScheduleOpen, setAddScheduleOpen] = useState(false);
+  const [addScheduleDate, setAddScheduleDate] = useState("");
+  const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
+
+  // Fetch user's groups for AddPersonalScheduleDialog
+  useEffect(() => {
+    if (!user) return;
+    const fetchGroups = async () => {
+      const { data } = await supabase
+        .from("group_members")
+        .select("group_id, groups(id, name)")
+        .eq("user_id", user.id);
+      const gs = (data || [])
+        .map((d: any) => d.groups)
+        .filter(Boolean)
+        .filter((g: any, i: number, arr: any[]) => arr.findIndex((x: any) => x.id === g.id) === i);
+      setGroups(gs);
+    };
+    fetchGroups();
+  }, [user]);
 
   useEffect(() => {
     const fetchData = async () => {
