@@ -69,9 +69,20 @@ const Dashboard = () => {
             <Clock className="h-5 w-5 text-primary" />
             <span className="font-bold">TimeSync</span>
           </button>
-          <Button size="sm" variant="outline" className="gap-1.5">
-            <Plus className="h-4 w-4" /> 새 그룹
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button size="sm" variant="outline" className="gap-1.5">
+              <Plus className="h-4 w-4" /> 새 그룹
+            </Button>
+            <div className="flex items-center gap-2">
+              <Avatar className="h-7 w-7">
+                <AvatarImage src={avatarUrl} />
+                <AvatarFallback className="text-xs">{displayName.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground">
+                <LogOut className="h-3.5 w-3.5" /> 로그아웃
+              </Button>
+            </div>
+          </div>
         </div>
       </header>
 
