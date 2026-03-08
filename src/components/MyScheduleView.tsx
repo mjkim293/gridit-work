@@ -906,6 +906,14 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           </Card>
         </TabsContent>
       )}
+
+      <AddPersonalScheduleDialog
+        open={addScheduleOpen}
+        onOpenChange={setAddScheduleOpen}
+        date={addScheduleDate}
+        groups={groups}
+        onAdded={() => window.location.reload()}
+      />
     </Tabs>
   );
 };
