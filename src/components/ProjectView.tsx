@@ -529,7 +529,17 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           {/* Member list */}
           <div>
             <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Users className="h-4 w-4" /> 구성원 ({members.length}명)
+              <Users className="h-4 w-4" /> 참여 인원 ({members.length}명)
+              {isAdmin && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 px-2 text-[10px] gap-0.5"
+                  onClick={() => setShowMemberManage(!showMemberManage)}
+                >
+                  <UserPlus className="h-3 w-3" /> 관리
+                </Button>
+              )}
             </h3>
             <div className="flex flex-wrap gap-2">
               {members.map((m) => (
@@ -544,6 +554,62 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </span>
               ))}
             </div>
+
+            {/* Admin member management */}
+            {isAdmin && showMemberManage && project && (
+              <Card className="mt-3 p-4 border">
+                <h4 className="text-sm font-semibold text-foreground mb-2">참여 인원 관리</h4>
+                <p className="text-xs text-muted-foreground mb-3">
+                  그룹 멤버 중 이 프로젝트에 참여할 인원을 선택하세요.
+                </p>
+                <div className="space-y-1.5">
+                  {allGroupMembers.map((gm) => {
+                    const isInProject = members.some((m) => m.user_id === gm.user_id);
+                    return (
+                      <div key={gm.user_id} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-secondary/50">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium">{gm.display_name}</span>
+                          {gm.role === "admin" && (
+                            <span className="text-[10px] text-primary">관리자</span>
+                          )}
+                        </div>
+                        {isInProject ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 px-2 text-[10px] gap-0.5 text-muted-foreground hover:text-destructive"
+                            onClick={async () => {
+                              await supabase
+                                .from("project_members")
+                                .delete()
+                                .eq("project_id", project.id)
+                                .eq("user_id", gm.user_id);
+                              setRefreshKey((k) => k + 1);
+                            }}
+                          >
+                            <UserMinus className="h-3 w-3" /> 제외
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 px-2 text-[10px] gap-0.5 text-primary"
+                            onClick={async () => {
+                              await supabase
+                                .from("project_members")
+                                .insert({ project_id: project.id, user_id: gm.user_id });
+                              setRefreshKey((k) => k + 1);
+                            }}
+                          >
+                            <UserPlus className="h-3 w-3" /> 추가
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            )}
           </div>
         </motion.div>
       </main>
