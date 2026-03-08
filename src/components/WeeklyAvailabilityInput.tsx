@@ -424,14 +424,14 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         {/* Time Grid */}
         <div
           ref={gridRef}
-          className="select-none overflow-x-auto"
+          className="select-none overflow-x-auto flex justify-center"
           onTouchMove={handleTouchMove}
           onTouchEnd={handleMouseUp}
         >
-          <div className="min-w-[400px]">
+          <div className="w-full max-w-[560px]">
             {/* Header row */}
             <div className="flex">
-              <div className="w-10 shrink-0" />
+              <div className="w-11 shrink-0" />
               {DAY_LABELS.map((label, day) => (
                 <div
                   key={day}
@@ -453,12 +453,12 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
                   <div key={slot} className="flex">
                     {/* Time label */}
                     <div className={cn(
-                      "w-10 shrink-0 text-[9px] text-muted-foreground pr-1 text-right flex items-center justify-end",
+                      "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
                       isHour ? "border-t border-border/50" : ""
                     )}
                     style={{ height: "16px" }}
                     >
-                      {isHour ? `${slot.slice(0, 2)}시` : ""}
+                      {isHour ? `${parseInt(slot.slice(0, 2))}시` : ""}
                     </div>
 
                     {/* Day cells */}
