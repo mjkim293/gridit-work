@@ -352,6 +352,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
       }
       toast({ title: "주간 가용 시간이 저장되었습니다" });
       fetchData();
+      onSaved?.();
     } catch (e: any) {
       toast({ title: "저장 오류", description: e.message, variant: "destructive" });
     } finally {
