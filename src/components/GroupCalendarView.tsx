@@ -540,6 +540,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           );
         })}
       </div>
+      </div>
 
       {/* Legend - only show items visible in current week */}
       {(() => {
