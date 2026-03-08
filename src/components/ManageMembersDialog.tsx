@@ -158,6 +158,7 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
     }
   };
 
+  return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" variant="ghost" className="gap-1 text-xs px-2">
