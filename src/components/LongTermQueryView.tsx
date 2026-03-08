@@ -86,6 +86,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   const [searchMinute, setSearchMinute] = useState("");
   const [searchCalOpen, setSearchCalOpen] = useState(false);
   const searchTime = searchHour ? `${searchHour}:${searchMinute || "00"}` : "";
+  const [searchTimeRangeStart, setSearchTimeRangeStart] = useState(6);
+  const [searchTimeRangeEnd, setSearchTimeRangeEnd] = useState(21);
 
   // Calendar state
   const [calDate, setCalDate] = useState<Date>(new Date());
@@ -527,11 +529,11 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <SelectValue placeholder="시" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]">
-                  <SelectItem value="__none__" className="text-xs text-muted-foreground">--시</SelectItem>
+                  <SelectItem value="__none__" className="text-xs text-muted-foreground">전체</SelectItem>
                   {Array.from({ length: 24 }, (_, i) => {
                     const val = String(i).padStart(2, "0");
                     return <SelectItem key={val} value={val} className="text-xs">{i}시</SelectItem>;
-                  })}
+                  }).filter((_, i) => i >= searchTimeRangeStart && i <= searchTimeRangeEnd)}
                 </SelectContent>
               </Select>
               <span className="text-xs text-muted-foreground">:</span>
@@ -544,6 +546,23 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <SelectItem value="30" className="text-xs">30분</SelectItem>
                 </SelectContent>
               </Select>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button className="text-[10px] text-muted-foreground hover:text-foreground ml-1">⚙</button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-3 space-y-2" align="start">
+                  <p className="text-[11px] font-medium text-foreground">시간 범위</p>
+                  <div className="flex items-center gap-1.5">
+                    <select value={searchTimeRangeStart} onChange={(e) => setSearchTimeRangeStart(Number(e.target.value))} className="border border-border rounded px-1.5 py-1 bg-background text-foreground text-xs">
+                      {Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{i}시</option>)}
+                    </select>
+                    <span className="text-xs text-muted-foreground">~</span>
+                    <select value={searchTimeRangeEnd} onChange={(e) => setSearchTimeRangeEnd(Number(e.target.value))} className="border border-border rounded px-1.5 py-1 bg-background text-foreground text-xs">
+                      {Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{i}시</option>)}
+                    </select>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
             {searchDate && (
               <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground" onClick={() => { setSearchDate(undefined); setSearchHour(""); setSearchMinute(""); }}>
