@@ -229,19 +229,19 @@ const Dashboard = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 ml-auto">
-                      {group.invite_code && (
+                     {group.invite_code && (
                         <Button
                           size="sm"
                           variant="ghost"
                           className="gap-1 text-xs text-muted-foreground px-2"
-                          onClick={() => copyInviteCode(group.invite_code!)}
+                          onClick={() => copyInviteLink(group.invite_code!)}
                         >
                           {copiedCode === group.invite_code ? (
                             <Check className="h-3 w-3" />
                           ) : (
-                            <Copy className="h-3 w-3" />
+                            <Link2 className="h-3 w-3" />
                           )}
-                          <span className="hidden sm:inline">{group.invite_code}</span>
+                          <span className="hidden sm:inline">초대 링크</span>
                         </Button>
                       )}
                       {group.myRole === "admin" && (
