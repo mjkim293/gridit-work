@@ -608,24 +608,22 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   <span className="font-medium text-muted-foreground text-sm">모드:</span>
                   <div className="flex items-center bg-muted/50 rounded-md p-0.5">
                     <button
-                  onClick={async () => {
-                    await supabase.from("projects").update({ meeting_mode: "vote" } as any).eq("id", project.id);
-                    setProject({ ...project, meeting_mode: "vote" });
+                  onClick={() => {
+                    if (project.meeting_mode === "vote" || !project.meeting_mode) return;
+                    setPendingModeSwitch("vote");
                   }}
                   className={cn("font-medium px-3 py-1.5 rounded transition-colors text-sm",
-
                   project.meeting_mode === "vote" || !project.meeting_mode ?
                   "bg-background text-foreground shadow-sm" :
                   "text-muted-foreground hover:text-foreground"
                   )}>
                   후보 투표</button>
                     <button
-                  onClick={async () => {
-                    await supabase.from("projects").update({ meeting_mode: "free" } as any).eq("id", project.id);
-                    setProject({ ...project, meeting_mode: "free" });
+                  onClick={() => {
+                    if (project.meeting_mode === "free") return;
+                    setPendingModeSwitch("free");
                   }}
                   className={cn("font-medium px-3 py-1.5 rounded transition-colors text-sm",
-
                   project.meeting_mode === "free" ?
                   "bg-background text-foreground shadow-sm" :
                   "text-muted-foreground hover:text-foreground"
@@ -634,6 +632,51 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   </div>
                 </div>
             }
+
+              {/* Mode switch confirmation dialog */}
+              <AlertDialog open={!!pendingModeSwitch} onOpenChange={(open) => !open && setPendingModeSwitch(null)}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="flex items-center gap-2">
+                      <AlertTriangle className="h-5 w-5 text-destructive" />
+                      모드 변경 확인
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {pendingModeSwitch === "vote"
+                        ? "후보 투표 모드로 변경하면 기존 자유 입력 응답 데이터가 모두 초기화됩니다."
+                        : "자유 입력 모드로 변경하면 기존 후보 투표 시간대와 응답 데이터가 모두 초기화됩니다."}
+                      {" "}이 작업은 되돌릴 수 없습니다.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>취소</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      onClick={async () => {
+                        const newMode = pendingModeSwitch!;
+                        setPendingModeSwitch(null);
+
+                        // Delete existing data based on current mode
+                        if (newMode === "free") {
+                          // Switching to free: delete vote-mode time_slots (and cascading availability/assignments)
+                          await supabase.from("time_slots").delete().eq("project_id", project.id);
+                        } else {
+                          // Switching to vote: delete free-mode meeting_availability and date config
+                          await supabase.from("meeting_availability").delete().eq("project_id", project.id);
+                          await supabase.from("projects").update({ meeting_date_start: null, meeting_date_end: null, meeting_dates: null } as any).eq("id", project.id);
+                        }
+
+                        // Update mode
+                        await supabase.from("projects").update({ meeting_mode: newMode } as any).eq("id", project.id);
+                        setProject({ ...project, meeting_mode: newMode, ...(newMode === "vote" ? { meeting_date_start: null, meeting_date_end: null, meeting_dates: null } : {}) });
+                        setRefreshKey((k) => k + 1);
+                        toast({ title: `${newMode === "vote" ? "후보 투표" : "자유 입력"} 모드로 변경되었습니다` });
+                      }}>
+                      모드 변경
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
 
               {/* Non-admin: show current mode label */}
               {!isAdmin && project.meeting_mode === "free" &&
