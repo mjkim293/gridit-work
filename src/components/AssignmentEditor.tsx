@@ -520,7 +520,7 @@ const AssignmentEditor = ({
       <div className="space-y-4">
 
           {/* Section 1: 연속 슬롯 + 하루 최대 배정 */}
-          <div className="rounded-xl border border-border/60 bg-card p-4 space-y-4">
+          <div className="rounded-xl border border-border/60 bg-card p-3 space-y-2.5">
             <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
               <Settings2 className="h-3.5 w-3.5 text-primary" /> 배정 규칙
             </h4>
