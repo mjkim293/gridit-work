@@ -402,7 +402,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         {dayLabels.map((label, i) =>
           <div
             key={label}
-            className={`text-center text-[11px] sm:text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+            className={`text-center text-[11px] sm:text-base font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
             
             {label}
           </div>
