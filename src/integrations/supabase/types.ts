@@ -145,6 +145,7 @@ export type Database = {
       }
       group_members: {
         Row: {
+          display_name: string | null
           group_id: string
           id: string
           joined_at: string
@@ -152,6 +153,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          display_name?: string | null
           group_id: string
           id?: string
           joined_at?: string
@@ -159,6 +161,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          display_name?: string | null
           group_id?: string
           id?: string
           joined_at?: string
