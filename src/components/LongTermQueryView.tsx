@@ -11,6 +11,7 @@ import { Search, CalendarDays, Table2, CalendarIcon, Check, X, ChevronLeft, Chev
 import { format, parseISO, getDay, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isBefore, isAfter, isEqual, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import AssignTaskDialog from "@/components/AssignTaskDialog";
 
 interface LongTermQueryViewProps {
   projectId: string;
