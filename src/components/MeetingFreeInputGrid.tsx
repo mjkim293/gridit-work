@@ -11,8 +11,9 @@ import { Save, Trash2 } from "lucide-react";
 
 interface MeetingFreeInputGridProps {
   projectId: string;
-  dateStart: string;
-  dateEnd: string;
+  dateStart: string | null;
+  dateEnd: string | null;
+  meetingDates?: string[] | null;
   onSaved?: () => void;
 }
 
@@ -31,7 +32,7 @@ function generateTimeSlots() {
 
 const TIME_SLOTS = generateTimeSlots();
 
-const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: MeetingFreeInputGridProps) => {
+const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, meetingDates, onSaved }: MeetingFreeInputGridProps) => {
   const { user } = useAuth();
   const [selected, setSelected] = useState<Record<string, Set<string>>>({});
   const [saving, setSaving] = useState(false);
@@ -43,6 +44,11 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
   const gridRef = useRef<HTMLDivElement>(null);
 
   const dates = (() => {
+    // Use explicit meeting_dates if available, otherwise generate from range
+    if (meetingDates && meetingDates.length > 0) {
+      return [...meetingDates].sort();
+    }
+    if (!dateStart || !dateEnd) return [];
     const result: string[] = [];
     const days = differenceInDays(parseISO(dateEnd), parseISO(dateStart)) + 1;
     for (let i = 0; i < days; i++) {
