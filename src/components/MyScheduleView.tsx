@@ -624,7 +624,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     <div
                       key={idx}
                       className={cn(
-                        "text-[8px] sm:text-[11px] font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
+                        "text-[8px] sm:text-xs font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
                         isExpanded
                           ? "bg-primary-foreground/20 text-primary-foreground"
                           : "bg-primary/20 text-primary"
