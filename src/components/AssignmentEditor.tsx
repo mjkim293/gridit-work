@@ -330,9 +330,6 @@ const AssignmentEditor = ({
             <div className="flex flex-wrap gap-2">
               {members.map((m) => {
                 const excluded = excludedMembers.has(m.user_id);
-                const availCount = availability.filter(
-                  (a) => a.user_id === m.user_id && a.status !== "불가"
-                ).length;
                 return (
                   <button
                     key={m.user_id}
@@ -344,7 +341,6 @@ const AssignmentEditor = ({
                     }`}
                   >
                     {m.display_name}
-                    <span className="ml-1 text-[10px] opacity-70">({availCount})</span>
                   </button>
                 );
               })}
