@@ -312,43 +312,116 @@ const Dashboard = () => {
                   ) : (
                     <>
                       <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={group.projects} />
-                      <div className="grid gap-3">
-                        {group.projects.map((project) => (
-                          <Card
-                            key={project.id}
-                            className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
-                            onClick={() => setSelectedProject(project.id)}
-                          >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
-                                  <FolderOpen className="h-4 w-4 text-muted-foreground" />
-                                </div>
-                                <div>
-                                  <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
-                                  {project.description && (
-                                    <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
-                                  )}
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <span
-                                  className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                                    project.status === "수집 중"
-                                      ? "bg-accent text-accent-foreground"
-                                      : project.status === "배정 중"
-                                      ? "bg-slot-conflict/10 text-slot-conflict"
-                                      : "bg-primary/10 text-primary"
-                                  }`}
+                      {(() => {
+                        const visibleProjects = group.projects.filter((p) => !p.hidden);
+                        const hiddenProjects = group.projects.filter((p) => p.hidden);
+                        const isShowingHidden = showHidden[group.id];
+
+                        return (
+                          <>
+                            <div className="grid gap-3">
+                              {visibleProjects.map((project) => (
+                                <Card
+                                  key={project.id}
+                                  className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
+                                  onClick={() => setSelectedProject(project.id)}
                                 >
-                                  {project.status}
-                                </span>
-                                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                              </div>
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
+                                        <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                                      </div>
+                                      <div>
+                                        <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
+                                        {project.description && (
+                                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <span
+                                        className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                                          project.status === "수집 중"
+                                            ? "bg-accent text-accent-foreground"
+                                            : project.status === "배정 중"
+                                            ? "bg-slot-conflict/10 text-slot-conflict"
+                                            : "bg-primary/10 text-primary"
+                                        }`}
+                                      >
+                                        {project.status}
+                                      </span>
+                                      {group.myRole === "admin" && (
+                                        <Button
+                                          size="sm"
+                                          variant="ghost"
+                                          className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            toggleProjectHidden(project.id, false);
+                                          }}
+                                          title="프로젝트 숨기기"
+                                        >
+                                          <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
+                                        </Button>
+                                      )}
+                                      <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                                    </div>
+                                  </div>
+                                </Card>
+                              ))}
                             </div>
-                          </Card>
-                        ))}
-                      </div>
+
+                            {group.myRole === "admin" && hiddenProjects.length > 0 && (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="mt-2 text-xs text-muted-foreground gap-1"
+                                  onClick={() => setShowHidden((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}
+                                >
+                                  {isShowingHidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                                  숨긴 프로젝트 {hiddenProjects.length}개 {isShowingHidden ? "접기" : "보기"}
+                                </Button>
+
+                                {isShowingHidden && (
+                                  <div className="grid gap-2 mt-1">
+                                    {hiddenProjects.map((project) => (
+                                      <Card
+                                        key={project.id}
+                                        className="p-3 cursor-pointer hover:shadow-sm transition-all group border border-dashed opacity-60"
+                                        onClick={() => setSelectedProject(project.id)}
+                                      >
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center">
+                                              <FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />
+                                            </div>
+                                            <div>
+                                              <h3 className="font-medium text-muted-foreground text-sm">{project.name}</h3>
+                                            </div>
+                                          </div>
+                                          <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-7 px-2 text-xs gap-1"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              toggleProjectHidden(project.id, true);
+                                            }}
+                                          >
+                                            <Eye className="h-3 w-3" />
+                                            표시
+                                          </Button>
+                                        </div>
+                                      </Card>
+                                    ))}
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </>
+                        );
+                      })()}
                     </>
                   )}
                 </section>
