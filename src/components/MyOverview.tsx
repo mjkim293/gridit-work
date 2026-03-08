@@ -193,7 +193,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
             )}
           >주간</button>
           <button
-            onClick={() => setCalMode("monthly")}
+            onClick={() => switchCalMode("monthly")}
             className={cn(
               "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
               calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
