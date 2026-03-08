@@ -39,6 +39,7 @@ export interface AssignOptions {
   preventConsecutive: boolean;
   excludedMembers: Set<string>; // user_ids to exclude
   slotRequirements: Map<string, number>; // slot_id -> required count override
+  shuffle?: boolean; // add randomness for tie-breaking
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
