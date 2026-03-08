@@ -73,6 +73,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [projectTags, setProjectTags] = useState<{ id: string; name: string }[]>([]);
   const [newTagName, setNewTagName] = useState("");
   const [showMemberManage, setShowMemberManage] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<{ user_id: string; display_name: string } | null>(null);
   const [allGroupMembers, setAllGroupMembers] = useState<AllGroupMember[]>([]);
 
   const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
