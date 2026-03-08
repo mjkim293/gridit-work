@@ -493,7 +493,7 @@ const AssignmentEditor = ({
             <Switch
             id="prevent-consecutive"
             checked={preventConsecutive}
-            onCheckedChange={setPreventConsecutive}
+            onCheckedChange={(v) => { setPreventConsecutive(v); if (v) setClusterEnabled(false); }}
             className="mt-0.5 shrink-0" />
           
             <div>
@@ -511,7 +511,7 @@ const AssignmentEditor = ({
             <Switch
               id="cluster-slots"
               checked={clusterEnabled}
-              onCheckedChange={setClusterEnabled}
+              onCheckedChange={(v) => { setClusterEnabled(v); if (v) setPreventConsecutive(false); }}
               className="mt-0.5 shrink-0" />
             <div className="flex-1">
               <Label htmlFor="cluster-slots" className="text-sm cursor-pointer">
