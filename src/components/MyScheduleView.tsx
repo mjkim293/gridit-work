@@ -553,7 +553,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   key={dateStr}
                   onClick={() => setExpandedDate(isExpanded ? null : dateStr)}
                   className={cn(
-                    "rounded-lg p-1 border text-xs transition-all min-h-[44px] text-left",
+                    "rounded-lg p-1 border text-xs transition-all min-h-[56px] text-left overflow-hidden",
                     !inMonth && "opacity-30",
                     isExpanded
                       ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30"
@@ -563,22 +563,24 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   )}
                 >
                   <div className={cn(
-                    "text-[10px] font-semibold",
+                    "text-[10px] font-semibold mb-0.5",
                     isExpanded ? "text-primary-foreground" : hasEntries ? "text-foreground" : "text-muted-foreground/40"
                   )}>
                     {date.getDate()}
                   </div>
-                  {hasEntries && !isExpanded && (
-                    <div className="flex gap-0.5 mt-0.5">
-                      {entries.slice(0, 3).map((_, idx) => (
-                        <span key={idx} className="w-1 h-1 rounded-full bg-primary" />
-                      ))}
-                      {entries.length > 3 && <span className="text-[8px] text-primary">+{entries.length - 3}</span>}
+                  {entries.map((entry, idx) => (
+                    <div
+                      key={idx}
+                      className={cn(
+                        "text-[8px] font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
+                        isExpanded
+                          ? "bg-primary-foreground/20 text-primary-foreground"
+                          : "bg-primary/20 text-primary"
+                      )}
+                    >
+                      {entry.slot.tag && validTags.has(entry.slot.tag) ? entry.slot.tag : `${formatTime(entry.slot.start_time)}`}
                     </div>
-                  )}
-                  {isExpanded && (
-                    <div className="text-[9px] text-primary-foreground/80 mt-0.5">{entries.length}건</div>
-                  )}
+                  ))}
                 </button>
               );
             })}
