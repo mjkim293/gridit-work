@@ -59,40 +59,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
   const allGridRef = useRef<HTMLDivElement>(null);
   const myGridRef = useRef<HTMLDivElement>(null);
-  const [isCapturing, setIsCapturing] = useState(false);
-
-  const saveCalendarAsImage = useCallback(async (ref: React.RefObject<HTMLDivElement | null>, filename: string) => {
-    if (!ref.current) return;
-    setIsCapturing(true);
-    const el = ref.current;
-    // Force PC-width layout for capture
-    const origWidth = el.style.width;
-    const origMinWidth = el.style.minWidth;
-    const origOverflow = el.style.overflow;
-    el.style.width = "1200px";
-    el.style.minWidth = "1200px";
-    el.style.overflow = "visible";
-    await new Promise((r) => setTimeout(r, 100));
-    try {
-      const canvas = await html2canvas(el, {
-        backgroundColor: "#ffffff",
-        scale: 3,
-        useCORS: true,
-        width: 1200,
-      });
-      const link = document.createElement("a");
-      link.download = filename;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch (e) {
-      console.error("Image save failed", e);
-    } finally {
-      el.style.width = origWidth;
-      el.style.minWidth = origMinWidth;
-      el.style.overflow = origOverflow;
-      setIsCapturing(false);
-    }
-  }, []);
 
   // Fetch user's groups for AddPersonalScheduleDialog
   useEffect(() => {
