@@ -400,44 +400,61 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         })}
       </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
-        {/* Group events legend */}
-        {groupEvents.length > 0 && (
-          <div className="flex items-center gap-1.5">
-            <div className={`w-2.5 h-2.5 rounded-full ${EVENT_STYLE.dot}`} />
-            <span className="text-[11px] font-medium text-foreground">그룹 일정</span>
+      {/* Legend - only show items visible in current week */}
+      {(() => {
+        const weekDateSet = new Set(weekDates);
+        const weekHasEvents = groupEvents.some((e) => weekDateSet.has(e.date));
+        const weekProjectIds = new Set<string>();
+        slots.forEach((s) => {
+          if (weekDateSet.has(s.date) && assignedSlotIds.has(s.slotId)) {
+            weekProjectIds.add(s.projectId);
+          }
+        });
+        const visibleProjects = assignedProjects.filter((p) => weekProjectIds.has(p.id));
+
+        if (!weekHasEvents && visibleProjects.length === 0) return null;
+
+        return (
+          <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
+            {weekHasEvents && (
+              <div className="flex items-center gap-1.5">
+                <div className={`w-2.5 h-2.5 rounded-full ${EVENT_STYLE.dot}`} />
+                <span className="text-[11px] font-medium text-foreground">그룹 일정</span>
+              </div>
+            )}
+            {visibleProjects.map((p) => {
+              const projIdx = assignedProjects.findIndex((ap) => ap.id === p.id);
+              const color = getColor(p.id, projIdx);
+              return (
+                <Popover key={p.id}>
+                  <PopoverTrigger asChild>
+                    <button className="flex items-center gap-1.5 hover:opacity-70 transition-opacity group">
+                      <div className={`w-2.5 h-2.5 rounded-full ${color.dot}`} />
+                      <span className="text-[11px] font-medium text-foreground">{p.name}</span>
+                      <Palette className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-2" align="start">
+                    <p className="text-[11px] text-muted-foreground mb-2 font-medium">색상 선택</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {PROJECT_COLORS.map((c) => (
+                        <button
+                          key={c.key}
+                          onClick={() => setProjectColor(p.id, c.key)}
+                          className={`w-6 h-6 rounded-full ${c.dot} transition-all ${
+                            color.key === c.key ? "ring-2 ring-offset-2 ring-ring scale-110" : "hover:scale-110"
+                          }`}
+                          title={c.label}
+                        />
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              );
+            })}
           </div>
-        )}
-        {/* Project legends with color picker */}
-        {assignedProjects.map((p, idx) => {
-          const color = getColor(p.id, idx);
-          return (
-            <Popover key={p.id}>
-              <PopoverTrigger asChild>
-                <button className="flex items-center gap-1.5 hover:opacity-70 transition-opacity group">
-                  <div className={`w-2.5 h-2.5 rounded-full ${color.dot}`} />
-                  <span className="text-[11px] font-medium text-foreground">{p.name}</span>
-                  <Palette className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-2" align="start">
-                <p className="text-[11px] text-muted-foreground mb-2 font-medium">색상 선택</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {PROJECT_COLORS.map((c) => (
-                    <button
-                      key={c.key}
-                      onClick={() => setProjectColor(p.id, c.key)}
-                      className={`w-6 h-6 rounded-full ${c.dot} transition-all ${
-                        color.key === c.key ? "ring-2 ring-offset-2 ring-ring scale-110" : "hover:scale-110"
-                      }`}
-                      title={c.label}
-                    />
-                  ))}
-                </div>
-              </PopoverContent>
-            </Popover>
-          );
+        );
+      })()}
         })}
       </div>
     </Card>
