@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarCheck, ChevronLeft, ChevronRight, Pin, ExternalLink, Plus } from "lucide-react";
+import { CalendarCheck, ChevronLeft, ChevronRight, Check, ExternalLink, Plus } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
 import AddPersonalScheduleDialog from "@/components/AddPersonalScheduleDialog";
 
@@ -368,7 +368,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                     </div>
                     {item.sub &&
                   <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium overflow-hidden whitespace-nowrap">
-                        <Pin className="h-2.5 w-2.5 shrink-0" />
+                        <Check className="h-2.5 w-2.5 shrink-0" />
                         <span>{item.sub}</span>
                       </div>
                   }
@@ -435,7 +435,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {item.sub &&
                     <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                            <Pin className="h-2.5 w-2.5 shrink-0" />{item.sub}
+                            <Check className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
                     }
                         {item.memo &&
@@ -513,7 +513,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {item.sub &&
                   <span className="text-muted-foreground flex items-center gap-0.5 text-xs">
-                            <Pin className="h-2.5 w-2.5 shrink-0" />{item.sub}
+                            <Check className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
                   }
                         {item.memo &&
