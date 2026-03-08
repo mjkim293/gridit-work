@@ -68,6 +68,14 @@ interface AssignedSlot {
   project_name: string;
 }
 
+interface CurrentProjectAssignment {
+  user_id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  tag: string | null;
+}
+
 const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
   const { user } = useAuth();
   const [weeklyData, setWeeklyData] = useState<WeeklyRow[]>([]);
