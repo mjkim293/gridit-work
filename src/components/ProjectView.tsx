@@ -291,8 +291,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
               <ArrowLeft className="h-5 w-5" />
             </button>
-            <FolderOpen className="h-4 w-4 text-primary shrink-0 hidden sm:block" />
-            <span className="font-bold text-foreground text-sm sm:text-base truncate min-w-0 flex-1">{project.name}</span>
+            <FolderOpen className="text-primary shrink-0 hidden sm:block w-[17px] h-[17px]" />
+            <span className="font-bold text-foreground text-sm truncate min-w-0 flex-1 sm:text-lg">{project.name}</span>
             <span
               className={`text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium whitespace-nowrap shrink-0 ${
               project.status === "수집 중" ?
