@@ -585,7 +585,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <SelectValue placeholder="시" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]">
-                  <SelectItem value="__none__" className="text-xs text-muted-foreground">전체</SelectItem>
+                  <SelectItem value="__none__" className="text-sm text-muted-foreground">전체</SelectItem>
                   {Array.from({ length: 24 }, (_, i) => {
                   const val = String(i).padStart(2, "0");
                   return <SelectItem key={val} value={val} className="text-xs">{i}시</SelectItem>;
