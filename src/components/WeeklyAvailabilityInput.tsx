@@ -220,6 +220,8 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
           user_id: user.id,
           start_date: b.start_date,
           end_date: b.end_date,
+          start_time: b.is_all_day ? null : b.start_time,
+          end_time: b.is_all_day ? null : b.end_time,
           memo: b.memo || null,
         }));
         const { error } = await supabase.from("blocked_dates").insert(bdRows);
