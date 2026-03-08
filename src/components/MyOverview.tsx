@@ -195,6 +195,13 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <CalendarCheck className="text-primary w-[17px] h-[17px]" />
         <h3 className="font-semibold text-foreground mr-auto text-base">내 일정</h3>
+        <Button
+          size="sm"
+          variant={addingMode ? "default" : "outline"}
+          className="gap-1 text-xs h-7"
+          onClick={() => setAddingMode((v) => !v)}>
+          <Plus className="h-3 w-3" /> 일정 추가
+        </Button>
         <div className="flex items-center bg-muted/50 rounded-md p-0.5">
           <button
             onClick={() => switchCalMode("weekly")}
@@ -212,6 +219,12 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
             월간</button>
         </div>
       </div>
+
+      {addingMode &&
+      <div className="mb-3 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20 text-xs text-primary font-medium">
+        📅 추가할 날짜를 클릭하세요
+      </div>
+      }
 
       {/* Navigation */}
       {calMode === "weekly" ?
