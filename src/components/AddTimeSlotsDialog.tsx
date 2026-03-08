@@ -252,32 +252,58 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                                 <Copy className="h-3 w-3" /> 전체 적용
                               </button>
                               <button
-                                onClick={() => setApplySource(applySource === dateKey ? null : dateKey)}
-                                className={cn(
-                                  "text-[10px] flex items-center gap-0.5 px-1.5 py-0.5 rounded border transition-colors",
-                                  applySource === dateKey
-                                    ? "text-primary border-primary/30 bg-primary/5"
-                                    : "text-muted-foreground hover:text-primary border-border hover:border-primary/30"
-                                )}
-                                title="특정 날짜에 적용"
-                              >
-                                <Check className="h-3 w-3" /> 선택 적용
-                              </button>
-                            </>
-                          )}
-                          <button onClick={() => removeDate(dateKey)} className="text-muted-foreground hover:text-destructive ml-1">
-                            <X className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
+                                 onClick={() => {
+                                   if (applySource === dateKey) {
+                                     cancelApply();
+                                   } else {
+                                     setApplySource(dateKey);
+                                     setApplyTargets(new Set());
+                                   }
+                                 }}
+                                 className={cn(
+                                   "text-[10px] flex items-center gap-0.5 px-1.5 py-0.5 rounded border transition-colors",
+                                   applySource === dateKey
+                                     ? "text-primary border-primary/30 bg-primary/5"
+                                     : "text-muted-foreground hover:text-primary border-border hover:border-primary/30"
+                                 )}
+                                 title="특정 날짜에 적용"
+                               >
+                                 <Check className="h-3 w-3" /> 선택 적용
+                               </button>
+                             </>
+                           )}
+                           <button onClick={() => removeDate(dateKey)} className="text-muted-foreground hover:text-destructive ml-1">
+                             <X className="h-4 w-4" />
+                           </button>
+                         </div>
 
-                      {/* Apply target indicator */}
-                      {applySource && applySource !== dateKey && (
-                        <button
-                          onClick={() => applyToDate(applySource, dateKey)}
-                          className="w-full mb-2 py-1.5 rounded-md border border-dashed border-primary/40 text-xs text-primary hover:bg-primary/5 transition-colors"
-                        >
-                          여기에 적용
+                         {/* Confirm bar when this is the source */}
+                         {applySource === dateKey && applyTargets.size > 0 && (
+                           <div className="flex items-center gap-2 mt-1">
+                             <Button size="sm" variant="outline" className="h-7 text-xs flex-1" onClick={confirmApply}>
+                               {applyTargets.size}개 날짜에 적용
+                             </Button>
+                             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={cancelApply}>
+                               취소
+                             </Button>
+                           </div>
+                         )}
+                       </div>
+
+                       {/* Apply target toggle */}
+                       {applySource && applySource !== dateKey && (
+                         <button
+                           onClick={() => toggleApplyTarget(dateKey)}
+                           className={cn(
+                             "w-full mb-2 py-1.5 rounded-md border border-dashed text-xs transition-colors",
+                             applyTargets.has(dateKey)
+                               ? "border-primary bg-primary/10 text-primary"
+                               : "border-primary/40 text-primary hover:bg-primary/5"
+                           )}
+                         >
+                           {applyTargets.has(dateKey) ? "✓ 선택됨" : "여기에 적용"}
+                         </button>
+                       )
                         </button>
                       )}
 
