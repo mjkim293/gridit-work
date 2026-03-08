@@ -284,6 +284,14 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     return days;
   }, [myMonth]);
 
+  const allMonthDays = useMemo(() => {
+    const monthStart = startOfMonth(allMonth);
+    const calStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+    const days: string[] = [];
+    for (let i = 0; i < 42; i++) days.push(format(addDays(calStart, i), "yyyy-MM-dd"));
+    return days;
+  }, [allMonth]);
+
   if (loading) {
     return <div className="text-center py-8 text-muted-foreground text-sm">로딩 중...</div>;
   }
