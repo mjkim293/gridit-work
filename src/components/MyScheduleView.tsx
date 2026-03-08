@@ -297,6 +297,116 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     );
   };
 
+  const myDayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+
+  const myWeeks = useMemo(() => {
+    const today = new Date();
+    const result: Date[][] = [];
+    for (let w = -2; w < 12; w++) {
+      const weekStart = startOfWeek(addDays(today, w * 7), { weekStartsOn: 1 });
+      const week: Date[] = [];
+      for (let d = 0; d < 7; d++) week.push(addDays(weekStart, d));
+      result.push(week);
+    }
+    return result;
+  }, []);
+
+  const myMonthDays = useMemo(() => {
+    const monthStart = startOfMonth(myMonth);
+    const calStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+    const days: Date[] = [];
+    for (let i = 0; i < 42; i++) days.push(addDays(calStart, i));
+    return days;
+  }, [myMonth]);
+
+  const renderMyCalendar = () => {
+    const renderDayCell = (date: Date, compact = false) => {
+      const dateStr = format(date, "yyyy-MM-dd");
+      const entries = myAssignmentsByDate.get(dateStr) || [];
+      const hasEntries = entries.length > 0;
+
+      return (
+        <div
+          key={dateStr}
+          className={cn(
+            "rounded-lg p-1.5 border text-xs transition-all",
+            compact ? "min-h-[52px]" : "min-h-[70px]",
+            hasEntries
+              ? "bg-primary/10 border-primary/30"
+              : "bg-muted/10 border-transparent"
+          )}
+        >
+          <div className={cn("text-[10px] font-semibold mb-0.5", hasEntries ? "text-foreground" : "text-muted-foreground/40")}>
+            {date.getDate()}
+          </div>
+          {entries.map((entry, idx) => (
+            <div key={idx} className="text-[9px] text-primary font-medium truncate">
+              {formatTime(entry.slot.start_time)}-{formatTime(entry.slot.end_time)}
+              {entry.slot.tag && validTags.has(entry.slot.tag) && (
+                <span className="text-muted-foreground ml-0.5">{entry.slot.tag}</span>
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    };
+
+    if (myCalMode === "weekly") {
+      const weekIdx = myWeekOffset + 2; // offset 0 = "this week" at index 2
+      const weekDates = myWeeks[weekIdx] || myWeeks[2];
+      return (
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <Button size="sm" variant="ghost" className="h-7 px-2" disabled={weekIdx <= 0} onClick={() => setMyWeekOffset((i) => i - 1)}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="text-xs font-semibold text-foreground">
+              {format(weekDates[0], "M/d", { locale: ko })} ~ {format(weekDates[6], "M/d", { locale: ko })}
+            </span>
+            <Button size="sm" variant="ghost" className="h-7 px-2" disabled={weekIdx >= myWeeks.length - 1} onClick={() => setMyWeekOffset((i) => i + 1)}>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {myDayLabels.map((label, i) => (
+              <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+            ))}
+            {weekDates.map((date) => renderDayCell(date))}
+          </div>
+        </div>
+      );
+    }
+
+    // Monthly
+    return (
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setMyMonth((m) => addMonths(m, -1))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs font-semibold text-foreground">
+            {format(myMonth, "yyyy년 M월", { locale: ko })}
+          </span>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setMyMonth((m) => addMonths(m, 1))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="grid grid-cols-7 gap-1">
+          {myDayLabels.map((label, i) => (
+            <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+          ))}
+          {myMonthDays.map((date) => {
+            const inMonth = isSameMonth(date, myMonth);
+            return (
+              <div key={format(date, "yyyy-MM-dd")} className={cn(!inMonth && "opacity-30")}>
+                {renderDayCell(date, true)}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
 
 
   const renderAllScheduleGrid = () => {
