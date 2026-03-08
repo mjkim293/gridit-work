@@ -579,7 +579,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                             <div
                               key={i}
                               className={cn(
-                                "absolute top-1 bottom-1 rounded-sm",
+                                "absolute top-1 bottom-1 rounded-sm overflow-hidden flex items-center",
                                 bar.type === "available"
                                   ? "bg-primary/60"
                                   : bar.type === "assigned"
@@ -591,10 +591,16 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                                 bar.type === "available"
                                   ? `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
                                   : bar.type === "assigned"
-                                  ? `다른 배정 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
+                                  ? `${bar.project_name || '다른 배정'} ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
                                   : `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
                               }
-                            />
+                            >
+                              {bar.type === "assigned" && bar.project_name && (
+                                <span className="text-[8px] leading-none text-amber-900 font-medium px-0.5 truncate">
+                                  {bar.project_name}
+                                </span>
+                              )}
+                            </div>
                           );
                         })}
                       </div>
