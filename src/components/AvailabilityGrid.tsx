@@ -58,7 +58,6 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   const [members, setMembers] = useState<MemberProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
-  const [useUnavailable, setUseUnavailable] = useState(false);
 
   const fetchData = async () => {
     try {
