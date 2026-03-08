@@ -405,14 +405,14 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
     return (
       <div className="mt-3 pt-3 border-t">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
-          <p className="font-medium text-foreground text-sm">
+          <p className="font-medium text-foreground text-lg">
             {format(selectedDate, "M월 d일 (EEE)", { locale: ko })} 타임라인
           </p>
-          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <select
               value={timelineStartHour}
               onChange={(e) => setTimelineStartHour(Number(e.target.value))}
-              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]">
+              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-xs">
               
               {Array.from({ length: 24 }, (_, i) =>
               <option key={i} value={i}>{i}시</option>
@@ -422,7 +422,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             <select
               value={timelineEndHour}
               onChange={(e) => setTimelineEndHour(Number(e.target.value))}
-              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]">
+              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-xs">
               
               {Array.from({ length: 24 }, (_, i) => i + 1).map((h) =>
               <option key={h} value={h}>{h}시</option>
@@ -439,7 +439,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   return (
                     <span
                       key={h}
-                      className="absolute text-[10px] text-muted-foreground -translate-x-1/2 whitespace-nowrap"
+                      className="absolute text-xs text-muted-foreground -translate-x-1/2 whitespace-nowrap"
                       style={{ left: `${left}%` }}>
                       
                   {Math.floor(h / 60)}시
@@ -451,7 +451,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         <div className="space-y-1">
           {memberBars.map((m) =>
               <div key={m.user_id} className="flex items-center">
-              <div className="w-[52px] sm:w-[72px] shrink-0 text-[10px] sm:text-[11px] font-medium text-foreground truncate pr-1 sm:pr-2">
+              <div className="w-[52px] sm:w-[72px] shrink-0 text-xs sm:text-sm font-medium text-foreground truncate pr-1 sm:pr-2">
                 {m.display_name}
               </div>
               <div className="flex-1 relative h-6 bg-muted/20 rounded">
@@ -489,7 +489,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         }>
                         
                       {bar.type === "assigned" && bar.project_name &&
-                        <span className="text-[8px] leading-none text-amber-900 font-medium px-0.5 truncate">
+                        <span className="text-[11px] leading-none text-amber-900 font-medium px-0.5 truncate">
                           {bar.project_name}
                         </span>
                         }
@@ -505,15 +505,15 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         <div className="flex gap-3 mt-2 pt-2 border-t border-border/30">
           <div className="flex items-center gap-1">
             <div className="w-3 h-2.5 rounded-sm bg-primary/60" />
-            <span className="text-[10px] text-muted-foreground">가능</span>
+            <span className="text-xs text-muted-foreground">가능</span>
           </div>
           <div className="flex items-center gap-1">
             <div className="w-3 h-2.5 rounded-sm bg-destructive/40" />
-            <span className="text-[10px] text-muted-foreground">불가</span>
+            <span className="text-xs text-muted-foreground">불가</span>
           </div>
           <div className="flex items-center gap-1">
             <div className="w-3 h-2.5 rounded-sm bg-amber-400/60" />
-            <span className="text-[10px] text-muted-foreground">다른 배정</span>
+            <span className="text-xs text-muted-foreground">다른 배정</span>
           </div>
         </div>
       </div>);
