@@ -291,6 +291,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
                   {projects.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.name}
+                      {p.survey_type === "long_term" ? " 📅" : p.survey_type === "meeting" ? " 🤝" : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
