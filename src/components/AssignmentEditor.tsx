@@ -80,6 +80,8 @@ const AssignmentEditor = ({
   const [saving, setSaving] = useState(false);
   const [addingSlot, setAddingSlot] = useState<string | null>(null);
   const [pendingSelections, setPendingSelections] = useState<Set<string>>(new Set());
+  const [projectTags, setProjectTags] = useState(initialProjectTags);
+  const [newTagName, setNewTagName] = useState("");
   const [slotTags, setSlotTags] = useState<Map<string, string>>(() => {
     const m = new Map<string, string>();
     slots.forEach((s) => {if ((s as any).tag) m.set(s.id, (s as any).tag);});
