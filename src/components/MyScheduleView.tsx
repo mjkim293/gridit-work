@@ -352,8 +352,19 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     };
 
     if (myCalMode === "weekly") {
-      const weekIdx = myWeekOffset + 2; // offset 0 = "this week" at index 2
+      const weekIdx = myWeekOffset + 2;
       const weekDates = myWeeks[weekIdx] || myWeeks[2];
+
+      // Collect entries for the week
+      const weekEntries: { date: Date; dateStr: string; entries: { slot: SlotRow; reason: string | null }[] }[] = [];
+      for (const date of weekDates) {
+        const dateStr = format(date, "yyyy-MM-dd");
+        const entries = myAssignmentsByDate.get(dateStr) || [];
+        if (entries.length > 0) {
+          weekEntries.push({ date, dateStr, entries });
+        }
+      }
+
       return (
         <div>
           <div className="flex items-center justify-between mb-3">
@@ -361,17 +372,59 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="text-xs font-semibold text-foreground">
-              {format(weekDates[0], "M/d", { locale: ko })} ~ {format(weekDates[6], "M/d", { locale: ko })}
+              {format(weekDates[0], "M/d (EEE)", { locale: ko })} ~ {format(weekDates[6], "M/d (EEE)", { locale: ko })}
             </span>
             <Button size="sm" variant="ghost" className="h-7 px-2" disabled={weekIdx >= myWeeks.length - 1} onClick={() => setMyWeekOffset((i) => i + 1)}>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-          <div className="grid grid-cols-7 gap-1">
-            {dayLabels.map((label, i) => (
-              <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
-            ))}
-            {weekDates.map((date) => renderDayCell(date))}
+
+          {/* Mobile: list view */}
+          <div className="sm:hidden space-y-3">
+            {weekEntries.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">이번 주 배정 일정 없음</p>
+            ) : (
+              weekEntries.map(({ date, dateStr, entries }) => (
+                <div key={dateStr}>
+                  <div className="text-xs font-semibold text-foreground mb-1.5 flex items-center gap-1.5">
+                    <CalendarDays className="h-3.5 w-3.5 text-primary" />
+                    {format(date, "M/d (EEE)", { locale: ko })}
+                  </div>
+                  <div className="space-y-1.5 ml-5">
+                    {entries.map((entry, idx) => (
+                      <div key={`${entry.slot.id}-${idx}`} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/8 border border-primary/20">
+                        <span className="text-sm font-medium text-foreground whitespace-nowrap">
+                          {formatTime(entry.slot.start_time)}-{formatTime(entry.slot.end_time)}
+                        </span>
+                        {entry.slot.tag && validTags.has(entry.slot.tag) && (
+                          <span className="text-[11px] font-bold text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 truncate max-w-[160px]">
+                            <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{entry.slot.tag}</span>
+                          </span>
+                        )}
+                        <a
+                          href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 shrink-0 ml-auto"
+                        >
+                          <CalendarIcon className="h-3 w-3" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop: grid view */}
+          <div className="hidden sm:block">
+            <div className="grid grid-cols-7 gap-1">
+              {dayLabels.map((label, i) => (
+                <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+              ))}
+              {weekDates.map((date) => renderDayCell(date))}
+            </div>
           </div>
         </div>
       );
