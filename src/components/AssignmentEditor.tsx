@@ -916,6 +916,36 @@ const AssignmentEditor = ({
             이름의 ✕ 버튼으로 제거하거나, + 추가 버튼으로 멤버를 수동 배정하세요.
           </p>
 
+          {/* Location tag management */}
+          <div className="rounded-xl border border-border/60 bg-card p-3">
+            <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-primary" /> 장소 태그 관리
+            </h4>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {projectTags.map((tag) =>
+                <span
+                  key={tag.id}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent text-accent-foreground text-xs font-medium">
+                  {tag.name}
+                  <button onClick={() => removeTag(tag.id)} className="opacity-60 hover:opacity-100">
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              )}
+              <div className="flex gap-1.5">
+                <Input
+                  placeholder="새 태그"
+                  value={newTagName}
+                  onChange={(e) => setNewTagName(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && addTag()}
+                  className="h-7 text-xs w-24" />
+                <Button size="sm" variant="outline" className="h-7 text-xs gap-1 px-2" onClick={addTag} disabled={!newTagName.trim()}>
+                  <Plus className="h-3 w-3" /> 추가
+                </Button>
+              </div>
+            </div>
+          </div>
+
           {renderGrid(true)}
 
           {/* Stats */}
