@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Clock, Users, FolderOpen, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import AddTimeSlotsDialog from "./AddTimeSlotsDialog";
 import AvailabilityGrid from "./AvailabilityGrid";
+import AssignmentEditor from "./AssignmentEditor";
 
 interface ProjectViewProps {
   projectId: string;
