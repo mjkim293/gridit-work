@@ -959,7 +959,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         <TabsContent value="all">
           <Card className="p-4 border">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <h3 className="text-sm font-semibold text-foreground mr-auto">전체 배정 일정</h3>
+              <h3 className="text-base font-semibold text-foreground mr-auto">전체 배정 일정</h3>
               <div className="flex items-center bg-muted/50 rounded-md p-0.5">
                 <button
                   onClick={() => setAllCalMode("weekly")}
