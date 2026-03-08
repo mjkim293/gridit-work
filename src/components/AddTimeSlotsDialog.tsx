@@ -25,7 +25,7 @@ interface TimeRange {
 let nextId = 0;
 const genId = () => `tr-${++nextId}`;
 
-const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) => {
+const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTimeSlotsDialogProps) => {
   const [open, setOpen] = useState(false);
   // Map: date ISO string → TimeRange[]
   const [dateSlots, setDateSlots] = useState<Map<string, TimeRange[]>>(new Map());
