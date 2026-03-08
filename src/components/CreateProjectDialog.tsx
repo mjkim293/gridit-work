@@ -237,6 +237,31 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
             />
           </div>
 
+          {/* Meeting anonymity options */}
+          {surveyType === "meeting" && (
+            <div className="space-y-3 rounded-lg border border-border bg-secondary/30 p-3">
+              <p className="text-xs font-medium text-foreground flex items-center gap-1.5">
+                <EyeOff className="h-3.5 w-3.5" /> 결과 공개 설정
+              </p>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <Label htmlFor="anon-results" className="text-xs cursor-pointer">무기명 결과</Label>
+                  <p className="text-[11px] text-muted-foreground">누가 가능한지 이름을 숨깁니다 (인원수만 표시)</p>
+                </div>
+                <Switch id="anon-results" checked={anonymousResults} onCheckedChange={setAnonymousResults} />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <Label htmlFor="allow-change" className="text-xs cursor-pointer flex items-center gap-1">
+                    <Lock className="h-3 w-3" /> 설정 변경 허용
+                  </Label>
+                  <p className="text-[11px] text-muted-foreground">프로젝트 생성 후 관리자가 공개/비공개를 변경할 수 있습니다</p>
+                </div>
+                <Switch id="allow-change" checked={allowVisibilityChange} onCheckedChange={setAllowVisibilityChange} />
+              </div>
+            </div>
+          )}
+
           {/* Member selection */}
           <div className="space-y-2">
             <Label className="flex items-center gap-1.5">
