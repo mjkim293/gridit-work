@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check, MapPin, X, Plus } from "lucide-react";
+import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check, MapPin, X, Plus, UserPlus, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -42,6 +43,12 @@ interface MemberProfile {
   role: string;
 }
 
+interface AllGroupMember {
+  user_id: string;
+  display_name: string | null;
+  role: string;
+}
+
 const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const { user } = useAuth();
   const [project, setProject] = useState<ProjectData | null>(null);
@@ -57,6 +64,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [gridMembers, setGridMembers] = useState<any[]>([]);
   const [projectTags, setProjectTags] = useState<{ id: string; name: string }[]>([]);
   const [newTagName, setNewTagName] = useState("");
+  const [showMemberManage, setShowMemberManage] = useState(false);
+  const [allGroupMembers, setAllGroupMembers] = useState<AllGroupMember[]>([]);
 
   const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
     setGridSlots(slots);
@@ -89,26 +98,36 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           setIsAdmin(isGroupAdmin || isProjectCreator);
         }
 
-        // Fetch group members with profiles
+        // Fetch group members with profiles (for admin management)
         const { data: groupMembers } = await supabase
           .from("group_members")
           .select("user_id, role, display_name")
           .eq("group_id", proj.group_id);
 
-        if (groupMembers && groupMembers.length > 0) {
-          const userIds = groupMembers.map((m) => m.user_id);
-          const { data: profiles } = await supabase
-            .from("profiles")
-            .select("user_id, display_name")
-            .in("user_id", userIds);
+        const userIds = (groupMembers || []).map((m) => m.user_id);
+        const { data: profiles } = userIds.length > 0
+          ? await supabase.from("profiles").select("user_id, display_name").in("user_id", userIds)
+          : { data: [] };
 
-          setMembers(
-            groupMembers.map((m) => ({
-              user_id: m.user_id,
-              display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
-              role: m.role,
-            }))
-          );
+        const allGM = (groupMembers || []).map((m) => ({
+          user_id: m.user_id,
+          display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
+          role: m.role,
+        }));
+        setAllGroupMembers(allGM);
+
+        // Fetch project members
+        const { data: projMembers } = await supabase
+          .from("project_members")
+          .select("user_id")
+          .eq("project_id", proj.id);
+
+        if (projMembers && projMembers.length > 0) {
+          const projMemberIds = projMembers.map((pm) => pm.user_id);
+          setMembers(allGM.filter((m) => projMemberIds.includes(m.user_id)));
+        } else {
+          // Fallback: if no project_members rows, show all group members (backward compat)
+          setMembers(allGM);
         }
 
         // Count time slots
@@ -510,7 +529,17 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           {/* Member list */}
           <div>
             <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Users className="h-4 w-4" /> 구성원 ({members.length}명)
+              <Users className="h-4 w-4" /> 참여 인원 ({members.length}명)
+              {isAdmin && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 px-2 text-[10px] gap-0.5"
+                  onClick={() => setShowMemberManage(!showMemberManage)}
+                >
+                  <UserPlus className="h-3 w-3" /> 관리
+                </Button>
+              )}
             </h3>
             <div className="flex flex-wrap gap-2">
               {members.map((m) => (
@@ -525,6 +554,62 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </span>
               ))}
             </div>
+
+            {/* Admin member management */}
+            {isAdmin && showMemberManage && project && (
+              <Card className="mt-3 p-4 border">
+                <h4 className="text-sm font-semibold text-foreground mb-2">참여 인원 관리</h4>
+                <p className="text-xs text-muted-foreground mb-3">
+                  그룹 멤버 중 이 프로젝트에 참여할 인원을 선택하세요.
+                </p>
+                <div className="space-y-1.5">
+                  {allGroupMembers.map((gm) => {
+                    const isInProject = members.some((m) => m.user_id === gm.user_id);
+                    return (
+                      <div key={gm.user_id} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-secondary/50">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium">{gm.display_name}</span>
+                          {gm.role === "admin" && (
+                            <span className="text-[10px] text-primary">관리자</span>
+                          )}
+                        </div>
+                        {isInProject ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 px-2 text-[10px] gap-0.5 text-muted-foreground hover:text-destructive"
+                            onClick={async () => {
+                              await supabase
+                                .from("project_members")
+                                .delete()
+                                .eq("project_id", project.id)
+                                .eq("user_id", gm.user_id);
+                              setRefreshKey((k) => k + 1);
+                            }}
+                          >
+                            <UserMinus className="h-3 w-3" /> 제외
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 px-2 text-[10px] gap-0.5 text-primary"
+                            onClick={async () => {
+                              await supabase
+                                .from("project_members")
+                                .insert({ project_id: project.id, user_id: gm.user_id });
+                              setRefreshKey((k) => k + 1);
+                            }}
+                          >
+                            <UserPlus className="h-3 w-3" /> 추가
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            )}
           </div>
         </motion.div>
       </main>
