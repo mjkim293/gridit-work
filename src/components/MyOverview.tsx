@@ -373,7 +373,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                       </div>
                   }
                     {item.memo &&
-                  <div className="text-[10px] text-foreground/70 font-semibold overflow-hidden whitespace-nowrap">{item.memo}</div>
+                  <div className="text-[10px] sm:text-xs text-foreground/70 font-semibold overflow-hidden whitespace-nowrap">{item.memo}</div>
                   }
                   </div>
                 )}
