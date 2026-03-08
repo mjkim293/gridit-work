@@ -77,17 +77,17 @@ const Index = () => {
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/8 border border-primary/15 text-primary text-sm font-medium mb-8">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              팀 스케줄링, 이제 Gridit으로
+              팀 스케줄링, 그리드 위에서
             </div>
             <h1 className="text-[1.75rem] sm:text-5xl md:text-6xl font-extrabold text-foreground leading-[1.2] sm:leading-[1.15] mb-5 sm:mb-6 tracking-tight">
-              복잡한 일정 조율,
+              팀 일정,
               <br />
-              <span className="text-primary">그리드로 해결합니다</span>
+              <span className="text-primary">한 칸씩 맞춰갑니다</span>
             </h1>
             <p className="text-xs sm:text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
               가용 시간 수집부터 자동 배정까지.
               <br />
-              그룹 스케줄링의 모든 과정을 하나로 연결합니다.
+              그리드 한 장이면 조율 끝.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Button
