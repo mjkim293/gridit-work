@@ -92,6 +92,9 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
           id: b.id,
           start_date: b.start_date,
           end_date: b.end_date,
+          start_time: b.start_time?.slice(0, 5) || "",
+          end_time: b.end_time?.slice(0, 5) || "",
+          is_all_day: !b.start_time,
           memo: b.memo || "",
         }))
       );
