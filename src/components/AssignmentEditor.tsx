@@ -617,7 +617,7 @@ const AssignmentEditor = ({
                 const req = slotRequirements.get(slot.id) ?? 1;
                 const noResponse = slotsWithNoResponse.has(slot.id);
                 return (
-                  <div key={timeKey} className={`flex items-center justify-between rounded-lg border px-3 h-9 ${noResponse ? "bg-transparent border-dashed border-muted-foreground/50" : "bg-secondary/70 border-border/50"}`}>
+                  <div key={timeKey} className={`flex items-center justify-between rounded-lg border px-3 h-9 ${noResponse ? "bg-transparent border-dashed border-muted-foreground/50" : "bg-secondary/85 border-border/50"}`}>
                       <span className="text-xs text-muted-foreground font-medium">{formatTime(start)}-{formatTime(end)}</span>
                       <div className="flex items-center gap-2">
                         <button onClick={() => updateRequired(slot.id, -1)} className="text-muted-foreground hover:text-foreground p-1"><Minus className="h-3.5 w-3.5" /></button>
