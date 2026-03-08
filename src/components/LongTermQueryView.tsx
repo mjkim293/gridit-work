@@ -11,6 +11,7 @@ import { Search, CalendarDays, Table2, CalendarIcon, Check, X, ChevronLeft, Chev
 import { format, parseISO, getDay, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isBefore, isAfter, isEqual, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import AssignTaskDialog from "@/components/AssignTaskDialog";
 
 interface LongTermQueryViewProps {
   projectId: string;
@@ -97,6 +98,10 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   // Timeline axis settings
   const [timelineStartHour, setTimelineStartHour] = useState(6);
   const [timelineEndHour, setTimelineEndHour] = useState(24);
+
+  // Assign dialog state
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [assignTarget, setAssignTarget] = useState<{ userId: string; name: string; chunks: { start_time: string; end_time: string }[] } | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -585,9 +590,18 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 {/* Available members - full list */}
                 <div className="space-y-1">
                   {available.map((r) => (
-                    <div
+                    <button
                       key={r.user_id}
-                      className="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20"
+                      onClick={() => {
+                        if (isAdmin && searchDate) {
+                          setAssignTarget({ userId: r.user_id, name: r.display_name, chunks: r.chunks.map((c) => ({ start_time: c.start_time, end_time: c.end_time })) });
+                          setAssignDialogOpen(true);
+                        }
+                      }}
+                      className={cn(
+                        "flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
+                        isAdmin && "cursor-pointer hover:bg-primary/20 transition-colors"
+                      )}
                     >
                       <div className="flex items-center gap-2">
                         <Check className="h-3.5 w-3.5 text-primary" />
@@ -603,7 +617,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                           {r.reason}
                         </span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                   {available.length === 0 && (
                     <p className="text-xs text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
@@ -727,6 +741,20 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           {/* Timeline for selected date */}
           {calDate && renderTimeline(calDate)}
         </Card>
+
+        {/* Assign task dialog */}
+        {assignTarget && searchDate && (
+          <AssignTaskDialog
+            open={assignDialogOpen}
+            onOpenChange={setAssignDialogOpen}
+            projectId={projectId}
+            targetUserId={assignTarget.userId}
+            targetUserName={assignTarget.name}
+            date={searchDate}
+            availableChunks={assignTarget.chunks}
+            onAssigned={fetchData}
+          />
+        )}
     </div>
   );
 };
