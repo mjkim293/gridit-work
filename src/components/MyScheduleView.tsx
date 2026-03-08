@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, Download } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, Download, MapPin } from "lucide-react";
 
 interface MyScheduleViewProps {
   projectId: string;
