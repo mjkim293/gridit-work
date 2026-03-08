@@ -124,9 +124,23 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     }
   };
 
+  const fetchTags = async () => {
+    if (!project) return;
+    const { data } = await supabase
+      .from("project_tags")
+      .select("id, name")
+      .eq("project_id", project.id)
+      .order("name");
+    setProjectTags(data || []);
+  };
+
   useEffect(() => {
     fetchProject();
   }, [projectId, refreshKey]);
+
+  useEffect(() => {
+    if (project) fetchTags();
+  }, [project?.id]);
 
   const togglePreference = async () => {
     if (!project) return;
