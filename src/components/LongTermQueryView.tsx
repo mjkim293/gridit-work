@@ -532,11 +532,32 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
             return (
               <div className="mt-3 pt-3 border-t">
-                <p className="text-xs font-medium text-foreground mb-3">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-xs font-medium text-foreground">
                   {format(calDate, "M월 d일 (EEE)", { locale: ko })} 타임라인
                 </p>
-
-                {/* Time axis header */}
+                <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <select
+                    value={timelineStartHour}
+                    onChange={(e) => setTimelineStartHour(Number(e.target.value))}
+                    className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]"
+                  >
+                    {Array.from({ length: 24 }, (_, i) => (
+                      <option key={i} value={i}>{i}시</option>
+                    ))}
+                  </select>
+                  <span>~</span>
+                  <select
+                    value={timelineEndHour}
+                    onChange={(e) => setTimelineEndHour(Number(e.target.value))}
+                    className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]"
+                  >
+                    {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
+                      <option key={h} value={h}>{h}시</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
                 <div className="flex">
                   <div className="w-[72px] shrink-0" />
                   <div className="flex-1 relative h-5 mr-3">
