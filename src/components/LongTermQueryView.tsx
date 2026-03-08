@@ -184,6 +184,36 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       } else {
         setAssignedSlots([]);
       }
+
+      // Fetch current project's assignments
+      const { data: mySlots } = await supabase
+        .from("time_slots")
+        .select("id, date, start_time, end_time, tag")
+        .eq("project_id", projectId);
+
+      if (mySlots && mySlots.length > 0) {
+        const mySlotIds = mySlots.map((s: any) => s.id);
+        const { data: myAssigns } = await supabase
+          .from("assignments")
+          .select("user_id, time_slot_id")
+          .in("time_slot_id", mySlotIds);
+
+        const mySlotMap = new Map(mySlots.map((s: any) => [s.id, s]));
+        setCurrentProjectAssignments(
+          (myAssigns || []).map((a: any) => {
+            const slot = mySlotMap.get(a.time_slot_id);
+            return {
+              user_id: a.user_id,
+              date: slot?.date || "",
+              start_time: slot?.start_time?.slice(0, 5) || "",
+              end_time: slot?.end_time?.slice(0, 5) || "",
+              tag: slot?.tag || null,
+            };
+          })
+        );
+      } else {
+        setCurrentProjectAssignments([]);
+      }
     } catch (e) {
       console.error(e);
     } finally {
