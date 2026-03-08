@@ -251,19 +251,10 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             <div className="space-y-1">
               <Label className="text-xs">시간 (선택)</Label>
               <Input
-                type="text"
-                inputMode="numeric"
+                type="time"
                 value={searchTime}
-                onChange={(e) => {
-                  const raw = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
-                  if (raw.length <= 2) {
-                    setSearchTime(raw);
-                  } else {
-                    setSearchTime(raw.slice(0, 2) + ":" + raw.slice(2));
-                  }
-                }}
-                className="h-9 w-[130px] text-xs"
-                placeholder="예: 14:00"
+                onChange={(e) => setSearchTime(e.target.value)}
+                className="h-9 w-[150px] text-xs"
               />
             </div>
           </div>
