@@ -408,7 +408,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           <p className="font-medium text-foreground text-lg">
             {format(selectedDate, "M월 d일 (EEE)", { locale: ko })} 타임라인
           </p>
-          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <select
               value={timelineStartHour}
               onChange={(e) => setTimelineStartHour(Number(e.target.value))}
