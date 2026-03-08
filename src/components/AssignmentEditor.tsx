@@ -27,7 +27,8 @@ import {
   GripVertical,
   ChevronDown,
   Bookmark,
-  Trash2 } from
+  Trash2,
+  Check } from
 "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -467,7 +468,7 @@ const AssignmentEditor = ({
     sort((a, b) => a.isAvailable === b.isAvailable ? 0 : a.isAvailable ? -1 : 1);
   };
 
-  const handleSave = async () => {
+  const saveAssignments = async (targetStatus: "배정 중" | "배정 완료") => {
     if (assignments.length === 0) return;
     setSaving(true);
     try {
@@ -495,10 +496,14 @@ const AssignmentEditor = ({
 
       await supabase.
       from("projects").
-      update({ status: "배정 완료" }).
+      update({ status: targetStatus }).
       eq("id", projectId);
 
-      toast({ title: "배정 저장 완료", description: `${assignments.length}건이 저장되었습니다` });
+      if (targetStatus === "배정 완료") {
+        toast({ title: "배정 확정 완료", description: `${assignments.length}건이 확정되었습니다. 멤버들이 볼 수 있습니다.` });
+      } else {
+        toast({ title: "임시 저장 완료", description: `${assignments.length}건이 저장되었습니다. 아직 멤버에게 공개되지 않았습니다.` });
+      }
       onSaved();
     } catch (e: any) {
       toast({ title: "저장 오류", description: e.message, variant: "destructive" });
@@ -506,6 +511,9 @@ const AssignmentEditor = ({
       setSaving(false);
     }
   };
+
+  const handleDraftSave = () => saveAssignments("배정 중");
+  const handlePublish = () => saveAssignments("배정 완료");
 
   // Fairness indicators
   const fairnessInfo = useMemo(() => {
@@ -1061,8 +1069,11 @@ const AssignmentEditor = ({
               <Button className="gap-1 text-xs font-semibold bg-accent/40 text-accent-foreground hover:bg-accent/60 border border-accent" variant="ghost" onClick={() => setStep("edit")}>
                 수정하기 <ChevronRight className="h-4 w-4" />
               </Button>
-              <Button className="gap-1 text-xs" onClick={handleSave} disabled={saving}>
-                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "이대로 저장"}
+              <Button variant="outline" className="gap-1 text-xs" onClick={handleDraftSave} disabled={saving}>
+                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "임시 저장"}
+              </Button>
+              <Button className="gap-1 text-xs" onClick={handlePublish} disabled={saving}>
+                <Check className="h-3.5 w-3.5" /> 배정 확정
               </Button>
             </div>
           </div>
@@ -1125,8 +1136,11 @@ const AssignmentEditor = ({
               <Button variant="outline" className="gap-1 text-xs" onClick={() => handleRun(true)}>
                 <RotateCcw className="h-3.5 w-3.5" /> 셔플
               </Button>
-              <Button className="gap-1 text-xs" onClick={handleSave} disabled={saving}>
-                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "이대로 저장"}
+              <Button variant="outline" className="gap-1 text-xs" onClick={handleDraftSave} disabled={saving}>
+                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "임시 저장"}
+              </Button>
+              <Button className="gap-1 text-xs" onClick={handlePublish} disabled={saving}>
+                <Check className="h-3.5 w-3.5" /> 배정 확정
               </Button>
             </div>
           </div>
