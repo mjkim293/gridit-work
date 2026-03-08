@@ -265,6 +265,7 @@ export type Database = {
           created_by: string
           description: string | null
           group_id: string
+          hidden: boolean
           id: string
           name: string
           response_deadline: string | null
@@ -281,6 +282,7 @@ export type Database = {
           created_by: string
           description?: string | null
           group_id: string
+          hidden?: boolean
           id?: string
           name: string
           response_deadline?: string | null
@@ -297,6 +299,7 @@ export type Database = {
           created_by?: string
           description?: string | null
           group_id?: string
+          hidden?: boolean
           id?: string
           name?: string
           response_deadline?: string | null
