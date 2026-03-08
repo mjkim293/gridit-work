@@ -61,11 +61,19 @@ function isDateInRange(dateStr: string, startStr: string, endStr: string): boole
   return (isEqual(d, s) || isAfter(d, s)) && (isEqual(d, e) || isBefore(d, e));
 }
 
+interface AssignedSlot {
+  user_id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+}
+
 const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
   const { user } = useAuth();
   const [weeklyData, setWeeklyData] = useState<WeeklyRow[]>([]);
   const [blockedData, setBlockedData] = useState<BlockedRow[]>([]);
   const [members, setMembers] = useState<MemberInfo[]>([]);
+  const [assignedSlots, setAssignedSlots] = useState<AssignedSlot[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Search state
@@ -106,6 +114,45 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           display_name: m.display_name || profiles?.find((p: any) => p.user_id === m.user_id)?.display_name || "이름 없음",
         }))
       );
+
+      // Fetch assignments from other projects in the same group
+      const { data: otherProjects } = await supabase
+        .from("projects")
+        .select("id")
+        .eq("group_id", groupId)
+        .neq("id", projectId);
+
+      const otherProjectIds = (otherProjects || []).map((p: any) => p.id);
+      if (otherProjectIds.length > 0) {
+        const { data: slots } = await supabase
+          .from("time_slots")
+          .select("id, date, start_time, end_time")
+          .in("project_id", otherProjectIds);
+
+        if (slots && slots.length > 0) {
+          const slotIds = slots.map((s: any) => s.id);
+          const { data: assignments } = await supabase
+            .from("assignments")
+            .select("user_id, time_slot_id")
+            .in("time_slot_id", slotIds);
+
+          const slotMap = new Map(slots.map((s: any) => [s.id, s]));
+          const assigned: AssignedSlot[] = (assignments || []).map((a: any) => {
+            const slot = slotMap.get(a.time_slot_id);
+            return {
+              user_id: a.user_id,
+              date: slot?.date || "",
+              start_time: slot?.start_time?.slice(0, 5) || "",
+              end_time: slot?.end_time?.slice(0, 5) || "",
+            };
+          });
+          setAssignedSlots(assigned);
+        } else {
+          setAssignedSlots([]);
+        }
+      } else {
+        setAssignedSlots([]);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -142,7 +189,12 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         const isFullDayBlocked = blockedEntries.some((b) => !b.start_time);
         if (isFullDayBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
 
-        // If time specified in query, check against both weekly chunks and time-based blocks
+        // Check assignments from other projects on this date
+        const userAssignments = assignedSlots.filter(
+          (a) => a.user_id === m.user_id && a.date === dateStr
+        );
+
+        // If time specified in query, check against blocks, assignments, and weekly chunks
         if (time) {
           const queryMin = timeToMinutes(time);
 
@@ -155,6 +207,14 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           });
           if (isTimeBlocked) return { ...m, available: false, reason: "불가 시간", chunks };
 
+          // Check if query time overlaps with an existing assignment
+          const isAssigned = userAssignments.some((a) => {
+            const as_ = timeToMinutes(a.start_time);
+            const ae = timeToMinutes(a.end_time);
+            return queryMin >= as_ && queryMin < ae;
+          });
+          if (isAssigned) return { ...m, available: false, reason: "다른 배정", chunks };
+
           const inRange = chunks.some((c) => {
             const s = timeToMinutes(c.start_time);
             const e = timeToMinutes(c.end_time);
@@ -163,16 +223,32 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           return { ...m, available: inRange, reason: inRange ? "가능" : "시간 불일치", chunks };
         }
 
+        // No specific time: check if any weekly chunk fully overlaps with an assignment
+        if (userAssignments.length > 0) {
+          // Filter chunks to see if all are covered by assignments
+          const hasOpenChunk = chunks.some((c) => {
+            const cs = timeToMinutes(c.start_time);
+            const ce = timeToMinutes(c.end_time);
+            // Check if this chunk has any time NOT covered by assignments
+            return !userAssignments.some((a) => {
+              const as_ = timeToMinutes(a.start_time);
+              const ae = timeToMinutes(a.end_time);
+              return as_ <= cs && ae >= ce;
+            });
+          });
+          if (!hasOpenChunk) return { ...m, available: false, reason: "다른 배정", chunks };
+          return { ...m, available: true, reason: "일부 배정", chunks };
+        }
+
         // No specific time query: filter out blocked time ranges from available chunks
         if (blockedEntries.length > 0 && blockedEntries.every((b) => b.start_time)) {
-          // Has time-specific blocks but not fully blocked — still partially available
           return { ...m, available: true, reason: "일부 불가", chunks };
         }
 
         return { ...m, available: true, reason: "가능", chunks };
       });
     },
-    [members, weeklyData, blockedData]
+    [members, weeklyData, blockedData, assignedSlots]
   );
 
   // Search results
