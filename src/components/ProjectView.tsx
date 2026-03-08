@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check } from "lucide-react";
+import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check, MapPin, X, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,6 +53,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [gridSlots, setGridSlots] = useState<any[]>([]);
   const [gridAvailability, setGridAvailability] = useState<any[]>([]);
   const [gridMembers, setGridMembers] = useState<any[]>([]);
+  const [projectTags, setProjectTags] = useState<{ id: string; name: string }[]>([]);
+  const [newTagName, setNewTagName] = useState("");
 
   const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
     setGridSlots(slots);
@@ -121,9 +124,23 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     }
   };
 
+  const fetchTags = async () => {
+    if (!project) return;
+    const { data } = await supabase
+      .from("project_tags")
+      .select("id, name")
+      .eq("project_id", project.id)
+      .order("name");
+    setProjectTags(data || []);
+  };
+
   useEffect(() => {
     fetchProject();
   }, [projectId, refreshKey]);
+
+  useEffect(() => {
+    if (project) fetchTags();
+  }, [project?.id]);
 
   const togglePreference = async () => {
     if (!project) return;
@@ -172,6 +189,24 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     setProject({ ...project, allow_late_response: newVal });
     toast({ title: newVal ? "마감일 이후에도 응답 가능" : "마감일 이후 응답 차단" });
   };
+  const addTag = async () => {
+    if (!project || !newTagName.trim()) return;
+    const { error } = await supabase
+      .from("project_tags")
+      .insert({ project_id: project.id, name: newTagName.trim() } as any);
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    setNewTagName("");
+    fetchTags();
+  };
+
+  const removeTag = async (tagId: string) => {
+    await supabase.from("project_tags").delete().eq("id", tagId);
+    fetchTags();
+  };
+
 
   const copyShareLink = () => {
     if (!project?.share_code) return;
@@ -304,6 +339,41 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                       : "마감일이 지나면 응답 불가"}
                   </span>
                 </div>
+
+                {/* Tag management */}
+                <div className="pt-2 border-t border-border">
+                  <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5" /> 장소 태그 관리
+                  </h4>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {projectTags.map((tag) => (
+                      <span
+                        key={tag.id}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent text-accent-foreground text-xs font-medium"
+                      >
+                        {tag.name}
+                        <button onClick={() => removeTag(tag.id)} className="opacity-60 hover:opacity-100">
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                    {projectTags.length === 0 && (
+                      <span className="text-xs text-muted-foreground">등록된 태그가 없습니다</span>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="새 장소 태그 입력"
+                      value={newTagName}
+                      onChange={(e) => setNewTagName(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && addTag()}
+                      className="h-8 text-xs flex-1"
+                    />
+                    <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={addTag} disabled={!newTagName.trim()}>
+                      <Plus className="h-3 w-3" /> 추가
+                    </Button>
+                  </div>
+                </div>
               </div>
             </Card>
           )}
@@ -377,6 +447,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     availability={gridAvailability}
                     members={gridMembers}
                     projectId={project.id}
+                    projectTags={projectTags}
                     onSaved={() => setRefreshKey((k) => k + 1)}
                   />
                 </div>

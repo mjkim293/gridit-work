@@ -173,6 +173,35 @@ export type Database = {
         }
         Relationships: []
       }
+      project_tags: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          project_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_tags_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           allow_late_response: boolean
@@ -241,6 +270,7 @@ export type Database = {
           project_id: string
           required_members: number
           start_time: string
+          tag: string | null
         }
         Insert: {
           created_at?: string
@@ -250,6 +280,7 @@ export type Database = {
           project_id: string
           required_members?: number
           start_time: string
+          tag?: string | null
         }
         Update: {
           created_at?: string
@@ -259,6 +290,7 @@ export type Database = {
           project_id?: string
           required_members?: number
           start_time?: string
+          tag?: string | null
         }
         Relationships: [
           {

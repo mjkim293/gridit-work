@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, Download } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, Download, MapPin } from "lucide-react";
 
 interface MyScheduleViewProps {
   projectId: string;
@@ -27,6 +27,7 @@ interface SlotRow {
   date: string;
   start_time: string;
   end_time: string;
+  tag: string | null;
 }
 
 interface ProfileRow {
@@ -46,7 +47,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       try {
         const { data: slotsData } = await supabase
           .from("time_slots")
-          .select("id, date, start_time, end_time")
+          .select("id, date, start_time, end_time, tag")
           .eq("project_id", projectId)
           .order("date")
           .order("start_time");
@@ -112,7 +113,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   };
 
   // ICS file generator
-  const generateICS = (entries: { date: string; startTime: string; endTime: string }[]) => {
+  const generateICS = (entries: { date: string; startTime: string; endTime: string; tag?: string | null }[]) => {
     const lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -123,11 +124,12 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       const dateClean = e.date.replace(/-/g, "");
       const startClean = e.startTime.slice(0, 5).replace(":", "");
       const endClean = e.endTime.slice(0, 5).replace(":", "");
+      const summary = e.tag ? `${projectName || "배정 일정"} - ${e.tag}` : (projectName || "배정 일정");
       lines.push(
         "BEGIN:VEVENT",
         `DTSTART;TZID=Asia/Seoul:${dateClean}T${startClean}00`,
         `DTEND;TZID=Asia/Seoul:${dateClean}T${endClean}00`,
-        `SUMMARY:${projectName || "배정 일정"}`,
+        `SUMMARY:${summary}`,
         `UID:${e.date}-${startClean}-${Math.random().toString(36).slice(2)}@schedule`,
         "END:VEVENT"
       );
@@ -137,10 +139,10 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   };
 
   const downloadICS = () => {
-    const entries: { date: string; startTime: string; endTime: string }[] = [];
+    const entries: { date: string; startTime: string; endTime: string; tag?: string | null }[] = [];
     myAssignmentsByDate.forEach((items, date) => {
       for (const item of items) {
-        entries.push({ date, startTime: item.slot.start_time, endTime: item.slot.end_time });
+        entries.push({ date, startTime: item.slot.start_time, endTime: item.slot.end_time, tag: item.slot.tag });
       }
     });
     const ics = generateICS(entries);
@@ -206,11 +208,18 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     key={`${entry.slot.id}-${idx}`}
                     className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
                   >
-                    <span className="text-sm font-medium text-foreground whitespace-nowrap">
-                      {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground whitespace-nowrap">
+                        {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
+                      </span>
+                      {entry.slot.tag && (
+                        <span className="text-[10px] font-medium text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-primary/10">
+                          <MapPin className="h-2.5 w-2.5" />{entry.slot.tag}
+                        </span>
+                      )}
+                    </div>
                     <a
-                      href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time)}
+                      href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 shrink-0"
@@ -275,6 +284,11 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                         : "bg-muted/30 border-transparent"
                     }`}
                   >
+                    {matchingSlots.some(s => s.tag) && (
+                      <div className="text-[9px] font-medium text-primary flex items-center gap-0.5 mb-1">
+                        <MapPin className="h-2.5 w-2.5" />{matchingSlots.find(s => s.tag)?.tag}
+                      </div>
+                    )}
                     <div className="flex flex-wrap gap-1">
                       {cellAssignments.map((a) => {
                         const isMe = user && a.user_id === user.id;
