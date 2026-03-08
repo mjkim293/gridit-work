@@ -39,7 +39,7 @@ type ColorEntry = (typeof PROJECT_COLORS)[0];
 
 interface GroupCalendarViewProps {
   groupId: string;
-  projects: { id: string; name: string; status: string }[];
+  projects: { id: string; name: string; status: string; survey_type?: string }[];
 }
 
 interface SlotWithProject {
@@ -101,7 +101,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
 
   const assignedProjects = useMemo(
-    () => projects.filter((p) => p.status === "배정 완료"),
+    () => projects.filter((p) => p.status === "배정 완료" || p.survey_type === "long_term"),
     [projects]
   );
 
