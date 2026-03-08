@@ -56,10 +56,7 @@ import {
   type MemberInfo,
   type Assignment,
   type AssignOptions,
-  type ExternalConflict,
-  type PriorityFactor,
-  PRIORITY_FACTOR_LABELS,
-  DEFAULT_PRIORITIES } from
+  type ExternalConflict } from
 "@/lib/autoAssign";
 import { useAuth } from "@/contexts/AuthContext";
 import {
