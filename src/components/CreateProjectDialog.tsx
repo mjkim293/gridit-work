@@ -22,6 +22,7 @@ interface CreateProjectDialogProps {
 const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) => {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [deadlinePopoverOpen, setDeadlinePopoverOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [deadlineDate, setDeadlineDate] = useState<Date | undefined>();
@@ -134,7 +135,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
           <div className="space-y-2">
             <Label>응답 마감일 (선택)</Label>
             <div className="flex items-center gap-2">
-              <Popover>
+              <Popover open={deadlinePopoverOpen} onOpenChange={setDeadlinePopoverOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
@@ -144,7 +145,9 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {deadlineDate ? format(deadlineDate, "M월 d일 (EEE)", { locale: ko }) : "날짜 선택"}
+                    {deadlineDate
+                      ? `${format(deadlineDate, "M월 d일 (EEE)", { locale: ko })} ${deadlineTime}`
+                      : "날짜 선택"}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -156,8 +159,8 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
                     locale={ko}
                   />
                   {deadlineDate && (
-                    <div className="border-t px-3 py-2">
-                      <Label className="text-xs text-muted-foreground mb-1 block">마감 시간</Label>
+                    <div className="border-t px-3 py-2 space-y-2">
+                      <Label className="text-xs text-muted-foreground block">마감 시간</Label>
                       <div className="flex flex-wrap gap-1.5">
                         {["09:00", "12:00", "18:00", "21:00", "23:59"].map((t) => (
                           <button
@@ -179,20 +182,24 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
                         type="time"
                         value={deadlineTime}
                         onChange={(e) => setDeadlineTime(e.target.value)}
-                        className="w-full mt-2 h-8 text-sm"
+                        className="w-full h-8 text-sm"
                       />
+                      <Button
+                        size="sm"
+                        className="w-full"
+                        onClick={() => setDeadlinePopoverOpen(false)}
+                      >
+                        확인
+                      </Button>
                     </div>
                   )}
                 </PopoverContent>
               </Popover>
               {deadlineDate && (
-                <span className="text-xs text-muted-foreground whitespace-nowrap">{deadlineTime}</span>
-              )}
-              {deadlineDate && (
                 <button
                   type="button"
                   onClick={() => { setDeadlineDate(undefined); setDeadlineTime("23:59"); }}
-                  className="text-xs text-muted-foreground hover:text-destructive"
+                  className="text-xs text-muted-foreground hover:text-destructive whitespace-nowrap"
                 >
                   삭제
                 </button>
