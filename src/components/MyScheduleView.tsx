@@ -47,7 +47,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       try {
         const { data: slotsData } = await supabase
           .from("time_slots")
-          .select("id, date, start_time, end_time")
+          .select("id, date, start_time, end_time, tag")
           .eq("project_id", projectId)
           .order("date")
           .order("start_time");
