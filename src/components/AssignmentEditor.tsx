@@ -518,17 +518,17 @@ const AssignmentEditor = ({
                 개인별 하루 최대 배정 횟수를 정합니다
               </p>
               {maxPerDayEnabled && (
-                <div className="flex items-center gap-1 mt-2">
+                <div className="flex items-center gap-0.5 mt-1.5">
                   <button
                     onClick={() => setMaxPerDay(Math.max(1, maxPerDay - 1))}
-                    className="h-7 w-7 flex items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground">
-                    <Minus className="h-3.5 w-3.5" />
+                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                    <Minus className="h-3 w-3" />
                   </button>
-                  <span className="text-sm font-semibold text-foreground w-7 text-center">{maxPerDay}</span>
+                  <span className="text-xs font-semibold text-foreground w-6 text-center">{maxPerDay}</span>
                   <button
                     onClick={() => setMaxPerDay(maxPerDay + 1)}
-                    className="h-7 w-7 flex items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground">
-                    <Plus className="h-3.5 w-3.5" />
+                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                    <Plus className="h-3 w-3" />
                   </button>
                 </div>
               )}
