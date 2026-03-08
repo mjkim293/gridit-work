@@ -55,7 +55,7 @@ const Index = () => {
             <div className="w-8 h-8 rounded-lg gradient-hero flex items-center justify-center">
               <Clock className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="text-xl font-extrabold tracking-tight text-foreground">Cordi</span>
+            <span className="text-xl font-extrabold tracking-tight text-foreground">Gridit</span>
           </div>
           <Button onClick={() => navigate("/login")} size="sm" className="rounded-full px-5">
             시작하기
@@ -77,12 +77,12 @@ const Index = () => {
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/8 border border-primary/15 text-primary text-sm font-medium mb-8">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              팀 스케줄링, 이제 Cordi로
+              팀 스케줄링, 이제 Gridit으로
             </div>
             <h1 className="text-[1.75rem] sm:text-5xl md:text-6xl font-extrabold text-foreground leading-[1.2] sm:leading-[1.15] mb-5 sm:mb-6 tracking-tight">
               복잡한 일정 조율,
               <br />
-              <span className="text-primary">깔끔하게 코디합니다</span>
+              <span className="text-primary">그리드로 해결합니다</span>
             </h1>
             <p className="text-xs sm:text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
               가용 시간 수집부터 자동 배정까지.
@@ -119,7 +119,7 @@ const Index = () => {
               </div>
               <div className="flex-1 mx-8">
                 <div className="h-5 bg-secondary rounded-md flex items-center justify-center">
-                  <span className="text-[10px] text-muted-foreground/60">cordi.app</span>
+                  <span className="text-[10px] text-muted-foreground/60">gridit.app</span>
                 </div>
               </div>
             </div>
@@ -220,7 +220,7 @@ const Index = () => {
                 지금 바로 시작하세요
               </h2>
               <p className="text-primary-foreground/75 mb-8 text-xs sm:text-base">
-                팀의 시간을 Cordi가 코디합니다
+                팀의 시간을 Gridit이 정리합니다
               </p>
               <Button
                 size="lg"
@@ -241,7 +241,7 @@ const Index = () => {
           <div className="w-5 h-5 rounded gradient-hero flex items-center justify-center">
             <Clock className="h-3 w-3 text-primary-foreground" />
           </div>
-          <span>© 2026 Cordi. 팀 스케줄링을 더 쉽게.</span>
+          <span>© 2026 Gridit. 팀 스케줄링을 더 쉽게.</span>
         </div>
       </footer>
     </div>
