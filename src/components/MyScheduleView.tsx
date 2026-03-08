@@ -409,7 +409,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   };
 
 
-  const [allDayIdx, setAllDayIdx] = useState(0);
+
 
   const renderAllScheduleGrid = () => {
     if (weeks.length === 0) return null;
