@@ -285,7 +285,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
                 className={`inline-block px-1 py-0 rounded text-[9px] sm:text-xs leading-4 font-medium ${
                   r.status === "선호"
                     ? "bg-yellow-500/20 text-yellow-700"
-                    : "bg-secondary text-secondary-foreground"
+                    : "text-foreground/80"
                 }`}
               >
                 {r.displayName}
