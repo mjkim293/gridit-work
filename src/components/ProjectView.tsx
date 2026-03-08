@@ -49,6 +49,7 @@ interface ProjectData {
   meeting_mode: string;
   meeting_date_start: string | null;
   meeting_date_end: string | null;
+  meeting_dates: string[] | null;
   show_non_respondents: boolean;
   non_respondent_admin_only: boolean;
 }
