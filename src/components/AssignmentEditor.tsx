@@ -467,7 +467,7 @@ const AssignmentEditor = ({
     sort((a, b) => a.isAvailable === b.isAvailable ? 0 : a.isAvailable ? -1 : 1);
   };
 
-  const handleSave = async () => {
+  const saveAssignments = async (targetStatus: "배정 중" | "배정 완료") => {
     if (assignments.length === 0) return;
     setSaving(true);
     try {
@@ -495,10 +495,14 @@ const AssignmentEditor = ({
 
       await supabase.
       from("projects").
-      update({ status: "배정 완료" }).
+      update({ status: targetStatus }).
       eq("id", projectId);
 
-      toast({ title: "배정 저장 완료", description: `${assignments.length}건이 저장되었습니다` });
+      if (targetStatus === "배정 완료") {
+        toast({ title: "배정 확정 완료", description: `${assignments.length}건이 확정되었습니다. 멤버들이 볼 수 있습니다.` });
+      } else {
+        toast({ title: "임시 저장 완료", description: `${assignments.length}건이 저장되었습니다. 아직 멤버에게 공개되지 않았습니다.` });
+      }
       onSaved();
     } catch (e: any) {
       toast({ title: "저장 오류", description: e.message, variant: "destructive" });
@@ -506,6 +510,9 @@ const AssignmentEditor = ({
       setSaving(false);
     }
   };
+
+  const handleDraftSave = () => saveAssignments("배정 중");
+  const handlePublish = () => saveAssignments("배정 완료");
 
   // Fairness indicators
   const fairnessInfo = useMemo(() => {
