@@ -33,6 +33,12 @@ const formatDateDisplay = (d: string) => {
 
 const formatDateValue = (d: Date) => format(d, "yyyy-MM-dd");
 
+const formatTimeInput = (raw: string): string => {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+};
+
 interface AddGroupEventDialogProps {
   groupId: string;
   onCreated: () => void;
