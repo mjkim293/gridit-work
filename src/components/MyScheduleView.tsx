@@ -56,7 +56,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [expandedDate, setExpandedDate] = useState<string | null>(null);
   const [addScheduleOpen, setAddScheduleOpen] = useState(false);
   const [addScheduleDate, setAddScheduleDate] = useState("");
-  const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
+  const [groups, setGroups] = useState<{id: string;name: string;}[]>([]);
   const allGridRef = useRef<HTMLDivElement>(null);
   const myGridRef = useRef<HTMLDivElement>(null);
 
@@ -64,14 +64,14 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   useEffect(() => {
     if (!user) return;
     const fetchGroups = async () => {
-      const { data } = await supabase
-        .from("group_members")
-        .select("group_id, groups(id, name)")
-        .eq("user_id", user.id);
-      const gs = (data || [])
-        .map((d: any) => d.groups)
-        .filter(Boolean)
-        .filter((g: any, i: number, arr: any[]) => arr.findIndex((x: any) => x.id === g.id) === i);
+      const { data } = await supabase.
+      from("group_members").
+      select("group_id, groups(id, name)").
+      eq("user_id", user.id);
+      const gs = (data || []).
+      map((d: any) => d.groups).
+      filter(Boolean).
+      filter((g: any, i: number, arr: any[]) => arr.findIndex((x: any) => x.id === g.id) === i);
       setGroups(gs);
     };
     fetchGroups();
@@ -80,60 +80,60 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const { data: slotsData } = await supabase
-          .from("time_slots")
-          .select("id, date, start_time, end_time, tag")
-          .eq("project_id", projectId)
-          .order("date")
-          .order("start_time");
+        const { data: slotsData } = await supabase.
+        from("time_slots").
+        select("id, date, start_time, end_time, tag").
+        eq("project_id", projectId).
+        order("date").
+        order("start_time");
 
         setSlots(slotsData || []);
 
         // Fetch valid project tags
-        const { data: tagsData } = await supabase
-          .from("project_tags")
-          .select("name")
-          .eq("project_id", projectId);
+        const { data: tagsData } = await supabase.
+        from("project_tags").
+        select("name").
+        eq("project_id", projectId);
         setValidTags(new Set((tagsData || []).map((t: any) => t.name)));
 
         if (slotsData && slotsData.length > 0) {
           const slotIds = slotsData.map((s) => s.id);
 
-          const { data: assignData } = await supabase
-            .from("assignments")
-            .select("id, user_id, time_slot_id, reason")
-            .in("time_slot_id", slotIds);
+          const { data: assignData } = await supabase.
+          from("assignments").
+          select("id, user_id, time_slot_id, reason").
+          in("time_slot_id", slotIds);
 
           setAssignments(assignData || []);
 
           const userIds = [...new Set((assignData || []).map((a) => a.user_id))];
           if (userIds.length > 0) {
             // Get group_id from project for group-specific names
-            const { data: proj } = await supabase
-              .from("projects")
-              .select("group_id")
-              .eq("id", projectId)
-              .single();
+            const { data: proj } = await supabase.
+            from("projects").
+            select("group_id").
+            eq("id", projectId).
+            single();
 
             let gmNames: Record<string, string> = {};
             if (proj?.group_id) {
-              const { data: gmData } = await supabase
-                .from("group_members")
-                .select("user_id, display_name")
-                .eq("group_id", proj.group_id)
-                .in("user_id", userIds);
-              (gmData || []).forEach((g) => { if (g.display_name) gmNames[g.user_id] = g.display_name; });
+              const { data: gmData } = await supabase.
+              from("group_members").
+              select("user_id, display_name").
+              eq("group_id", proj.group_id).
+              in("user_id", userIds);
+              (gmData || []).forEach((g) => {if (g.display_name) gmNames[g.user_id] = g.display_name;});
             }
 
-            const { data: profileData } = await supabase
-              .from("profiles")
-              .select("user_id, display_name")
-              .in("user_id", userIds);
+            const { data: profileData } = await supabase.
+            from("profiles").
+            select("user_id, display_name").
+            in("user_id", userIds);
 
             setProfiles(
               (profileData || []).map((p) => ({
                 user_id: p.user_id,
-                display_name: gmNames[p.user_id] || p.display_name,
+                display_name: gmNames[p.user_id] || p.display_name
               }))
             );
           }
@@ -148,7 +148,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   }, [projectId]);
 
   const getName = (userId: string) =>
-    profiles.find((p) => p.user_id === userId)?.display_name || "이름 없음";
+  profiles.find((p) => p.user_id === userId)?.display_name || "이름 없음";
 
   const formatDateShort = (d: string) => {
     try {
@@ -178,18 +178,18 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   };
 
   // ICS file generator
-  const generateICS = (entries: { date: string; startTime: string; endTime: string; tag?: string | null }[]) => {
+  const generateICS = (entries: {date: string;startTime: string;endTime: string;tag?: string | null;}[]) => {
     const lines = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Schedule//KO",
-      "CALSCALE:GREGORIAN",
-    ];
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Schedule//KO",
+    "CALSCALE:GREGORIAN"];
+
     for (const e of entries) {
       const dateClean = e.date.replace(/-/g, "");
       const startClean = e.startTime.slice(0, 5).replace(":", "");
       const endClean = e.endTime.slice(0, 5).replace(":", "");
-      const summary = e.tag ? `${projectName || "배정 일정"} - ${e.tag}` : (projectName || "배정 일정");
+      const summary = e.tag ? `${projectName || "배정 일정"} - ${e.tag}` : projectName || "배정 일정";
       lines.push(
         "BEGIN:VEVENT",
         `DTSTART;TZID=Asia/Seoul:${dateClean}T${startClean}00`,
@@ -204,7 +204,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   };
 
   const downloadICS = () => {
-    const entries: { date: string; startTime: string; endTime: string; tag?: string | null }[] = [];
+    const entries: {date: string;startTime: string;endTime: string;tag?: string | null;}[] = [];
     myAssignmentsByDate.forEach((items, date) => {
       for (const item of items) {
         entries.push({ date, startTime: item.slot.start_time, endTime: item.slot.end_time, tag: item.slot.tag });
@@ -222,8 +222,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
   // My assignments by date
   const myAssignmentsByDate = useMemo(() => {
-    if (!user) return new Map<string, { slot: SlotRow; reason: string | null }[]>();
-    const map = new Map<string, { slot: SlotRow; reason: string | null }[]>();
+    if (!user) return new Map<string, {slot: SlotRow;reason: string | null;}[]>();
+    const map = new Map<string, {slot: SlotRow;reason: string | null;}[]>();
     const myAssigns = assignments.filter((a) => a.user_id === user.id);
     for (const a of myAssigns) {
       const slot = slots.find((s) => s.id === a.time_slot_id);
@@ -304,8 +304,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       <Card className="p-8 text-center border">
         <CalendarDays className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
         <p className="text-sm text-muted-foreground">아직 배정된 일정이 없습니다</p>
-      </Card>
-    );
+      </Card>);
+
   }
 
   const renderMyScheduleList = () => {
@@ -321,37 +321,37 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 {formatDateLong(date)}
               </h4>
               <div className="grid gap-2 ml-6">
-                {entries.map((entry, idx) => (
-                  <div
-                    key={`${entry.slot.id}-${idx}`}
-                    className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
-                  >
+                {entries.map((entry, idx) =>
+                <div
+                  key={`${entry.slot.id}-${idx}`}
+                  className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50">
+                  
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-foreground whitespace-nowrap">
                         {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                       </span>
-                      {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                        <span className="text-[10px] font-bold text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 max-w-[140px] break-words leading-tight">
+                      {entry.slot.tag && validTags.has(entry.slot.tag) &&
+                    <span className="text-[10px] font-bold text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 max-w-[140px] break-words leading-tight">
                           <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{entry.slot.tag}</span>
                         </span>
-                      )}
+                    }
                     </div>
                     <a
-                      href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 shrink-0"
-                    >
+                    href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 shrink-0">
+                    
                       <CalendarIcon className="h-3 w-3" /> 캘린더 추가
                     </a>
                   </div>
-                ))}
+                )}
               </div>
-            </div>
-          );
+            </div>);
+
         })}
-      </div>
-    );
+      </div>);
+
   };
 
 
@@ -367,24 +367,24 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           className={cn(
             "rounded-lg p-1.5 border text-xs transition-all",
             compact ? "min-h-[52px]" : "min-h-[70px]",
-            hasEntries
-              ? "bg-primary/10 border-primary/30"
-              : "bg-muted/10 border-transparent"
-          )}
-        >
+            hasEntries ?
+            "bg-primary/10 border-primary/30" :
+            "bg-muted/10 border-transparent"
+          )}>
+          
           <div className={cn("text-[10px] sm:text-sm font-semibold mb-0.5", hasEntries ? "text-foreground" : "text-muted-foreground/40")}>
             {date.getDate()}
           </div>
-          {entries.map((entry, idx) => (
-            <div key={idx} className="text-[9px] sm:text-xs text-primary font-medium truncate">
+          {entries.map((entry, idx) =>
+          <div key={idx} className="text-[9px] sm:text-xs text-primary font-medium truncate">
               {formatTime(entry.slot.start_time)}-{formatTime(entry.slot.end_time)}
-              {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                <span className="text-muted-foreground ml-0.5">{entry.slot.tag}</span>
-              )}
+              {entry.slot.tag && validTags.has(entry.slot.tag) &&
+            <span className="text-muted-foreground ml-0.5">{entry.slot.tag}</span>
+            }
             </div>
-          ))}
-        </div>
-      );
+          )}
+        </div>);
+
     };
 
     if (myCalMode === "weekly") {
@@ -392,7 +392,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       const weekDates = myWeeks[weekIdx] || myWeeks[2];
 
       // Collect entries for the week
-      const weekEntries: { date: Date; dateStr: string; entries: { slot: SlotRow; reason: string | null }[] }[] = [];
+      const weekEntries: {date: Date;dateStr: string;entries: {slot: SlotRow;reason: string | null;}[];}[] = [];
       for (const date of weekDates) {
         const dateStr = format(date, "yyyy-MM-dd");
         const entries = myAssignmentsByDate.get(dateStr) || [];
@@ -407,7 +407,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             <Button size="sm" variant="ghost" className="h-7 px-2" disabled={weekIdx <= 0} onClick={() => setMyWeekOffset((i) => i - 1)}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-xs font-semibold text-foreground">
+            <span className="font-semibold text-foreground text-base">
               {format(weekDates[0], "M/d (EEE)", { locale: ko })} ~ {format(weekDates[6], "M/d (EEE)", { locale: ko })}
             </span>
             <Button size="sm" variant="ghost" className="h-7 px-2" disabled={weekIdx >= myWeeks.length - 1} onClick={() => setMyWeekOffset((i) => i + 1)}>
@@ -430,20 +430,20 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     onClick={() => setMobileMyDayIdx(i)}
                     className={cn(
                       "flex flex-col items-center min-w-[44px] py-2 px-1.5 rounded-xl transition-all text-center",
-                      isSelected
-                        ? "bg-primary text-primary-foreground shadow-md"
-                        : hasEntries
-                        ? "bg-primary/10 text-primary"
-                        : "bg-muted/30 text-muted-foreground"
-                    )}
-                  >
+                      isSelected ?
+                      "bg-primary text-primary-foreground shadow-md" :
+                      hasEntries ?
+                      "bg-primary/10 text-primary" :
+                      "bg-muted/30 text-muted-foreground"
+                    )}>
+                    
                     <span className="text-[10px] font-medium">{dayOfWeek}</span>
                     <span className="text-base font-bold leading-tight">{date.getDate()}</span>
-                    {hasEntries && !isSelected && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary mt-0.5" />
-                    )}
-                  </button>
-                );
+                    {hasEntries && !isSelected &&
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary mt-0.5" />
+                    }
+                  </button>);
+
               })}
             </div>
 
@@ -461,12 +461,12 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       size="sm"
                       variant="outline"
                       className="gap-1.5 text-xs"
-                      onClick={() => { setAddScheduleDate(dateStr); setAddScheduleOpen(true); }}
-                    >
+                      onClick={() => {setAddScheduleDate(dateStr);setAddScheduleOpen(true);}}>
+                      
                       <Plus className="h-3.5 w-3.5" /> 일정 추가
                     </Button>
-                  </div>
-                );
+                  </div>);
+
               }
 
               return (
@@ -476,8 +476,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     <div className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-primary/20 rounded-full" />
 
                     <div className="space-y-3">
-                      {entries.map((entry, idx) => (
-                        <div key={`${entry.slot.id}-${idx}`} className="relative">
+                      {entries.map((entry, idx) =>
+                      <div key={`${entry.slot.id}-${idx}`} className="relative">
                           {/* Timeline dot */}
                           <div className="absolute -left-4 top-3 w-3 h-3 rounded-full bg-primary border-2 border-background shadow-sm" />
 
@@ -487,27 +487,27 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                                 {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                               </span>
                               <a
-                                href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5"
-                              >
+                              href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+                              
                                 <CalendarIcon className="h-3.5 w-3.5" />
                               </a>
                             </div>
-                            {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                              <div className="text-xs font-semibold text-primary mt-1">
+                            {entry.slot.tag && validTags.has(entry.slot.tag) &&
+                          <div className="text-xs font-semibold text-primary mt-1">
                                 {entry.slot.tag}
                               </div>
-                            )}
-                            {getUserMemo(entry.reason) && (
-                              <div className="text-[11px] text-foreground/70 font-medium mt-1">
+                          }
+                            {getUserMemo(entry.reason) &&
+                          <div className="text-[11px] text-foreground/70 font-medium mt-1">
                                 {getUserMemo(entry.reason)}
                               </div>
-                            )}
+                          }
                           </div>
                         </div>
-                      ))}
+                      )}
                     </div>
                   </div>
                   <div className="mt-3 text-center">
@@ -515,27 +515,27 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       size="sm"
                       variant="ghost"
                       className="gap-1.5 text-xs text-muted-foreground"
-                      onClick={() => { setAddScheduleDate(dateStr); setAddScheduleOpen(true); }}
-                    >
+                      onClick={() => {setAddScheduleDate(dateStr);setAddScheduleOpen(true);}}>
+                      
                       <Plus className="h-3.5 w-3.5" /> 일정 추가
                     </Button>
                   </div>
-                </div>
-              );
+                </div>);
+
             })()}
           </div>
 
           {/* Desktop: grid view */}
           <div className="hidden sm:block">
             <div className="grid grid-cols-7 gap-1">
-              {dayLabels.map((label, i) => (
-                <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
-              ))}
+              {dayLabels.map((label, i) =>
+              <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+              )}
               {weekDates.map((date) => renderDayCell(date))}
             </div>
           </div>
-        </div>
-      );
+        </div>);
+
     }
 
     // Monthly
@@ -555,9 +555,9 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         {/* Mobile: grid + expandable detail */}
         <div className="sm:hidden">
           <div className="grid grid-cols-7 gap-1">
-            {dayLabels.map((label, i) => (
-              <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
-            ))}
+            {dayLabels.map((label, i) =>
+            <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+            )}
             {myMonthDays.map((date) => {
               const inMonth = isSameMonth(date, myMonth);
               const dateStr = format(date, "yyyy-MM-dd");
@@ -572,34 +572,34 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   className={cn(
                     "rounded-lg p-1 border text-xs transition-all min-h-[56px] text-left overflow-hidden",
                     !inMonth && "opacity-30",
-                    isExpanded
-                      ? "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30"
-                      : hasEntries
-                      ? "bg-primary/10 border-primary/30"
-                      : "bg-muted/10 border-transparent"
-                  )}
-                >
+                    isExpanded ?
+                    "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30" :
+                    hasEntries ?
+                    "bg-primary/10 border-primary/30" :
+                    "bg-muted/10 border-transparent"
+                  )}>
+                  
                   <div className={cn(
                     "text-[10px] sm:text-sm font-semibold mb-0.5",
                     isExpanded ? "text-primary-foreground" : hasEntries ? "text-foreground" : "text-muted-foreground/40"
                   )}>
                     {date.getDate()}
                   </div>
-                  {entries.map((entry, idx) => (
-                    <div
-                      key={idx}
-                      className={cn(
-                        "text-[8px] sm:text-xs font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
-                        isExpanded
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-primary/20 text-primary"
-                      )}
-                    >
+                  {entries.map((entry, idx) =>
+                  <div
+                    key={idx}
+                    className={cn(
+                      "text-[8px] sm:text-xs font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
+                      isExpanded ?
+                      "bg-primary-foreground/20 text-primary-foreground" :
+                      "bg-primary/20 text-primary"
+                    )}>
+                    
                       {entry.slot.tag && validTags.has(entry.slot.tag) ? entry.slot.tag : `${formatTime(entry.slot.start_time)}`}
                     </div>
-                  ))}
-                </button>
-              );
+                  )}
+                </button>);
+
             })}
           </div>
 
@@ -616,82 +616,82 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                {entries.length === 0 ? (
-                  <div className="text-center py-3">
+                {entries.length === 0 ?
+                <div className="text-center py-3">
                     <p className="text-xs text-muted-foreground mb-2">일정 없음</p>
                     <Button
-                      size="sm"
-                      variant="outline"
-                      className="gap-1.5 text-xs"
-                      onClick={() => { setAddScheduleDate(expandedDate); setAddScheduleOpen(true); }}
-                    >
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5 text-xs"
+                    onClick={() => {setAddScheduleDate(expandedDate);setAddScheduleOpen(true);}}>
+                    
                       <Plus className="h-3.5 w-3.5" /> 일정 추가
                     </Button>
-                  </div>
-                ) : (
-                  <div>
+                  </div> :
+
+                <div>
                     <div className="space-y-2">
-                      {entries.map((entry, idx) => (
-                        <div key={`${entry.slot.id}-${idx}`} className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-primary/8 border border-primary/20">
+                      {entries.map((entry, idx) =>
+                    <div key={`${entry.slot.id}-${idx}`} className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-primary/8 border border-primary/20">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium text-foreground whitespace-nowrap">
                               {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                             </span>
-                            {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                              <span className="text-[11px] font-bold text-primary truncate">
+                            {entry.slot.tag && validTags.has(entry.slot.tag) &&
+                        <span className="text-[11px] font-bold text-primary truncate">
                                 {entry.slot.tag}
                               </span>
-                            )}
+                        }
                             <a
-                              href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="ml-auto shrink-0 text-muted-foreground hover:text-primary"
-                            >
+                          href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-auto shrink-0 text-muted-foreground hover:text-primary">
+                          
                               <CalendarIcon className="h-3.5 w-3.5" />
                             </a>
                           </div>
-                          {getUserMemo(entry.reason) && (
-                            <span className="text-[10px] text-foreground/70 font-medium">{getUserMemo(entry.reason)}</span>
-                          )}
+                          {getUserMemo(entry.reason) &&
+                      <span className="text-[10px] text-foreground/70 font-medium">{getUserMemo(entry.reason)}</span>
+                      }
                         </div>
-                      ))}
+                    )}
                     </div>
                     <div className="mt-2 text-center">
                       <Button
-                        size="sm"
-                        variant="ghost"
-                        className="gap-1.5 text-xs text-muted-foreground"
-                        onClick={() => { setAddScheduleDate(expandedDate); setAddScheduleOpen(true); }}
-                      >
+                      size="sm"
+                      variant="ghost"
+                      className="gap-1.5 text-xs text-muted-foreground"
+                      onClick={() => {setAddScheduleDate(expandedDate);setAddScheduleOpen(true);}}>
+                      
                         <Plus className="h-3.5 w-3.5" /> 일정 추가
                       </Button>
                     </div>
                   </div>
-                )}
-              </div>
-            );
+                }
+              </div>);
+
           })()}
         </div>
 
         {/* Desktop: full grid */}
         <div className="hidden sm:block">
           <div className="grid grid-cols-7 gap-1">
-            {dayLabels.map((label, i) => (
-              <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
-            ))}
+            {dayLabels.map((label, i) =>
+            <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+            )}
             {myMonthDays.map((date) => {
               const inMonth = isSameMonth(date, myMonth);
               return (
                 <div key={format(date, "yyyy-MM-dd")} className={cn(!inMonth && "opacity-30")}>
                   {renderDayCell(date, true)}
-                </div>
-              );
+                </div>);
+
             })}
           </div>
         </div>
-      </div>
-    );
+      </div>);
+
   };
 
 
@@ -739,8 +739,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     i === safeAllDayIdx ? "bg-primary text-primary-foreground" : hasSlots ? "bg-primary/15 text-primary" : "bg-muted/30 text-muted-foreground"
                   )}>
                     {parseISO(date).getDate()}
-                  </button>
-                );
+                  </button>);
+
               })}
             </div>
             <div>{renderAllDayCellContent(weekDates[safeAllDayIdx])}</div>
@@ -750,8 +750,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           <div className="hidden sm:block">
             {renderAllDesktopGrid(weekDates)}
           </div>
-        </div>
-      );
+        </div>);
+
     }
 
     // Monthly mode
@@ -770,11 +770,11 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         </div>
 
         <div className="grid grid-cols-7 gap-1">
-          {dayLabels.map((label, i) => (
-            <div key={label} className={`text-center text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+          {dayLabels.map((label, i) =>
+          <div key={label} className={`text-center text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
               {label}
             </div>
-          ))}
+          )}
           {allMonthDays.map((date) => {
             const inMonth = isSameMonth(parseISO(date), allMonth);
             const daySlots = slots.filter((s) => s.date === date);
@@ -789,11 +789,11 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   "rounded-lg p-1.5 border text-xs transition-all",
                   allCalMode === "monthly" ? "min-h-[52px] sm:min-h-[64px]" : "min-h-[80px]",
                   !inMonth && "opacity-30",
-                  dayAssignments.length > 0
-                    ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
-                    : "bg-muted/10 border-transparent"
-                )}
-              >
+                  dayAssignments.length > 0 ?
+                  isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" :
+                  "bg-muted/10 border-transparent"
+                )}>
+                
                 <div className={`text-[10px] sm:text-sm font-semibold mb-0.5 ${inMonth ? "text-foreground" : "text-muted-foreground/40"}`}>
                   {dayNum}
                 </div>
@@ -812,19 +812,19 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                           return (
                             <span key={a.id} className={`px-1 py-0 rounded text-[9px] sm:text-xs font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                               {getName(a.user_id)}{reasonText && <span className="hidden sm:inline opacity-80">({reasonText})</span>}
-                            </span>
-                          );
+                            </span>);
+
                         })}
                       </div>
-                    </div>
-                  );
+                    </div>);
+
                 })}
-              </div>
-            );
+              </div>);
+
           })}
         </div>
-      </div>
-    );
+      </div>);
+
   };
 
   const renderAllDayCellContent = (date: string) => {
@@ -839,11 +839,11 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
           </div>
           <div className="flex-1 min-w-0">
-            {slot.tag && validTags.has(slot.tag) && (
-              <div className="text-[11px] font-bold text-primary mb-1">
+            {slot.tag && validTags.has(slot.tag) &&
+            <div className="text-[11px] font-bold text-primary mb-1">
                 {slot.tag}
               </div>
-            )}
+            }
             <div className="flex flex-wrap gap-1">
               {slotAssigns.map((a) => {
                 const isMe = user && a.user_id === user.id;
@@ -851,62 +851,62 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 return (
                   <span key={a.id} className={`px-2 py-1 rounded text-xs font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                     {getName(a.user_id)}{reasonText && <span className="opacity-80 text-[10px] ml-0.5">({reasonText})</span>}
-                  </span>
-                );
+                  </span>);
+
               })}
             </div>
           </div>
-        </div>
-      );
+        </div>);
+
     });
   };
 
-  const renderAllDesktopGrid = (weekDates: string[]) => (
-    <div className="grid grid-cols-7 gap-1">
-      {dayLabels.map((label, i) => (
-        <div key={label} className={`text-center text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+  const renderAllDesktopGrid = (weekDates: string[]) =>
+  <div className="grid grid-cols-7 gap-1">
+      {dayLabels.map((label, i) =>
+    <div key={label} className={`text-center text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
           {label}
         </div>
-      ))}
+    )}
       {weekDates.map((date) => {
-        const hasData = dates.includes(date);
-        const daySlots = slots.filter((s) => s.date === date);
-        const dayAssignments = daySlots.length > 0 ? assignments.filter((a) => daySlots.some((s) => s.id === a.time_slot_id)) : [];
-        const isMyDay = user && dayAssignments.some((a) => a.user_id === user.id);
-        const dayNum = parseISO(date).getDate();
-        return (
-          <div key={date} className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${!hasData ? "bg-muted/10 border-transparent" : dayAssignments.length > 0 ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" : "bg-muted/20 border-border/30"}`}>
+      const hasData = dates.includes(date);
+      const daySlots = slots.filter((s) => s.date === date);
+      const dayAssignments = daySlots.length > 0 ? assignments.filter((a) => daySlots.some((s) => s.id === a.time_slot_id)) : [];
+      const isMyDay = user && dayAssignments.some((a) => a.user_id === user.id);
+      const dayNum = parseISO(date).getDate();
+      return (
+        <div key={date} className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${!hasData ? "bg-muted/10 border-transparent" : dayAssignments.length > 0 ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" : "bg-muted/20 border-border/30"}`}>
             <div className={`text-xs font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>{dayNum}</div>
             {daySlots.map((slot) => {
-              const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
-              if (slotAssigns.length === 0) return null;
-              return (
-                <div key={slot.id} className="mb-1">
+            const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
+            if (slotAssigns.length === 0) return null;
+            return (
+              <div key={slot.id} className="mb-1">
                   <div className="text-[11px] text-muted-foreground font-medium">{formatTime(slot.start_time)}-{formatTime(slot.end_time)}</div>
-                  {slot.tag && validTags.has(slot.tag) && (
-                    <div className="text-[11px] font-bold text-primary max-w-full break-words leading-tight">
+                  {slot.tag && validTags.has(slot.tag) &&
+                <div className="text-[11px] font-bold text-primary max-w-full break-words leading-tight">
                       <span className="line-clamp-2">{slot.tag}</span>
                     </div>
-                  )}
+                }
                   <div className="flex flex-wrap gap-0.5 mt-0.5">
                     {slotAssigns.map((a) => {
-                      const isMe = user && a.user_id === user.id;
-                      const reasonText = getUserMemo(a.reason);
-                      return (
-                        <span key={a.id} className={`px-1 py-0.5 rounded text-[10px] sm:text-xs font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                    const isMe = user && a.user_id === user.id;
+                    const reasonText = getUserMemo(a.reason);
+                    return (
+                      <span key={a.id} className={`px-1 py-0.5 rounded text-[10px] sm:text-xs font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                           {getName(a.user_id)}{reasonText && <span className="opacity-80">({reasonText})</span>}
-                        </span>
-                      );
-                    })}
+                        </span>);
+
+                  })}
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        );
-      })}
-    </div>
-  );
+                </div>);
+
+          })}
+          </div>);
+
+    })}
+    </div>;
+
 
   return (
     <Tabs defaultValue={showAllAssignments ? "all" : "mine"} className="w-full">
@@ -914,17 +914,17 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         <TabsTrigger value="mine" className="gap-1.5 text-xs">
           <User className="h-3.5 w-3.5" /> 내 일정
         </TabsTrigger>
-        {showAllAssignments && (
-          <TabsTrigger value="all" className="gap-1.5 text-xs">
+        {showAllAssignments &&
+        <TabsTrigger value="all" className="gap-1.5 text-xs">
             <Users className="h-3.5 w-3.5" /> 전체 일정
           </TabsTrigger>
-        )}
+        }
       </TabsList>
 
       <TabsContent value="mine">
         <Card className="p-4 border">
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            <h3 className="text-sm font-semibold text-foreground mr-auto">내 배정 일정</h3>
+            <h3 className="font-semibold text-foreground mr-auto text-base">내 배정 일정</h3>
             {/* Weekly/Monthly toggle */}
             <div className="flex items-center bg-muted/50 rounded-md p-0.5">
               <button
@@ -932,20 +932,20 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 className={cn(
                   "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
                   myCalMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                )}
-              >주간</button>
+                )}>
+                주간</button>
               <button
                 onClick={() => setMyCalMode("monthly")}
                 className={cn(
                   "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
                   myCalMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                )}
-              >월간</button>
+                )}>
+                월간</button>
             </div>
             <Badge variant="outline" className="text-xs">
-              총 {myAssignmentsByDate.size > 0
-                ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
-                : 0}건
+              총 {myAssignmentsByDate.size > 0 ?
+              [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0) :
+              0}건
             </Badge>
           </div>
           <div ref={myGridRef}>
@@ -954,26 +954,26 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         </Card>
       </TabsContent>
 
-      {showAllAssignments && (
-        <TabsContent value="all">
+      {showAllAssignments &&
+      <TabsContent value="all">
           <Card className="p-4 border">
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <h3 className="text-base font-semibold text-foreground mr-auto">전체 배정 일정</h3>
               <div className="flex items-center bg-muted/50 rounded-md p-0.5">
                 <button
-                  onClick={() => setAllCalMode("weekly")}
-                  className={cn(
-                    "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
-                    allCalMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >주간</button>
+                onClick={() => setAllCalMode("weekly")}
+                className={cn(
+                  "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+                  allCalMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                )}>
+                주간</button>
                 <button
-                  onClick={() => setAllCalMode("monthly")}
-                  className={cn(
-                    "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
-                    allCalMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >월간</button>
+                onClick={() => setAllCalMode("monthly")}
+                className={cn(
+                  "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+                  allCalMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                )}>
+                월간</button>
               </div>
               <Badge variant="outline" className="text-xs">
                 총 {assignments.length}건
@@ -984,17 +984,17 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             </div>
           </Card>
         </TabsContent>
-      )}
+      }
 
       <AddPersonalScheduleDialog
         open={addScheduleOpen}
         onOpenChange={setAddScheduleOpen}
         date={addScheduleDate}
         groups={groups}
-        onAdded={() => window.location.reload()}
-      />
-    </Tabs>
-  );
+        onAdded={() => window.location.reload()} />
+      
+    </Tabs>);
+
 };
 
 export default MyScheduleView;
