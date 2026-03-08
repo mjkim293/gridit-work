@@ -141,8 +141,18 @@ export function autoAssign(
   const personSlots = new Map<string, SlotInfo[]>();
 
   for (const slot of sortedSlots) {
-    const candidates = slotAvail.get(slot.id) || [];
+    let candidates = slotAvail.get(slot.id) || [];
     if (candidates.length === 0) continue;
+
+    // Filter out candidates with cross-project conflicts
+    if (conflicts.length > 0) {
+      const nonConflicting = candidates.filter((c) => !hasConflict(slot, c.user_id, conflictMap));
+      // Only filter if there are enough non-conflicting candidates
+      if (nonConflicting.length > 0) {
+        candidates = nonConflicting;
+      }
+      // If all candidates have conflicts, keep them but they'll be flagged
+    }
 
     const required = getRequired(slot);
 
