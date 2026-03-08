@@ -765,7 +765,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               "border-transparent"
                             )}>
                             
-                                <div className={cn("text-[10px] font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
+                                <div className={cn("text-[10px] sm:text-sm font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
                                   {dayNum}
                                 </div>
                                 {userIds.slice(0, 2).map((uid) => {
