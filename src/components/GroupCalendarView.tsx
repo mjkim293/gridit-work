@@ -479,7 +479,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                     }
                                     title={inlineNote || undefined}>
                                     
-                                  {nameText}{inlineNote && <span className={`${isCapturing ? "" : "opacity-80"} ${isCapturing ? "inline" : "hidden sm:inline"}`}>({inlineNote})</span>}
+                                  {nameText}{inlineNote && <span className="opacity-80 hidden sm:inline">({inlineNote})</span>}
                                 </span>);
 
                               })}
