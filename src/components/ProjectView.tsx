@@ -30,6 +30,7 @@ interface ProjectData {
   share_code: string | null;
   survey_type: string;
   allow_late_response: boolean;
+  created_by: string;
 }
 
 interface MemberProfile {
@@ -62,14 +63,14 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase
         .from("projects")
-        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code, survey_type, allow_late_response")
+        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code, survey_type, allow_late_response, created_by")
         .eq("id", projectId)
         .single();
 
       if (proj) {
         setProject(proj);
 
-        // Check if current user is admin
+        // Check if current user is project admin (creator or group admin)
         if (user) {
           const { data: membership } = await supabase
             .from("group_members")
@@ -78,7 +79,9 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             .eq("user_id", user.id)
             .single();
 
-          setIsAdmin(membership?.role === "admin");
+          const isGroupAdmin = membership?.role === "admin";
+          const isProjectCreator = proj.created_by === user.id;
+          setIsAdmin(isGroupAdmin || isProjectCreator);
         }
 
         // Fetch group members with profiles
