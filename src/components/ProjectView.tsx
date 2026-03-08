@@ -356,9 +356,26 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     '선호' 옵션 사용
                   </Label>
                   <span className="text-xs text-muted-foreground">
-                    {project.use_preference
-                      ? "구성원이 가능 / 선호 / 불가 중 선택"
-                      : "구성원이 가능 / 불가 중 선택"}
+                    구성원이 가능 / 선호 중 선택
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="use-unavailable"
+                    checked={project.use_unavailable}
+                    onCheckedChange={async () => {
+                      const newVal = !project.use_unavailable;
+                      const { error } = await supabase.from("projects").update({ use_unavailable: newVal } as any).eq("id", project.id);
+                      if (error) { toast({ title: "오류", description: error.message, variant: "destructive" }); return; }
+                      setProject({ ...project, use_unavailable: newVal });
+                      toast({ title: newVal ? "'불가' 옵션을 활성화했습니다" : "'불가' 옵션을 비활성화했습니다" });
+                    }}
+                  />
+                  <Label htmlFor="use-unavailable" className="text-sm cursor-pointer">
+                    '불가' 옵션 사용
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    구성원이 불가 표시 가능
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
