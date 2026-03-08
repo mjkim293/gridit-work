@@ -313,7 +313,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               onClick={copyShareLink}
             >
               {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{copiedLink ? "복사됨" : "링크 복사"}</span>
+              <span>{copiedLink ? "복사됨" : "공유"}</span>
             </Button>
           </div>
         </div>
