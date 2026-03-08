@@ -49,6 +49,8 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
   const [newBlockedStart, setNewBlockedStart] = useState<Date | undefined>();
   const [newBlockedEnd, setNewBlockedEnd] = useState<Date | undefined>();
   const [newBlockedMemo, setNewBlockedMemo] = useState("");
+  const [copySource, setCopySource] = useState<number | null>(null);
+  const [copyTargets, setCopyTargets] = useState<number[]>([]);
 
   const fetchData = useCallback(async () => {
     if (!user) return;
