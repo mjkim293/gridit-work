@@ -804,7 +804,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   allCalMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[80px]",
                   !inMonth && "opacity-30",
                   dayAssignments.length > 0
-                    ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
+                    ? (isMyDay && !isCapturing) ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
                     : "bg-muted/10 border-transparent"
                 )}
               >
