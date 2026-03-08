@@ -560,7 +560,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                       <span className="text-[10px] sm:text-xs font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
                       <div className="flex flex-col gap-0">
                         {item.chunks.map((c: TimeChunk, i: number) =>
-                  <span key={i} className="text-[10px] text-accent-foreground/80">
+                  <span key={i} className="text-[10px] sm:text-xs text-accent-foreground/80">
                             {c.start_time}~{c.end_time}
                           </span>
                   )}

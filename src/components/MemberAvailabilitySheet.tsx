@@ -138,7 +138,7 @@ const MemberAvailabilitySheet = ({ open, onOpenChange, userId, displayName, proj
                           )}
                         </div>
                         {b.memo && (
-                          <p className="text-[11px] text-muted-foreground mt-0.5">{b.memo}</p>
+                          <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">{b.memo}</p>
                         )}
                       </Card>
                     );
