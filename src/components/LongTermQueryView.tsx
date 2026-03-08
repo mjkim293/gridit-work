@@ -541,9 +541,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           "border-transparent bg-muted/20 hover:bg-muted/30"
         )}>
         
-        <div className="text-[10px] font-semibold mb-0.5">{dateStr}</div>
+        <div className="text-[10px] sm:text-sm font-semibold mb-0.5">{dateStr}</div>
         {availCount > 0 &&
-        <div className="text-[10px] text-primary font-medium">{availCount}명</div>
+        <div className="text-[10px] sm:text-xs text-primary font-medium">{availCount}명</div>
         }
       </button>);
 
@@ -741,7 +741,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                     </div>
                     <div className="grid grid-cols-7 gap-0.5">
                       {DAY_LABELS.map((label, i) =>
-                  <div key={label} className={cn("text-center text-[10px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+                  <div key={label} className={cn("text-center text-[10px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
                           {label}
                         </div>
                   )}
@@ -765,7 +765,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               "border-transparent"
                             )}>
                             
-                                <div className={cn("text-[10px] font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
+                                <div className={cn("text-[10px] sm:text-sm font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
                                   {dayNum}
                                 </div>
                                 {userIds.slice(0, 2).map((uid) => {
@@ -774,13 +774,13 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               const tag = userAssigns[0]?.tag;
                               return (
                                 <div key={uid} className="leading-tight mb-0.5 overflow-hidden">
-                                      <span className="text-[8px] font-medium text-foreground/80 block truncate sm:text-xs">{name}</span>
-                                      {tag && <span className="text-[7px] bg-primary/10 text-primary rounded px-0.5 sm:px-1 py-px block truncate sm:text-xs">{tag}</span>}
+                                      <span className="text-[8px] sm:text-xs font-medium text-foreground/80 block truncate">{name}</span>
+                                      {tag && <span className="text-[7px] sm:text-xs bg-primary/10 text-primary rounded px-0.5 sm:px-1 py-px block truncate">{tag}</span>}
                                     </div>);
 
                             })}
                                 {userIds.length > 2 &&
-                            <div className="text-[7px] sm:text-[8px] text-muted-foreground">+{userIds.length - 2}명</div>
+                            <div className="text-[7px] sm:text-[10px] text-muted-foreground">+{userIds.length - 2}명</div>
                             }
                               </div>
                             </PopoverTrigger>
@@ -873,7 +873,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           {/* Day labels */}
           <div className="grid grid-cols-7 gap-1">
             {DAY_LABELS.map((label, i) =>
-          <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+          <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
                 {label}
               </div>
           )}
