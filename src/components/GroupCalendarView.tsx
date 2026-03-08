@@ -454,6 +454,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             })}
           </div>
         );
+      })()}
     </Card>
   );
 };
