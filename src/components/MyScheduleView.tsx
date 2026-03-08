@@ -802,7 +802,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   if (slotAssigns.length === 0) return null;
                   return (
                     <div key={slot.id} className="mb-0.5">
-                      <div className="text-[8px] sm:text-[11px] text-muted-foreground font-medium leading-tight">
+                      <div className="text-[9px] sm:text-xs text-muted-foreground font-medium leading-tight">
                         {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
                       </div>
                       <div className="flex flex-wrap gap-0.5">
