@@ -395,6 +395,7 @@ export type Database = {
           survey_type: string
           updated_at: string
           use_preference: boolean
+          use_unavailable: boolean
         }
         Insert: {
           allow_late_response?: boolean
@@ -415,6 +416,7 @@ export type Database = {
           survey_type?: string
           updated_at?: string
           use_preference?: boolean
+          use_unavailable?: boolean
         }
         Update: {
           allow_late_response?: boolean
@@ -435,6 +437,7 @@ export type Database = {
           survey_type?: string
           updated_at?: string
           use_preference?: boolean
+          use_unavailable?: boolean
         }
         Relationships: [
           {

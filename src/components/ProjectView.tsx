@@ -39,6 +39,7 @@ interface ProjectData {
   response_deadline: string | null;
   group_id: string;
   use_preference: boolean;
+  use_unavailable: boolean;
   show_all_assignments: boolean;
   share_code: string | null;
   survey_type: string;
@@ -92,7 +93,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase
         .from("projects")
-        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code, survey_type, allow_late_response, created_by, meeting_mode, meeting_date_start, meeting_date_end")
+        .select("id, name, description, status, response_deadline, group_id, use_preference, use_unavailable, show_all_assignments, share_code, survey_type, allow_late_response, created_by, meeting_mode, meeting_date_start, meeting_date_end")
         .eq("id", projectId)
         .single();
 
@@ -355,9 +356,26 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     '선호' 옵션 사용
                   </Label>
                   <span className="text-xs text-muted-foreground">
-                    {project.use_preference
-                      ? "구성원이 가능 / 선호 / 불가 중 선택"
-                      : "구성원이 가능 / 불가 중 선택"}
+                    구성원이 가능 / 선호 중 선택
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="use-unavailable"
+                    checked={project.use_unavailable}
+                    onCheckedChange={async () => {
+                      const newVal = !project.use_unavailable;
+                      const { error } = await supabase.from("projects").update({ use_unavailable: newVal } as any).eq("id", project.id);
+                      if (error) { toast({ title: "오류", description: error.message, variant: "destructive" }); return; }
+                      setProject({ ...project, use_unavailable: newVal });
+                      toast({ title: newVal ? "'불가' 옵션을 활성화했습니다" : "'불가' 옵션을 비활성화했습니다" });
+                    }}
+                  />
+                  <Label htmlFor="use-unavailable" className="text-sm cursor-pointer">
+                    '불가' 옵션 사용
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    구성원이 불가 표시 가능
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -545,6 +563,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                         key={refreshKey}
                         projectId={project.id}
                         usePreference={false}
+                        useUnavailable={project.use_unavailable}
                         isAdmin={isAdmin}
                         surveyType="time"
                         responseDeadline={project.response_deadline}
@@ -685,6 +704,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     key={refreshKey}
                     projectId={project.id}
                     usePreference={project.use_preference}
+                    useUnavailable={project.use_unavailable}
                     isAdmin={isAdmin}
                     surveyType={(project as any).survey_type || "time"}
                     responseDeadline={project.response_deadline}

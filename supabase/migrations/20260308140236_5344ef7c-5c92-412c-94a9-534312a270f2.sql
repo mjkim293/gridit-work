@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN use_unavailable boolean NOT NULL DEFAULT false;

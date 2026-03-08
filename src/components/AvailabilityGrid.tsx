@@ -9,6 +9,7 @@ import { ko } from "date-fns/locale";
 interface AvailabilityGridProps {
   projectId: string;
   usePreference: boolean;
+  useUnavailable: boolean;
   isAdmin: boolean;
   surveyType?: "time" | "date";
   responseDeadline?: string | null;
@@ -50,14 +51,13 @@ const statusLabels: Record<string, string> = {
   "불가": "✗ 불가",
 };
 
-const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "time", responseDeadline, allowLateResponse = true, onDataLoaded }: AvailabilityGridProps) => {
+const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, surveyType = "time", responseDeadline, allowLateResponse = true, onDataLoaded }: AvailabilityGridProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [availability, setAvailability] = useState<AvailabilityEntry[]>([]);
   const [members, setMembers] = useState<MemberProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
-  const [useUnavailable, setUseUnavailable] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -299,16 +299,6 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "tim
             <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
           )}
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
-          <button
-            onClick={() => setUseUnavailable((v) => !v)}
-            className={`ml-auto px-2 py-0.5 rounded border text-[11px] font-medium transition-colors ${
-              useUnavailable
-                ? "border-destructive/40 bg-destructive/10 text-destructive"
-                : "border-border text-muted-foreground hover:border-destructive/30 hover:text-destructive"
-            }`}
-          >
-            ✗ 불가 {useUnavailable ? "ON" : "OFF"}
-          </button>
         </div>
 
         {isDateOnly ? (

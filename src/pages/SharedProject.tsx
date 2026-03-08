@@ -146,6 +146,7 @@ const SharedProject = () => {
               <AvailabilityGrid
                 projectId={project.id}
                 usePreference={project.use_preference}
+                useUnavailable={project.use_unavailable ?? false}
                 isAdmin={false}
                 responseDeadline={project.response_deadline}
                 allowLateResponse={project.allow_late_response ?? true}
