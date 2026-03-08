@@ -356,6 +356,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
         if (error) throw error;
       }
       toast({ title: "주간 가용 시간이 저장되었습니다" });
+      setIsEditing(false);
       fetchData();
       onSaved?.();
     } catch (e: any) {
