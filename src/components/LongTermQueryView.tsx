@@ -621,7 +621,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               </Popover>
             </div>
             {searchDate &&
-          <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground" onClick={() => {setSearchDate(undefined);setSearchHour("");setSearchMinute("");}}>
+          <Button size="sm" variant="ghost" className="h-9 text-sm text-muted-foreground" onClick={() => {setSearchDate(undefined);setSearchHour("");setSearchMinute("");}}>
                 초기화
               </Button>
           }
