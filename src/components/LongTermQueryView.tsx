@@ -227,12 +227,12 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       <TabsContent value="search">
         <Card className="p-4 border space-y-4">
           <h4 className="text-sm font-semibold text-foreground">날짜 + 시간 검색</h4>
-          <div className="flex gap-2 flex-wrap items-end">
+          <div className="flex gap-4 flex-wrap items-end">
             <div className="space-y-1">
               <Label className="text-xs">날짜</Label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1 w-[140px]", !searchDate && "text-muted-foreground")}>
+                  <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-2 w-[150px] justify-start", !searchDate && "text-muted-foreground")}>
                     <CalendarIcon className="h-3.5 w-3.5" />
                     {searchDate ? format(searchDate, "M/d (EEE)", { locale: ko }) : "날짜 선택"}
                   </Button>
@@ -251,10 +251,18 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             <div className="space-y-1">
               <Label className="text-xs">시간 (선택)</Label>
               <Input
-                type="time"
+                type="text"
+                inputMode="numeric"
                 value={searchTime}
-                onChange={(e) => setSearchTime(e.target.value)}
-                className="h-9 w-[120px] text-xs"
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                  if (raw.length <= 2) {
+                    setSearchTime(raw);
+                  } else {
+                    setSearchTime(raw.slice(0, 2) + ":" + raw.slice(2));
+                  }
+                }}
+                className="h-9 w-[130px] text-xs"
                 placeholder="예: 14:00"
               />
             </div>
