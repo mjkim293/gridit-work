@@ -356,19 +356,19 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                   
                     <div
                     className={cn(
-                      "text-xs font-bold overflow-hidden whitespace-nowrap",
-                      item.type === "assignment" ? "text-primary" : "text-foreground/80"
-                    )}>
-                    
-                      {item.label}
-                    </div>
-                    <div
-                    className={cn(
                       "text-[11px] font-medium",
                       item.type === "assignment" ? "text-primary/80" : "text-muted-foreground"
                     )}>
                     
                       {formatTime(item.startTime)}-{formatTime(item.endTime)}
+                    </div>
+                    <div
+                    className={cn(
+                      "text-xs font-bold overflow-hidden whitespace-nowrap",
+                      item.type === "assignment" ? "text-primary" : "text-foreground/80"
+                    )}>
+                    
+                      {item.label}
                     </div>
                     {item.sub &&
                   <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium overflow-hidden whitespace-nowrap">
