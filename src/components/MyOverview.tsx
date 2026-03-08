@@ -275,7 +275,12 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
             <div
               key={date + idx}
               onClick={() => {
-                setExpandedDate(isExpanded ? null : date);
+                if (addingMode) {
+                  setScheduleDialogDate(date);
+                  setAddingMode(false);
+                } else {
+                  setExpandedDate(isExpanded ? null : date);
+                }
               }}
               className={cn(
                 "rounded-lg p-1 sm:p-1.5 border text-xs transition-all cursor-pointer hover:border-primary/40",
