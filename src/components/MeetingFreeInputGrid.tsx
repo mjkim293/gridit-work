@@ -210,7 +210,7 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
         <h4 className="font-semibold text-foreground text-base">가능한 시간 선택</h4>
         <div className="flex items-center gap-2">
           {totalSelected > 0 &&
-          <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
+          <Button size="sm" variant="ghost" className="text-xs h-7 px-3 text-muted-foreground" onClick={clearAll}>
               초기화
             </Button>
           }
