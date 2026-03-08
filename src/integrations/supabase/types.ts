@@ -252,6 +252,44 @@ export type Database = {
         }
         Relationships: []
       }
+      meeting_availability: {
+        Row: {
+          created_at: string
+          date: string
+          end_time: string
+          id: string
+          project_id: string
+          start_time: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          end_time: string
+          id?: string
+          project_id: string
+          start_time: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          end_time?: string
+          id?: string
+          project_id?: string
+          start_time?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_availability_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -346,6 +384,9 @@ export type Database = {
           group_id: string
           hidden: boolean
           id: string
+          meeting_date_end: string | null
+          meeting_date_start: string | null
+          meeting_mode: string
           name: string
           response_deadline: string | null
           share_code: string | null
@@ -363,6 +404,9 @@ export type Database = {
           group_id: string
           hidden?: boolean
           id?: string
+          meeting_date_end?: string | null
+          meeting_date_start?: string | null
+          meeting_mode?: string
           name: string
           response_deadline?: string | null
           share_code?: string | null
@@ -380,6 +424,9 @@ export type Database = {
           group_id?: string
           hidden?: boolean
           id?: string
+          meeting_date_end?: string | null
+          meeting_date_start?: string | null
+          meeting_mode?: string
           name?: string
           response_deadline?: string | null
           share_code?: string | null
