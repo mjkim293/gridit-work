@@ -351,7 +351,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 <div className="flex items-center gap-2">
                   <Switch id="use-preference" checked={project.use_preference} onCheckedChange={togglePreference} />
                   <Label htmlFor="use-preference" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'선호' 옵션</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">선호 표시 가능</span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">선호 표시 가능</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="use-unavailable" checked={project.use_unavailable} onCheckedChange={async () => {
