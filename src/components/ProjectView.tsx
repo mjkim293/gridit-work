@@ -16,6 +16,7 @@ import AssignmentEditor from "./AssignmentEditor";
 import MyScheduleView from "./MyScheduleView";
 import WeeklyAvailabilityInput from "./WeeklyAvailabilityInput";
 import LongTermQueryView from "./LongTermQueryView";
+import MeetingResultView from "./MeetingResultView";
 
 interface ProjectViewProps {
   projectId: string;
