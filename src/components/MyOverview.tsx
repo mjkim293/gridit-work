@@ -121,7 +121,7 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
     };
 
     fetchAll();
-  }, [user, groupIds, groupNames]);
+  }, [user, groupIds, groupNames, refreshKey]);
 
   const weekDates = useMemo(() => {
     const today = startOfToday();
