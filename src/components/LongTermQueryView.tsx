@@ -598,8 +598,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                    <SelectValue placeholder="분" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="00" className="text-xs">00분</SelectItem>
-                  <SelectItem value="30" className="text-xs">30분</SelectItem>
+                  <SelectItem value="00" className="text-sm">00분</SelectItem>
+                  <SelectItem value="30" className="text-sm">30분</SelectItem>
                 </SelectContent>
               </Select>
               <Popover>
