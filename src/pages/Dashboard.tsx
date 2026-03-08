@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Plus, Users, FolderOpen, Clock, ChevronRight, ArrowLeft } from "lucide-react";
+import { Plus, Users, FolderOpen, Clock, ChevronRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ProjectView from "@/components/ProjectView";
 
 interface Project {
@@ -43,7 +45,11 @@ const mockGroups: Group[] = [
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
+
+  const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "";
+  const avatarUrl = user?.user_metadata?.avatar_url || "";
 
   if (selectedProject) {
     return (
@@ -63,9 +69,20 @@ const Dashboard = () => {
             <Clock className="h-5 w-5 text-primary" />
             <span className="font-bold">TimeSync</span>
           </button>
-          <Button size="sm" variant="outline" className="gap-1.5">
-            <Plus className="h-4 w-4" /> 새 그룹
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button size="sm" variant="outline" className="gap-1.5">
+              <Plus className="h-4 w-4" /> 새 그룹
+            </Button>
+            <div className="flex items-center gap-2">
+              <Avatar className="h-7 w-7">
+                <AvatarImage src={avatarUrl} />
+                <AvatarFallback className="text-xs">{displayName.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground">
+                <LogOut className="h-3.5 w-3.5" /> 로그아웃
+              </Button>
+            </div>
+          </div>
         </div>
       </header>
 

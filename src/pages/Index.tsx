@@ -40,7 +40,7 @@ const Index = () => {
             <Clock className="h-6 w-6 text-primary" />
             <span className="text-lg font-bold text-foreground">TimeSync</span>
           </div>
-          <Button onClick={() => navigate("/dashboard")} size="sm">
+          <Button onClick={() => navigate("/login")} size="sm">
             시작하기
           </Button>
         </div>
@@ -71,7 +71,7 @@ const Index = () => {
               <Button
                 size="lg"
                 className="text-base px-8 h-12 gap-2"
-                onClick={() => navigate("/dashboard")}
+                onClick={() => navigate("/login")}
               >
                 무료로 시작하기 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -178,7 +178,7 @@ const Index = () => {
               size="lg"
               variant="secondary"
               className="text-base px-8 h-12 gap-2"
-              onClick={() => navigate("/dashboard")}
+              onClick={() => navigate("/login")}
             >
               무료로 시작하기 <ArrowRight className="h-4 w-4" />
             </Button>
