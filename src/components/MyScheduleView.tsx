@@ -981,8 +981,20 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               <Badge variant="outline" className="text-xs">
                 총 {assignments.length}건
               </Badge>
+              {allCalMode === "monthly" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                  onClick={() => saveCalendarAsImage(allGridRef, `${projectName || "schedule"}-all-${format(allMonth, "yyyy-MM")}.png`)}
+                >
+                  <ImageDown className="h-3 w-3" /> 이미지 저장
+                </Button>
+              )}
             </div>
-            {renderAllScheduleGrid()}
+            <div ref={allGridRef}>
+              {renderAllScheduleGrid()}
+            </div>
           </Card>
         </TabsContent>
       )}
