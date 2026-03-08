@@ -238,6 +238,26 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
   const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
 
+  const myWeeks = useMemo(() => {
+    const today = new Date();
+    const result: Date[][] = [];
+    for (let w = -2; w < 12; w++) {
+      const weekStart = startOfWeek(addDays(today, w * 7), { weekStartsOn: 1 });
+      const week: Date[] = [];
+      for (let d = 0; d < 7; d++) week.push(addDays(weekStart, d));
+      result.push(week);
+    }
+    return result;
+  }, []);
+
+  const myMonthDays = useMemo(() => {
+    const monthStart = startOfMonth(myMonth);
+    const calStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+    const days: Date[] = [];
+    for (let i = 0; i < 42; i++) days.push(addDays(calStart, i));
+    return days;
+  }, [myMonth]);
+
   if (loading) {
     return <div className="text-center py-8 text-muted-foreground text-sm">로딩 중...</div>;
   }
