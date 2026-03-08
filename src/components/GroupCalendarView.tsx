@@ -518,9 +518,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                   className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[10px] font-semibold truncate max-w-full ${
                                     isCapturing
                                       ? "text-foreground"
-                                      : isMe
-                                      ? `${color.dot} text-white`
-                                      : `${color.bg} ${color.text}`
+                                      : `${color.dot} text-white${isMe ? " ring-1 ring-white/50" : " opacity-85"}`
                                   }`}
                                   title={reasonText || undefined}
                                 >
