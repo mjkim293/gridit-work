@@ -262,43 +262,46 @@ const Dashboard = () => {
                       <p className="text-sm text-muted-foreground">아직 프로젝트가 없습니다</p>
                     </Card>
                   ) : (
-                    <div className="grid gap-3">
-                      {group.projects.map((project) => (
-                        <Card
-                          key={project.id}
-                          className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
-                          onClick={() => setSelectedProject(project.id)}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
-                                <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                    <>
+                      <GroupCalendarView groupId={group.id} projects={group.projects} />
+                      <div className="grid gap-3">
+                        {group.projects.map((project) => (
+                          <Card
+                            key={project.id}
+                            className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
+                            onClick={() => setSelectedProject(project.id)}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
+                                  <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                                </div>
+                                <div>
+                                  <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
+                                  {project.description && (
+                                    <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
+                                  )}
+                                </div>
                               </div>
-                              <div>
-                                <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
-                                {project.description && (
-                                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
-                                )}
+                              <div className="flex items-center gap-3">
+                                <span
+                                  className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                                    project.status === "수집 중"
+                                      ? "bg-accent text-accent-foreground"
+                                      : project.status === "배정 중"
+                                      ? "bg-slot-conflict/10 text-slot-conflict"
+                                      : "bg-primary/10 text-primary"
+                                  }`}
+                                >
+                                  {project.status}
+                                </span>
+                                <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                               </div>
                             </div>
-                            <div className="flex items-center gap-3">
-                              <span
-                                className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                                  project.status === "수집 중"
-                                    ? "bg-accent text-accent-foreground"
-                                    : project.status === "배정 중"
-                                    ? "bg-slot-conflict/10 text-slot-conflict"
-                                    : "bg-primary/10 text-primary"
-                                }`}
-                              >
-                                {project.status}
-                              </span>
-                              <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                            </div>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
+                          </Card>
+                        ))}
+                      </div>
+                    </>
                   )}
                 </section>
               ))}
