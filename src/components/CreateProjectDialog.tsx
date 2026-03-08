@@ -155,14 +155,39 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
                     className={cn("p-3 pointer-events-auto")}
                     locale={ko}
                   />
+                  {deadlineDate && (
+                    <div className="border-t px-3 py-2">
+                      <Label className="text-xs text-muted-foreground mb-1 block">마감 시간</Label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {["09:00", "12:00", "18:00", "21:00", "23:59"].map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setDeadlineTime(t)}
+                            className={cn(
+                              "px-2 py-1 rounded text-xs border transition-colors",
+                              deadlineTime === t
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "border-border text-muted-foreground hover:border-primary/30"
+                            )}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
+                      <Input
+                        type="time"
+                        value={deadlineTime}
+                        onChange={(e) => setDeadlineTime(e.target.value)}
+                        className="w-full mt-2 h-8 text-sm"
+                      />
+                    </div>
+                  )}
                 </PopoverContent>
               </Popover>
-              <Input
-                type="time"
-                value={deadlineTime}
-                onChange={(e) => setDeadlineTime(e.target.value)}
-                className="w-[100px]"
-              />
+              {deadlineDate && (
+                <span className="text-xs text-muted-foreground whitespace-nowrap">{deadlineTime}</span>
+              )}
               {deadlineDate && (
                 <button
                   type="button"
