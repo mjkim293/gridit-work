@@ -403,6 +403,7 @@ const Dashboard = () => {
                 groupIds={groups.map((g) => g.id)}
                 groupNames={Object.fromEntries(groups.map((g) => [g.id, g.name]))}
                 onScheduleAdded={() => setCalendarRefreshKey((k) => k + 1)}
+                onSelectProject={(projectId) => setSelectedProject(projectId)}
               />
               {groups.map((group) => (
                 <section key={group.id}>
