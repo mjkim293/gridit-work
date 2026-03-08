@@ -586,21 +586,24 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
         }
       </Card>
 
-      {/* Blocked dates */}
-      <Card className="p-4 border">
-        <div className="flex items-center justify-between mb-2">
-          <h4 className="font-semibold text-foreground text-base">불가능한 일정</h4>
-          {!isEditingBlocked && blocked.length > 0 &&
-          <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditingBlocked(true)}>
-              <Pencil className="h-3 w-3" /> 수정하기
-            </Button>
-          }
-        </div>
-
+      {/* Blocked dates - collapsible */}
+      <Collapsible defaultOpen={false}>
+        <Card className="p-4 border">
+          <CollapsibleTrigger className="flex items-center justify-between w-full">
+            <h4 className="font-semibold text-foreground text-base">불가능한 일정</h4>
+            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="mt-3">
         {!isEditingBlocked ? (
         /* Read-only view */
         blocked.length > 0 ?
-        <div className="space-y-1.5">
+        <div>
+          <div className="flex justify-end mb-2">
+            <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditingBlocked(true)}>
+              <Pencil className="h-3 w-3" /> 수정하기
+            </Button>
+          </div>
+          <div className="space-y-1.5">
               {blocked.map((b, idx) =>
           <div key={idx} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-destructive/5 border border-destructive/20 text-xs">
                   <span className="font-medium text-foreground">
@@ -616,7 +619,8 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                   {b.memo && <span className="text-muted-foreground italic">{b.memo}</span>}
                 </div>
           )}
-            </div> :
+            </div>
+        </div> :
 
         <div className="text-center py-4">
               <p className="text-xs text-muted-foreground mb-3">등록된 불가 일정이 없습니다.</p>
@@ -730,7 +734,9 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
             </div>
           </>)
         }
-      </Card>
+          </CollapsibleContent>
+        </Card>
+      </Collapsible>
     </div>);
 
 };
