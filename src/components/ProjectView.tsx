@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Users, FolderOpen, Settings2 } from "lucide-react";
+import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -27,6 +27,7 @@ interface ProjectData {
   group_id: string;
   use_preference: boolean;
   show_all_assignments: boolean;
+  share_code: string | null;
 }
 
 interface MemberProfile {
@@ -44,6 +45,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [gridSlots, setGridSlots] = useState<any[]>([]);
   const [gridAvailability, setGridAvailability] = useState<any[]>([]);
   const [gridMembers, setGridMembers] = useState<any[]>([]);
@@ -58,7 +60,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase
         .from("projects")
-        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments")
+        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code")
         .eq("id", projectId)
         .single();
 
@@ -150,6 +152,15 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     toast({ title: newVal ? "전체 일정 공개 활성화" : "전체 일정 공개 비활성화" });
   };
 
+  const copyShareLink = () => {
+    if (!project?.share_code) return;
+    const url = `${window.location.origin}/p/${project.share_code}`;
+    navigator.clipboard.writeText(url);
+    setCopiedLink(true);
+    toast({ title: "공유 링크가 복사되었습니다" });
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -205,6 +216,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 />
               </>
             )}
+            {/* Share link button - visible to everyone */}
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1 text-xs px-2 sm:px-3"
+              onClick={copyShareLink}
+            >
+              {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{copiedLink ? "복사됨" : "링크 복사"}</span>
+            </Button>
           </div>
         </div>
       </header>
