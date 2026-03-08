@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import AddTimeSlotsDialog from "./AddTimeSlotsDialog";
+import ManageTimeSlotsDialog from "./ManageTimeSlotsDialog";
 import AvailabilityGrid from "./AvailabilityGrid";
 import AssignmentEditor from "./AssignmentEditor";
 import MyScheduleView from "./MyScheduleView";
