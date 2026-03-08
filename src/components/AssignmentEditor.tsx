@@ -279,7 +279,8 @@ const AssignmentEditor = ({
       conflicts,
       usePreference,
       useUnavailable,
-      allowUnresponded: useUnavailable && allowUnresponded
+      allowUnresponded: useUnavailable && allowUnresponded,
+      maxPerDay: maxPerDayEnabled ? maxPerDay : undefined
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
