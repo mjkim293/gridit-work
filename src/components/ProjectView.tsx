@@ -28,6 +28,7 @@ interface ProjectData {
   use_preference: boolean;
   show_all_assignments: boolean;
   share_code: string | null;
+  survey_type: string;
 }
 
 interface MemberProfile {
