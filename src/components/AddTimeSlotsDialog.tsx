@@ -110,12 +110,12 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
           <CalendarPlus className="h-4 w-4" /> 시간 슬롯 추가
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-2 sm:mx-auto">
         <DialogHeader>
           <DialogTitle>시간 슬롯 등록</DialogTitle>
         </DialogHeader>
 
-        <div className="grid md:grid-cols-[auto_1fr] gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 sm:gap-6">
           {/* Left: Calendar */}
           <div>
             <p className="text-sm text-muted-foreground mb-2">날짜를 클릭하세요 (복수 선택)</p>

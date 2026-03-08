@@ -131,28 +131,28 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="container mx-auto flex items-center justify-between h-14 px-6">
+        <div className="container mx-auto flex items-center justify-between h-14 px-4 sm:px-6">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 text-foreground">
             <Clock className="h-5 w-5 text-primary" />
-            <span className="font-bold">TimeSync</span>
+            <span className="font-bold hidden sm:inline">TimeSync</span>
           </button>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <JoinGroupDialog onJoined={fetchData} />
             <CreateGroupDialog onCreated={fetchData} />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Avatar className="h-7 w-7">
                 <AvatarImage src={avatarUrl} />
                 <AvatarFallback className="text-xs">{displayName.charAt(0)}</AvatarFallback>
               </Avatar>
-              <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground">
-                <LogOut className="h-3.5 w-3.5" /> 로그아웃
+              <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground px-2">
+                <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">로그아웃</span>
               </Button>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-8 max-w-4xl">
+      <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-4xl">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <h1 className="text-2xl font-bold text-foreground mb-1">대시보드</h1>
           <p className="text-muted-foreground mb-8">그룹과 프로젝트를 관리하세요</p>
@@ -173,37 +173,39 @@ const Dashboard = () => {
             <div className="space-y-8">
               {groups.map((group) => (
                 <section key={group.id}>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
+                    <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
                       <Users className="h-4 w-4 text-accent-foreground" />
                     </div>
-                    <div>
-                      <h2 className="font-semibold text-foreground">{group.name}</h2>
+                    <div className="min-w-0">
+                      <h2 className="font-semibold text-foreground truncate">{group.name}</h2>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span>{group.memberCount}명의 구성원</span>
+                        <span>{group.memberCount}명</span>
                         {group.myRole === "admin" && (
                           <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">관리자</span>
                         )}
                       </div>
                     </div>
-                    {group.invite_code && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="ml-2 gap-1 text-xs text-muted-foreground"
-                        onClick={() => copyInviteCode(group.invite_code!)}
-                      >
-                        {copiedCode === group.invite_code ? (
-                          <Check className="h-3 w-3" />
-                        ) : (
-                          <Copy className="h-3 w-3" />
-                        )}
-                        {group.invite_code}
-                      </Button>
-                    )}
-                    {group.myRole === "admin" && (
-                      <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
-                    )}
+                    <div className="flex items-center gap-1.5 ml-auto">
+                      {group.invite_code && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="gap-1 text-xs text-muted-foreground px-2"
+                          onClick={() => copyInviteCode(group.invite_code!)}
+                        >
+                          {copiedCode === group.invite_code ? (
+                            <Check className="h-3 w-3" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                          <span className="hidden sm:inline">{group.invite_code}</span>
+                        </Button>
+                      )}
+                      {group.myRole === "admin" && (
+                        <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
+                      )}
+                    </div>
                   </div>
 
                   {group.projects.length === 0 ? (

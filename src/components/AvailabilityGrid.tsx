@@ -231,7 +231,7 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
 
         <div
           className="grid gap-1"
-          style={{ gridTemplateColumns: `100px repeat(${dates.length}, minmax(130px, 1fr))` }}
+          style={{ gridTemplateColumns: `72px repeat(${dates.length}, minmax(100px, 1fr))` }}
         >
           {/* Header */}
           <div />
@@ -248,7 +248,7 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
               const [start, end] = timeKey.split("|");
               return (
                 <div key={timeKey} className="contents">
-                  <div className="text-xs text-muted-foreground flex items-start justify-end pr-3 pt-2 font-medium">
+                  <div className="text-[11px] sm:text-xs text-muted-foreground flex items-start justify-end pr-2 sm:pr-3 pt-2 font-medium whitespace-nowrap">
                     {formatTime(start)}-{formatTime(end)}
                   </div>
                   {dates.map((date) => {

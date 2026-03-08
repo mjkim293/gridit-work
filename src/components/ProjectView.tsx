@@ -169,16 +169,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="container mx-auto flex items-center h-14 px-6 gap-4">
-          <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors">
+        <div className="container mx-auto flex items-center h-14 px-4 sm:px-6 gap-2 sm:gap-4">
+          <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <div className="flex items-center gap-2">
-            <FolderOpen className="h-5 w-5 text-primary" />
-            <span className="font-bold text-foreground">{project.name}</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <FolderOpen className="h-5 w-5 text-primary shrink-0 hidden sm:block" />
+            <span className="font-bold text-foreground truncate">{project.name}</span>
           </div>
           <span
-            className={`ml-2 text-xs px-2.5 py-1 rounded-full font-medium ${
+            className={`shrink-0 text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium ${
               project.status === "수집 중"
                 ? "bg-accent text-accent-foreground"
                 : project.status === "배정 중"
@@ -188,16 +188,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           >
             {project.status}
           </span>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
             {isAdmin && (
               <>
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="gap-1.5 text-xs"
+                  className="gap-1 text-xs px-2 sm:px-3"
                   onClick={() => setShowSettings(!showSettings)}
                 >
-                  <Settings2 className="h-4 w-4" /> 설정
+                  <Settings2 className="h-4 w-4" /> <span className="hidden sm:inline">설정</span>
                 </Button>
                 <AddTimeSlotsDialog
                   projectId={project.id}
@@ -209,7 +209,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-8 max-w-6xl">
+      <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           {/* Admin settings panel */}
           {isAdmin && showSettings && (
@@ -251,7 +251,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           )}
 
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-4 mb-8 max-w-lg">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-8 max-w-lg">
             <Card className="p-3 text-center border">
               <p className="text-2xl font-bold text-foreground">{members.length}</p>
               <p className="text-xs text-muted-foreground">참여 인원</p>
