@@ -69,7 +69,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
       if (proj) {
         setProject(proj);
 
-        // Check if current user is admin
+        // Check if current user is project admin (creator or group admin)
         if (user) {
           const { data: membership } = await supabase
             .from("group_members")
@@ -78,7 +78,9 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             .eq("user_id", user.id)
             .single();
 
-          setIsAdmin(membership?.role === "admin");
+          const isGroupAdmin = membership?.role === "admin";
+          const isProjectCreator = proj.created_by === user.id;
+          setIsAdmin(isGroupAdmin || isProjectCreator);
         }
 
         // Fetch group members with profiles
