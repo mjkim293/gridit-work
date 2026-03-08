@@ -26,6 +26,7 @@ interface Project {
   description: string | null;
   response_deadline: string | null;
   group_id: string;
+  hidden: boolean;
 }
 
 interface Group {
