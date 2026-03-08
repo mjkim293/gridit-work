@@ -274,7 +274,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       >
         {myStatus && (
           <div className="mb-1">
-            <span className="text-[10px] font-semibold">{statusLabels[myStatus]}</span>
+            <span className="text-[10px] sm:text-xs font-semibold">{statusLabels[myStatus]}</span>
           </div>
         )}
         {isAdmin && respondents.length > 0 && (
