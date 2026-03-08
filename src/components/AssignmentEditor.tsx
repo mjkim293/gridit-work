@@ -141,9 +141,8 @@ const AssignmentEditor = ({
   const openMemoEditor = (slotId: string, userId: string) => {
     const slotKey = `${slotId}|${userId}`;
     const existing = slotMemos.get(slotKey) || globalMemos.get(userId) || "";
-    const scope = slotMemos.has(slotKey) ? "slot" : "global";
     setMemoInput(existing);
-    setMemoScope(scope);
+    setMemoScope("slot");
     setEditingMemo({ slotId, userId });
   };
 
