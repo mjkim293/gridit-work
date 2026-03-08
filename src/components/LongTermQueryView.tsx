@@ -521,24 +521,32 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="space-y-0.5">
-              <Select value={searchTime || "__none__"} onValueChange={(v) => setSearchTime(v === "__none__" ? "" : v)}>
-                <SelectTrigger className="h-8 w-[120px] text-xs">
-                  <SelectValue placeholder="시간 선택" />
+            <div className="flex items-center gap-1">
+              <Select value={searchHour || "__none__"} onValueChange={(v) => { setSearchHour(v === "__none__" ? "" : v); if (v === "__none__") setSearchMinute(""); }}>
+                <SelectTrigger className="h-8 w-[72px] text-xs">
+                  <SelectValue placeholder="시" />
                 </SelectTrigger>
-                <SelectContent className="max-h-[240px]">
-                  <SelectItem value="__none__" className="text-xs text-muted-foreground">전체 시간</SelectItem>
-                  {Array.from({ length: 48 }, (_, i) => {
-                    const h = Math.floor(i / 2);
-                    const m = i % 2 === 0 ? "00" : "30";
-                    const val = `${String(h).padStart(2, "0")}:${m}`;
-                    return <SelectItem key={val} value={val} className="text-xs">{val}</SelectItem>;
+                <SelectContent className="max-h-[200px]">
+                  <SelectItem value="__none__" className="text-xs text-muted-foreground">--시</SelectItem>
+                  {Array.from({ length: 24 }, (_, i) => {
+                    const val = String(i).padStart(2, "0");
+                    return <SelectItem key={val} value={val} className="text-xs">{i}시</SelectItem>;
                   })}
+                </SelectContent>
+              </Select>
+              <span className="text-xs text-muted-foreground">:</span>
+              <Select value={searchMinute || "00"} onValueChange={setSearchMinute} disabled={!searchHour}>
+                <SelectTrigger className="h-8 w-[68px] text-xs">
+                  <SelectValue placeholder="분" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="00" className="text-xs">00분</SelectItem>
+                  <SelectItem value="30" className="text-xs">30분</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             {searchDate && (
-              <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground" onClick={() => { setSearchDate(undefined); setSearchTime(""); }}>
+              <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground" onClick={() => { setSearchDate(undefined); setSearchHour(""); setSearchMinute(""); }}>
                 초기화
               </Button>
             )}
