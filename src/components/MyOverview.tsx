@@ -317,8 +317,6 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                   key={item.id}
                   className={cn(
                     "mb-px rounded px-0.5 py-px overflow-hidden whitespace-nowrap",
-                    isExpanded ?
-                    "bg-primary-foreground/20" :
                     item.type === "assignment" ?
                     "bg-primary/20" :
                     "bg-muted/40"
@@ -326,8 +324,6 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                   
                     <span className={cn(
                     "text-[8px] font-semibold",
-                    isExpanded ?
-                    "text-primary-foreground" :
                     item.type === "assignment" ? "text-primary" : "text-muted-foreground"
                   )}>
                       {item.label}
