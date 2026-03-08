@@ -64,7 +64,7 @@ const CreateGroupDialog = ({ onCreated }: CreateGroupDialogProps) => {
             <Label htmlFor="group-name">그룹 이름</Label>
             <Input
               id="group-name"
-              placeholder="예: 이화 CLL"
+              placeholder="그룹 이름을 입력하세요"
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleCreate()}
