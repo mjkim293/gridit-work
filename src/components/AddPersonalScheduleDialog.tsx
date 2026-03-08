@@ -120,7 +120,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
           date,
           start_time: startTime,
           end_time: endTime,
-          tag: selectedTag || null,
+          tag: selectedTag || content || null,
           created_by: user.id,
         })
         .select("id")
