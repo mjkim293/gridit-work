@@ -209,6 +209,10 @@ const Dashboard = () => {
             </Card>
           ) : (
             <div className="space-y-8">
+              <MyOverview
+                groupIds={groups.map((g) => g.id)}
+                groupNames={Object.fromEntries(groups.map((g) => [g.id, g.name]))}
+              />
               {groups.map((group) => (
                 <section key={group.id}>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
