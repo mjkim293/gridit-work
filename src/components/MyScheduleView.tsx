@@ -250,7 +250,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     if (dates.length === 0) return [];
     const firstDate = parseISO(dates[0]);
     const lastDate = parseISO(dates[dates.length - 1]);
-    // Get Monday of the first week
     const dayOfWeek = firstDate.getDay();
     const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
     const startMonday = new Date(firstDate);
@@ -270,7 +269,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     return result;
   }, [dates]);
 
-  const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
   const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
 
   const renderAllScheduleGrid = () => {
