@@ -1,0 +1,1 @@
+ALTER TABLE public.group_members ADD COLUMN display_name TEXT;

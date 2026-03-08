@@ -65,18 +65,16 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
     if (!groupInfo || !user || !displayName.trim()) return;
     setLoading(true);
     try {
-      // Update profile display name
-      const { error: profileError } = await supabase
+      // Update profile display name as fallback
+      await supabase
         .from("profiles")
         .update({ display_name: displayName.trim() })
         .eq("user_id", user.id);
 
-      if (profileError) throw profileError;
-
-      // Join group
+      // Join group with group-specific display name
       const { error: joinError } = await supabase
         .from("group_members")
-        .insert({ group_id: groupInfo.id, user_id: user.id, role: "member" });
+        .insert({ group_id: groupInfo.id, user_id: user.id, role: "member", display_name: displayName.trim() });
 
       if (joinError) throw joinError;
 

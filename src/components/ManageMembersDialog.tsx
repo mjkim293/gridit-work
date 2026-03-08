@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Shield, ShieldOff, UserMinus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Users, Shield, ShieldOff, UserMinus, Pencil, Check, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -26,13 +27,15 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState<string | null>(null);
+  const [editingNameId, setEditingNameId] = useState<string | null>(null);
+  const [nameInput, setNameInput] = useState("");
 
   const fetchMembers = async () => {
     setLoading(true);
     try {
       const { data: gm } = await supabase
         .from("group_members")
-        .select("id, user_id, role")
+        .select("id, user_id, role, display_name")
         .eq("group_id", groupId);
 
       if (gm && gm.length > 0) {
@@ -47,7 +50,7 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
             ...m,
             role: m.role as "admin" | "member",
             display_name:
-              profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
+              m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
           }))
         );
       }
@@ -134,6 +137,26 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
       setUpdating(null);
     }
   };
+  const saveGroupName = async (memberId: string) => {
+    const trimmed = nameInput.trim();
+    if (!trimmed) { setEditingNameId(null); return; }
+    setUpdating(memberId);
+    try {
+      const { error } = await supabase
+        .from("group_members")
+        .update({ display_name: trimmed })
+        .eq("id", memberId);
+      if (error) throw error;
+      setMembers((prev) => prev.map((m) => m.id === memberId ? { ...m, display_name: trimmed } : m));
+      toast({ title: "이름이 변경되었습니다" });
+      onUpdated();
+    } catch (e: any) {
+      toast({ title: "오류", description: e.message, variant: "destructive" });
+    } finally {
+      setUpdating(null);
+      setEditingNameId(null);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -163,10 +186,29 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
                   className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-medium text-foreground truncate">
-                      {m.display_name}
-                    </span>
-                    {isMe && (
+                    {editingNameId === m.id ? (
+                      <form
+                        onSubmit={(e) => { e.preventDefault(); saveGroupName(m.id); }}
+                        className="flex items-center gap-1"
+                      >
+                        <Input
+                          autoFocus
+                          value={nameInput}
+                          onChange={(e) => setNameInput(e.target.value)}
+                          onBlur={() => saveGroupName(m.id)}
+                          className="h-7 w-28 text-xs"
+                        />
+                      </form>
+                    ) : (
+                      <button
+                        onClick={() => { if (isMe) { setNameInput(m.display_name); setEditingNameId(m.id); } }}
+                        className={`text-sm font-medium text-foreground truncate flex items-center gap-1 ${isMe ? "hover:text-primary cursor-pointer" : ""}`}
+                      >
+                        {m.display_name}
+                        {isMe && <Pencil className="h-3 w-3 text-muted-foreground" />}
+                      </button>
+                    )}
+                    {isMe && editingNameId !== m.id && (
                       <span className="text-[10px] text-muted-foreground">(나)</span>
                     )}
                     <Badge

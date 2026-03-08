@@ -88,7 +88,7 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "tim
         if (project) {
           const { data: groupMembers } = await supabase
             .from("group_members")
-            .select("user_id")
+            .select("user_id, display_name")
             .eq("group_id", project.group_id);
 
           if (groupMembers) {
@@ -98,7 +98,12 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "tim
               .select("user_id, display_name")
               .in("user_id", userIds);
 
-            setMembers(profiles || []);
+            setMembers(
+              groupMembers.map((m) => ({
+                user_id: m.user_id,
+                display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || null,
+              }))
+            );
           }
         }
       }
