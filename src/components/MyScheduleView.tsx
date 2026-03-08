@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarDays, User, Users, Calendar as CalendarIcon, Download, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface MyScheduleViewProps {
   projectId: string;
