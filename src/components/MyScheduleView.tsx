@@ -724,9 +724,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 </div>
               );
             })}
-          </div>
-        </div>
-      </div>
+                    </div>
     );
   };
 
