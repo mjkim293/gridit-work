@@ -1135,8 +1135,11 @@ const AssignmentEditor = ({
               <Button variant="outline" className="gap-1 text-xs" onClick={() => handleRun(true)}>
                 <RotateCcw className="h-3.5 w-3.5" /> 셔플
               </Button>
-              <Button className="gap-1 text-xs" onClick={handleSave} disabled={saving}>
-                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "이대로 저장"}
+              <Button variant="outline" className="gap-1 text-xs" onClick={handleDraftSave} disabled={saving}>
+                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "임시 저장"}
+              </Button>
+              <Button className="gap-1 text-xs" onClick={handlePublish} disabled={saving}>
+                <Check className="h-3.5 w-3.5" /> 배정 확정
               </Button>
             </div>
           </div>
