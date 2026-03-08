@@ -22,6 +22,7 @@ interface CreateProjectDialogProps {
 const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) => {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [deadlinePopoverOpen, setDeadlinePopoverOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [deadlineDate, setDeadlineDate] = useState<Date | undefined>();
