@@ -50,7 +50,7 @@
     --slot-available: 203 50% 92%;
     --slot-selected: 203 65% 52%;
     --slot-conflict: 38 92% 50%;
-    --gradient-hero: linear-gradient(135deg, hsl(225 45% 52%), hsl(210 55% 58%));
+    --gradient-hero: linear-gradient(135deg, hsl(203 65% 52%), hsl(195 60% 58%));
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(216 25% 96%));
     --shadow-card: 0 1px 3px hsl(216 20% 88% / 0.5), 0 4px 12px hsl(216 20% 88% / 0.3);
     --shadow-elevated: 0 4px 16px hsl(216 20% 88% / 0.4), 0 12px 32px hsl(216 20% 88% / 0.2);
