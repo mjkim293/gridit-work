@@ -594,8 +594,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               </Select>
               <span className="text-sm text-muted-foreground">:</span>
               <Select value={searchMinute || "00"} onValueChange={setSearchMinute} disabled={!searchHour}>
-                <SelectTrigger className="h-8 w-[68px] text-xs">
-                  <SelectValue placeholder="분" />
+               <SelectTrigger className="h-9 w-[76px] text-sm">
+                   <SelectValue placeholder="분" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="00" className="text-xs">00분</SelectItem>
