@@ -207,9 +207,16 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     key={`${entry.slot.id}-${idx}`}
                     className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
                   >
-                    <span className="text-sm font-medium text-foreground whitespace-nowrap">
-                      {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground whitespace-nowrap">
+                        {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
+                      </span>
+                      {entry.slot.tag && (
+                        <span className="text-[10px] font-medium text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-primary/10">
+                          <MapPin className="h-2.5 w-2.5" />{entry.slot.tag}
+                        </span>
+                      )}
+                    </div>
                     <a
                       href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time)}
                       target="_blank"
