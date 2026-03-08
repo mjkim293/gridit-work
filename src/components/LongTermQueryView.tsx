@@ -592,7 +592,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 }).filter((_, i) => i >= searchTimeRangeStart && i <= searchTimeRangeEnd)}
                 </SelectContent>
               </Select>
-              <span className="text-xs text-muted-foreground">:</span>
+              <span className="text-sm text-muted-foreground">:</span>
               <Select value={searchMinute || "00"} onValueChange={setSearchMinute} disabled={!searchHour}>
                 <SelectTrigger className="h-8 w-[68px] text-xs">
                   <SelectValue placeholder="분" />
