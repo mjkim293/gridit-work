@@ -85,7 +85,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
             const proj = projMap.get(s.project_id);
             if (!proj) return;
             const reason = reasonMap.get(s.id);
-            const memoText = reason && reason !== "수동 배정" && reason !== "자동 배정" ? reason : null;
+            const memoText = getUserMemo(reason);
             results.push({
               id: `a-${s.id}`,
               type: "assignment",
