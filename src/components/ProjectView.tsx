@@ -78,6 +78,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [newTagName, setNewTagName] = useState("");
   const [showMemberManage, setShowMemberManage] = useState(false);
   const [selectedMember, setSelectedMember] = useState<{ user_id: string; display_name: string } | null>(null);
+  const [startPopoverOpen, setStartPopoverOpen] = useState(false);
+  const [endPopoverOpen, setEndPopoverOpen] = useState(false);
   const [allGroupMembers, setAllGroupMembers] = useState<AllGroupMember[]>([]);
 
   const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
@@ -575,7 +577,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     <Card className="p-4 border">
                       <h4 className="text-sm font-semibold text-foreground mb-3">후보 날짜 범위 설정</h4>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Popover>
+                        <Popover open={startPopoverOpen} onOpenChange={setStartPopoverOpen}>
                           <PopoverTrigger asChild>
                             <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1.5 min-w-[130px] justify-start", !project.meeting_date_start && "text-muted-foreground")}>
                               <CalendarDays className="h-3.5 w-3.5" />
@@ -594,13 +596,14 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                                 supabase.from("projects").update({ meeting_date_start: val } as any).eq("id", project.id).then(() => {
                                   setProject({ ...project, meeting_date_start: val });
                                 });
+                                setStartPopoverOpen(false);
                               }}
                               className={cn("p-3 pointer-events-auto")}
                             />
                           </PopoverContent>
                         </Popover>
                         <span className="text-xs text-muted-foreground">~</span>
-                        <Popover>
+                        <Popover open={endPopoverOpen} onOpenChange={setEndPopoverOpen}>
                           <PopoverTrigger asChild>
                             <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1.5 min-w-[130px] justify-start", !project.meeting_date_end && "text-muted-foreground")}>
                               <CalendarDays className="h-3.5 w-3.5" />
@@ -619,6 +622,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                                 supabase.from("projects").update({ meeting_date_end: val } as any).eq("id", project.id).then(() => {
                                   setProject({ ...project, meeting_date_end: val });
                                 });
+                                setEndPopoverOpen(false);
                               }}
                               disabled={(date) => project.meeting_date_start ? date < parseISO(project.meeting_date_start) : false}
                               className={cn("p-3 pointer-events-auto")}
