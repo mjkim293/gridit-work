@@ -3,9 +3,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { format, parseISO, startOfToday, addDays } from "date-fns";
+import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarCheck, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface UpcomingItem {
   id: string;
