@@ -4,11 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Clock, CalendarDays } from "lucide-react";
+import { Plus, Clock, CalendarDays, CalendarIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import { ko } from "date-fns/locale";
 
 interface CreateProjectDialogProps {
   groupId: string;
@@ -20,7 +24,8 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [deadline, setDeadline] = useState("");
+  const [deadlineDate, setDeadlineDate] = useState<Date | undefined>();
+  const [deadlineTime, setDeadlineTime] = useState("23:59");
   const [surveyType, setSurveyType] = useState<"time" | "date">("time");
   const [loading, setLoading] = useState(false);
 
@@ -28,11 +33,19 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
     if (!name.trim() || !user) return;
     setLoading(true);
     try {
+      let deadlineISO: string | null = null;
+      if (deadlineDate) {
+        const [h, m] = deadlineTime.split(":").map(Number);
+        const d = new Date(deadlineDate);
+        d.setHours(h || 23, m || 59, 0, 0);
+        deadlineISO = d.toISOString();
+      }
+
       const { error } = await supabase.from("projects").insert({
         group_id: groupId,
         name: name.trim(),
         description: description.trim() || null,
-        response_deadline: deadline || null,
+        response_deadline: deadlineISO,
         created_by: user.id,
         survey_type: surveyType,
       } as any);
@@ -42,7 +55,8 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
       toast({ title: "프로젝트가 생성되었습니다" });
       setName("");
       setDescription("");
-      setDeadline("");
+      setDeadlineDate(undefined);
+      setDeadlineTime("23:59");
       setSurveyType("time");
       setOpen(false);
       onCreated();
@@ -118,13 +132,47 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="project-deadline">응답 마감일 (선택)</Label>
-            <Input
-              id="project-deadline"
-              type="datetime-local"
-              value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-            />
+            <Label>응답 마감일 (선택)</Label>
+            <div className="flex items-center gap-2">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "flex-1 justify-start text-left font-normal",
+                      !deadlineDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {deadlineDate ? format(deadlineDate, "M월 d일 (EEE)", { locale: ko }) : "날짜 선택"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={deadlineDate}
+                    onSelect={setDeadlineDate}
+                    className={cn("p-3 pointer-events-auto")}
+                    locale={ko}
+                  />
+                </PopoverContent>
+              </Popover>
+              <Input
+                type="time"
+                value={deadlineTime}
+                onChange={(e) => setDeadlineTime(e.target.value)}
+                className="w-[100px]"
+              />
+              {deadlineDate && (
+                <button
+                  type="button"
+                  onClick={() => { setDeadlineDate(undefined); setDeadlineTime("23:59"); }}
+                  className="text-xs text-muted-foreground hover:text-destructive"
+                >
+                  삭제
+                </button>
+              )}
+            </div>
           </div>
           <Button onClick={handleCreate} disabled={loading || !name.trim()} className="w-full">
             {loading ? "생성 중..." : "프로젝트 생성"}
