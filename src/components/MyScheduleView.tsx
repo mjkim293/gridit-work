@@ -771,7 +771,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
         <div className="grid grid-cols-7 gap-1">
           {dayLabels.map((label, i) => (
-            <div key={label} className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+            <div key={label} className={`text-center text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
               {label}
             </div>
           ))}
