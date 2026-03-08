@@ -41,6 +41,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
   const [groupMembers, setGroupMembers] = useState<GroupMember[]>([]);
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [allSelected, setAllSelected] = useState(true);
+  const [memberSearch, setMemberSearch] = useState("");
 
   useEffect(() => {
     if (open && groupId) {
@@ -247,7 +248,15 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
                   전체 선택 ({selectedMembers.length}/{groupMembers.length})
                 </label>
               </div>
-              {groupMembers.map((m) => (
+              <Input
+                placeholder="이름 검색..."
+                value={memberSearch}
+                onChange={(e) => setMemberSearch(e.target.value)}
+                className="h-7 text-xs"
+              />
+              {groupMembers
+                .filter((m) => !memberSearch || (m.display_name || "").toLowerCase().includes(memberSearch.toLowerCase()))
+                .map((m) => (
                 <div key={m.user_id} className="flex items-center gap-2">
                   <Checkbox
                     id={`member-${m.user_id}`}
