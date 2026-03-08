@@ -690,12 +690,12 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
                 {/* Unavailable members - horizontal inline */}
                 {unavailable.length > 0 &&
-              <div className="flex flex-wrap items-start gap-x-1 gap-y-0.5 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-start gap-x-1.5 gap-y-0.5 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1 font-medium shrink-0">
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5" />
                       불가 {unavailable.length}명
                     </span>
-                    <span className="text-[10px] text-muted-foreground/70">
+                    <span className="text-xs text-muted-foreground/70">
                       {unavailable.map((r) => `${r.display_name}(${r.reason})`).join(", ")}
                     </span>
                   </div>
