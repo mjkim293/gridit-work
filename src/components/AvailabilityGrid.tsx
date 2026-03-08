@@ -335,8 +335,8 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             </Button>
             <span className="text-xs font-semibold text-foreground sm:text-base">
               {weekLabel}
-              <span className="text-muted-foreground font-normal ml-2 text-[11px] sm:text-xs">
-                ({weekIdx + 1}/{weeks.length})
+              <span className="ml-3 text-[11px] sm:text-xs font-medium bg-primary/15 text-primary px-1.5 py-0.5 rounded">
+                {weekIdx + 1}/{weeks.length}
               </span>
             </span>
             <Button
