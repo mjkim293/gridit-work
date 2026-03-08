@@ -50,7 +50,7 @@ const fadeUp = {
   visible: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, delay: 0.06 * i, ease: "easeOut" },
+    transition: { duration: 0.5, delay: 0.06 * i, ease: [0.25, 0.1, 0.25, 1] as const },
   }),
 };
 
