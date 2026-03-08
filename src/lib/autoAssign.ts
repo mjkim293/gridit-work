@@ -53,6 +53,8 @@ export interface AssignOptions {
   shuffle?: boolean;
   conflicts?: ExternalConflict[]; // cross-project conflicts
   usePreference?: boolean; // when true, preference is last tiebreaker
+  useUnavailable?: boolean; // when true, "불가" responses exist and are respected
+  allowUnresponded?: boolean; // when true + useUnavailable, unresponded members can be assigned
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
