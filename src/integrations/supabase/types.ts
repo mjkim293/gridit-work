@@ -182,6 +182,7 @@ export type Database = {
           id: string
           name: string
           response_deadline: string | null
+          share_code: string | null
           show_all_assignments: boolean
           status: string
           updated_at: string
@@ -195,6 +196,7 @@ export type Database = {
           id?: string
           name: string
           response_deadline?: string | null
+          share_code?: string | null
           show_all_assignments?: boolean
           status?: string
           updated_at?: string
@@ -208,6 +210,7 @@ export type Database = {
           id?: string
           name?: string
           response_deadline?: string | null
+          share_code?: string | null
           show_all_assignments?: boolean
           status?: string
           updated_at?: string
