@@ -154,7 +154,22 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     toast({ title: newVal ? "전체 일정 공개 활성화" : "전체 일정 공개 비활성화" });
   };
 
-  const copyShareLink = () => {
+  const toggleAllowLateResponse = async () => {
+    if (!project) return;
+    const newVal = !project.allow_late_response;
+    const { error } = await supabase
+      .from("projects")
+      .update({ allow_late_response: newVal })
+      .eq("id", project.id);
+
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    setProject({ ...project, allow_late_response: newVal });
+    toast({ title: newVal ? "마감일 이후에도 응답 가능" : "마감일 이후 응답 차단" });
+  };
+
     if (!project?.share_code) return;
     const url = `${window.location.origin}/p/${project.share_code}`;
     navigator.clipboard.writeText(url);
