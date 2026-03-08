@@ -453,12 +453,12 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
                   <div key={slot} className="flex">
                     {/* Time label */}
                     <div className={cn(
-                      "w-10 shrink-0 text-[9px] text-muted-foreground pr-1 text-right flex items-center justify-end",
+                      "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
                       isHour ? "border-t border-border/50" : ""
                     )}
                     style={{ height: "16px" }}
                     >
-                      {isHour ? `${slot.slice(0, 2)}시` : ""}
+                      {isHour ? `${parseInt(slot.slice(0, 2))}시` : ""}
                     </div>
 
                     {/* Day cells */}
