@@ -55,7 +55,7 @@ const Index = () => {
             <div className="w-8 h-8 rounded-lg gradient-hero flex items-center justify-center">
               <Clock className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="text-xl font-extrabold tracking-tight text-foreground">Cordi</span>
+            <span className="text-xl font-extrabold tracking-tight text-foreground">Gridit</span>
           </div>
           <Button onClick={() => navigate("/login")} size="sm" className="rounded-full px-5">
             시작하기
