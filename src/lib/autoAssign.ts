@@ -2,12 +2,15 @@
  * Enhanced auto-assignment algorithm.
  * Runs entirely in the browser — no external API calls.
  *
- * Strategy:
+ * Strategy (when preference is enabled):
+ * 1. Slot-constraint priority: slots with fewer candidates are filled first.
+ * 2. Fairness first: balance total assignments across members (everyone gets assigned).
+ * 3. Person-scarcity: people with fewer available slots get priority.
+ * 4. Preference last: "선호" > "가능" as final tie-breaker.
+ *
+ * Strategy (when preference is disabled — legacy):
  * 1. Person-scarcity priority: people with fewer available slots are assigned first.
- * 2. Slot-constraint priority: slots with fewer available candidates are filled first.
- * 3. Preference: "선호" > "가능".
- * 4. Fairness: balance total assignments across members.
- * 5. Optional: prevent consecutive slot assignments for the same person.
+ * 2. Fairness: balance total assignments across members.
  */
 
 export interface SlotInfo {
