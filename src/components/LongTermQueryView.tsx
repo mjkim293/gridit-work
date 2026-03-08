@@ -684,7 +684,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
                 })}
                   {available.length === 0 &&
-                <p className="text-xs text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
+                <p className="text-sm text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
                 }
                 </div>
 
