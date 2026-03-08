@@ -290,7 +290,7 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                                 if (v.length === 2 && !v.includes(":") && r.end.length < v.length) v += ":";
                                 if (v.length <= 5) updateTimeRange(dateKey, r.id, "end", v);
                               }}
-                              className="h-8 text-xs w-[70px] text-center font-mono"
+                              className="h-8 text-xs w-[70px] text-center"
                               maxLength={5}
                             />
                             <button
