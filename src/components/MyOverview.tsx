@@ -59,7 +59,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
 
       const { data: myAssignments } = await supabase
         .from("assignments")
-        .select("time_slot_id")
+        .select("time_slot_id, reason")
         .eq("user_id", user.id);
 
       if (myAssignments && myAssignments.length > 0) {
