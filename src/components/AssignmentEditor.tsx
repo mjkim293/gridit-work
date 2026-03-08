@@ -59,11 +59,6 @@ import {
   type ExternalConflict } from
 "@/lib/autoAssign";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
