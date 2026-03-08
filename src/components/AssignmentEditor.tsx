@@ -382,9 +382,30 @@ const AssignmentEditor = ({
 
           {/* Slot required members */}
           <div>
-            <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
-              <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
-            </h4>
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
+              </h4>
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] text-muted-foreground">일괄:</span>
+                {[1, 2, 3, 4].map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => {
+                      setSlotRequirements((prev) => {
+                        const next = new Map(prev);
+                        slots.forEach((s) => next.set(s.id, n));
+                        return next;
+                      });
+                      toast({ title: `전체 슬롯 ${n}명으로 설정` });
+                    }}
+                    className="text-[11px] px-2 py-0.5 rounded border border-border text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                  >
+                    {n}명
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {/* Mobile: single date view */}
             <div className="sm:hidden">
