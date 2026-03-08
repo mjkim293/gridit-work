@@ -487,7 +487,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                 <div
                   key={day}
                   className={cn(
-                    "flex-1 text-center text-[11px] font-bold py-1.5 rounded-t-md",
+                    "flex-1 text-center text-[11px] sm:text-sm font-bold py-1.5 rounded-t-md",
                     day >= 5 ? "text-muted-foreground bg-muted/30" : "text-foreground"
                   )}>
                   
@@ -505,7 +505,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                     <div key={slot} className="flex">
                         {/* Time label */}
                         <div className={cn(
-                        "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
+                        "w-11 shrink-0 text-[10px] sm:text-xs font-medium text-muted-foreground text-center flex items-center justify-center",
                         isHour ? "border-t border-border/40" : ""
                       )}
                       style={{ height: "18px" }}>
@@ -553,14 +553,14 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
             {/* Summary */}
             {summaryLines.length > 0 &&
           <div className="mt-3 pt-3 border-t border-border/30">
-                <p className="text-[10px] font-medium text-muted-foreground mb-2">선택된 시간</p>
+                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground mb-2">선택된 시간</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   {summaryLines.map((item: any) =>
               <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
-                      <span className="text-[10px] font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
+                      <span className="text-[10px] sm:text-xs font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
                       <div className="flex flex-col gap-0">
                         {item.chunks.map((c: TimeChunk, i: number) =>
-                  <span key={i} className="text-[10px] text-accent-foreground/80">
+                  <span key={i} className="text-[10px] sm:text-xs text-accent-foreground/80">
                             {c.start_time}~{c.end_time}
                           </span>
                   )}

@@ -174,7 +174,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="h-4 w-4 text-primary" />
         <h4 className="text-sm font-semibold text-foreground">겹치는 시간 찾기</h4>
-        <span className="text-[10px] text-muted-foreground ml-auto">
+        <span className="text-[10px] sm:text-xs text-muted-foreground ml-auto">
           {respondedCount}/{members.length}명 응답
         </span>
       </div>
@@ -187,7 +187,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
             key={d}
             onClick={() => setMinDuration(d)}
             className={cn(
-              "text-[11px] px-2 py-1 rounded border transition-colors",
+              "text-[11px] sm:text-xs px-2 py-1 rounded border transition-colors",
               minDuration === d
                 ? "border-primary bg-primary/10 text-primary font-medium"
                 : "border-border text-muted-foreground hover:border-primary/30"
@@ -245,7 +245,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                           style={{ width: `${ratio * 100}%` }}
                         />
                       </div>
-                      <span className="flex items-center gap-1 text-[11px] font-medium shrink-0">
+                      <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium shrink-0">
                         <Users className="h-3 w-3" />
                         <span className={isAll ? "text-primary" : "text-foreground"}>
                           {c.availableMembers.length}/{c.totalMembers}
@@ -255,12 +255,12 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                   </div>
                   <div className="flex items-center gap-1.5">
                     {isAll && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-medium">
+                      <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-medium">
                         전원 가능
                       </span>
                     )}
                     {!isAll && isBest && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
+                      <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
                         최적
                       </span>
                     )}
@@ -271,10 +271,10 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                 {isExpanded && (
                   <div className="mt-3 pt-2 border-t border-border space-y-1.5">
                     <div>
-                      <span className="text-[10px] font-medium text-primary">가능 ({c.availableMembers.length}명)</span>
+                      <span className="text-[10px] sm:text-xs font-medium text-primary">가능 ({c.availableMembers.length}명)</span>
                       <div className="flex flex-wrap gap-1 mt-1">
                         {c.availableMembers.map((uid) => (
-                          <span key={uid} className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium flex items-center gap-0.5">
+                          <span key={uid} className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium flex items-center gap-0.5">
                             <Check className="h-2.5 w-2.5" />
                             {getMemberName(uid)}
                           </span>
@@ -283,12 +283,12 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                     </div>
                     {c.availableMembers.length < c.totalMembers && (
                       <div>
-                        <span className="text-[10px] font-medium text-muted-foreground">불가</span>
+                        <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">불가</span>
                         <div className="flex flex-wrap gap-1 mt-1">
                           {members
                             .filter((m) => !c.availableMembers.includes(m.user_id))
                             .map((m) => (
-                              <span key={m.user_id} className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                              <span key={m.user_id} className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                                 {m.display_name}
                               </span>
                             ))}

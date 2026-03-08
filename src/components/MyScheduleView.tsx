@@ -406,11 +406,11 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               : "bg-muted/10 border-transparent"
           )}
         >
-          <div className={cn("text-[10px] font-semibold mb-0.5", hasEntries ? "text-foreground" : "text-muted-foreground/40")}>
+          <div className={cn("text-[10px] sm:text-sm font-semibold mb-0.5", hasEntries ? "text-foreground" : "text-muted-foreground/40")}>
             {date.getDate()}
           </div>
           {entries.map((entry, idx) => (
-            <div key={idx} className="text-[9px] sm:text-[11px] text-primary font-medium truncate">
+            <div key={idx} className="text-[9px] sm:text-xs text-primary font-medium truncate">
               {formatTime(entry.slot.start_time)}-{formatTime(entry.slot.end_time)}
               {entry.slot.tag && validTags.has(entry.slot.tag) && (
                 <span className="text-muted-foreground ml-0.5">{entry.slot.tag}</span>
@@ -564,7 +564,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           <div className="hidden sm:block">
             <div className="grid grid-cols-7 gap-1">
               {dayLabels.map((label, i) => (
-                <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+                <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
               ))}
               {weekDates.map((date) => renderDayCell(date))}
             </div>
@@ -591,7 +591,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         <div className="sm:hidden">
           <div className="grid grid-cols-7 gap-1">
             {dayLabels.map((label, i) => (
-              <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+              <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
             ))}
             {myMonthDays.map((date) => {
               const inMonth = isSameMonth(date, myMonth);
@@ -615,7 +615,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   )}
                 >
                   <div className={cn(
-                    "text-[10px] font-semibold mb-0.5",
+                    "text-[10px] sm:text-sm font-semibold mb-0.5",
                     isExpanded ? "text-primary-foreground" : hasEntries ? "text-foreground" : "text-muted-foreground/40"
                   )}>
                     {date.getDate()}
@@ -624,7 +624,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     <div
                       key={idx}
                       className={cn(
-                        "text-[8px] sm:text-[11px] font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
+                        "text-[8px] sm:text-xs font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
                         isExpanded
                           ? "bg-primary-foreground/20 text-primary-foreground"
                           : "bg-primary/20 text-primary"
@@ -713,7 +713,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         <div className="hidden sm:block">
           <div className="grid grid-cols-7 gap-1">
             {dayLabels.map((label, i) => (
-              <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
+              <div key={label} className={cn("text-center text-[11px] sm:text-sm font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>{label}</div>
             ))}
             {myMonthDays.map((date) => {
               const inMonth = isSameMonth(date, myMonth);

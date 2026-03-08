@@ -162,7 +162,7 @@ const MeetingResultView = ({ projectId, groupId }: MeetingResultViewProps) => {
                       {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
                     </span>
                     {slot.tag && (
-                      <span className="text-[10px] text-primary font-medium">{slot.tag}</span>
+                      <span className="text-[10px] sm:text-xs text-primary font-medium">{slot.tag}</span>
                     )}
                   </div>
                 </div>
@@ -193,7 +193,7 @@ const MeetingResultView = ({ projectId, groupId }: MeetingResultViewProps) => {
                       <span
                         key={m.userId}
                         className={cn(
-                          "inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md font-medium",
+                          "inline-flex items-center gap-1 text-[11px] sm:text-xs px-2 py-1 rounded-md font-medium",
                           m.status === "선호"
                             ? "bg-primary text-primary-foreground"
                             : "bg-primary/15 text-primary"
@@ -201,12 +201,12 @@ const MeetingResultView = ({ projectId, groupId }: MeetingResultViewProps) => {
                       >
                         <Check className="h-2.5 w-2.5" />
                         {m.name}
-                        {m.status === "선호" && <span className="text-[9px] opacity-80">선호</span>}
+                        {m.status === "선호" && <span className="text-[9px] sm:text-[11px] opacity-80">선호</span>}
                       </span>
                     ))}
                   </div>
                   {slot.availableMembers.length < slot.totalMembers && (
-                    <p className="text-[10px] text-muted-foreground mt-2">
+                    <p className="text-[10px] sm:text-xs text-muted-foreground mt-2">
                       미응답/불가: {slot.totalMembers - slot.availableMembers.length}명
                     </p>
                   )}

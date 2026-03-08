@@ -246,8 +246,8 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
                     isWeekend ? "text-muted-foreground bg-muted/30" : "text-foreground"
                   )}
                 >
-                  <div className="text-[11px] font-bold">{format(parsed, "EEE", { locale: ko })}</div>
-                  <div className="text-[10px] text-muted-foreground">{format(parsed, "M/d")}</div>
+                  <div className="text-[11px] sm:text-sm font-bold">{format(parsed, "EEE", { locale: ko })}</div>
+                  <div className="text-[10px] sm:text-xs text-muted-foreground">{format(parsed, "M/d")}</div>
                 </div>
               );
             })}
@@ -263,7 +263,7 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
                   {/* Time label */}
                   <div
                     className={cn(
-                      "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
+                      "w-11 shrink-0 text-[10px] sm:text-xs font-medium text-muted-foreground text-center flex items-center justify-center",
                       isHour ? "border-t border-border/40" : ""
                     )}
                     style={{ height: "18px" }}

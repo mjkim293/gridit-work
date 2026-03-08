@@ -473,7 +473,7 @@ const AssignmentEditor = ({
                 <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
               </h4>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-muted-foreground whitespace-nowrap">일괄</span>
+                <span className="text-[11px] sm:text-xs text-muted-foreground whitespace-nowrap">일괄</span>
                 <div className="flex items-center border border-border rounded-md overflow-hidden">
                   <button
                     onClick={() => setBulkReq((v) => Math.max(0, v - 1))}
@@ -500,7 +500,7 @@ const AssignmentEditor = ({
                     });
                     toast({ title: `전체 슬롯 ${bulkReq}명으로 설정` });
                   }}
-                  className="h-7 px-2.5 text-[11px] font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
+                  className="h-7 px-2.5 text-[11px] sm:text-xs font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
                 >
                   적용
                 </button>
@@ -552,7 +552,7 @@ const AssignmentEditor = ({
               >
                 <div />
                 {dates.map((d) => (
-                  <div key={d} className="text-center text-[11px] font-semibold text-foreground py-1">
+                  <div key={d} className="text-center text-[11px] sm:text-sm font-semibold text-foreground py-1">
                     {formatDate(d)}
                   </div>
                 ))}
@@ -560,7 +560,7 @@ const AssignmentEditor = ({
                   const [start, end] = timeKey.split("|");
                   return (
                     <div key={timeKey} className="contents">
-                      <div className="text-[11px] text-muted-foreground flex items-center justify-end pr-2 font-medium whitespace-nowrap">
+                      <div className="text-[11px] sm:text-sm text-muted-foreground flex items-center justify-end pr-2 font-medium whitespace-nowrap">
                         {formatTime(start)}-{formatTime(end)}
                       </div>
                       {dates.map((date) => {
@@ -663,21 +663,21 @@ const AssignmentEditor = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className="text-lg font-bold text-foreground">{assignments.length}</p>
-                <p className="text-[10px] text-muted-foreground">총 배정</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">총 배정</p>
               </div>
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className="text-lg font-bold text-foreground">{fairnessInfo.avg}</p>
-                <p className="text-[10px] text-muted-foreground">인당 평균</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">인당 평균</p>
               </div>
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className={`text-lg font-bold ${fairnessInfo.diff <= 1 ? "text-primary" : "text-slot-conflict"}`}>
                   {fairnessInfo.diff}
                 </p>
-                <p className="text-[10px] text-muted-foreground">최대 편차</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">최대 편차</p>
               </div>
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className="text-lg font-bold text-foreground">{activeMembers.length}</p>
-                <p className="text-[10px] text-muted-foreground">참여 인원</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">참여 인원</p>
               </div>
             </div>
           )}
@@ -694,7 +694,7 @@ const AssignmentEditor = ({
                 }`}
               >
                 <span className="font-medium">{s.display_name}</span>
-                <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
                   {s.count}회
                 </Badge>
               </div>
@@ -765,7 +765,7 @@ const AssignmentEditor = ({
                 }`}
               >
                 <span className="font-medium">{s.display_name}</span>
-                <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
                   {s.count}회
                 </Badge>
               </div>
@@ -827,7 +827,7 @@ const AssignmentEditor = ({
                 const selected = pendingSelections.has(m.user_id);
                 return (
                   <button key={m.user_id} onClick={() => togglePendingSelection(m.user_id)}
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
+                    className={`px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
                     {selected ? "✓ " : "+ "}{m.display_name}
                   </button>
                 );
@@ -838,13 +838,13 @@ const AssignmentEditor = ({
                     const { data: newSlot, error } = await supabase.from("time_slots").insert({ project_id: projectId, date, start_time: start, end_time: end, required_members: slotRequirements.values().next().value || 1 }).select().single();
                     if (error || !newSlot) { toast({ title: "슬롯 생성 오류", description: error?.message, variant: "destructive" }); return; }
                     onSaved();
-                  }} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
+                  }} className="px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
                 )}
-                <button onClick={() => setAddingSlot(null)} className="text-[10px] text-muted-foreground hover:text-foreground">취소</button>
+                <button onClick={() => setAddingSlot(null)} className="text-[10px] sm:text-xs text-muted-foreground hover:text-foreground">취소</button>
               </div>
             </div>
           ) : (
-            <button onClick={() => openAddMenu(cellKey)} className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+            <button onClick={() => openAddMenu(cellKey)} className="mt-1 text-[10px] sm:text-xs text-muted-foreground hover:text-primary flex items-center gap-0.5">
               <Plus className="h-3 w-3" /> 추가
             </button>
           )}

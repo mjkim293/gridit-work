@@ -282,7 +282,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             {respondents.map((r) => (
               <span
                 key={r.user_id}
-                className={`inline-block px-1 py-0 rounded text-[9px] sm:text-[11px] leading-4 font-medium ${
+                className={`inline-block px-1 py-0 rounded text-[9px] sm:text-xs leading-4 font-medium ${
                   r.status === "선호"
                     ? "bg-yellow-500/20 text-yellow-700"
                     : "bg-secondary text-secondary-foreground"
@@ -335,7 +335,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             </Button>
             <span className="text-xs sm:text-sm font-semibold text-foreground">
               {weekLabel}
-              <span className="text-muted-foreground font-normal ml-2 text-[11px]">
+              <span className="text-muted-foreground font-normal ml-2 text-[11px] sm:text-xs">
                 ({weekIdx + 1}/{weeks.length})
               </span>
             </span>
@@ -372,7 +372,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             {/* Header */}
             <div />
             {currentWeekDates.map((d) => (
-              <div key={d} className="text-center text-xs font-semibold text-foreground py-2 px-1">
+              <div key={d} className="text-center text-xs sm:text-sm font-semibold text-foreground py-2 px-1">
                 {formatDate(d)}
               </div>
             ))}
@@ -391,7 +391,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
 
                 return (
                   <div key={timeKey} className="contents">
-                    <div className="text-[11px] sm:text-xs text-muted-foreground flex items-start justify-end pr-2 sm:pr-3 pt-2 font-medium whitespace-nowrap">
+                    <div className="text-[11px] sm:text-sm text-muted-foreground flex items-start justify-end pr-2 sm:pr-3 pt-2 font-medium whitespace-nowrap">
                       {formatTime(start)}-{formatTime(end)}
                     </div>
                     {currentWeekDates.map((date) => {

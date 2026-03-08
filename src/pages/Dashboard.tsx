@@ -416,7 +416,7 @@ const Dashboard = () => {
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{group.memberCount}명</span>
                         {group.myRole === "admin" &&
-                    <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">관리자</span>
+                    <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] sm:text-xs font-medium">관리자</span>
                     }
                       </div>
                     </div>
@@ -519,10 +519,10 @@ const Dashboard = () => {
                                         <div className="flex items-center gap-1.5">
                                           <h3 className="font-medium text-foreground truncate text-base">{project.name}</h3>
                                           {project.survey_type === "long_term" &&
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium shrink-0">장기</span>
+                                  <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium shrink-0">장기</span>
                                   }
                                           {project.survey_type === "meeting" &&
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium shrink-0">회의</span>
+                                  <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium shrink-0">회의</span>
                                   }
                                         </div>
                                         {project.description &&
@@ -532,7 +532,7 @@ const Dashboard = () => {
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
                                       <span
-                                className={`text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
+                                className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
                                 project.status === "수집 중" ?
                                 "bg-primary/10 text-primary border border-primary/20" :
                                 project.status === "배정 중" ?

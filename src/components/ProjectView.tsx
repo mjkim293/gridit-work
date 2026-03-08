@@ -351,7 +351,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 <div className="flex items-center gap-2">
                   <Switch id="use-preference" checked={project.use_preference} onCheckedChange={togglePreference} />
                   <Label htmlFor="use-preference" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'선호' 옵션</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">선호 표시 가능</span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">선호 표시 가능</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="use-unavailable" checked={project.use_unavailable} onCheckedChange={async () => {
@@ -361,19 +361,19 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     setProject({ ...project, use_unavailable: newVal });
                   }} />
                   <Label htmlFor="use-unavailable" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'불가' 옵션</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">불가 표시 가능</span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">불가 표시 가능</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="show-all" checked={project.show_all_assignments} onCheckedChange={toggleShowAll} />
                   <Label htmlFor="show-all" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">전체 일정 공개</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
                     {project.show_all_assignments ? "모든 구성원이 전체 배정을 볼 수 있음" : "각자 자신의 배정만 볼 수 있음"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="allow-late" checked={project.allow_late_response} onCheckedChange={toggleAllowLateResponse} />
                   <Label htmlFor="allow-late" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">마감 후 응답</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
                     {project.allow_late_response ? "마감일이 지나도 응답 가능" : "마감일이 지나면 응답 불가"}
                   </span>
                 </div>
@@ -385,7 +385,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     setProject({ ...project, show_non_respondents: newVal });
                   }} />
                   <Label htmlFor="show-non-respondents" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">미응답자 표시</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
                 </div>
                 {project.show_non_respondents && (
                   <div className="flex items-center gap-2 pl-[52px]">
@@ -396,7 +396,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                       setProject({ ...project, non_respondent_admin_only: newVal });
                     }} />
                     <Label htmlFor="non-respondent-admin-only" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">관리자 전용</Label>
-                    <span className="text-[11px] text-muted-foreground truncate">
+                    <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
                       {project.non_respondent_admin_only ? "관리자만 볼 수 있음" : "모든 구성원이 볼 수 있음"}
                     </span>
                   </div>

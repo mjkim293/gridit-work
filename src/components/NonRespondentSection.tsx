@@ -55,14 +55,14 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
   return (
     <div className="mb-6 px-1">
       <div className="flex items-center gap-1.5 mb-3">
-        <span className="text-[11px] text-muted-foreground font-medium tracking-wide">미응답</span>
-        <span className="text-[11px] font-semibold text-destructive">{nonRespondents.length}</span>
+        <span className="text-[11px] sm:text-xs text-muted-foreground font-medium tracking-wide">미응답</span>
+        <span className="text-[11px] sm:text-xs font-semibold text-destructive">{nonRespondents.length}</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {nonRespondents.map((m) => (
           <span
             key={m.user_id}
-            className="px-3 py-1 text-[11px] font-medium rounded-full text-muted-foreground/60 border border-dashed border-muted-foreground/25 bg-transparent"
+            className="px-3 py-1 text-[11px] sm:text-xs font-medium rounded-full text-muted-foreground/60 border border-dashed border-muted-foreground/25 bg-transparent"
           >
             {m.display_name || "이름 없음"}
           </span>
