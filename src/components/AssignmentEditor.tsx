@@ -81,6 +81,7 @@ const AssignmentEditor = ({
     slots.forEach((s) => m.set(s.id, s.required_members));
     return m;
   });
+  const [slotDateIdx, setSlotDateIdx] = useState(0);
 
   // Fetch cross-project conflicts from same group
   useEffect(() => {
