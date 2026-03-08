@@ -366,7 +366,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 <div className="flex items-center gap-2">
                   <Switch id="show-all" checked={project.show_all_assignments} onCheckedChange={toggleShowAll} />
                   <Label htmlFor="show-all" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">전체 일정 공개</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
                     {project.show_all_assignments ? "모든 구성원이 전체 배정을 볼 수 있음" : "각자 자신의 배정만 볼 수 있음"}
                   </span>
                 </div>
