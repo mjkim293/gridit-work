@@ -42,7 +42,6 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Get slots for this project
         const { data: slotsData } = await supabase
           .from("time_slots")
           .select("id, date, start_time, end_time")
@@ -62,7 +61,6 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
 
           setAssignments(assignData || []);
 
-          // Get profiles for assigned users
           const userIds = [...new Set((assignData || []).map((a) => a.user_id))];
           if (userIds.length > 0) {
             const { data: profileData } = await supabase
@@ -86,6 +84,13 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
 
   const formatDate = (d: string) => {
     try {
+      return format(parseISO(d), "M/d (EEE)", { locale: ko });
+    } catch {
+      return d;
+    }
+  };
+  const formatDateLong = (d: string) => {
+    try {
       return format(parseISO(d), "M월 d일 (EEE)", { locale: ko });
     } catch {
       return d;
@@ -93,7 +98,7 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
   };
   const formatTime = (t: string) => t.slice(0, 5);
 
-  // Group assignments by date
+  // My assignments by date
   const myAssignmentsByDate = useMemo(() => {
     if (!user) return new Map<string, { slot: SlotRow; reason: string | null }[]>();
     const map = new Map<string, { slot: SlotRow; reason: string | null }[]>();
@@ -108,21 +113,13 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
     return map;
   }, [assignments, slots, user]);
 
-  const allAssignmentsByDate = useMemo(() => {
-    const map = new Map<string, { slot: SlotRow; userId: string; reason: string | null }[]>();
-    for (const a of assignments) {
-      const slot = slots.find((s) => s.id === a.time_slot_id);
-      if (!slot) continue;
-      const list = map.get(slot.date) || [];
-      list.push({ slot, userId: a.user_id, reason: a.reason });
-      map.set(slot.date, list);
-    }
-    // Sort each date's entries by start_time
-    map.forEach((entries) => entries.sort((a, b) => a.slot.start_time.localeCompare(b.slot.start_time)));
-    return map;
-  }, [assignments, slots]);
+  // Grid data for "all" view
+  const dates = useMemo(() => [...new Set(slots.map((s) => s.date))].sort(), [slots]);
+  const allTimes = useMemo(
+    () => [...new Set(slots.map((s) => `${s.start_time}|${s.end_time}`))].sort(),
+    [slots]
+  );
 
-  // Per-member summary
   const memberSummary = useMemo(() => {
     const counts: Record<string, number> = {};
     assignments.forEach((a) => {
@@ -148,33 +145,25 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
 
   const sortedDates = (map: Map<string, any[]>) => [...map.keys()].sort();
 
-  const renderScheduleList = (
-    dateMap: Map<string, { slot: SlotRow; userId?: string; reason: string | null }[]>,
-    showName: boolean
-  ) => (
+  const renderMyScheduleList = () => (
     <div className="space-y-4">
-      {sortedDates(dateMap).map((date) => {
-        const entries = dateMap.get(date) || [];
+      {sortedDates(myAssignmentsByDate).map((date) => {
+        const entries = myAssignmentsByDate.get(date) || [];
         return (
           <div key={date}>
             <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-primary" />
-              {formatDate(date)}
+              {formatDateLong(date)}
             </h4>
             <div className="grid gap-2 ml-6">
               {entries.map((entry, idx) => (
                 <div
-                  key={`${entry.slot.id}-${(entry as any).userId || idx}`}
+                  key={`${entry.slot.id}-${idx}`}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
                 >
                   <span className="text-sm font-medium text-foreground whitespace-nowrap">
                     {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                   </span>
-                  {showName && (entry as any).userId && (
-                    <Badge variant="secondary" className="text-xs">
-                      {getName((entry as any).userId)}
-                    </Badge>
-                  )}
                   {entry.reason && (
                     <span className="text-xs text-muted-foreground ml-auto">{entry.reason}</span>
                   )}
@@ -184,6 +173,105 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
           </div>
         );
       })}
+    </div>
+  );
+
+  const renderAllScheduleGrid = () => (
+    <div className="space-y-4">
+      {/* Member summary badges */}
+      <div className="flex flex-wrap gap-2">
+        {memberSummary.map((m) => (
+          <div
+            key={m.userId}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-xs"
+          >
+            <span className="font-medium">{m.name}</span>
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+              {m.count}회
+            </Badge>
+          </div>
+        ))}
+      </div>
+
+      {/* Time grid */}
+      <div className="overflow-x-auto">
+        <div
+          className="grid gap-1"
+          style={{
+            gridTemplateColumns: `72px repeat(${dates.length}, minmax(120px, 1fr))`,
+          }}
+        >
+          {/* Date headers */}
+          <div />
+          {dates.map((d) => (
+            <div key={d} className="text-center text-xs font-semibold text-foreground py-2">
+              {formatDate(d)}
+            </div>
+          ))}
+
+          {/* Time rows */}
+          {allTimes.map((timeKey) => {
+            const [start, end] = timeKey.split("|");
+            return (
+              <div key={timeKey} className="contents">
+                <div className="text-[11px] text-muted-foreground flex items-start justify-end pr-2 pt-2 font-medium whitespace-nowrap">
+                  {formatTime(start)}-{formatTime(end)}
+                </div>
+                {dates.map((date) => {
+                  // Find all slots matching this date/time (could be multiple due to duplicates)
+                  const matchingSlots = slots.filter(
+                    (s) => s.date === date && s.start_time === start && s.end_time === end
+                  );
+
+                  if (matchingSlots.length === 0) {
+                    return (
+                      <div key={`${date}-${timeKey}`} className="rounded-lg bg-muted/20 min-h-[48px]" />
+                    );
+                  }
+
+                  const slotIds = new Set(matchingSlots.map((s) => s.id));
+                  const cellAssignments = assignments.filter((a) => slotIds.has(a.time_slot_id));
+                  const isMySlot = user && cellAssignments.some((a) => a.user_id === user.id);
+
+                  return (
+                    <div
+                      key={`${date}-${timeKey}`}
+                      className={`rounded-lg p-2 min-h-[48px] text-xs border transition-all ${
+                        cellAssignments.length > 0
+                          ? isMySlot
+                            ? "bg-primary/15 border-primary/40"
+                            : "bg-primary/5 border-primary/20"
+                          : "bg-muted/30 border-transparent"
+                      }`}
+                    >
+                      <div className="flex flex-wrap gap-1">
+                        {cellAssignments.map((a) => {
+                          const isMe = user && a.user_id === user.id;
+                          return (
+                            <span
+                              key={a.id}
+                              className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-semibold ${
+                                isMe
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-secondary text-secondary-foreground"
+                              }`}
+                            >
+                              {getName(a.user_id)}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      {cellAssignments.length === 0 && (
+                        <span className="text-[10px] text-muted-foreground/50">—</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 
@@ -213,7 +301,7 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
           {myAssignmentsByDate.size === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-4">배정된 일정이 없습니다</p>
           ) : (
-            renderScheduleList(myAssignmentsByDate as any, false)
+            renderMyScheduleList()
           )}
         </Card>
       </TabsContent>
@@ -227,23 +315,7 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
                 총 {assignments.length}건
               </Badge>
             </div>
-
-            {/* Member summary badges */}
-            <div className="flex flex-wrap gap-2 mb-4">
-              {memberSummary.map((m) => (
-                <div
-                  key={m.userId}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-xs"
-                >
-                  <span className="font-medium">{m.name}</span>
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                    {m.count}회
-                  </Badge>
-                </div>
-              ))}
-            </div>
-
-            {renderScheduleList(allAssignmentsByDate as any, true)}
+            {renderAllScheduleGrid()}
           </Card>
         </TabsContent>
       )}
