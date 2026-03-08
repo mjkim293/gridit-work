@@ -357,18 +357,27 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
         })}
       </div>
 
-      {/* Mobile: expanded date detail */}
+      {/* Expanded date detail (both mobile and desktop) */}
       {expandedDate && (() => {
         const dayItems = items.filter((i) => i.date === expandedDate);
         return (
-          <div className="sm:hidden mt-3 p-3 rounded-xl bg-secondary/50 border border-border animate-in slide-in-from-top-2 duration-200">
+          <div className="mt-3 p-3 rounded-xl bg-secondary/50 border border-border animate-in slide-in-from-top-2 duration-200">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-semibold text-foreground">
                 {formatDateShort(expandedDate)}
               </span>
-              <button onClick={() => setExpandedDate(null)} className="text-muted-foreground hover:text-foreground">
-                <span className="text-xs">✕</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1 text-xs h-7"
+                  onClick={(e) => { e.stopPropagation(); setScheduleDialogDate(expandedDate); }}>
+                  <Plus className="h-3 w-3" /> 일정 추가
+                </Button>
+                <button onClick={() => setExpandedDate(null)} className="text-muted-foreground hover:text-foreground">
+                  <span className="text-xs">✕</span>
+                </button>
+              </div>
             </div>
             {dayItems.length === 0 ?
             <p className="text-xs text-muted-foreground text-center py-3">일정 없음</p> :
@@ -387,7 +396,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                     <div className={cn("w-1 h-8 rounded-full shrink-0", item.type === "assignment" ? "bg-primary" : "bg-muted-foreground/40")} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-foreground truncate">{item.label}</span>
+                        <span className="font-semibold text-foreground">{item.label}</span>
                         <span className="text-[10px] text-muted-foreground shrink-0">
                           {formatTime(item.startTime)}-{formatTime(item.endTime)}
                         </span>
