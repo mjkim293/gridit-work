@@ -90,7 +90,11 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         start_time: r.start_time?.slice(0, 5) || "",
         end_time: r.end_time?.slice(0, 5) || "",
       })));
-      setBlockedData(bdRes.data || []);
+      setBlockedData((bdRes.data || []).map((b: any) => ({
+        ...b,
+        start_time: b.start_time?.slice(0, 5) || null,
+        end_time: b.end_time?.slice(0, 5) || null,
+      })));
 
       // Get profile names as fallback
       const userIds = (gmRes.data || []).map((m: any) => m.user_id);
