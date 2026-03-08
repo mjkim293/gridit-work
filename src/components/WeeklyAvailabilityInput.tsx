@@ -177,9 +177,10 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
     setNewBlockedStart(undefined);
     setNewBlockedEnd(undefined);
     setNewBlockedMemo("");
-    setNewBlockedAllDay(true);
+    setNewBlockedAllDay(false);
     setNewBlockedStartTime("09:00");
     setNewBlockedEndTime("18:00");
+    setNewBlockedSingleDay(true);
     setAddingBlockedRange(false);
   };
 
