@@ -122,7 +122,8 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
           endTime: e.end_time,
           label: e.title,
           sub: e.location,
-          groupName: groupNames[e.group_id] || ""
+          groupName: groupNames[e.group_id] || "",
+          groupId: e.group_id
         });
       });
 
