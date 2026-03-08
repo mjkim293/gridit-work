@@ -453,7 +453,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                         <div className={`${isCapturing ? "block" : "hidden sm:block"} text-xs ${evtColor.text}`}>
                           {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
                         </div>
-                        <div className={`text-[8px] sm:text-xs font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
+                        <div className={`text-[10px] sm:text-xs font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
                           {evt.title}
                         </div>
                         {evt.location &&
@@ -514,7 +514,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                     key={`${slot.slotId}-${a.userId}`}
                                     className={isCapturing ?
                                     "text-[11px] font-medium text-foreground truncate max-w-full" :
-                                    `px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-xs font-semibold truncate max-w-full ${
+                                    `px-0.5 sm:px-1 py-0.5 rounded text-[9px] sm:text-xs font-semibold truncate max-w-full ${
                                     isMe ? `${color.dot} text-white` : `${color.bg} ${color.text}`}`
 
                                     }

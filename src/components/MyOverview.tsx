@@ -323,7 +323,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                   )}>
                   
                     <span className={cn(
-                    "text-[8px] font-semibold",
+                    "text-[10px] font-semibold",
                     item.type === "assignment" ? "text-primary" : "text-muted-foreground"
                   )}>
                       {item.label}
