@@ -386,6 +386,7 @@ export type Database = {
           id: string
           meeting_date_end: string | null
           meeting_date_start: string | null
+          meeting_dates: string[] | null
           meeting_mode: string
           name: string
           non_respondent_admin_only: boolean
@@ -409,6 +410,7 @@ export type Database = {
           id?: string
           meeting_date_end?: string | null
           meeting_date_start?: string | null
+          meeting_dates?: string[] | null
           meeting_mode?: string
           name: string
           non_respondent_admin_only?: boolean
@@ -432,6 +434,7 @@ export type Database = {
           id?: string
           meeting_date_end?: string | null
           meeting_date_start?: string | null
+          meeting_dates?: string[] | null
           meeting_mode?: string
           name?: string
           non_respondent_admin_only?: boolean
