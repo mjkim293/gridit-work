@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { format, parseISO, addDays } from "date-fns";
 import { ko } from "date-fns/locale";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface AvailabilityGridProps {
@@ -308,7 +308,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   return (
     <Card className="overflow-x-auto border">
       <div className="p-4">
-        {/* Legend */}
+        {/* Legend + Reset */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 text-xs">
           <span className="text-muted-foreground">클릭하여 선택:</span>
           <span className="px-2 py-0.5 rounded border bg-primary/15 border-primary/30 text-primary">가능</span>
@@ -319,6 +319,26 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
           }
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
+          {user && availability.some((a) => a.user_id === user.id) && (
+            <button
+              onClick={async () => {
+                if (!user) return;
+                const myEntries = availability.filter((a) => a.user_id === user.id);
+                if (myEntries.length === 0) return;
+                try {
+                  const ids = myEntries.map((a) => a.id);
+                  await supabase.from("availability").delete().in("id", ids);
+                  setAvailability((prev) => prev.filter((a) => a.user_id !== user.id));
+                  toast({ title: "초기화 완료", description: "내 응답이 모두 초기화되었습니다" });
+                } catch (e: any) {
+                  toast({ title: "오류", description: e.message, variant: "destructive" });
+                }
+              }}
+              className="ml-auto flex items-center gap-1 px-2 py-0.5 rounded border border-border text-muted-foreground hover:text-destructive hover:border-destructive/30 transition-colors"
+            >
+              <RotateCcw className="h-3 w-3" /> 초기화
+            </button>
+          )}
         </div>
 
         {/* Week navigation */}
