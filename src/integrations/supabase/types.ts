@@ -602,11 +602,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_project: {
+        Args: { _project_id: string; _user_id: string }
+        Returns: boolean
+      }
       get_group_by_invite_code: {
         Args: { _code: string }
         Returns: {
           id: string
           name: string
+        }[]
+      }
+      get_project_by_share_code: {
+        Args: { _code: string }
+        Returns: {
+          allow_late_response: boolean
+          created_by: string
+          description: string
+          group_id: string
+          id: string
+          name: string
+          response_deadline: string
+          share_code: string
+          show_all_assignments: boolean
+          status: string
+          survey_type: string
+          use_preference: boolean
+          use_unavailable: boolean
         }[]
       }
       has_role: {
@@ -628,6 +650,7 @@ export type Database = {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean
       }
+      join_project_by_share_code: { Args: { _code: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "member"
