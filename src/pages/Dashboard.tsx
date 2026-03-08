@@ -245,6 +245,16 @@ const Dashboard = () => {
                           <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
                         </>
                       )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="gap-1 text-xs text-destructive hover:text-destructive px-2"
+                        onClick={() => leaveGroup(group.id, group.name, group.myRole, group.memberCount)}
+                        title="그룹 탈퇴"
+                      >
+                        <DoorOpen className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">탈퇴</span>
+                      </Button>
                     </div>
                   </div>
 
