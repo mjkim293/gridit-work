@@ -519,7 +519,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         )];
         const weekProjectIds = new Set<string>();
         slots.forEach((s) => {
-          if (weekDateSet.has(s.date) && assignedSlotIds.has(s.slotId)) {
+          if (activeDateSet.has(s.date) && assignedSlotIds.has(s.slotId)) {
             weekProjectIds.add(s.projectId);
           }
         });
