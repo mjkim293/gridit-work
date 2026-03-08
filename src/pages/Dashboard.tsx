@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
@@ -120,6 +120,38 @@ const Dashboard = () => {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
+  const leaveGroup = async (groupId: string, groupName: string, role: "admin" | "member", memberCount: number) => {
+    if (role === "admin" && memberCount > 1) {
+      // Check if this user is the only admin
+      const { data: admins } = await supabase
+        .from("group_members")
+        .select("id")
+        .eq("group_id", groupId)
+        .eq("role", "admin");
+      if (admins && admins.length <= 1) {
+        toast({
+          title: "마지막 관리자는 탈퇴할 수 없습니다",
+          description: "다른 멤버를 관리자로 지정한 후 탈퇴하세요.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    if (!confirm(`정말 "${groupName}" 그룹에서 탈퇴하시겠습니까?`)) return;
+    try {
+      const { error } = await supabase
+        .from("group_members")
+        .delete()
+        .eq("group_id", groupId)
+        .eq("user_id", user!.id);
+      if (error) throw error;
+      toast({ title: `"${groupName}" 그룹에서 탈퇴했습니다` });
+      fetchData();
+    } catch (e: any) {
+      toast({ title: "오류", description: e.message, variant: "destructive" });
+    }
+  };
+
   if (selectedProject) {
     return (
       <ProjectView
@@ -213,6 +245,16 @@ const Dashboard = () => {
                           <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
                         </>
                       )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="gap-1 text-xs text-destructive hover:text-destructive px-2"
+                        onClick={() => leaveGroup(group.id, group.name, group.myRole, group.memberCount)}
+                        title="그룹 탈퇴"
+                      >
+                        <DoorOpen className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">탈퇴</span>
+                      </Button>
                     </div>
                   </div>
 
