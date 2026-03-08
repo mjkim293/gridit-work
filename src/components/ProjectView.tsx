@@ -45,6 +45,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [gridSlots, setGridSlots] = useState<any[]>([]);
   const [gridAvailability, setGridAvailability] = useState<any[]>([]);
   const [gridMembers, setGridMembers] = useState<any[]>([]);
