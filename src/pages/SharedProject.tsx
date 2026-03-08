@@ -155,6 +155,7 @@ const SharedProject = () => {
                   <MyScheduleView
                     projectId={project.id}
                     showAllAssignments={project.show_all_assignments}
+                    projectName={project.name}
                   />
                 </div>
               )}

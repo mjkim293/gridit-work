@@ -352,6 +352,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     key={`schedule-${refreshKey}`}
                     projectId={project.id}
                     showAllAssignments={isAdmin || project.show_all_assignments}
+                    projectName={project.name}
                   />
                 </div>
               )}

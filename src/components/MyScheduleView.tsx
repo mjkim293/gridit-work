@@ -127,7 +127,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         "BEGIN:VEVENT",
         `DTSTART;TZID=Asia/Seoul:${dateClean}T${startClean}00`,
         `DTEND;TZID=Asia/Seoul:${dateClean}T${endClean}00`,
-        `SUMMARY:배정 일정`,
+        `SUMMARY:${projectName || "배정 일정"}`,
         `UID:${e.date}-${startClean}-${Math.random().toString(36).slice(2)}@schedule`,
         "END:VEVENT"
       );
