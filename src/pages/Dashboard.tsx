@@ -55,10 +55,10 @@ const Dashboard = () => {
   const [nameInput, setNameInput] = useState("");
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
-    const { error } = await supabase
-      .from("projects")
-      .update({ hidden: !currentHidden })
-      .eq("id", projectId);
+    const { error } = await supabase.
+    from("projects").
+    update({ hidden: !currentHidden }).
+    eq("id", projectId);
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
     } else {
@@ -67,30 +67,30 @@ const Dashboard = () => {
     }
   };
 
-  
+
   const avatarUrl = user?.user_metadata?.avatar_url || "";
 
   // Fetch profile display_name from DB
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from("profiles")
-      .select("display_name")
-      .eq("user_id", user.id)
-      .single()
-      .then(({ data }) => {
-        const name = data?.display_name || user.user_metadata?.full_name || user.email || "";
-        setProfileName(name);
-      });
+    supabase.
+    from("profiles").
+    select("display_name").
+    eq("user_id", user.id).
+    single().
+    then(({ data }) => {
+      const name = data?.display_name || user.user_metadata?.full_name || user.email || "";
+      setProfileName(name);
+    });
   }, [user]);
 
   const saveProfileName = async () => {
     const trimmed = nameInput.trim();
     if (!trimmed || !user) return;
-    const { error } = await supabase
-      .from("profiles")
-      .update({ display_name: trimmed })
-      .eq("user_id", user.id);
+    const { error } = await supabase.
+    from("profiles").
+    update({ display_name: trimmed }).
+    eq("user_id", user.id);
     if (error) {
       toast({ title: "이름 변경 실패", description: error.message, variant: "destructive" });
     } else {
@@ -104,10 +104,10 @@ const Dashboard = () => {
     if (!user) return;
     try {
       // Get groups I'm a member of
-      const { data: memberships, error: memError } = await supabase
-        .from("group_members")
-        .select("group_id, role")
-        .eq("user_id", user.id);
+      const { data: memberships, error: memError } = await supabase.
+      from("group_members").
+      select("group_id, role").
+      eq("user_id", user.id);
 
       if (memError) throw memError;
       if (!memberships || memberships.length === 0) {
@@ -120,18 +120,18 @@ const Dashboard = () => {
       const roleMap = Object.fromEntries(memberships.map((m) => [m.group_id, m.role]));
 
       // Get groups
-      const { data: groupsData, error: gError } = await supabase
-        .from("groups")
-        .select("id, name, invite_code")
-        .in("id", groupIds);
+      const { data: groupsData, error: gError } = await supabase.
+      from("groups").
+      select("id, name, invite_code").
+      in("id", groupIds);
 
       if (gError) throw gError;
 
       // Get member counts
-      const { data: allMembers } = await supabase
-        .from("group_members")
-        .select("group_id")
-        .in("group_id", groupIds);
+      const { data: allMembers } = await supabase.
+      from("group_members").
+      select("group_id").
+      in("group_id", groupIds);
 
       const memberCounts: Record<string, number> = {};
       allMembers?.forEach((m) => {
@@ -139,21 +139,21 @@ const Dashboard = () => {
       });
 
       // Get projects
-      const { data: projectsData } = await supabase
-        .from("projects")
-        .select("id, name, status, description, response_deadline, group_id, hidden, survey_type")
-        .in("group_id", groupIds)
-        .order("created_at", { ascending: false });
+      const { data: projectsData } = await supabase.
+      from("projects").
+      select("id, name, status, description, response_deadline, group_id, hidden, survey_type").
+      in("group_id", groupIds).
+      order("created_at", { ascending: false });
 
       // For meeting projects, fetch the latest time_slot date
       const meetingProjectIds = (projectsData || []).filter((p) => p.survey_type === "meeting").map((p) => p.id);
       let latestSlotMap: Record<string, string> = {};
       if (meetingProjectIds.length > 0) {
-        const { data: slots } = await supabase
-          .from("time_slots")
-          .select("project_id, date, end_time")
-          .in("project_id", meetingProjectIds)
-          .order("date", { ascending: false });
+        const { data: slots } = await supabase.
+        from("time_slots").
+        select("project_id, date, end_time").
+        in("project_id", meetingProjectIds).
+        order("date", { ascending: false });
         slots?.forEach((s) => {
           if (!latestSlotMap[s.project_id] || s.date > latestSlotMap[s.project_id]) {
             latestSlotMap[s.project_id] = `${s.date}T${s.end_time}`;
@@ -166,7 +166,7 @@ const Dashboard = () => {
         if (!projectsByGroup[p.group_id]) projectsByGroup[p.group_id] = [];
         projectsByGroup[p.group_id].push({
           ...p,
-          latest_slot_date: latestSlotMap[p.id] || null,
+          latest_slot_date: latestSlotMap[p.id] || null
         });
       });
 
@@ -175,7 +175,7 @@ const Dashboard = () => {
           ...g,
           myRole: roleMap[g.id] as "admin" | "member",
           memberCount: memberCounts[g.id] || 0,
-          projects: projectsByGroup[g.id] || [],
+          projects: projectsByGroup[g.id] || []
         }))
       );
     } catch (e: any) {
@@ -208,10 +208,10 @@ const Dashboard = () => {
       const projectIds = approachingProjects.map((p) => p.id);
 
       // Check availability responses (time/date projects)
-      const { data: availSlots } = await supabase
-        .from("time_slots")
-        .select("id, project_id")
-        .in("project_id", projectIds);
+      const { data: availSlots } = await supabase.
+      from("time_slots").
+      select("id, project_id").
+      in("project_id", projectIds);
 
       const slotIds = (availSlots || []).map((s) => s.id);
       const slotProjectMap = new Map<string, string>();
@@ -220,11 +220,11 @@ const Dashboard = () => {
       const respondedProjectIds = new Set<string>();
 
       if (slotIds.length > 0) {
-        const { data: myAvail } = await supabase
-          .from("availability")
-          .select("time_slot_id")
-          .eq("user_id", user.id)
-          .in("time_slot_id", slotIds);
+        const { data: myAvail } = await supabase.
+        from("availability").
+        select("time_slot_id").
+        eq("user_id", user.id).
+        in("time_slot_id", slotIds);
         (myAvail || []).forEach((a) => {
           const pid = slotProjectMap.get(a.time_slot_id);
           if (pid) respondedProjectIds.add(pid);
@@ -234,22 +234,22 @@ const Dashboard = () => {
       // Check meeting availability
       const meetingIds = approachingProjects.filter((p) => p.survey_type === "meeting").map((p) => p.id);
       if (meetingIds.length > 0) {
-        const { data: myMeeting } = await supabase
-          .from("meeting_availability")
-          .select("project_id")
-          .eq("user_id", user.id)
-          .in("project_id", meetingIds);
+        const { data: myMeeting } = await supabase.
+        from("meeting_availability").
+        select("project_id").
+        eq("user_id", user.id).
+        in("project_id", meetingIds);
         (myMeeting || []).forEach((a) => respondedProjectIds.add(a.project_id));
       }
 
       // Check weekly availability (long_term)
       const longTermIds = approachingProjects.filter((p) => p.survey_type === "long_term").map((p) => p.id);
       if (longTermIds.length > 0) {
-        const { data: myWeekly } = await supabase
-          .from("weekly_availability")
-          .select("project_id")
-          .eq("user_id", user.id)
-          .in("project_id", longTermIds);
+        const { data: myWeekly } = await supabase.
+        from("weekly_availability").
+        select("project_id").
+        eq("user_id", user.id).
+        in("project_id", longTermIds);
         (myWeekly || []).forEach((a) => respondedProjectIds.add(a.project_id));
       }
 
@@ -274,7 +274,7 @@ const Dashboard = () => {
           title: `⏰ 응답 마감 ${hoursText} 전`,
           description: `[${groupName}] ${p.name} — 아직 응답하지 않았습니다`,
           variant: "destructive",
-          duration: 8000,
+          duration: 8000
         });
       });
 
@@ -294,26 +294,26 @@ const Dashboard = () => {
 
   const leaveGroup = async (groupId: string, groupName: string, role: "admin" | "member", memberCount: number) => {
     if (role === "admin" && memberCount > 1) {
-      const { data: admins } = await supabase
-        .from("group_members")
-        .select("id")
-        .eq("group_id", groupId)
-        .eq("role", "admin");
+      const { data: admins } = await supabase.
+      from("group_members").
+      select("id").
+      eq("group_id", groupId).
+      eq("role", "admin");
       if (admins && admins.length <= 1) {
         toast({
           title: "마지막 관리자는 탈퇴할 수 없습니다",
           description: "다른 멤버를 관리자로 지정한 후 탈퇴하세요.",
-          variant: "destructive",
+          variant: "destructive"
         });
         return;
       }
     }
     try {
-      const { error } = await supabase
-        .from("group_members")
-        .delete()
-        .eq("group_id", groupId)
-        .eq("user_id", user!.id);
+      const { error } = await supabase.
+      from("group_members").
+      delete().
+      eq("group_id", groupId).
+      eq("user_id", user!.id);
       if (error) throw error;
       toast({ title: `"${groupName}" 그룹에서 탈퇴했습니다` });
       fetchData();
@@ -326,9 +326,9 @@ const Dashboard = () => {
     return (
       <ProjectView
         projectId={selectedProject}
-        onBack={() => setSelectedProject(null)}
-      />
-    );
+        onBack={() => setSelectedProject(null)} />);
+
+
   }
 
   return (
@@ -349,29 +349,29 @@ const Dashboard = () => {
                 <AvatarImage src={avatarUrl} />
                 <AvatarFallback className="text-xs">{profileName.charAt(0)}</AvatarFallback>
               </Avatar>
-              {editingName ? (
-                <form
-                  onSubmit={(e) => { e.preventDefault(); saveProfileName(); }}
-                  className="flex items-center gap-1"
-                >
+              {editingName ?
+              <form
+                onSubmit={(e) => {e.preventDefault();saveProfileName();}}
+                className="flex items-center gap-1">
+                
                   <input
-                    autoFocus
-                    value={nameInput}
-                    onChange={(e) => setNameInput(e.target.value)}
-                    onBlur={saveProfileName}
-                    className="h-7 w-24 sm:w-32 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </form>
-              ) : (
-                <button
-                  onClick={() => { setNameInput(profileName); setEditingName(true); }}
-                  className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  title="이름 수정"
-                >
+                  autoFocus
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  onBlur={saveProfileName}
+                  className="h-7 w-24 sm:w-32 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary" />
+                
+                </form> :
+
+              <button
+                onClick={() => {setNameInput(profileName);setEditingName(true);}}
+                className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                title="이름 수정">
+                
                   <span className="max-w-[100px] truncate">{profileName}</span>
                   <Pencil className="h-3 w-3" />
                 </button>
-              )}
+              }
               <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground px-2">
                 <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">로그아웃</span>
               </Button>
@@ -385,10 +385,10 @@ const Dashboard = () => {
           <h1 className="text-2xl font-bold text-foreground mb-1">대시보드</h1>
           <p className="text-muted-foreground mb-8">그룹과 프로젝트를 관리하세요</p>
 
-          {loading ? (
-            <div className="text-center py-20 text-muted-foreground">로딩 중...</div>
-          ) : groups.length === 0 ? (
-            <Card className="p-12 text-center border">
+          {loading ?
+          <div className="text-center py-20 text-muted-foreground">로딩 중...</div> :
+          groups.length === 0 ?
+          <Card className="p-12 text-center border">
               <Users className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
               <h3 className="font-semibold text-foreground mb-2">아직 참여 중인 그룹이 없습니다</h3>
               <p className="text-sm text-muted-foreground mb-6">새 그룹을 만들거나 초대 코드로 참여하세요</p>
@@ -396,17 +396,17 @@ const Dashboard = () => {
                 <JoinGroupDialog onJoined={fetchData} />
                 <CreateGroupDialog onCreated={fetchData} />
               </div>
-            </Card>
-          ) : (
-            <div className="space-y-8">
+            </Card> :
+
+          <div className="space-y-8">
               <MyOverview
-                groupIds={groups.map((g) => g.id)}
-                groupNames={Object.fromEntries(groups.map((g) => [g.id, g.name]))}
-                onScheduleAdded={() => setCalendarRefreshKey((k) => k + 1)}
-                onSelectProject={(projectId) => setSelectedProject(projectId)}
-              />
-              {groups.map((group) => (
-                <section key={group.id}>
+              groupIds={groups.map((g) => g.id)}
+              groupNames={Object.fromEntries(groups.map((g) => [g.id, g.name]))}
+              onScheduleAdded={() => setCalendarRefreshKey((k) => k + 1)}
+              onSelectProject={(projectId) => setSelectedProject(projectId)} />
+            
+              {groups.map((group) =>
+            <section key={group.id}>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
                       <Users className="h-4 w-4 text-accent-foreground" />
@@ -415,45 +415,45 @@ const Dashboard = () => {
                       <h2 className="font-semibold text-foreground truncate">{group.name}</h2>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{group.memberCount}명</span>
-                        {group.myRole === "admin" && (
-                          <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">관리자</span>
-                        )}
+                        {group.myRole === "admin" &&
+                    <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">관리자</span>
+                    }
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end">
-                     {group.invite_code && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="gap-1 text-xs text-muted-foreground px-2"
-                          onClick={() => copyInviteLink(group.invite_code!)}
-                        >
-                          {copiedCode === group.invite_code ? (
-                            <Check className="h-3 w-3" />
-                          ) : (
-                            <Link2 className="h-3 w-3" />
-                          )}
+                     {group.invite_code &&
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="gap-1 text-xs text-muted-foreground px-2"
+                    onClick={() => copyInviteLink(group.invite_code!)}>
+                    
+                          {copiedCode === group.invite_code ?
+                    <Check className="h-3 w-3" /> :
+
+                    <Link2 className="h-3 w-3" />
+                    }
                           <span className="hidden sm:inline">초대 링크</span>
                         </Button>
-                      )}
-                      {group.myRole === "admin" && (
-                        <ManageMembersDialog
-                          groupId={group.id}
-                          groupName={group.name}
-                          onUpdated={fetchData}
-                        />
-                      )}
+                  }
+                      {group.myRole === "admin" &&
+                  <ManageMembersDialog
+                    groupId={group.id}
+                    groupName={group.name}
+                    onUpdated={fetchData} />
+
+                  }
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
                       <AddGroupEventDialog groupId={group.id} onCreated={() => setCalendarRefreshKey((k) => k + 1)} />
                       <ManageGroupEventsDialog groupId={group.id} isAdmin={group.myRole === "admin"} onUpdated={() => setCalendarRefreshKey((k) => k + 1)} />
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button
-                            size="sm"
-                            variant="ghost"
-                            className="gap-1 text-xs text-destructive hover:text-destructive px-2"
-                            title="그룹 탈퇴"
-                          >
+                        size="sm"
+                        variant="ghost"
+                        className="gap-1 text-xs text-destructive hover:text-destructive px-2"
+                        title="그룹 탈퇴">
+                        
                             <DoorOpen className="h-3.5 w-3.5" />
                             <span className="hidden sm:inline">탈퇴</span>
                           </Button>
@@ -468,9 +468,9 @@ const Dashboard = () => {
                           <AlertDialogFooter>
                             <AlertDialogCancel>취소</AlertDialogCancel>
                             <AlertDialogAction
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              onClick={() => leaveGroup(group.id, group.name, group.myRole, group.memberCount)}
-                            >
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          onClick={() => leaveGroup(group.id, group.name, group.myRole, group.memberCount)}>
+                          
                               탈퇴
                             </AlertDialogAction>
                           </AlertDialogFooter>
@@ -479,110 +479,110 @@ const Dashboard = () => {
                     </div>
                   </div>
 
-                  {group.projects.length === 0 ? (
-                    <>
+                  {group.projects.length === 0 ?
+              <>
                       <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={[]} />
                       <Card className="p-6 text-center border">
                         <p className="text-sm text-muted-foreground">아직 프로젝트가 없습니다</p>
                       </Card>
-                    </>
-                  ) : (
-                    <>
+                    </> :
+
+              <>
                       <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={group.projects} />
                       {(() => {
-                        const now = new Date().toISOString();
-                        const visibleProjects = group.projects
-                          .filter((p) => !p.hidden && !(p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now))
-                          .sort((a, b) => (a.survey_type === "long_term" ? -1 : b.survey_type === "long_term" ? 1 : 0));
-                        const hiddenProjects = group.projects.filter((p) => p.hidden || (p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now));
-                        const isShowingHidden = showHidden[group.id];
+                  const now = new Date().toISOString();
+                  const visibleProjects = group.projects.
+                  filter((p) => !p.hidden && !(p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now)).
+                  sort((a, b) => a.survey_type === "long_term" ? -1 : b.survey_type === "long_term" ? 1 : 0);
+                  const hiddenProjects = group.projects.filter((p) => p.hidden || p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now);
+                  const isShowingHidden = showHidden[group.id];
 
-                        return (
-                          <>
+                  return (
+                    <>
                             <div className="grid gap-3">
-                              {visibleProjects.map((project) => (
-                                <Card
-                                  key={project.id}
-                                  className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
-                                  onClick={() => setSelectedProject(project.id)}
-                                >
+                              {visibleProjects.map((project) =>
+                        <Card
+                          key={project.id}
+                          className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
+                          onClick={() => setSelectedProject(project.id)}>
+                          
                                   <div className="flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-3 min-w-0 flex-1">
                                       <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
-                                        {project.survey_type === "long_term" ? (
-                                          <CalendarDays className="h-4 w-4 text-primary" />
-                                        ) : (
-                                          <FolderOpen className="h-4 w-4 text-muted-foreground" />
-                                        )}
+                                        {project.survey_type === "long_term" ?
+                                <CalendarDays className="h-4 w-4 text-primary" /> :
+
+                                <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                                }
                                       </div>
                                       <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-1.5">
-                                          <h3 className="font-medium text-foreground text-sm truncate">{project.name}</h3>
-                                          {project.survey_type === "long_term" && (
-                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium shrink-0">장기</span>
-                                          )}
-                                          {project.survey_type === "meeting" && (
-                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium shrink-0">회의</span>
-                                          )}
+                                          <h3 className="font-medium text-foreground truncate text-base">{project.name}</h3>
+                                          {project.survey_type === "long_term" &&
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium shrink-0">장기</span>
+                                  }
+                                          {project.survey_type === "meeting" &&
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium shrink-0">회의</span>
+                                  }
                                         </div>
-                                        {project.description && (
-                                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
-                                        )}
+                                        {project.description &&
+                                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
+                                }
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
                                       <span
-                                        className={`text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
-                                          project.status === "수집 중"
-                                            ? "bg-primary/10 text-primary border border-primary/20"
-                                            : project.status === "배정 중"
-                                            ? "bg-slot-conflict/10 text-slot-conflict border border-slot-conflict/20"
-                                            : "bg-primary text-primary-foreground"
-                                        }`}
-                                      >
+                                className={`text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
+                                project.status === "수집 중" ?
+                                "bg-primary/10 text-primary border border-primary/20" :
+                                project.status === "배정 중" ?
+                                "bg-slot-conflict/10 text-slot-conflict border border-slot-conflict/20" :
+                                "bg-primary text-primary-foreground"}`
+                                }>
+                                
                                         {project.status}
                                       </span>
-                                      {group.myRole === "admin" && (
-                                        <Button
-                                          size="sm"
-                                          variant="ghost"
-                                          className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            toggleProjectHidden(project.id, false);
-                                          }}
-                                          title="프로젝트 숨기기"
-                                        >
+                                      {group.myRole === "admin" &&
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleProjectHidden(project.id, false);
+                                }}
+                                title="프로젝트 숨기기">
+                                
                                           <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
                                         </Button>
-                                      )}
+                              }
                                       <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                                     </div>
                                   </div>
                                 </Card>
-                              ))}
+                        )}
                             </div>
 
-                            {group.myRole === "admin" && hiddenProjects.length > 0 && (
-                              <>
+                            {group.myRole === "admin" && hiddenProjects.length > 0 &&
+                      <>
                                 <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="mt-2 text-xs text-muted-foreground gap-1"
-                                  onClick={() => setShowHidden((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}
-                                >
+                          variant="ghost"
+                          size="sm"
+                          className="mt-2 text-xs text-muted-foreground gap-1"
+                          onClick={() => setShowHidden((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}>
+                          
                                   {isShowingHidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
                                   숨긴 프로젝트 {hiddenProjects.length}개 {isShowingHidden ? "접기" : "보기"}
                                 </Button>
 
-                                {isShowingHidden && (
-                                  <div className="grid gap-2 mt-1">
-                                    {hiddenProjects.map((project) => (
-                                      <Card
-                                        key={project.id}
-                                        className="p-3 cursor-pointer hover:shadow-sm transition-all group border border-dashed opacity-60"
-                                        onClick={() => setSelectedProject(project.id)}
-                                      >
+                                {isShowingHidden &&
+                        <div className="grid gap-2 mt-1">
+                                    {hiddenProjects.map((project) =>
+                          <Card
+                            key={project.id}
+                            className="p-3 cursor-pointer hover:shadow-sm transition-all group border border-dashed opacity-60"
+                            onClick={() => setSelectedProject(project.id)}>
+                            
                                         <div className="flex items-center justify-between">
                                           <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center">
@@ -593,37 +593,37 @@ const Dashboard = () => {
                                             </div>
                                           </div>
                                           <Button
-                                            size="sm"
-                                            variant="ghost"
-                                            className="h-7 px-2 text-xs gap-1"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              toggleProjectHidden(project.id, true);
-                                            }}
-                                          >
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 px-2 text-xs gap-1"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleProjectHidden(project.id, true);
+                                }}>
+                                
                                             <Eye className="h-3 w-3" />
                                             표시
                                           </Button>
                                         </div>
                                       </Card>
-                                    ))}
+                          )}
                                   </div>
-                                )}
+                        }
                               </>
-                            )}
-                          </>
-                        );
-                      })()}
+                      }
+                          </>);
+
+                })()}
                     </>
-                  )}
+              }
                 </section>
-              ))}
+            )}
             </div>
-          )}
+          }
         </motion.div>
       </main>
-    </div>
-  );
+    </div>);
+
 };
 
 export default Dashboard;

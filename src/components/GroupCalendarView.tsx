@@ -375,7 +375,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="font-semibold text-foreground text-sm">
+          <span className="font-semibold text-foreground text-base">
             {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
           </span>
           <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
@@ -587,7 +587,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                   <PopoverTrigger asChild>
                     <button className="flex items-center gap-1.5 hover:opacity-70 transition-opacity group">
                       <div className={`w-2.5 h-2.5 rounded-full ${evtColor.dot}`} />
-                      <span className="text-[11px] font-medium text-foreground">{cat}</span>
+                      <span className="font-medium text-foreground text-sm">{cat}</span>
                       <Palette className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                     </button>
                   </PopoverTrigger>
@@ -617,7 +617,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                   <PopoverTrigger asChild>
                     <button className="flex items-center gap-1.5 hover:opacity-70 transition-opacity group">
                       <div className={`w-2.5 h-2.5 rounded-full ${color.dot}`} />
-                      <span className="text-[11px] font-medium text-foreground">{p.name}</span>
+                      <span className="font-medium text-foreground text-sm">{p.name}</span>
                       <Palette className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                     </button>
                   </PopoverTrigger>

@@ -232,7 +232,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekOffset((w) => w - 1)}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="font-semibold text-foreground text-sm">
+          <span className="font-semibold text-foreground text-base">
             {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
           </span>
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekOffset((w) => w + 1)}>
@@ -397,7 +397,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                   size="sm"
                   variant="outline"
                   className="gap-1 text-xs h-7"
-                  onClick={(e) => { e.stopPropagation(); setScheduleDialogDate(expandedDate); }}>
+                  onClick={(e) => {e.stopPropagation();setScheduleDialogDate(expandedDate);}}>
                   <Plus className="h-3 w-3" /> 일정 추가
                 </Button>
                 <button onClick={() => setExpandedDate(null)} className="text-muted-foreground hover:text-foreground">
@@ -468,7 +468,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
           onClick={() => setShowList((v) => !v)}
           className="flex items-center justify-between w-full group">
           
-            <span className="font-semibold text-foreground text-sm">
+            <span className="font-semibold text-foreground text-base">
               {calMode === "weekly" ? "이번 주" : format(currentMonth, "M월", { locale: ko })} 일정 목록
             </span>
             <div className="flex items-center gap-1.5">
@@ -500,26 +500,26 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
               
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className={cn(
-                    "font-semibold truncate",
-                    item.type === "assignment" ? "text-foreground" : "text-foreground"
+                        <span className={cn("font-semibold truncate text-sm",
+
+                  item.type === "assignment" ? "text-foreground" : "text-foreground"
                   )}>
                           {item.label}
                         </span>
-                        <span className="text-[10px] text-muted-foreground shrink-0">
+                        <span className="text-muted-foreground shrink-0 text-sm">
                           {formatTime(item.startTime)}-{formatTime(item.endTime)}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {item.sub &&
-                  <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+                  <span className="text-muted-foreground flex items-center gap-0.5 text-xs">
                             <Pin className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
                   }
                         {item.memo &&
                   <span className="text-[10px] text-foreground/70 font-medium">{item.memo}</span>
                   }
-                        <span className="text-[10px] text-muted-foreground/60">{item.groupName}</span>
+                        <span className="text-muted-foreground/60 text-xs">{item.groupName}</span>
                       </div>
                     </div>
                     <a
