@@ -24,7 +24,8 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [deadline, setDeadline] = useState("");
+  const [deadlineDate, setDeadlineDate] = useState<Date | undefined>();
+  const [deadlineTime, setDeadlineTime] = useState("23:59");
   const [surveyType, setSurveyType] = useState<"time" | "date">("time");
   const [loading, setLoading] = useState(false);
 
