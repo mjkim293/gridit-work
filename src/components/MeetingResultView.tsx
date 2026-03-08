@@ -206,7 +206,7 @@ const MeetingResultView = ({ projectId, groupId }: MeetingResultViewProps) => {
                     ))}
                   </div>
                   {slot.availableMembers.length < slot.totalMembers && (
-                    <p className="text-[10px] text-muted-foreground mt-2">
+                    <p className="text-[10px] sm:text-xs text-muted-foreground mt-2">
                       미응답/불가: {slot.totalMembers - slot.availableMembers.length}명
                     </p>
                   )}

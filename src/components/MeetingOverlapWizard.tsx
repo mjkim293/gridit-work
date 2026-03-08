@@ -288,7 +288,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                           {members
                             .filter((m) => !c.availableMembers.includes(m.user_id))
                             .map((m) => (
-                              <span key={m.user_id} className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                              <span key={m.user_id} className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                                 {m.display_name}
                               </span>
                             ))}
