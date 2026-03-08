@@ -34,7 +34,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
   const [description, setDescription] = useState("");
   const [deadlineDate, setDeadlineDate] = useState<Date | undefined>();
   const [deadlineTime, setDeadlineTime] = useState("23:59");
-  const [surveyType, setSurveyType] = useState<"time" | "date" | "long_term">("time");
+  const [surveyType, setSurveyType] = useState<"time" | "date" | "long_term" | "meeting">("time");
   const [loading, setLoading] = useState(false);
 
   // Member selection
