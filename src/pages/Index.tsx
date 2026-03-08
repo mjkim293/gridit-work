@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Users, CalendarCheck, Zap, Grid3X3, Clock, Shield, BarChart3 } from "lucide-react";
+import griditLogo from "@/assets/gridit-logo.png";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
@@ -52,9 +53,7 @@ const Index = () => {
       <nav className="fixed top-0 w-full z-50 bg-background/60 backdrop-blur-xl border-b">
         <div className="container mx-auto flex items-center justify-between h-14 px-6">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg gradient-hero flex items-center justify-center">
-              <Clock className="h-4 w-4 text-primary-foreground" />
-            </div>
+            <img src={griditLogo} alt="Gridit" className="w-8 h-8 rounded-lg" />
             <span className="text-xl font-extrabold tracking-tight text-foreground">Gridit</span>
           </div>
           <Button onClick={() => navigate("/login")} size="sm" className="rounded-full px-5">
@@ -238,9 +237,7 @@ const Index = () => {
       {/* Footer */}
       <footer className="py-8 px-6 border-t">
         <div className="container mx-auto flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <div className="w-5 h-5 rounded gradient-hero flex items-center justify-center">
-            <Clock className="h-3 w-3 text-primary-foreground" />
-          </div>
+          <img src={griditLogo} alt="Gridit" className="w-5 h-5 rounded" />
           <span>© 2026 Gridit. 팀 스케줄링을 더 쉽게.</span>
         </div>
       </footer>
