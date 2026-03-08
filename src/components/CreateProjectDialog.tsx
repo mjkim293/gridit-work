@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Clock, CalendarDays, CalendarIcon, Repeat } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Plus, Clock, CalendarDays, CalendarIcon, Repeat, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
@@ -19,6 +20,12 @@ interface CreateProjectDialogProps {
   onCreated: () => void;
 }
 
+interface GroupMember {
+  user_id: string;
+  display_name: string | null;
+  role: string;
+}
+
 const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) => {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -30,8 +37,61 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
   const [surveyType, setSurveyType] = useState<"time" | "date" | "long_term">("time");
   const [loading, setLoading] = useState(false);
 
+  // Member selection
+  const [groupMembers, setGroupMembers] = useState<GroupMember[]>([]);
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [allSelected, setAllSelected] = useState(true);
+
+  useEffect(() => {
+    if (open && groupId) {
+      fetchGroupMembers();
+    }
+  }, [open, groupId]);
+
+  const fetchGroupMembers = async () => {
+    const { data: gm } = await supabase
+      .from("group_members")
+      .select("user_id, display_name, role")
+      .eq("group_id", groupId);
+
+    if (gm) {
+      const userIds = gm.map((m) => m.user_id);
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, display_name")
+        .in("user_id", userIds);
+
+      const members = gm.map((m) => ({
+        user_id: m.user_id,
+        display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
+        role: m.role,
+      }));
+      setGroupMembers(members);
+      setSelectedMembers(members.map((m) => m.user_id));
+      setAllSelected(true);
+    }
+  };
+
+  const toggleAll = () => {
+    if (allSelected) {
+      setSelectedMembers([]);
+      setAllSelected(false);
+    } else {
+      setSelectedMembers(groupMembers.map((m) => m.user_id));
+      setAllSelected(true);
+    }
+  };
+
+  const toggleMember = (userId: string) => {
+    setSelectedMembers((prev) => {
+      const next = prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId];
+      setAllSelected(next.length === groupMembers.length);
+      return next;
+    });
+  };
+
   const handleCreate = async () => {
-    if (!name.trim() || !user) return;
+    if (!name.trim() || !user || selectedMembers.length === 0) return;
     setLoading(true);
     try {
       let deadlineISO: string | null = null;
@@ -42,16 +102,26 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
         deadlineISO = d.toISOString();
       }
 
-      const { error } = await supabase.from("projects").insert({
+      const { data: proj, error } = await supabase.from("projects").insert({
         group_id: groupId,
         name: name.trim(),
         description: description.trim() || null,
         response_deadline: deadlineISO,
         created_by: user.id,
         survey_type: surveyType,
-      } as any);
+      } as any).select("id").single();
 
       if (error) throw error;
+
+      // Insert project members
+      if (proj) {
+        const memberRows = selectedMembers.map((uid) => ({
+          project_id: proj.id,
+          user_id: uid,
+        }));
+        const { error: memErr } = await supabase.from("project_members").insert(memberRows);
+        if (memErr) console.error("Failed to insert project members:", memErr);
+      }
 
       toast({ title: "프로젝트가 생성되었습니다" });
       setName("");
@@ -75,7 +145,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
           <Plus className="h-3 w-3" /> 프로젝트 추가
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>새 프로젝트 만들기</DialogTitle>
         </DialogHeader>
@@ -146,6 +216,41 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
               rows={2}
             />
           </div>
+
+          {/* Member selection */}
+          <div className="space-y-2">
+            <Label className="flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5" /> 참여 인원
+            </Label>
+            <div className="border rounded-lg p-3 space-y-2 max-h-[200px] overflow-y-auto">
+              <div className="flex items-center gap-2 pb-2 border-b border-border">
+                <Checkbox
+                  id="select-all"
+                  checked={allSelected}
+                  onCheckedChange={toggleAll}
+                />
+                <label htmlFor="select-all" className="text-xs font-medium cursor-pointer">
+                  전체 선택 ({selectedMembers.length}/{groupMembers.length})
+                </label>
+              </div>
+              {groupMembers.map((m) => (
+                <div key={m.user_id} className="flex items-center gap-2">
+                  <Checkbox
+                    id={`member-${m.user_id}`}
+                    checked={selectedMembers.includes(m.user_id)}
+                    onCheckedChange={() => toggleMember(m.user_id)}
+                  />
+                  <label htmlFor={`member-${m.user_id}`} className="text-xs cursor-pointer flex items-center gap-1.5">
+                    {m.display_name}
+                    {m.role === "admin" && (
+                      <span className="text-[10px] text-primary">관리자</span>
+                    )}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="space-y-2">
             <Label>응답 마감일 (선택)</Label>
             <div className="flex items-center gap-2">
@@ -220,8 +325,8 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
               )}
             </div>
           </div>
-          <Button onClick={handleCreate} disabled={loading || !name.trim()} className="w-full">
-            {loading ? "생성 중..." : "프로젝트 생성"}
+          <Button onClick={handleCreate} disabled={loading || !name.trim() || selectedMembers.length === 0} className="w-full">
+            {loading ? "생성 중..." : `프로젝트 생성 (${selectedMembers.length}명 참여)`}
           </Button>
         </div>
       </DialogContent>
