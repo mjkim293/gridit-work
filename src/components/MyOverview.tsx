@@ -256,12 +256,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
             <div
               key={date + idx}
               onClick={() => {
-                // Mobile: expand date detail; Desktop: open add dialog
-                if (window.innerWidth < 640) {
-                  setExpandedDate(isExpanded ? null : date);
-                } else {
-                  setScheduleDialogDate(date);
-                }
+                setExpandedDate(isExpanded ? null : date);
               }}
               className={cn(
                 "rounded-lg p-1 sm:p-1.5 border text-xs transition-all cursor-pointer hover:border-primary/40",
