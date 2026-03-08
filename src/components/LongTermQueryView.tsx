@@ -563,7 +563,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             <div className="space-y-0.5">
               <Popover open={searchCalOpen} onOpenChange={setSearchCalOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className={cn("h-8 text-xs gap-1.5 w-[140px] justify-start", !searchDate && "text-muted-foreground")}>
+                  <Button variant="outline" size="sm" className={cn("h-9 text-sm gap-1.5 w-[160px] justify-start", !searchDate && "text-muted-foreground")}>
                     <CalendarIcon className="h-3 w-3" />
                     {searchDate ? format(searchDate, "M/d (EEE)", { locale: ko }) : "날짜 선택"}
                   </Button>
