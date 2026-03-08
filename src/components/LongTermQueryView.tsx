@@ -492,29 +492,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
   return (
     <div className="space-y-4">
-      {/* Top bar: view toggle + search */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1">
-          <Button
-            size="sm"
-            variant={viewMode === "calendar" ? "default" : "outline"}
-            className="h-7 text-xs gap-1"
-            onClick={() => setViewMode("calendar")}
-          >
-            <CalendarDays className="h-3.5 w-3.5" /> 현황
-          </Button>
-          <Button
-            size="sm"
-            variant={viewMode === "table" ? "default" : "outline"}
-            className="h-7 text-xs gap-1"
-            onClick={() => setViewMode("table")}
-          >
-            <Table2 className="h-3.5 w-3.5" /> 테이블
-          </Button>
-        </div>
-      </div>
 
-      {viewMode === "calendar" && (
         <Card className="p-4 border space-y-4">
           {/* Search inline */}
           <div className="flex items-end gap-3 flex-wrap pb-3 border-b border-border/30">
@@ -720,77 +698,6 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           {/* Timeline for selected date */}
           {calDate && renderTimeline(calDate)}
         </Card>
-      )}
-
-      {viewMode === "table" && (
-        <Card className="p-4 border overflow-x-auto">
-          <h4 className="text-sm font-semibold text-foreground mb-3">엑셀형 테이블 뷰</h4>
-          {membersWithData.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-4 text-center">아직 응답한 멤버가 없습니다.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs border-collapse">
-                <thead>
-                  <tr>
-                    <th className="text-left p-2 border-b border-border font-semibold text-foreground min-w-[80px]">이름</th>
-                    {DAY_LABELS.map((d) => (
-                      <th key={d} className="text-center p-2 border-b border-border font-semibold text-foreground min-w-[100px]">{d}</th>
-                    ))}
-                    <th className="text-left p-2 border-b border-border font-semibold text-foreground min-w-[120px]">불가 일시</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {membersWithData.map((m) => {
-                    const userWeekly = weeklyData.filter((w) => w.user_id === m.user_id);
-                    const userBlocked = blockedData.filter((b) => b.user_id === m.user_id);
-
-                    return (
-                      <tr key={m.user_id} className="border-b border-border/50 hover:bg-secondary/30">
-                        <td className="p-2 font-medium text-foreground whitespace-nowrap">{m.display_name}</td>
-                        {[0, 1, 2, 3, 4, 5, 6].map((day) => {
-                          const chunks = userWeekly.filter((w) => w.day_of_week === day);
-                          return (
-                            <td key={day} className="p-2 text-center">
-                              {chunks.length === 0 ? (
-                                <span className="text-muted-foreground/40">—</span>
-                              ) : (
-                                <div className="space-y-0.5">
-                                  {chunks.map((c, i) => (
-                                    <div key={i} className="text-primary font-medium whitespace-nowrap">
-                                      {c.start_time}~{c.end_time}
-                                      {c.memo && <span className="text-muted-foreground font-normal ml-1">({c.memo})</span>}
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </td>
-                          );
-                        })}
-                        <td className="p-2">
-                          {userBlocked.length === 0 ? (
-                            <span className="text-muted-foreground/40">—</span>
-                          ) : (
-                            <div className="space-y-0.5">
-                              {userBlocked.map((b, i) => (
-                                <div key={i} className="text-destructive whitespace-nowrap">
-                                  {b.start_date === b.end_date ? b.start_date : `${b.start_date}~${b.end_date}`}
-                                  {b.start_time && b.end_time && <span className="ml-1">{b.start_time.slice(0,5)}~{b.end_time.slice(0,5)}</span>}
-                                  {!b.start_time && <span className="text-muted-foreground ml-1">(종일)</span>}
-                                  {b.memo && <span className="text-muted-foreground font-normal ml-1">({b.memo})</span>}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
-      )}
     </div>
   );
 };
