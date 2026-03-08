@@ -737,7 +737,7 @@ const AssignmentEditor = ({
 
           {/* Location tag management */}
           <div>
-            <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
+            <h4 className="text-xs font-medium text-foreground mb-2 flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5" /> 장소 태그 관리
             </h4>
             <div className="flex flex-wrap gap-1.5 mb-2">
