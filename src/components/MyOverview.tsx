@@ -347,7 +347,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                     </div>
                     {item.sub &&
                   <div className="text-[8px] text-foreground/60 flex items-center gap-0.5 font-medium">
-                        <MapPin className="h-2 w-2 shrink-0" />
+                        <Pin className="h-2 w-2 shrink-0" />
                         <span className="truncate">{item.sub}</span>
                       </div>
                   }
