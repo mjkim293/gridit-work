@@ -502,8 +502,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
                 // Add blocked/assigned bars for visualization
                 cuts.forEach((cut) => {
-                  const type = userAssigned.some((a) => a.start === cut.start && a.end === cut.end) ? "assigned" as const : "blocked" as const;
-                  bars.push({ start: Math.max(cut.start, cs), end: Math.min(cut.end, ce), type });
+                  const matchedAssignment = userAssigned.find((a) => a.start === cut.start && a.end === cut.end);
+                  const type = matchedAssignment ? "assigned" as const : "blocked" as const;
+                  bars.push({ start: Math.max(cut.start, cs), end: Math.min(cut.end, ce), type, project_name: matchedAssignment?.project_name });
                 });
 
                 // Compute remaining available segments
