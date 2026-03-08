@@ -48,6 +48,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [myWeekOffset, setMyWeekOffset] = useState(0);
   const [myMonth, setMyMonth] = useState(new Date());
   const [allDayIdx, setAllDayIdx] = useState(0);
+  const [mobileMyDayIdx, setMobileMyDayIdx] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
