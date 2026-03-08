@@ -79,8 +79,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
         .from("projects")
         .select("id, name, group_id, survey_type")
         .eq("group_id", selectedGroupId)
-        .eq("hidden", false)
-        .in("status", ["수집 중", "마감"]);
+        .eq("hidden", false);
       setProjects(data || []);
       setSelectedProjectId("");
       setTags([]);
