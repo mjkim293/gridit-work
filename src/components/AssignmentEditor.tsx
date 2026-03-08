@@ -957,14 +957,14 @@ const AssignmentEditor = ({
               <Popover key={a.user_id} open={isEditingThis} onOpenChange={(open) => {if (!open) setEditingMemo(null);}}>
                 <PopoverTrigger asChild>
                   <span
-                    className={`inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold ${editable ? "cursor-pointer hover:bg-primary/80" : ""}`}
+                    className={`inline-flex flex-col px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold ${editable ? "cursor-pointer hover:bg-primary/80" : ""}`}
                     title={memo || a.reason}
                     onClick={(e) => {if (editable) {e.stopPropagation();openMemoEditor(slot.id, a.user_id);}}}>
-                    
-                    {memo && <MessageSquare className="h-2.5 w-2.5 shrink-0 opacity-70" />}
-                    {name}
-                    {memo && <span className="opacity-80 text-[9px] max-w-[60px] truncate">({memo})</span>}
-                    {editable && <button onClick={(e) => {e.stopPropagation();removeAssignment(slot.id, a.user_id);}} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>}
+                    <span className="inline-flex items-center gap-0.5 whitespace-nowrap">
+                      {name}
+                      {editable && <button onClick={(e) => {e.stopPropagation();removeAssignment(slot.id, a.user_id);}} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>}
+                    </span>
+                    {memo && <span className="opacity-80 text-[9px] truncate max-w-[80px]">{memo}</span>}
                   </span>
                 </PopoverTrigger>
                 <PopoverContent className="w-64 p-3" align="start" onClick={(e) => e.stopPropagation()}>
