@@ -475,6 +475,39 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 />
               )}
             </div>
+          ) : project.survey_type === "meeting" ? (
+            /* Meeting time finder view */
+            <>
+              {slotCount > 0 ? (
+                <div className="mb-8 space-y-6">
+                  <AvailabilityGrid
+                    key={refreshKey}
+                    projectId={project.id}
+                    usePreference={false}
+                    isAdmin={isAdmin}
+                    surveyType="time"
+                    responseDeadline={project.response_deadline}
+                    allowLateResponse={project.allow_late_response}
+                    onDataLoaded={handleDataLoaded}
+                  />
+                  <MeetingResultView
+                    key={`meeting-${refreshKey}`}
+                    projectId={project.id}
+                    groupId={project.group_id}
+                  />
+                </div>
+              ) : (
+                <Card className="p-8 text-center border mb-8">
+                  <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">후보 시간대를 등록해주세요</p>
+                  {isAdmin && (
+                    <p className="text-xs text-muted-foreground/60 mt-1">
+                      상단의 "시간 슬롯 추가" 버튼으로 후보 시간대를 등록하세요
+                    </p>
+                  )}
+                </Card>
+              )}
+            </>
           ) : (
             /* Regular project view */
             <>
