@@ -69,7 +69,16 @@ export function autoAssign(
   members: MemberInfo[],
   options: AssignOptions
 ): Assignment[] {
-  const { preventConsecutive, excludedMembers, slotRequirements } = options;
+  const { preventConsecutive, excludedMembers, slotRequirements, conflicts = [] } = options;
+
+  // Build conflict lookup: user_id -> [{date, start_time, end_time}]
+  const conflictMap = new Map<string, ExternalConflict[]>();
+  for (const c of conflicts) {
+    const list = conflictMap.get(c.user_id) || [];
+    list.push(c);
+    conflictMap.set(c.user_id, list);
+  }
+
 
   // Filter out excluded members from availability
   const filteredAvail = availability.filter(
