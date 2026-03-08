@@ -673,7 +673,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                       <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
                       }
                       {r.chunks.length > 0 &&
-                      <span className="text-[10px] text-muted-foreground flex-1 min-w-0">
+                      <span className="text-xs text-muted-foreground flex-1 min-w-0">
                           {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                         </span>
                       }
