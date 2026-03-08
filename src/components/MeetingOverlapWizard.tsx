@@ -245,7 +245,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                           style={{ width: `${ratio * 100}%` }}
                         />
                       </div>
-                      <span className="flex items-center gap-1 text-[11px] font-medium shrink-0">
+                      <span className="flex items-center gap-1 text-[11px] sm:text-xs font-medium shrink-0">
                         <Users className="h-3 w-3" />
                         <span className={isAll ? "text-primary" : "text-foreground"}>
                           {c.availableMembers.length}/{c.totalMembers}
