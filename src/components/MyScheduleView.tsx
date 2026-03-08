@@ -667,15 +667,29 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   <div>
                     <div className="space-y-2">
                       {entries.map((entry, idx) => (
-                        <div key={`${entry.slot.id}-${idx}`} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/8 border border-primary/20">
-                          <span className="text-sm font-medium text-foreground whitespace-nowrap">
-                            {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
-                          </span>
-                          {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                            <span className="text-[11px] font-bold text-primary flex items-center gap-0.5 truncate">
-                              <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
+                        <div key={`${entry.slot.id}-${idx}`} className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-primary/8 border border-primary/20">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-foreground whitespace-nowrap">
+                              {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                             </span>
+                            {entry.slot.tag && validTags.has(entry.slot.tag) && (
+                              <span className="text-[11px] font-bold text-primary flex items-center gap-0.5 truncate">
+                                <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
+                              </span>
+                            )}
+                            <a
+                              href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ml-auto shrink-0 text-muted-foreground hover:text-primary"
+                            >
+                              <CalendarIcon className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
+                          {entry.reason && entry.reason !== "수동 배정" && entry.reason !== "자동 배정" && (
+                            <span className="text-[10px] text-muted-foreground">📝 {entry.reason}</span>
                           )}
+                        </div>
                           <a
                             href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
                             target="_blank"
