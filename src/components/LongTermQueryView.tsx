@@ -590,9 +590,18 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 {/* Available members - full list */}
                 <div className="space-y-1">
                   {available.map((r) => (
-                    <div
+                    <button
                       key={r.user_id}
-                      className="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20"
+                      onClick={() => {
+                        if (isAdmin && searchDate) {
+                          setAssignTarget({ userId: r.user_id, name: r.display_name, chunks: r.chunks.map((c) => ({ start_time: c.start_time, end_time: c.end_time })) });
+                          setAssignDialogOpen(true);
+                        }
+                      }}
+                      className={cn(
+                        "flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
+                        isAdmin && "cursor-pointer hover:bg-primary/20 transition-colors"
+                      )}
                     >
                       <div className="flex items-center gap-2">
                         <Check className="h-3.5 w-3.5 text-primary" />
@@ -608,7 +617,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                           {r.reason}
                         </span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                   {available.length === 0 && (
                     <p className="text-xs text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
