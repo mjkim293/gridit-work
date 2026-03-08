@@ -117,16 +117,32 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
       setExistingSlots([]);
       setSelectedSlotId(null);
     } else {
-      // Fetch existing time slots for this project on this date
+      // Fetch existing time slots + check which ones user is already assigned to
       setLoadingSlots(true);
       const fetchSlots = async () => {
-        const { data } = await supabase
+        const { data: slotsData } = await supabase
           .from("time_slots")
           .select("id, date, start_time, end_time, tag, project_id")
           .eq("project_id", selectedProjectId)
           .eq("date", date)
           .order("start_time");
-        setExistingSlots(data || []);
+
+        const slots = slotsData || [];
+        setExistingSlots(slots);
+
+        // Check existing assignments
+        if (slots.length > 0 && user) {
+          const slotIds = slots.map((s) => s.id);
+          const { data: myAssigns } = await supabase
+            .from("assignments")
+            .select("time_slot_id")
+            .eq("user_id", user.id)
+            .in("time_slot_id", slotIds);
+          setAssignedSlotIds(new Set((myAssigns || []).map((a) => a.time_slot_id)));
+        } else {
+          setAssignedSlotIds(new Set());
+        }
+
         setSelectedSlotId(null);
         setLoadingSlots(false);
       };
