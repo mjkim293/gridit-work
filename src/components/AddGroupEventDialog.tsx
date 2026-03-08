@@ -53,6 +53,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
   const [endTime, setEndTime] = useState("");
   const [location, setLocation] = useState("");
   const [memo, setMemo] = useState("");
+  const [category, setCategory] = useState("");
   const [recurrence, setRecurrence] = useState("none");
   const [recurrenceEndDate, setRecurrenceEndDate] = useState("");
   const [saving, setSaving] = useState(false);
