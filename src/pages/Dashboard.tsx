@@ -189,6 +189,101 @@ const Dashboard = () => {
     fetchData();
   }, [fetchData]);
 
+  // Check for approaching response deadlines and show toast reminders
+  useEffect(() => {
+    if (!user || groups.length === 0) return;
+
+    const checkDeadlines = async () => {
+      const now = new Date();
+      const allProjects = groups.flatMap((g) => g.projects);
+      const approachingProjects = allProjects.filter((p) => {
+        if (!p.response_deadline || p.status !== "수집 중") return false;
+        const deadline = new Date(p.response_deadline);
+        const hoursLeft = (deadline.getTime() - now.getTime()) / (1000 * 60 * 60);
+        return hoursLeft > 0 && hoursLeft <= 12;
+      });
+
+      if (approachingProjects.length === 0) return;
+
+      const projectIds = approachingProjects.map((p) => p.id);
+
+      // Check availability responses (time/date projects)
+      const { data: availSlots } = await supabase
+        .from("time_slots")
+        .select("id, project_id")
+        .in("project_id", projectIds);
+
+      const slotIds = (availSlots || []).map((s) => s.id);
+      const slotProjectMap = new Map<string, string>();
+      (availSlots || []).forEach((s) => slotProjectMap.set(s.id, s.project_id));
+
+      const respondedProjectIds = new Set<string>();
+
+      if (slotIds.length > 0) {
+        const { data: myAvail } = await supabase
+          .from("availability")
+          .select("time_slot_id")
+          .eq("user_id", user.id)
+          .in("time_slot_id", slotIds);
+        (myAvail || []).forEach((a) => {
+          const pid = slotProjectMap.get(a.time_slot_id);
+          if (pid) respondedProjectIds.add(pid);
+        });
+      }
+
+      // Check meeting availability
+      const meetingIds = approachingProjects.filter((p) => p.survey_type === "meeting").map((p) => p.id);
+      if (meetingIds.length > 0) {
+        const { data: myMeeting } = await supabase
+          .from("meeting_availability")
+          .select("project_id")
+          .eq("user_id", user.id)
+          .in("project_id", meetingIds);
+        (myMeeting || []).forEach((a) => respondedProjectIds.add(a.project_id));
+      }
+
+      // Check weekly availability (long_term)
+      const longTermIds = approachingProjects.filter((p) => p.survey_type === "long_term").map((p) => p.id);
+      if (longTermIds.length > 0) {
+        const { data: myWeekly } = await supabase
+          .from("weekly_availability")
+          .select("project_id")
+          .eq("user_id", user.id)
+          .in("project_id", longTermIds);
+        (myWeekly || []).forEach((a) => respondedProjectIds.add(a.project_id));
+      }
+
+      // Show toasts (deduplicate per session)
+      const shownKey = "deadline-toast-shown";
+      const shownRaw = sessionStorage.getItem(shownKey);
+      const shownSet = new Set<string>(shownRaw ? JSON.parse(shownRaw) : []);
+
+      approachingProjects.forEach((p) => {
+        if (respondedProjectIds.has(p.id)) return;
+        const deadline = new Date(p.response_deadline!);
+        const hoursLeft = (deadline.getTime() - now.getTime()) / (1000 * 60 * 60);
+        const bracket = hoursLeft <= 6 ? "6h" : "12h";
+        const toastKey = `${p.id}-${bracket}`;
+        if (shownSet.has(toastKey)) return;
+
+        shownSet.add(toastKey);
+        const hoursText = hoursLeft <= 6 ? "6시간" : "12시간";
+        const groupName = groups.find((g) => g.id === p.group_id)?.name || "";
+
+        toast({
+          title: `⏰ 응답 마감 ${hoursText} 전`,
+          description: `[${groupName}] ${p.name} — 아직 응답하지 않았습니다`,
+          variant: "destructive",
+          duration: 8000,
+        });
+      });
+
+      sessionStorage.setItem(shownKey, JSON.stringify([...shownSet]));
+    };
+
+    checkDeadlines();
+  }, [user, groups]);
+
   const copyInviteLink = (code: string) => {
     const link = `${window.location.origin}/invite/${code}`;
     navigator.clipboard.writeText(link);
