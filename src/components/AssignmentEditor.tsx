@@ -52,6 +52,7 @@ const AssignmentEditor = ({
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [saving, setSaving] = useState(false);
   const [addingSlot, setAddingSlot] = useState<string | null>(null);
+  const [pendingSelections, setPendingSelections] = useState<Set<string>>(new Set());
 
   // Wizard config state
   const [preventConsecutive, setPreventConsecutive] = useState(false);
