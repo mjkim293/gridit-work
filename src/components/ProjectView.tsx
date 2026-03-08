@@ -484,34 +484,155 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           ) : project.survey_type === "meeting" ? (
             /* Meeting time finder view */
             <>
-              {slotCount > 0 ? (
-                <div className="mb-8 space-y-6">
-                  <AvailabilityGrid
-                    key={refreshKey}
-                    projectId={project.id}
-                    usePreference={false}
-                    isAdmin={isAdmin}
-                    surveyType="time"
-                    responseDeadline={project.response_deadline}
-                    allowLateResponse={project.allow_late_response}
-                    onDataLoaded={handleDataLoaded}
-                  />
-                  <MeetingResultView
-                    key={`meeting-${refreshKey}`}
-                    projectId={project.id}
-                    groupId={project.group_id}
-                  />
+              {/* Mode toggle for admin */}
+              {isAdmin && (
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="text-xs font-medium text-muted-foreground">모드:</span>
+                  <div className="flex items-center bg-muted/50 rounded-md p-0.5">
+                    <button
+                      onClick={async () => {
+                        await supabase.from("projects").update({ meeting_mode: "vote" } as any).eq("id", project.id);
+                        setProject({ ...project, meeting_mode: "vote" });
+                      }}
+                      className={cn(
+                        "text-[11px] font-medium px-3 py-1.5 rounded transition-colors",
+                        project.meeting_mode === "vote" || !project.meeting_mode
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >후보 투표</button>
+                    <button
+                      onClick={async () => {
+                        await supabase.from("projects").update({ meeting_mode: "free" } as any).eq("id", project.id);
+                        setProject({ ...project, meeting_mode: "free" });
+                      }}
+                      className={cn(
+                        "text-[11px] font-medium px-3 py-1.5 rounded transition-colors",
+                        project.meeting_mode === "free"
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >자유 입력</button>
+                  </div>
                 </div>
-              ) : (
-                <Card className="p-8 text-center border mb-8">
-                  <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-                  <p className="text-sm text-muted-foreground">후보 시간대를 등록해주세요</p>
-                  {isAdmin && (
-                    <p className="text-xs text-muted-foreground/60 mt-1">
-                      상단의 "시간 슬롯 추가" 버튼으로 후보 시간대를 등록하세요
-                    </p>
+              )}
+
+              {/* Non-admin: show current mode label */}
+              {!isAdmin && project.meeting_mode === "free" && (
+                <div className="mb-4">
+                  <span className="text-[10px] px-2 py-1 rounded bg-muted text-muted-foreground font-medium">자유 입력 모드</span>
+                </div>
+              )}
+
+              {(project.meeting_mode === "vote" || !project.meeting_mode) ? (
+                /* Mode 1: Vote mode (existing) */
+                <>
+                  {slotCount > 0 ? (
+                    <div className="mb-8 space-y-6">
+                      <AvailabilityGrid
+                        key={refreshKey}
+                        projectId={project.id}
+                        usePreference={false}
+                        isAdmin={isAdmin}
+                        surveyType="time"
+                        responseDeadline={project.response_deadline}
+                        allowLateResponse={project.allow_late_response}
+                        onDataLoaded={handleDataLoaded}
+                      />
+                      <MeetingResultView
+                        key={`meeting-${refreshKey}`}
+                        projectId={project.id}
+                        groupId={project.group_id}
+                      />
+                    </div>
+                  ) : (
+                    <Card className="p-8 text-center border mb-8">
+                      <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+                      <p className="text-sm text-muted-foreground">후보 시간대를 등록해주세요</p>
+                      {isAdmin && (
+                        <p className="text-xs text-muted-foreground/60 mt-1">
+                          상단의 "시간 슬롯 추가" 버튼으로 후보 시간대를 등록하세요
+                        </p>
+                      )}
+                    </Card>
                   )}
-                </Card>
+                </>
+              ) : (
+                /* Mode 2: Free input mode */
+                <div className="mb-8 space-y-6">
+                  {/* Date range setup (admin) */}
+                  {isAdmin && (!project.meeting_date_start || !project.meeting_date_end) && (
+                    <Card className="p-4 border">
+                      <h4 className="text-sm font-semibold text-foreground mb-3">후보 날짜 범위 설정</h4>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Input
+                          type="date"
+                          className="h-8 text-xs w-40"
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            supabase.from("projects").update({ meeting_date_start: val } as any).eq("id", project.id).then(() => {
+                              setProject({ ...project, meeting_date_start: val });
+                            });
+                          }}
+                          value={project.meeting_date_start || ""}
+                        />
+                        <span className="text-xs text-muted-foreground">~</span>
+                        <Input
+                          type="date"
+                          className="h-8 text-xs w-40"
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            supabase.from("projects").update({ meeting_date_end: val } as any).eq("id", project.id).then(() => {
+                              setProject({ ...project, meeting_date_end: val });
+                            });
+                          }}
+                          value={project.meeting_date_end || ""}
+                        />
+                      </div>
+                    </Card>
+                  )}
+
+                  {project.meeting_date_start && project.meeting_date_end ? (
+                    <>
+                      {/* Admin: show date range edit */}
+                      {isAdmin && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span>기간: {project.meeting_date_start} ~ {project.meeting_date_end}</span>
+                          <button
+                            className="text-primary hover:underline text-[11px]"
+                            onClick={async () => {
+                              await supabase.from("projects").update({ meeting_date_start: null, meeting_date_end: null } as any).eq("id", project.id);
+                              setProject({ ...project, meeting_date_start: null, meeting_date_end: null });
+                            }}
+                          >
+                            변경
+                          </button>
+                        </div>
+                      )}
+
+                      <MeetingFreeInputGrid
+                        key={`free-${refreshKey}`}
+                        projectId={project.id}
+                        dateStart={project.meeting_date_start}
+                        dateEnd={project.meeting_date_end}
+                        onSaved={() => setRefreshKey((k) => k + 1)}
+                      />
+
+                      <MeetingOverlapWizard
+                        key={`overlap-${refreshKey}`}
+                        projectId={project.id}
+                        groupId={project.group_id}
+                      />
+                    </>
+                  ) : (
+                    <Card className="p-8 text-center border">
+                      <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+                      <p className="text-sm text-muted-foreground">
+                        {isAdmin ? "먼저 후보 날짜 범위를 설정해주세요" : "관리자가 날짜 범위를 설정 중입니다"}
+                      </p>
+                    </Card>
+                  )}
+                </div>
               )}
             </>
           ) : (
