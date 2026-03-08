@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           id: string
           reason: string | null
+          self_registered: boolean
           time_slot_id: string
           user_id: string
         }
@@ -28,6 +29,7 @@ export type Database = {
           created_at?: string
           id?: string
           reason?: string | null
+          self_registered?: boolean
           time_slot_id: string
           user_id: string
         }
@@ -36,6 +38,7 @@ export type Database = {
           created_at?: string
           id?: string
           reason?: string | null
+          self_registered?: boolean
           time_slot_id?: string
           user_id?: string
         }
@@ -399,6 +402,7 @@ export type Database = {
       time_slots: {
         Row: {
           created_at: string
+          created_by: string | null
           date: string
           end_time: string
           id: string
@@ -409,6 +413,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          created_by?: string | null
           date: string
           end_time: string
           id?: string
@@ -419,6 +424,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           date?: string
           end_time?: string
           id?: string
