@@ -100,11 +100,23 @@ const AssignmentEditor = ({
   const updateRequired = (slotId: string, delta: number) => {
     setSlotRequirements((prev) => {
       const next = new Map(prev);
-      const current = next.get(slotId) || 1;
-      next.set(slotId, Math.max(1, current + delta));
+      const current = next.get(slotId) ?? 1;
+      next.set(slotId, Math.max(0, current + delta));
       return next;
     });
   };
+
+  // Slots with zero availability responses
+  const slotsWithNoResponse = useMemo(() => {
+    const set = new Set<string>();
+    for (const slot of slots) {
+      const hasResponse = availability.some(
+        (a) => a.time_slot_id === slot.id && a.status !== "불가"
+      );
+      if (!hasResponse) set.add(slot.id);
+    }
+    return set;
+  }, [slots, availability]);
 
   const handleRun = () => {
     const options: AssignOptions = {
