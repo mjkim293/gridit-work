@@ -542,10 +542,19 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                             </div>
                           )}
                           <div className="flex flex-wrap gap-1 mt-1">
-                            {slotAssigns.map((a) => (
-                              <span key={a.userId} className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.bg} ${color.text}`}>
-                                {profiles.get(a.userId) || "이름 없음"}
-                              </span>
+                            {slotAssigns.map((a) => {
+                              const hasMemo = a.reason && !["자동 배정", "수동 배정", "선호 우선", "공정 배정"].includes(a.reason);
+                              return (
+                                <div key={a.userId} className="flex flex-col">
+                                  <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.bg} ${color.text}`}>
+                                    {profiles.get(a.userId) || "이름 없음"}
+                                  </span>
+                                  {hasMemo && (
+                                    <span className={`text-[9px] px-1.5 ${color.text} opacity-70`}>{a.reason}</span>
+                                  )}
+                                </div>
+                              );
+                            })}
                             ))}
                           </div>
                         </div>
