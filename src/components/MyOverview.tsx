@@ -258,7 +258,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
         {dayLabels.map((label, i) =>
         <div
           key={label}
-          className={cn("text-center text-[11px] font-semibold py-1.5", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+          className={cn("text-center text-[11px] sm:text-base font-semibold py-1.5", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
           
             {label}
           </div>
@@ -297,7 +297,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
               
               <div
                 className={cn(
-                  "text-xs font-semibold mb-0.5",
+                  "text-xs sm:text-base font-semibold mb-0.5",
                   isExpanded ?
                   "text-primary" :
                   isToday ?
@@ -352,7 +352,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                   
                     <div
                     className={cn(
-                      "text-[11px] font-medium",
+                      "text-[11px] sm:text-sm font-medium",
                       item.type === "assignment" ? "text-primary/80" : "text-muted-foreground"
                     )}>
                     
@@ -360,20 +360,20 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                     </div>
                     <div
                     className={cn(
-                      "text-xs font-bold overflow-hidden whitespace-nowrap",
+                      "text-xs sm:text-sm font-bold overflow-hidden whitespace-nowrap",
                       item.type === "assignment" ? "text-primary" : "text-foreground/80"
                     )}>
                     
                       {item.label}
                     </div>
                     {item.sub &&
-                  <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium overflow-hidden whitespace-nowrap">
+                  <div className="text-[10px] sm:text-xs text-foreground/60 flex items-center gap-0.5 font-medium overflow-hidden whitespace-nowrap">
                         <Check className="h-2.5 w-2.5 shrink-0" />
                         <span>{item.sub}</span>
                       </div>
                   }
                     {item.memo &&
-                  <div className="text-[10px] text-foreground/70 font-semibold overflow-hidden whitespace-nowrap">{item.memo}</div>
+                  <div className="text-[10px] sm:text-xs text-foreground/70 font-semibold overflow-hidden whitespace-nowrap">{item.memo}</div>
                   }
                   </div>
                 )}
