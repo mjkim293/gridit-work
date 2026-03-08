@@ -339,7 +339,7 @@ const Dashboard = () => {
             <div className="w-7 h-7 rounded-md gradient-hero flex items-center justify-center">
               <Clock className="h-3.5 w-3.5 text-primary-foreground" />
             </div>
-            <span className="font-extrabold tracking-tight text-xl">Cordi</span>
+            <span className="font-extrabold tracking-tight text-lg">Cordi</span>
           </button>
           <div className="flex items-center gap-2 sm:gap-3">
             <JoinGroupDialog onJoined={fetchData} />
@@ -382,7 +382,7 @@ const Dashboard = () => {
 
       <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-4xl">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <h1 className="text-2xl font-bold text-foreground mb-1">대시보드</h1>
+          <h1 className="font-bold text-foreground mb-1 text-xl">대시보드</h1>
           <p className="text-muted-foreground mb-8">그룹과 프로젝트를 관리하세요</p>
 
           {loading ?
