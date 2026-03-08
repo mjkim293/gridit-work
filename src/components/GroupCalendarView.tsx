@@ -503,8 +503,8 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
                           {slot.tag && (
-                            <div className={`text-[7px] sm:text-[10px] font-bold ${color.text} truncate`}>
-                              {slot.tag}
+                            <div className={`text-[7px] sm:text-[10px] font-bold ${color.text} truncate flex items-center gap-0.5`}>
+                              <MapPin className="h-2 w-2 sm:h-2.5 sm:w-2.5 shrink-0" />{slot.tag}
                             </div>
                           )}
                           <div className="flex flex-wrap gap-0.5 mt-0.5">
