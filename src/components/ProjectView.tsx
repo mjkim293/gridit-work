@@ -90,7 +90,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
         // Fetch group members with profiles
         const { data: groupMembers } = await supabase
           .from("group_members")
-          .select("user_id, role")
+          .select("user_id, role, display_name")
           .eq("group_id", proj.group_id);
 
         if (groupMembers && groupMembers.length > 0) {
@@ -103,7 +103,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           setMembers(
             groupMembers.map((m) => ({
               user_id: m.user_id,
-              display_name: profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
+              display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
               role: m.role,
             }))
           );

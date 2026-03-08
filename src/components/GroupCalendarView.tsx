@@ -201,12 +201,21 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
           const userIds = [...new Set((assignData || []).map((a) => a.user_id))];
           if (userIds.length > 0) {
+            const { data: gmData } = await supabase
+              .from("group_members")
+              .select("user_id, display_name")
+              .eq("group_id", groupId)
+              .in("user_id", userIds);
             const { data: profileData } = await supabase
               .from("profiles")
               .select("user_id, display_name")
               .in("user_id", userIds);
             const map = new Map<string, string>();
-            (profileData || []).forEach((p) => map.set(p.user_id, p.display_name || "이름 없음"));
+            userIds.forEach((uid) => {
+              const gmName = gmData?.find((g) => g.user_id === uid)?.display_name;
+              const profName = profileData?.find((p) => p.user_id === uid)?.display_name;
+              map.set(uid, gmName || profName || "이름 없음");
+            });
             setProfiles(map);
           }
         }
