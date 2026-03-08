@@ -297,7 +297,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
               
               <div
                 className={cn(
-                  "text-xs sm:text-base font-semibold mb-0.5",
+                  "text-xs sm:text-sm font-semibold mb-0.5",
                   isExpanded ?
                   "text-primary" :
                   isToday ?
