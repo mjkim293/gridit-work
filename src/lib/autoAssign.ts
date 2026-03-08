@@ -178,6 +178,9 @@ export function autoAssign(
   const assignmentCounts: Record<string, number> = {};
   activeMemberIds.forEach((id) => (assignmentCounts[id] = 0));
 
+  // Track daily assignment counts per person (for maxPerDay)
+  const dailyCounts = new Map<string, number>(); // key: `${userId}|${date}`
+
   const results: Assignment[] = [];
 
   // Track which slots each person is assigned to (for consecutive check)
