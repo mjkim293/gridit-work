@@ -137,8 +137,27 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
       setUpdating(null);
     }
   };
+  const saveGroupName = async (memberId: string) => {
+    const trimmed = nameInput.trim();
+    if (!trimmed) { setEditingNameId(null); return; }
+    setUpdating(memberId);
+    try {
+      const { error } = await supabase
+        .from("group_members")
+        .update({ display_name: trimmed })
+        .eq("id", memberId);
+      if (error) throw error;
+      setMembers((prev) => prev.map((m) => m.id === memberId ? { ...m, display_name: trimmed } : m));
+      toast({ title: "이름이 변경되었습니다" });
+      onUpdated();
+    } catch (e: any) {
+      toast({ title: "오류", description: e.message, variant: "destructive" });
+    } finally {
+      setUpdating(null);
+      setEditingNameId(null);
+    }
+  };
 
-  return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" variant="ghost" className="gap-1 text-xs px-2">
