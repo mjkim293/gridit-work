@@ -302,7 +302,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
 
           {/* Deadline */}
           {project.response_deadline && (
-            <Card className="mb-6 p-4 border border-primary/20 bg-primary/5">
+            <Card className="mb-6 p-3 border border-primary/20 bg-primary/5 inline-flex">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-full bg-primary/10">
                   <Clock className="h-5 w-5 text-primary" />
