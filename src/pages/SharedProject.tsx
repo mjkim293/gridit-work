@@ -28,17 +28,19 @@ const SharedProject = () => {
 
     const fetchProject = async () => {
       try {
-        const { data: proj } = await supabase
-          .from("projects")
-          .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code, allow_late_response")
-          .eq("share_code", shareCode)
-          .single();
+        // Use RPC to fetch project by share code (bypasses RLS)
+        const { data: projRows } = await supabase
+          .rpc("get_project_by_share_code", { _code: shareCode! });
 
+        const proj = projRows?.[0];
         if (!proj) {
           setNotFound(true);
           return;
         }
         setProject(proj);
+
+        // Auto-join user as project member so scoped RLS policies grant access
+        await supabase.rpc("join_project_by_share_code", { _code: shareCode! });
 
         // Fetch members
         const { data: groupMembers } = await supabase
