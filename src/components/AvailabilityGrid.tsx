@@ -10,6 +10,7 @@ interface AvailabilityGridProps {
   projectId: string;
   usePreference: boolean;
   isAdmin: boolean;
+  onDataLoaded?: (slots: TimeSlot[], availability: AvailabilityEntry[], members: MemberProfile[]) => void;
 }
 
 interface TimeSlot {
@@ -46,7 +47,7 @@ const statusLabels: Record<string, string> = {
   "불가": "✗ 불가",
 };
 
-const AvailabilityGrid = ({ projectId, usePreference, isAdmin }: AvailabilityGridProps) => {
+const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: AvailabilityGridProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [availability, setAvailability] = useState<AvailabilityEntry[]>([]);
@@ -104,6 +105,13 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin }: AvailabilityGri
       setLoading(false);
     }
   };
+
+  // Notify parent of loaded data
+  useEffect(() => {
+    if (!loading && slots.length > 0 && onDataLoaded) {
+      onDataLoaded(slots, availability, members);
+    }
+  }, [loading, slots, availability, members]);
 
   useEffect(() => {
     fetchData();

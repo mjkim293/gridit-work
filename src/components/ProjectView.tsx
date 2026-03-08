@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Clock, Users, FolderOpen, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import AddTimeSlotsDialog from "./AddTimeSlotsDialog";
 import AvailabilityGrid from "./AvailabilityGrid";
+import AssignmentEditor from "./AssignmentEditor";
 
 interface ProjectViewProps {
   projectId: string;
@@ -41,6 +42,15 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [gridSlots, setGridSlots] = useState<any[]>([]);
+  const [gridAvailability, setGridAvailability] = useState<any[]>([]);
+  const [gridMembers, setGridMembers] = useState<any[]>([]);
+
+  const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
+    setGridSlots(slots);
+    setGridAvailability(avail);
+    setGridMembers(mems.map((m: any) => ({ user_id: m.user_id, display_name: m.display_name || "이름 없음" })));
+  }, []);
 
   const fetchProject = async () => {
     try {
@@ -246,7 +256,20 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 projectId={project.id}
                 usePreference={project.use_preference}
                 isAdmin={isAdmin}
+                onDataLoaded={handleDataLoaded}
               />
+              {/* Assignment editor for admins */}
+              {isAdmin && gridSlots.length > 0 && (
+                <div className="mt-6">
+                  <AssignmentEditor
+                    slots={gridSlots}
+                    availability={gridAvailability}
+                    members={gridMembers}
+                    projectId={project.id}
+                    onSaved={() => setRefreshKey((k) => k + 1)}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <Card className="p-8 text-center border mb-8">
