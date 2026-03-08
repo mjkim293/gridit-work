@@ -451,6 +451,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               {userBlocked.map((b, i) => (
                                 <div key={i} className="text-destructive whitespace-nowrap">
                                   {b.start_date === b.end_date ? b.start_date : `${b.start_date}~${b.end_date}`}
+                                  {b.start_time && b.end_time && <span className="ml-1">{b.start_time.slice(0,5)}~{b.end_time.slice(0,5)}</span>}
+                                  {!b.start_time && <span className="text-muted-foreground ml-1">(종일)</span>}
                                   {b.memo && <span className="text-muted-foreground font-normal ml-1">({b.memo})</span>}
                                 </div>
                               ))}
