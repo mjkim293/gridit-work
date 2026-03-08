@@ -241,7 +241,7 @@ const Index = () => {
           <div className="w-5 h-5 rounded gradient-hero flex items-center justify-center">
             <Clock className="h-3 w-3 text-primary-foreground" />
           </div>
-          <span>© 2026 Cordi. 팀 스케줄링을 더 쉽게.</span>
+          <span>© 2026 Gridit. 팀 스케줄링을 더 쉽게.</span>
         </div>
       </footer>
     </div>
