@@ -226,9 +226,10 @@ const AssignmentEditor = ({
       const { error } = await supabase.from("assignments").insert(rows);
       if (error) throw error;
 
-      // Also save updated required_members
+      // Also save updated required_members and tags
       for (const [slotId, req] of slotRequirements) {
-        await supabase.from("time_slots").update({ required_members: req }).eq("id", slotId);
+        const tag = slotTags.get(slotId) || null;
+        await supabase.from("time_slots").update({ required_members: req, tag }).eq("id", slotId);
       }
 
       await supabase
