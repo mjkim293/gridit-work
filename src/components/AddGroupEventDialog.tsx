@@ -33,6 +33,12 @@ const formatDateDisplay = (d: string) => {
 
 const formatDateValue = (d: Date) => format(d, "yyyy-MM-dd");
 
+const formatTimeInput = (raw: string): string => {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+};
+
 interface AddGroupEventDialogProps {
   groupId: string;
   onCreated: () => void;
@@ -221,8 +227,9 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
                 type="text"
                 inputMode="numeric"
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={(e) => setStartTime(formatTimeInput(e.target.value))}
                 placeholder="14:00"
+                maxLength={5}
                 className="h-9 text-sm mt-1"
               />
             </div>
@@ -232,8 +239,9 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
                 type="text"
                 inputMode="numeric"
                 value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
+                onChange={(e) => setEndTime(formatTimeInput(e.target.value))}
                 placeholder="15:00"
+                maxLength={5}
                 className="h-9 text-sm mt-1"
               />
             </div>
