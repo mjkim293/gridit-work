@@ -633,7 +633,8 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
         /* Editing view */
         <>
             <p className="text-xs text-muted-foreground mb-3">
-              절대 안 되는 날짜/시간을 추가하세요. 종일 또는 특정 시간대를 지정할 수 있습니다.
+              불가능한 날짜/시간을 추가하세요.<br />
+              종일 또는 특정 시간대를 지정할 수 있습니다.
             </p>
 
             {blocked.length > 0 &&
