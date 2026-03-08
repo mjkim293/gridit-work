@@ -346,12 +346,15 @@ const AssignmentEditor = ({
       const slotIds = slots.map((s) => s.id);
       await supabase.from("assignments").delete().in("time_slot_id", slotIds);
 
-      const rows = assignments.map((a) => ({
-        time_slot_id: a.time_slot_id,
-        user_id: a.user_id,
-        reason: a.reason,
-        assigned_by: "auto",
-      }));
+      const rows = assignments.map((a) => {
+        const memo = getMemo(a.time_slot_id, a.user_id);
+        return {
+          time_slot_id: a.time_slot_id,
+          user_id: a.user_id,
+          reason: memo || a.reason,
+          assigned_by: "auto",
+        };
+      });
 
       const { error } = await supabase.from("assignments").insert(rows);
       if (error) throw error;
