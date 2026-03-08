@@ -761,7 +761,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setAllMonth((m) => addMonths(m, -1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="text-xs font-semibold text-foreground">
+          <span className="text-base font-semibold text-foreground">
             {format(allMonth, "yyyy년 M월", { locale: ko })}
           </span>
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setAllMonth((m) => addMonths(m, 1))}>
