@@ -47,7 +47,8 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
   });
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [savingWeekly, setSavingWeekly] = useState(false);
+  const [savingBlocked, setSavingBlocked] = useState(false);
   const [addingBlockedRange, setAddingBlockedRange] = useState(false);
   const [newBlockedStart, setNewBlockedStart] = useState<Date | undefined>();
   const [newBlockedEnd, setNewBlockedEnd] = useState<Date | undefined>();
@@ -188,15 +189,11 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
     setBlocked((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const handleSave = async () => {
+  const handleSaveWeekly = async () => {
     if (!user) return;
-    setSaving(true);
+    setSavingWeekly(true);
     try {
-      // Delete existing and re-insert
       await supabase.from("weekly_availability").delete().eq("project_id", projectId).eq("user_id", user.id);
-      await supabase.from("blocked_dates").delete().eq("project_id", projectId).eq("user_id", user.id);
-
-      // Insert weekly chunks
       const waRows: any[] = [];
       for (let day = 0; day < 7; day++) {
         for (const chunk of weekly[day]) {
@@ -214,8 +211,20 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         const { error } = await supabase.from("weekly_availability").insert(waRows);
         if (error) throw error;
       }
+      toast({ title: "주간 가용 시간이 저장되었습니다" });
+      fetchData();
+    } catch (e: any) {
+      toast({ title: "저장 오류", description: e.message, variant: "destructive" });
+    } finally {
+      setSavingWeekly(false);
+    }
+  };
 
-      // Insert blocked dates
+  const handleSaveBlocked = async () => {
+    if (!user) return;
+    setSavingBlocked(true);
+    try {
+      await supabase.from("blocked_dates").delete().eq("project_id", projectId).eq("user_id", user.id);
       if (blocked.length > 0) {
         const bdRows = blocked.map((b) => ({
           project_id: projectId,
@@ -229,13 +238,12 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         const { error } = await supabase.from("blocked_dates").insert(bdRows);
         if (error) throw error;
       }
-
-      toast({ title: "가용 시간이 저장되었습니다" });
+      toast({ title: "불가능한 일정이 저장되었습니다" });
       fetchData();
     } catch (e: any) {
       toast({ title: "저장 오류", description: e.message, variant: "destructive" });
     } finally {
-      setSaving(false);
+      setSavingBlocked(false);
     }
   };
 
@@ -354,6 +362,11 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
             </div>
           ))}
         </div>
+        <div className="flex justify-end mt-4">
+          <Button onClick={handleSaveWeekly} disabled={savingWeekly} size="sm" className="gap-1.5 text-xs">
+            <Save className="h-3.5 w-3.5" /> {savingWeekly ? "저장 중..." : "저장하기"}
+          </Button>
+        </div>
       </Card>
 
       {/* Blocked dates */}
@@ -452,14 +465,12 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
             <Plus className="h-3 w-3" /> 불가 날짜 추가
           </Button>
         )}
+        <div className="flex justify-end mt-4">
+          <Button onClick={handleSaveBlocked} disabled={savingBlocked} size="sm" className="gap-1.5 text-xs">
+            <Save className="h-3.5 w-3.5" /> {savingBlocked ? "저장 중..." : "저장하기"}
+          </Button>
+        </div>
       </Card>
-
-      {/* Sticky save button */}
-      <div className="sticky bottom-0 z-10 pt-3 pb-2 -mx-4 px-4 bg-gradient-to-t from-background via-background to-transparent">
-        <Button onClick={handleSave} disabled={saving} className="w-full gap-1.5 h-10 text-sm font-medium shadow-md">
-          <Save className="h-4 w-4" /> {saving ? "저장 중..." : "저장하기"}
-        </Button>
-      </div>
     </div>
   );
 };
