@@ -39,7 +39,7 @@ type ColorEntry = (typeof PROJECT_COLORS)[0];
 
 interface GroupCalendarViewProps {
   groupId: string;
-  projects: { id: string; name: string; status: string }[];
+  projects: { id: string; name: string; status: string; survey_type?: string }[];
 }
 
 interface SlotWithProject {
