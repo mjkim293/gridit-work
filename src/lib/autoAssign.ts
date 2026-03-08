@@ -35,11 +35,20 @@ export interface Assignment {
   reason: string;
 }
 
+export interface ExternalConflict {
+  user_id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  project_name?: string;
+}
+
 export interface AssignOptions {
   preventConsecutive: boolean;
-  excludedMembers: Set<string>; // user_ids to exclude
-  slotRequirements: Map<string, number>; // slot_id -> required count override
-  shuffle?: boolean; // add randomness for tie-breaking
+  excludedMembers: Set<string>;
+  slotRequirements: Map<string, number>;
+  shuffle?: boolean;
+  conflicts?: ExternalConflict[]; // cross-project conflicts
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
