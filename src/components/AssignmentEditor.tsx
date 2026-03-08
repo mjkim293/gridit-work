@@ -21,8 +21,15 @@ import {
   Minus,
   Settings2,
   MapPin,
+  MessageSquare,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
