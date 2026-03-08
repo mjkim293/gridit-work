@@ -940,8 +940,24 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       {showAllAssignments && (
         <TabsContent value="all">
           <Card className="p-4 border">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-foreground">전체 배정 일정</h3>
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <h3 className="text-sm font-semibold text-foreground mr-auto">전체 배정 일정</h3>
+              <div className="flex items-center bg-muted/50 rounded-md p-0.5">
+                <button
+                  onClick={() => setAllCalMode("weekly")}
+                  className={cn(
+                    "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+                    allCalMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >주간</button>
+                <button
+                  onClick={() => setAllCalMode("monthly")}
+                  className={cn(
+                    "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+                    allCalMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >월간</button>
+              </div>
               <Badge variant="outline" className="text-xs">
                 총 {assignments.length}건
               </Badge>
