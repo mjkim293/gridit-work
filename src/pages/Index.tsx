@@ -71,7 +71,7 @@ const Index = () => {
               <Button
                 size="lg"
                 className="text-base px-8 h-12 gap-2"
-                onClick={() => navigate("/dashboard")}
+                onClick={() => navigate("/login")}
               >
                 무료로 시작하기 <ArrowRight className="h-4 w-4" />
               </Button>
