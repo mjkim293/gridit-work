@@ -400,7 +400,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       });
 
       return { ...m, bars };
-    }).filter((m) => weeklyData.some((w) => w.user_id === m.user_id && w.day_of_week === dow));
+    }).filter((m) => weeklyData.some((w) => w.user_id === m.user_id && w.day_of_week === dow))
+      .sort((a, b) => (a.display_name || "").localeCompare(b.display_name || "", "ko"));
 
     return (
       <div className="mt-3 pt-3 border-t">
