@@ -775,7 +775,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               const name = getName(uid);
                               const tag = userAssigns[0]?.tag;
                               return (
-                                <div key={uid} className="leading-tight mb-0.5 overflow-hidden">
+                                <div key={uid} className="leading-tight mb-1 overflow-hidden">
                                       <span className="text-[8px] sm:text-xs font-medium text-foreground/80 block truncate">{name}</span>
                                       {tag && <span className="text-[7px] sm:text-xs bg-primary/10 text-primary rounded px-0.5 sm:px-1 py-px block truncate">{tag}</span>}
                                     </div>);
