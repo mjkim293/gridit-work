@@ -215,6 +215,17 @@ export function autoAssign(
       }
     }
 
+    // Filter candidates if maxPerDay is set
+    if (options.maxPerDay != null) {
+      const filtered = validCandidates.filter((c) => {
+        const key = `${c.user_id}|${slot.date}`;
+        return (dailyCounts.get(key) || 0) < options.maxPerDay!;
+      });
+      if (filtered.length >= required) {
+        validCandidates = filtered;
+      }
+    }
+
     // Sort candidates based on whether preference mode is active
     const sorted = [...validCandidates].sort((a, b) => {
       if (options.usePreference) {
