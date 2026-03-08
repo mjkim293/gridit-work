@@ -686,8 +686,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                               <CalendarIcon className="h-3.5 w-3.5" />
                             </a>
                           </div>
-                          {entry.reason && entry.reason !== "수동 배정" && entry.reason !== "자동 배정" && (
-                            <span className="text-[10px] text-muted-foreground">📝 {entry.reason}</span>
+                          {getUserMemo(entry.reason) && (
+                            <span className="text-[10px] text-muted-foreground">📝 {getUserMemo(entry.reason)}</span>
                           )}
                         </div>
                       ))}
