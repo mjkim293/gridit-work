@@ -644,7 +644,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           const unavailable = searchResults.filter((r) => !r.available);
           return (
             <div className="space-y-3 pb-3 border-b border-border/30">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm font-medium text-muted-foreground">
                   {format(searchDate!, "M월 d일 (EEE)", { locale: ko })}
                   {searchTime && ` ${searchTime}`} 결과
                 </p>
