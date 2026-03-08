@@ -216,10 +216,10 @@ const Index = () => {
           >
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_60%)]" />
             <div className="relative">
-              <h2 className="text-2xl sm:text-3xl font-bold text-primary-foreground mb-3">
+              <h2 className="text-xl sm:text-3xl font-bold text-primary-foreground mb-3">
                 지금 바로 시작하세요
               </h2>
-              <p className="text-primary-foreground/75 mb-8 text-sm sm:text-base">
+              <p className="text-primary-foreground/75 mb-8 text-xs sm:text-base">
                 팀의 시간을 Cordi가 코디합니다
               </p>
               <Button
