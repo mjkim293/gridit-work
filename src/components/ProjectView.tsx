@@ -437,55 +437,71 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </Card>
           )}
 
-          {/* Availability Grid */}
-          {slotCount > 0 ? (
-            <div className="mb-8">
-              <AvailabilityGrid
-                key={refreshKey}
-                projectId={project.id}
-                usePreference={project.use_preference}
-                isAdmin={isAdmin}
-                surveyType={(project as any).survey_type || "time"}
-                responseDeadline={project.response_deadline}
-                allowLateResponse={project.allow_late_response}
-                onDataLoaded={handleDataLoaded}
-              />
-              {/* Assignment editor for admins */}
-              {isAdmin && gridSlots.length > 0 && (
-                <div className="mt-6">
-                  <AssignmentEditor
-                    slots={gridSlots}
-                    availability={gridAvailability}
-                    members={gridMembers}
-                    projectId={project.id}
-                    projectTags={projectTags}
-                    onSaved={() => setRefreshKey((k) => k + 1)}
-                  />
-                </div>
-              )}
+          {/* Long-term project view */}
+          {project.survey_type === "long_term" ? (
+            <div className="mb-8 space-y-6">
+              {/* Member input */}
+              <WeeklyAvailabilityInput projectId={project.id} />
 
-              {/* My Schedule View - visible to all after assignment */}
-              {project.status === "배정 완료" && (
-                <div className="mt-6">
-                  <MyScheduleView
-                    key={`schedule-${refreshKey}`}
-                    projectId={project.id}
-                    showAllAssignments={isAdmin || project.show_all_assignments}
-                    projectName={project.name}
-                  />
-                </div>
+              {/* Admin query view */}
+              {isAdmin && (
+                <LongTermQueryView
+                  projectId={project.id}
+                  groupId={project.group_id}
+                  isAdmin={isAdmin}
+                />
               )}
             </div>
           ) : (
-            <Card className="p-8 text-center border mb-8">
-              <Clock className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">아직 등록된 시간 슬롯이 없습니다</p>
-              {isAdmin && (
-                <p className="text-xs text-muted-foreground/60 mt-1">
-                  상단의 "시간 슬롯 추가" 버튼으로 시간대를 등록하세요
-                </p>
+            /* Regular project view */
+            <>
+              {slotCount > 0 ? (
+                <div className="mb-8">
+                  <AvailabilityGrid
+                    key={refreshKey}
+                    projectId={project.id}
+                    usePreference={project.use_preference}
+                    isAdmin={isAdmin}
+                    surveyType={(project as any).survey_type || "time"}
+                    responseDeadline={project.response_deadline}
+                    allowLateResponse={project.allow_late_response}
+                    onDataLoaded={handleDataLoaded}
+                  />
+                  {isAdmin && gridSlots.length > 0 && (
+                    <div className="mt-6">
+                      <AssignmentEditor
+                        slots={gridSlots}
+                        availability={gridAvailability}
+                        members={gridMembers}
+                        projectId={project.id}
+                        projectTags={projectTags}
+                        onSaved={() => setRefreshKey((k) => k + 1)}
+                      />
+                    </div>
+                  )}
+                  {project.status === "배정 완료" && (
+                    <div className="mt-6">
+                      <MyScheduleView
+                        key={`schedule-${refreshKey}`}
+                        projectId={project.id}
+                        showAllAssignments={isAdmin || project.show_all_assignments}
+                        projectName={project.name}
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Card className="p-8 text-center border mb-8">
+                  <Clock className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">아직 등록된 시간 슬롯이 없습니다</p>
+                  {isAdmin && (
+                    <p className="text-xs text-muted-foreground/60 mt-1">
+                      상단의 "시간 슬롯 추가" 버튼으로 시간대를 등록하세요
+                    </p>
+                  )}
+                </Card>
               )}
-            </Card>
+            </>
           )}
 
           {/* Member list */}
