@@ -61,11 +61,19 @@ function isDateInRange(dateStr: string, startStr: string, endStr: string): boole
   return (isEqual(d, s) || isAfter(d, s)) && (isEqual(d, e) || isBefore(d, e));
 }
 
+interface AssignedSlot {
+  user_id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+}
+
 const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
   const { user } = useAuth();
   const [weeklyData, setWeeklyData] = useState<WeeklyRow[]>([]);
   const [blockedData, setBlockedData] = useState<BlockedRow[]>([]);
   const [members, setMembers] = useState<MemberInfo[]>([]);
+  const [assignedSlots, setAssignedSlots] = useState<AssignedSlot[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Search state
