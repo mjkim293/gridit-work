@@ -46,6 +46,20 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
+  const [showHidden, setShowHidden] = useState<Record<string, boolean>>({});
+
+  const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
+    const { error } = await supabase
+      .from("projects")
+      .update({ hidden: !currentHidden })
+      .eq("id", projectId);
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: currentHidden ? "프로젝트가 표시됩니다" : "프로젝트가 숨겨졌습니다" });
+      fetchData();
+    }
+  };
 
   const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "";
   const avatarUrl = user?.user_metadata?.avatar_url || "";
