@@ -331,28 +331,28 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
                   >
                     <div
                       className={cn(
-                        "text-[9px] font-semibold truncate",
-                        item.type === "assignment" ? "text-primary" : "text-muted-foreground"
+                        "text-[10px] font-bold truncate",
+                        item.type === "assignment" ? "text-primary" : "text-foreground/80"
                       )}
                     >
                       {item.label}
                     </div>
                     <div
                       className={cn(
-                        "text-[8px]",
-                        item.type === "assignment" ? "text-primary/70" : "text-muted-foreground"
+                        "text-[9px] font-medium",
+                        item.type === "assignment" ? "text-primary/80" : "text-muted-foreground"
                       )}
                     >
                       {formatTime(item.startTime)}-{formatTime(item.endTime)}
                     </div>
                     {item.sub && (
-                      <div className="text-[8px] text-muted-foreground flex items-center gap-0.5">
+                      <div className="text-[8px] text-foreground/60 flex items-center gap-0.5 font-medium">
                         <MapPin className="h-2 w-2 shrink-0" />
                         <span className="truncate">{item.sub}</span>
                       </div>
                     )}
                     {item.memo && (
-                      <div className="text-[7px] text-foreground/70 font-medium truncate">{item.memo}</div>
+                      <div className="text-[8px] text-foreground/70 font-semibold truncate">{item.memo}</div>
                     )}
                   </div>
                 ))}
