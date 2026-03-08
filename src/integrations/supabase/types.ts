@@ -405,6 +405,8 @@ export type Database = {
       projects: {
         Row: {
           allow_late_response: boolean
+          allow_visibility_change: boolean
+          anonymous_results: boolean
           created_at: string
           created_by: string
           description: string | null
@@ -429,6 +431,8 @@ export type Database = {
         }
         Insert: {
           allow_late_response?: boolean
+          allow_visibility_change?: boolean
+          anonymous_results?: boolean
           created_at?: string
           created_by: string
           description?: string | null
@@ -453,6 +457,8 @@ export type Database = {
         }
         Update: {
           allow_late_response?: boolean
+          allow_visibility_change?: boolean
+          anonymous_results?: boolean
           created_at?: string
           created_by?: string
           description?: string | null
