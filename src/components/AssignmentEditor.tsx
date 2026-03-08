@@ -755,6 +755,7 @@ const AssignmentEditor = ({
             </CollapsibleContent>
           </Collapsible>
 
+          <div>
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-sm font-medium text-foreground flex items-center gap-1.5">
                 <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
