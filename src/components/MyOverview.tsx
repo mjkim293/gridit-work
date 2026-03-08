@@ -3,9 +3,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { format, parseISO, startOfToday, addDays } from "date-fns";
+import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarCheck, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface UpcomingItem {
   id: string;
@@ -23,6 +24,8 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
   const [items, setItems] = useState<UpcomingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [weekOffset, setWeekOffset] = useState(0);
+  const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
+  const [currentMonth, setCurrentMonth] = useState(new Date());
 
   useEffect(() => {
     if (!user || groupIds.length === 0) {
@@ -115,6 +118,12 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
     return Array.from({ length: 7 }, (_, i) => format(addDays(monday, i), "yyyy-MM-dd"));
   }, [weekOffset]);
 
+  const monthDays = useMemo(() => {
+    const ms = startOfMonth(currentMonth);
+    const calStart = startOfWeek(ms, { weekStartsOn: 1 });
+    return Array.from({ length: 42 }, (_, i) => addDays(calStart, i));
+  }, [currentMonth]);
+
   const todayStr = format(startOfToday(), "yyyy-MM-dd");
   const formatTime = (t: string) => t.slice(0, 5);
   const formatDateShort = (d: string) => {
@@ -135,69 +144,94 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
 
   return (
     <Card className="p-4 border mb-8">
-      <div className="flex items-center gap-2 mb-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3">
         <CalendarCheck className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-semibold text-foreground">내 일정</h3>
+        <h3 className="text-sm font-semibold text-foreground mr-auto">내 일정</h3>
+        <div className="flex items-center bg-muted/50 rounded-md p-0.5">
+          <button
+            onClick={() => setCalMode("weekly")}
+            className={cn(
+              "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+              calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >주간</button>
+          <button
+            onClick={() => setCalMode("monthly")}
+            className={cn(
+              "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+              calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >월간</button>
+        </div>
       </div>
 
-      {/* Week navigation */}
-      <div className="flex items-center justify-between mb-3">
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-2"
-          onClick={() => setWeekOffset((w) => w - 1)}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        <span className="text-xs font-semibold text-foreground">
-          {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
-        </span>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-2"
-          onClick={() => setWeekOffset((w) => w + 1)}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
+      {/* Navigation */}
+      {calMode === "weekly" ? (
+        <div className="flex items-center justify-between mb-3">
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekOffset((w) => w - 1)}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs font-semibold text-foreground">
+            {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
+          </span>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekOffset((w) => w + 1)}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between mb-3">
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs font-semibold text-foreground">
+            {format(currentMonth, "yyyy년 M월", { locale: ko })}
+          </span>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, 1))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
 
-      {/* Weekly grid */}
+      {/* Grid */}
       <div className="grid grid-cols-7 gap-1">
         {dayLabels.map((label, i) => (
           <div
             key={label}
-            className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}
+            className={cn("text-center text-[11px] font-semibold py-1.5", i >= 5 ? "text-muted-foreground" : "text-foreground")}
           >
             {label}
           </div>
         ))}
 
-        {weekDates.map((date) => {
+        {(calMode === "weekly" ? weekDates : monthDays.map((d) => format(d, "yyyy-MM-dd"))).map((date, idx) => {
           const dayItems = items.filter((i) => i.date === date);
           const isToday = date === todayStr;
           const dayNum = parseISO(date).getDate();
+          const inMonth = calMode === "monthly" ? isSameMonth(parseISO(date), currentMonth) : true;
 
           return (
             <div
-              key={date}
-              className={`rounded-lg p-1.5 min-h-[70px] border text-xs transition-all ${
+              key={date + idx}
+              className={cn(
+                "rounded-lg p-1.5 border text-xs transition-all",
+                calMode === "monthly" ? "min-h-[52px]" : "min-h-[70px]",
+                !inMonth && "opacity-30",
                 isToday
                   ? "bg-primary/5 border-primary/30"
                   : dayItems.length > 0
                   ? "bg-card border-border/50"
                   : "bg-muted/10 border-transparent"
-              }`}
+              )}
             >
               <div
-                className={`text-[10px] font-semibold mb-1 ${
+                className={cn(
+                  "text-[10px] font-semibold mb-1",
                   isToday
                     ? "text-primary"
                     : dayItems.length > 0
                     ? "text-foreground"
                     : "text-muted-foreground/40"
-                }`}
+                )}
               >
                 {dayNum}
               </div>
@@ -205,23 +239,26 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
               {dayItems.map((item) => (
                 <div
                   key={item.id}
-                  className={`mb-1 rounded px-1 py-0.5 ${
+                  className={cn(
+                    "mb-1 rounded px-1 py-0.5",
                     item.type === "assignment"
                       ? "bg-primary/15 border border-primary/20"
-                      : "bg-slate-500/15"
-                  }`}
+                      : "bg-muted/30"
+                  )}
                 >
                   <div
-                    className={`text-[9px] font-semibold truncate ${
-                      item.type === "assignment" ? "text-primary" : "text-slate-600"
-                    }`}
+                    className={cn(
+                      "text-[9px] font-semibold truncate",
+                      item.type === "assignment" ? "text-primary" : "text-muted-foreground"
+                    )}
                   >
                     {item.label}
                   </div>
                   <div
-                    className={`text-[8px] ${
-                      item.type === "assignment" ? "text-primary/70" : "text-slate-500"
-                    }`}
+                    className={cn(
+                      "text-[8px]",
+                      item.type === "assignment" ? "text-primary/70" : "text-muted-foreground"
+                    )}
                   >
                     {formatTime(item.startTime)}-{formatTime(item.endTime)}
                   </div>
