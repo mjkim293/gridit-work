@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock } from "lucide-react";
 
 const PROJECT_COLORS = [
   { key: "teal", label: "청록", bg: "bg-primary/15", border: "border-primary/30", text: "text-primary", dot: "bg-primary" },
@@ -20,6 +20,15 @@ const PROJECT_COLORS = [
   { key: "blue", label: "파랑", bg: "bg-blue-500/15", border: "border-blue-500/30", text: "text-blue-600", dot: "bg-blue-500" },
   { key: "red", label: "빨강", bg: "bg-red-500/15", border: "border-red-500/30", text: "text-red-600", dot: "bg-red-500" },
 ];
+
+// Distinct style for group events
+const EVENT_STYLE = {
+  key: "event",
+  bg: "bg-slate-500/15",
+  border: "border-slate-500/30",
+  text: "text-slate-600",
+  dot: "bg-slate-500",
+};
 
 type ColorEntry = (typeof PROJECT_COLORS)[0];
 
@@ -40,6 +49,16 @@ interface SlotWithProject {
 interface Assignment {
   userId: string;
   slotId: string;
+}
+
+interface GroupEvent {
+  id: string;
+  title: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  location: string | null;
+  memo: string | null;
 }
 
 const STORAGE_KEY = "group-calendar-colors";
@@ -70,6 +89,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [profiles, setProfiles] = useState<Map<string, string>>(new Map());
   const [validTags, setValidTags] = useState<Map<string, Set<string>>>(new Map());
+  const [groupEvents, setGroupEvents] = useState<GroupEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
@@ -97,20 +117,39 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     saveColorChoices(groupId, next);
   };
 
-  // Set of slot IDs that have assignments
   const assignedSlotIds = useMemo(
     () => new Set(assignments.map((a) => a.slotId)),
     [assignments]
   );
 
   useEffect(() => {
-    if (assignedProjects.length === 0) {
-      setLoading(false);
-      return;
-    }
-
     const fetchData = async () => {
       try {
+        // Always fetch group events
+        const { data: eventsData } = await supabase
+          .from("group_events")
+          .select("id, title, date, start_time, end_time, location, memo")
+          .eq("group_id", groupId)
+          .order("date")
+          .order("start_time");
+
+        setGroupEvents(
+          (eventsData || []).map((e: any) => ({
+            id: e.id,
+            title: e.title,
+            date: e.date,
+            startTime: e.start_time,
+            endTime: e.end_time,
+            location: e.location,
+            memo: e.memo,
+          }))
+        );
+
+        if (assignedProjects.length === 0) {
+          setLoading(false);
+          return;
+        }
+
         const projectIds = assignedProjects.map((p) => p.id);
 
         const { data: slotsData } = await supabase
@@ -171,14 +210,19 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       }
     };
     fetchData();
-  }, [assignedProjects]);
+  }, [assignedProjects, groupId]);
 
-  const dates = useMemo(() => [...new Set(slots.map((s) => s.date))].sort(), [slots]);
+  // Combine all dates from both slots and events
+  const allDates = useMemo(() => {
+    const slotDates = slots.map((s) => s.date);
+    const eventDates = groupEvents.map((e) => e.date);
+    return [...new Set([...slotDates, ...eventDates])].sort();
+  }, [slots, groupEvents]);
 
   const weeks = useMemo(() => {
-    if (dates.length === 0) return [];
-    const firstDate = parseISO(dates[0]);
-    const lastDate = parseISO(dates[dates.length - 1]);
+    if (allDates.length === 0) return [];
+    const firstDate = parseISO(allDates[0]);
+    const lastDate = parseISO(allDates[allDates.length - 1]);
     const dayOfWeek = firstDate.getDay();
     const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
     const startMonday = new Date(firstDate);
@@ -195,7 +239,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       result.push(week);
     }
     return result;
-  }, [dates]);
+  }, [allDates]);
 
   const formatDateShort = (d: string) => {
     try {
@@ -208,8 +252,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
 
   if (loading) return null;
-  if (assignedProjects.length === 0) return null;
-  if (assignments.length === 0) return null;
+  // Show calendar if there are any events or assigned slots
+  const hasAnyContent = groupEvents.length > 0 || assignments.length > 0;
+  if (!hasAnyContent) return null;
   if (weeks.length === 0) return null;
 
   const weekDates = weeks[currentWeekIdx] || weeks[0];
@@ -259,9 +304,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
         {weekDates.map((date) => {
           const daySlots = slots.filter((s) => s.date === date);
-          // Only show slots that have at least one assignment
           const assignedDaySlots = daySlots.filter((s) => assignedSlotIds.has(s.slotId));
-          const hasData = assignedDaySlots.length > 0;
+          const dayEvents = groupEvents.filter((e) => e.date === date);
+          const hasData = assignedDaySlots.length > 0 || dayEvents.length > 0;
           const dayNum = parseISO(date).getDate();
 
           const slotsByProject = new Map<string, SlotWithProject[]>();
@@ -282,6 +327,27 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                 {dayNum}
               </div>
 
+              {/* Group events */}
+              {dayEvents.map((evt) => (
+                <div
+                  key={evt.id}
+                  className={`mb-1 rounded px-1 py-0.5 ${EVENT_STYLE.bg} border border-transparent`}
+                >
+                  <div className={`text-[9px] font-semibold ${EVENT_STYLE.text}`}>
+                    {evt.title}
+                  </div>
+                  <div className={`text-[8px] ${EVENT_STYLE.text}`}>
+                    {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
+                  </div>
+                  {evt.location && (
+                    <div className={`text-[8px] ${EVENT_STYLE.text} flex items-center gap-0.5`}>
+                      <MapPin className="h-2 w-2 shrink-0" />{evt.location}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {/* Project slots */}
               {[...slotsByProject.entries()].map(([projectId, projectSlots]) => {
                 const projIdx = assignedProjects.findIndex((p) => p.id === projectId);
                 const color = getColor(projectId, projIdx);
@@ -329,8 +395,16 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         })}
       </div>
 
-      {/* Legend with color picker */}
+      {/* Legend */}
       <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
+        {/* Group events legend */}
+        {groupEvents.length > 0 && (
+          <div className="flex items-center gap-1.5">
+            <div className={`w-2.5 h-2.5 rounded-full ${EVENT_STYLE.dot}`} />
+            <span className="text-[11px] font-medium text-foreground">그룹 일정</span>
+          </div>
+        )}
+        {/* Project legends with color picker */}
         {assignedProjects.map((p, idx) => {
           const color = getColor(p.id, idx);
           return (
