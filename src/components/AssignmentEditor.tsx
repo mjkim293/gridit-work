@@ -677,7 +677,7 @@ const AssignmentEditor = ({
               </div>
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className="text-lg font-bold text-foreground">{activeMembers.length}</p>
-                <p className="text-[10px] text-muted-foreground">참여 인원</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">참여 인원</p>
               </div>
             </div>
           )}
