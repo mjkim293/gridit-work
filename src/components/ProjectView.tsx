@@ -58,7 +58,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase
         .from("projects")
-        .select("id, name, description, status, response_deadline, group_id, use_preference")
+        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments")
         .eq("id", projectId)
         .single();
 
