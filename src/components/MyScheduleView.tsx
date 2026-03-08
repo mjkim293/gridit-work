@@ -283,6 +283,11 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                         : "bg-muted/30 border-transparent"
                     }`}
                   >
+                    {matchingSlots.some(s => s.tag) && (
+                      <div className="text-[9px] font-medium text-primary flex items-center gap-0.5 mb-1">
+                        <MapPin className="h-2.5 w-2.5" />{matchingSlots.find(s => s.tag)?.tag}
+                      </div>
+                    )}
                     <div className="flex flex-wrap gap-1">
                       {cellAssignments.map((a) => {
                         const isMe = user && a.user_id === user.id;
