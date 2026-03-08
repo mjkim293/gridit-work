@@ -348,12 +348,12 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               <h4 className="text-sm font-semibold text-foreground mb-3">프로젝트 설정</h4>
               <div className="space-y-2.5">
                 {/* Row template: Switch + Label (shrink-0) + Description */}
-                <div className="flex items-center gap-2">
-                  <Switch id="use-preference" checked={project.use_preference} onCheckedChange={togglePreference} />
+                <div className="flex items-start gap-2">
+                  <Switch id="use-preference" checked={project.use_preference} onCheckedChange={togglePreference} className="mt-0.5 shrink-0" />
                   <Label htmlFor="use-preference" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'선호' 옵션</Label>
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">선호 표시 가능</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-start gap-2">
                   <Switch id="use-unavailable" checked={project.use_unavailable} onCheckedChange={async () => {
                   const newVal = !project.use_unavailable;
                   const { error } = await supabase.from("projects").update({ use_unavailable: newVal } as any).eq("id", project.id);
@@ -363,8 +363,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   <Label htmlFor="use-unavailable" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'불가' 옵션</Label>
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">불가 표시 가능</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Switch id="show-all" checked={project.show_all_assignments} onCheckedChange={toggleShowAll} />
+                <div className="flex items-start gap-2">
+                  <Switch id="show-all" checked={project.show_all_assignments} onCheckedChange={toggleShowAll} className="mt-0.5 shrink-0" />
                   <Label htmlFor="show-all" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">전체 일정 공개</Label>
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
                     {project.show_all_assignments ? "모든 구성원이 전체 배정을 볼 수 있음" : "각자 자신의 배정만 볼 수 있음"}
