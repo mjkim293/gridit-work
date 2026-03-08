@@ -450,11 +450,11 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                       <div
                           className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${evtColor.bg} border border-transparent`}>
                           
+                        <div className={`${isCapturing ? "block" : "hidden sm:block"} text-xs ${evtColor.text}`}>
+                          {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
+                        </div>
                         <div className={`text-[8px] sm:text-xs font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
                           {evt.title}
-                        </div>
-                        <div className={`hidden sm:block text-xs ${evtColor.text}`}>
-                          {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
                         </div>
                         {evt.location &&
                           <div className={`hidden sm:flex text-xs ${evtColor.text} items-center gap-0.5`}>
