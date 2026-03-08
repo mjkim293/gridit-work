@@ -388,9 +388,11 @@ export type Database = {
           meeting_date_start: string | null
           meeting_mode: string
           name: string
+          non_respondent_admin_only: boolean
           response_deadline: string | null
           share_code: string | null
           show_all_assignments: boolean
+          show_non_respondents: boolean
           status: string
           survey_type: string
           updated_at: string
@@ -409,9 +411,11 @@ export type Database = {
           meeting_date_start?: string | null
           meeting_mode?: string
           name: string
+          non_respondent_admin_only?: boolean
           response_deadline?: string | null
           share_code?: string | null
           show_all_assignments?: boolean
+          show_non_respondents?: boolean
           status?: string
           survey_type?: string
           updated_at?: string
@@ -430,9 +434,11 @@ export type Database = {
           meeting_date_start?: string | null
           meeting_mode?: string
           name?: string
+          non_respondent_admin_only?: boolean
           response_deadline?: string | null
           share_code?: string | null
           show_all_assignments?: boolean
+          show_non_respondents?: boolean
           status?: string
           survey_type?: string
           updated_at?: string
