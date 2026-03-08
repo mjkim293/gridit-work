@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 interface WeeklyAvailabilityInputProps {
   projectId: string;
+  onSaved?: () => void;
 }
 
 interface TimeChunk {
