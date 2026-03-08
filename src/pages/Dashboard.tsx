@@ -47,6 +47,9 @@ const Dashboard = () => {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [showHidden, setShowHidden] = useState<Record<string, boolean>>({});
+  const [profileName, setProfileName] = useState("");
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState("");
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
     const { error } = await supabase
