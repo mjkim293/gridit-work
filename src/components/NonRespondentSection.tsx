@@ -56,7 +56,7 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
     <Card className="p-4 border border-destructive/20 bg-destructive/5 mb-6">
       <div className="flex items-center gap-2 mb-2.5">
         <Users className="h-3.5 w-3.5 text-destructive/60" />
-        <h4 className="text-xs font-medium text-muted-foreground">
+        <h4 className="text-xs font-medium text-foreground">
           미응답 <span className="text-destructive font-bold">{nonRespondents.length}명</span>
         </h4>
       </div>
@@ -64,7 +64,7 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
         {nonRespondents.map((m) => (
           <span
             key={m.user_id}
-            className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-background text-foreground border border-destructive/20"
+            className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-background text-muted-foreground border border-destructive/20"
           >
             {m.display_name || "이름 없음"}
           </span>
