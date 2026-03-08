@@ -27,6 +27,8 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState<string | null>(null);
+  const [editingNameId, setEditingNameId] = useState<string | null>(null);
+  const [nameInput, setNameInput] = useState("");
 
   const fetchMembers = async () => {
     setLoading(true);
