@@ -486,7 +486,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               // Get assigned slots on this date
               const userAssigned = assignedSlots
                 .filter((a) => a.user_id === m.user_id && a.date === dateStr)
-                .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time) }));
+                .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.project_name }));
 
               // Build available bars by subtracting blocks and assignments from chunks
               const bars: { start: number; end: number; type: "available" | "blocked" | "assigned" }[] = [];
