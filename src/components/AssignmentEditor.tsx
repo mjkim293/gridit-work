@@ -330,9 +330,6 @@ const AssignmentEditor = ({
             <div className="flex flex-wrap gap-2">
               {members.map((m) => {
                 const excluded = excludedMembers.has(m.user_id);
-                const availCount = availability.filter(
-                  (a) => a.user_id === m.user_id && a.status !== "불가"
-                ).length;
                 return (
                   <button
                     key={m.user_id}
@@ -344,7 +341,6 @@ const AssignmentEditor = ({
                     }`}
                   >
                     {m.display_name}
-                    <span className="ml-1 text-[10px] opacity-70">({availCount})</span>
                   </button>
                 );
               })}
@@ -393,18 +389,39 @@ const AssignmentEditor = ({
             {stats.map((s) => (
               <div
                 key={s.user_id}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-xs"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
+                  s.count > 0
+                    ? "bg-secondary text-secondary-foreground"
+                    : "bg-destructive/10 text-destructive border border-destructive/20"
+                }`}
               >
                 <span className="font-medium">{s.display_name}</span>
                 <Badge variant="outline" className="text-[10px] px-1.5 py-0">
                   {s.count}회
                 </Badge>
-                <span className="text-[10px] text-muted-foreground">
-                  (가용 {s.availableSlots})
-                </span>
               </div>
             ))}
           </div>
+
+          {/* Unassigned members */}
+          {(() => {
+            const unassigned = stats.filter((s) => s.count === 0);
+            if (unassigned.length === 0) return null;
+            return (
+              <div className="rounded-lg bg-destructive/5 border border-destructive/20 p-3">
+                <p className="text-xs font-medium text-destructive mb-1.5">
+                  ⚠ 미배정 멤버 ({unassigned.length}명)
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {unassigned.map((s) => (
+                    <span key={s.user_id} className="text-xs text-destructive/80">
+                      {s.display_name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Grid preview */}
           {renderGrid(false)}
@@ -440,7 +457,11 @@ const AssignmentEditor = ({
             {stats.map((s) => (
               <div
                 key={s.user_id}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-xs"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
+                  s.count > 0
+                    ? "bg-secondary text-secondary-foreground"
+                    : "bg-destructive/10 text-destructive border border-destructive/20"
+                }`}
               >
                 <span className="font-medium">{s.display_name}</span>
                 <Badge variant="outline" className="text-[10px] px-1.5 py-0">
@@ -449,6 +470,26 @@ const AssignmentEditor = ({
               </div>
             ))}
           </div>
+
+          {/* Unassigned members warning */}
+          {(() => {
+            const unassigned = stats.filter((s) => s.count === 0);
+            if (unassigned.length === 0) return null;
+            return (
+              <div className="rounded-lg bg-destructive/5 border border-destructive/20 p-3">
+                <p className="text-xs font-medium text-destructive mb-1.5">
+                  ⚠ 미배정 멤버 ({unassigned.length}명)
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {unassigned.map((s) => (
+                    <span key={s.user_id} className="text-xs text-destructive/80">
+                      {s.display_name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="flex justify-between pt-2">
             <Button variant="ghost" className="gap-1 text-xs" onClick={() => setStep("preview")}>
