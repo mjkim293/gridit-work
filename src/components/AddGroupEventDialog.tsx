@@ -101,7 +101,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
         title: title.trim(),
         date: d,
         start_time: startTime,
-        end_time: endTime,
+        end_time: endTime || startTime,
         location: location.trim() || null,
         memo: memo.trim() || null,
         recurrence,
