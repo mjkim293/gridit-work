@@ -265,7 +265,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     return (
       <div
         key={slot.id}
-        className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 ${
+        className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 overflow-hidden ${
           myStatus && statusColors[myStatus]
             ? statusColors[myStatus]
             : "bg-muted/50 border-transparent"
