@@ -12,6 +12,7 @@ import CreateGroupDialog from "@/components/CreateGroupDialog";
 import JoinGroupDialog from "@/components/JoinGroupDialog";
 import CreateProjectDialog from "@/components/CreateProjectDialog";
 import ProjectView from "@/components/ProjectView";
+import ManageMembersDialog from "@/components/ManageMembersDialog";
 
 interface Project {
   id: string;
@@ -203,7 +204,14 @@ const Dashboard = () => {
                         </Button>
                       )}
                       {group.myRole === "admin" && (
-                        <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
+                        <>
+                          <ManageMembersDialog
+                            groupId={group.id}
+                            groupName={group.name}
+                            onUpdated={fetchData}
+                          />
+                          <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
+                        </>
                       )}
                     </div>
                   </div>
