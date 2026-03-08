@@ -489,7 +489,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.project_name }));
 
               // Build available bars by subtracting blocks and assignments from chunks
-              const bars: { start: number; end: number; type: "available" | "blocked" | "assigned" }[] = [];
+              const bars: { start: number; end: number; type: "available" | "blocked" | "assigned"; project_name?: string }[] = [];
 
               chunks.forEach((c) => {
                 const cs = timeToMinutes(c.start_time);
