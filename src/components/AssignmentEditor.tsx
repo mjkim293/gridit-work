@@ -100,7 +100,7 @@ const AssignmentEditor = ({
   const [globalMemos, setGlobalMemos] = useState<Map<string, string>>(new Map());
   const [slotMemos, setSlotMemos] = useState<Map<string, string>>(new Map());
   const [memoInput, setMemoInput] = useState("");
-  const [memoScope, setMemoScope] = useState<"global" | "slot">("global");
+  const [memoScope, setMemoScope] = useState<"global" | "slot">("slot");
   const [editingMemo, setEditingMemo] = useState<{ slotId: string; userId: string } | null>(null);
 
   const getMemo = (slotId: string, userId: string): string => {
