@@ -295,7 +295,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         return { ...m, available: true, reason: "가능", chunks };
       });
     },
-    [members, weeklyData, blockedData, assignedSlots]
+    [members, weeklyData, blockedData, assignedSlots, currentProjectAssignments]
   );
 
   // Search results
