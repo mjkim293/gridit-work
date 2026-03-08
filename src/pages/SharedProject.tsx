@@ -112,10 +112,10 @@ const SharedProject = () => {
           <span
             className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${
               project.status === "수집 중"
-                ? "bg-accent text-accent-foreground"
+                ? "bg-primary/10 text-primary border border-primary/20"
                 : project.status === "배정 중"
-                ? "bg-slot-conflict/10 text-slot-conflict"
-                : "bg-primary/10 text-primary"
+                ? "bg-slot-conflict/10 text-slot-conflict border border-slot-conflict/20"
+                : "bg-primary text-primary-foreground"
             }`}
           >
             {project.status}
