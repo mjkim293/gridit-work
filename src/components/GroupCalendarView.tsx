@@ -543,14 +543,12 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                             {slotAssigns.map((a) => {
                               const reasonText = getUserMemo(a.reason);
                               return (
-                                <div key={a.userId} className="flex flex-col">
-                                  <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.bg} ${color.text}`}>
-                                    {profiles.get(a.userId) || "이름 없음"}
-                                  </span>
-                                  {reasonText && (
-                                    <span className="text-[9px] text-muted-foreground ml-0.5 mt-0.5">{reasonText}</span>
-                                  )}
-                                </div>
+                                <span
+                                  key={a.userId}
+                                  className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.dot} text-white`}
+                                >
+                                  {profiles.get(a.userId) || "이름 없음"}{reasonText && ` (${reasonText})`}
+                                </span>
                               );
                             })}
                           </div>
