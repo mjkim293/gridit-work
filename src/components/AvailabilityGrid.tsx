@@ -294,7 +294,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           </div>
         )}
         {!myStatus && !isAdmin && (
-          <span className="text-muted-foreground/40 text-[10px]">클릭하여 선택</span>
+          <span className="text-muted-foreground/40 text-[10px] sm:text-xs">클릭하여 선택</span>
         )}
       </div>
     );
