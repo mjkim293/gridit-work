@@ -1162,6 +1162,7 @@ const AssignmentEditor = ({
           </div>
         </div>
       }
+    </div>
     </Card>);
 
 
