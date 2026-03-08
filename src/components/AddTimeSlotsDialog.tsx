@@ -256,7 +256,7 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                               className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border hover:border-primary/30 transition-colors whitespace-nowrap"
                               title="이 시간을 모든 날짜에 적용"
                             >
-                              <Copy className="h-3 w-3" /> 전체
+                              <Copy className="h-3 w-3" /> 전체적용
                             </button>
                             <button
                               onClick={() => {
@@ -275,7 +275,7 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                               )}
                               title="특정 날짜에 적용"
                             >
-                              <Check className="h-3 w-3" /> 선택
+                              <Check className="h-3 w-3" /> 선택적용
                             </button>
                           </>
                         )}
