@@ -98,6 +98,8 @@ const AssignmentEditor = ({
   const [preventConsecutive, setPreventConsecutive] = useState(false);
   const [maxPerDayEnabled, setMaxPerDayEnabled] = useState(false);
   const [maxPerDay, setMaxPerDay] = useState(3);
+  const [clusterEnabled, setClusterEnabled] = useState(false);
+  const [clusterMaxGap, setClusterMaxGap] = useState(1);
   const [excludedMembers, setExcludedMembers] = useState<Set<string>>(new Set());
   const [conflicts, setConflicts] = useState<ExternalConflict[]>([]);
   const [slotRequirements, setSlotRequirements] = useState<Map<string, number>>(() => {
