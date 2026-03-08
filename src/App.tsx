@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import SharedProject from "./pages/SharedProject";
+import InvitePage from "./pages/InvitePage";
 
 const queryClient = new QueryClient();
 
