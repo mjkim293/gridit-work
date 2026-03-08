@@ -838,7 +838,7 @@ const AssignmentEditor = ({
                     const { data: newSlot, error } = await supabase.from("time_slots").insert({ project_id: projectId, date, start_time: start, end_time: end, required_members: slotRequirements.values().next().value || 1 }).select().single();
                     if (error || !newSlot) { toast({ title: "슬롯 생성 오류", description: error?.message, variant: "destructive" }); return; }
                     onSaved();
-                  }} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
+                  }} className="px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
                 )}
                 <button onClick={() => setAddingSlot(null)} className="text-[10px] text-muted-foreground hover:text-foreground">취소</button>
               </div>
