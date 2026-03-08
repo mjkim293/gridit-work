@@ -81,7 +81,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
     try {
       const [waRes, bdRes, gmRes] = await Promise.all([
         supabase.from("weekly_availability").select("user_id, day_of_week, start_time, end_time, memo").eq("project_id", projectId),
-        supabase.from("blocked_dates").select("user_id, start_date, end_date, memo").eq("project_id", projectId),
+        supabase.from("blocked_dates").select("user_id, start_date, end_date, start_time, end_time, memo").eq("project_id", projectId),
         supabase.from("group_members").select("user_id, display_name").eq("group_id", groupId),
       ]);
 
