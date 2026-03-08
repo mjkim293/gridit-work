@@ -790,6 +790,17 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           </div>
         </motion.div>
       </main>
+
+      {/* Member availability sheet for long-term projects */}
+      {selectedMember && project && (
+        <MemberAvailabilitySheet
+          open={!!selectedMember}
+          onOpenChange={(open) => !open && setSelectedMember(null)}
+          userId={selectedMember.user_id}
+          displayName={selectedMember.display_name}
+          projectId={project.id}
+        />
+      )}
     </div>
   );
 };
