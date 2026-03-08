@@ -952,8 +952,20 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
                 : 0}건
             </Badge>
+            {myCalMode === "monthly" && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                onClick={() => saveCalendarAsImage(myGridRef, `${projectName || "schedule"}-mine-${format(myMonth, "yyyy-MM")}.png`)}
+              >
+                <ImageDown className="h-3 w-3" /> 이미지 저장
+              </Button>
+            )}
           </div>
-          {renderMyCalendar()}
+          <div ref={myGridRef}>
+            {renderMyCalendar()}
+          </div>
         </Card>
       </TabsContent>
 
