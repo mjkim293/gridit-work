@@ -44,6 +44,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
   const [startMin, setStartMin] = useState("00");
   const [endHour, setEndHour] = useState("10");
   const [endMin, setEndMin] = useState("00");
+  const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
 
   // Fetch projects when group changes
