@@ -283,7 +283,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                     </div>
                     {c.availableMembers.length < c.totalMembers && (
                       <div>
-                        <span className="text-[10px] font-medium text-muted-foreground">불가</span>
+                        <span className="text-[10px] sm:text-xs font-medium text-muted-foreground">불가</span>
                         <div className="flex flex-wrap gap-1 mt-1">
                           {members
                             .filter((m) => !c.availableMembers.includes(m.user_id))
