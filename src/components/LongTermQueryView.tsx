@@ -489,7 +489,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         }>
                         
                       {bar.type === "assigned" && bar.project_name &&
-                        <span className="text-[8px] leading-none text-amber-900 font-medium px-0.5 truncate">
+                        <span className="text-[11px] leading-none text-amber-900 font-medium px-0.5 truncate">
                           {bar.project_name}
                         </span>
                         }
