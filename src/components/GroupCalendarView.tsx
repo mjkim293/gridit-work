@@ -453,7 +453,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                         <div className={`text-[8px] sm:text-xs font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
                           {evt.title}
                         </div>
-                        <div className={`hidden sm:block text-[10px] ${evtColor.text}`}>
+                        <div className={`hidden sm:block text-xs ${evtColor.text}`}>
                           {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
                         </div>
                         {evt.location && (
