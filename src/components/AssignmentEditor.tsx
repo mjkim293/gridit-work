@@ -95,6 +95,7 @@ const AssignmentEditor = ({
   onTagsChanged,
   onSaved
 }: AssignmentEditorProps) => {
+  const { user } = useAuth();
   const [step, setStep] = useState<WizardStep>("configure");
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [saving, setSaving] = useState(false);
