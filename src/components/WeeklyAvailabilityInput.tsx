@@ -157,6 +157,10 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
       });
       setWeekly(newWeekly);
 
+      // If no data exists, start in editing mode
+      const hasData = (wa || []).length > 0;
+      if (!hasData) setIsEditing(true);
+
       // Initialize grid from chunks
       const newGrid: Record<number, Set<string>> = {};
       for (let i = 0; i < 7; i++) {
