@@ -677,7 +677,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                           {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                         </span>
                       }
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary whitespace-nowrap shrink-0">
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-primary/15 text-primary whitespace-nowrap shrink-0">
                         {r.reason}
                       </span>
                     </button>);
