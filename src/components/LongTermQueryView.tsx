@@ -244,9 +244,10 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         const isFullDayBlocked = blockedEntries.some((b) => !b.start_time);
         if (isFullDayBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
 
-        const userAssignments = assignedSlots.filter(
-          (a) => a.user_id === m.user_id && a.date === dateStr
-        );
+        const userAssignments = [
+          ...assignedSlots.filter((a) => a.user_id === m.user_id && a.date === dateStr),
+          ...currentProjectAssignments.filter((a) => a.user_id === m.user_id && a.date === dateStr).map((a) => ({ ...a, project_name: "" })),
+        ];
 
         if (time) {
           const queryMin = timeToMinutes(time);
@@ -294,7 +295,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         return { ...m, available: true, reason: "가능", chunks };
       });
     },
-    [members, weeklyData, blockedData, assignedSlots]
+    [members, weeklyData, blockedData, assignedSlots, currentProjectAssignments]
   );
 
   // Search results

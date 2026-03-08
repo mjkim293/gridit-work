@@ -5,8 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarCheck, ChevronLeft, ChevronRight, MapPin, ExternalLink } from "lucide-react";
+import { CalendarCheck, ChevronLeft, ChevronRight, MapPin, ExternalLink, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import AddPersonalScheduleDialog from "@/components/AddPersonalScheduleDialog";
 
 interface UpcomingItem {
   id: string;
@@ -38,6 +39,8 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [showList, setShowList] = useState(true);
+  const [scheduleDialogDate, setScheduleDialogDate] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     if (!user || groupIds.length === 0) {
@@ -118,7 +121,7 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
     };
 
     fetchAll();
-  }, [user, groupIds, groupNames]);
+  }, [user, groupIds, groupNames, refreshKey]);
 
   const weekDates = useMemo(() => {
     const today = startOfToday();
@@ -241,8 +244,9 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
           return (
             <div
               key={date + idx}
+              onClick={() => setScheduleDialogDate(date)}
               className={cn(
-                "rounded-lg p-1.5 border text-xs transition-all",
+                "rounded-lg p-1.5 border text-xs transition-all cursor-pointer hover:border-primary/40",
                 calMode === "monthly" ? "min-h-[52px]" : "min-h-[70px]",
                 !inMonth && "opacity-30",
                 isToday
@@ -377,6 +381,16 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
             </div>
           ))}
         </div>
+      )}
+
+      {scheduleDialogDate && (
+        <AddPersonalScheduleDialog
+          open={!!scheduleDialogDate}
+          onOpenChange={(open) => { if (!open) setScheduleDialogDate(null); }}
+          date={scheduleDialogDate}
+          groups={groupIds.map((id) => ({ id, name: groupNames[id] || "" }))}
+          onAdded={() => setRefreshKey((k) => k + 1)}
+        />
       )}
     </Card>
   );
