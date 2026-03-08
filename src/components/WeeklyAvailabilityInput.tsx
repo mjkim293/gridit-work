@@ -423,7 +423,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
       {/* Weekly availability - Grid */}
       <Card className="p-4 border">
         <div className="flex items-center justify-between mb-2">
-          <h4 className="text-sm font-semibold text-foreground">📅 주간 가용 시간</h4>
+          <h4 className="text-sm font-semibold text-foreground">주간 가용 시간</h4>
           <div className="flex gap-1.5">
             {!isEditing && summaryLines.length > 0 && (
               <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditing(true)}>
@@ -588,9 +588,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
       {/* Blocked dates */}
       <Card className="p-4 border">
         <div className="flex items-center justify-between mb-2">
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-            <Ban className="h-3.5 w-3.5 text-destructive" /> 불가능한 일정
-          </h4>
+          <h4 className="text-sm font-semibold text-foreground">불가능한 일정</h4>
           {!isEditingBlocked && blocked.length > 0 && (
             <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditingBlocked(true)}>
               <Pencil className="h-3 w-3" /> 수정하기
