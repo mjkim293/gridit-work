@@ -663,7 +663,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         }
                       }}
                       className={cn(
-                        "flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
+                        "flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm bg-primary/10 border border-primary/20 w-full text-left",
                         isAdmin && "cursor-pointer hover:bg-primary/20 transition-colors"
                       )}>
                       
