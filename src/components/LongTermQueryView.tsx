@@ -369,9 +369,14 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       const timeBlocks = userBlocked
         .filter((b) => b.start_time && b.end_time)
         .map((b) => ({ start: timeToMinutes(b.start_time!), end: timeToMinutes(b.end_time!) }));
-      const userAssigned = assignedSlots
-        .filter((a) => a.user_id === m.user_id && a.date === dateStr)
-        .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.project_name }));
+      const userAssigned = [
+        ...assignedSlots
+          .filter((a) => a.user_id === m.user_id && a.date === dateStr)
+          .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.project_name })),
+        ...currentProjectAssignments
+          .filter((a) => a.user_id === m.user_id && a.date === dateStr)
+          .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.tag || "" })),
+      ];
 
       const bars: { start: number; end: number; type: "available" | "blocked" | "assigned"; project_name?: string }[] = [];
       chunks.forEach((c) => {
