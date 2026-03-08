@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, Download, MapPin } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, Download, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface MyScheduleViewProps {
   projectId: string;
@@ -42,6 +42,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [validTags, setValidTags] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -185,6 +186,31 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     [slots]
   );
 
+  // Weekly calendar data
+  const weeks = useMemo(() => {
+    if (dates.length === 0) return [];
+    const firstDate = parseISO(dates[0]);
+    const lastDate = parseISO(dates[dates.length - 1]);
+    const dayOfWeek = firstDate.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const startMonday = new Date(firstDate);
+    startMonday.setDate(startMonday.getDate() + mondayOffset);
+    const result: string[][] = [];
+    let current = new Date(startMonday);
+    while (current <= lastDate) {
+      const week: string[] = [];
+      for (let i = 0; i < 7; i++) {
+        week.push(format(current, "yyyy-MM-dd"));
+        current = new Date(current);
+        current.setDate(current.getDate() + 1);
+      }
+      result.push(week);
+    }
+    return result;
+  }, [dates]);
+
+  const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+
   if (loading) {
     return <div className="text-center py-8 text-muted-foreground text-sm">로딩 중...</div>;
   }
@@ -244,88 +270,114 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     );
   };
 
-  const renderAllScheduleGrid = () => (
-    <div className="overflow-x-auto">
-      <div
-        className="grid gap-1"
-        style={{
-          gridTemplateColumns: `72px repeat(${dates.length}, minmax(120px, 1fr))`,
-        }}
-      >
-        <div />
-        {dates.map((d) => (
-          <div key={d} className="text-center text-xs font-semibold text-foreground py-2">
-            {formatDateShort(d)}
-          </div>
-        ))}
 
-        {allTimes.map((timeKey) => {
-          const [start, end] = timeKey.split("|");
-          return (
-            <div key={timeKey} className="contents">
-              <div className="text-[11px] text-muted-foreground flex items-start justify-end pr-2 pt-2 font-medium whitespace-nowrap">
-                {formatTime(start)}-{formatTime(end)}
-              </div>
-              {dates.map((date) => {
-                const matchingSlots = slots.filter(
-                  (s) => s.date === date && s.start_time === start && s.end_time === end
-                );
 
-                if (matchingSlots.length === 0) {
-                  return (
-                    <div key={`${date}-${timeKey}`} className="rounded-lg bg-muted/20 min-h-[48px]" />
-                  );
-                }
+  const renderAllScheduleGrid = () => {
+    if (weeks.length === 0) return null;
+    const weekDates = weeks[currentWeekIdx] || weeks[0];
 
-                const slotIds = new Set(matchingSlots.map((s) => s.id));
-                const cellAssignments = assignments.filter((a) => slotIds.has(a.time_slot_id));
-                const isMySlot = user && cellAssignments.some((a) => a.user_id === user.id);
+    return (
+      <div>
+        {/* Week navigation */}
+        <div className="flex items-center justify-between mb-3">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2"
+            disabled={currentWeekIdx === 0}
+            onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs font-semibold text-foreground">
+            {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2"
+            disabled={currentWeekIdx >= weeks.length - 1}
+            onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
 
-                return (
-                  <div
-                    key={`${date}-${timeKey}`}
-                    className={`rounded-lg p-2 min-h-[48px] text-xs border transition-all ${
-                      cellAssignments.length > 0
-                        ? isMySlot
-                          ? "bg-primary/15 border-primary/40"
-                          : "bg-primary/5 border-primary/20"
-                        : "bg-muted/30 border-transparent"
-                    }`}
-                  >
-                    {matchingSlots.some(s => s.tag && validTags.has(s.tag)) && (
-                      <div className="text-[10px] font-bold text-primary flex items-center gap-0.5 mb-1">
-                        <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="break-all">{matchingSlots.find(s => s.tag && validTags.has(s.tag))?.tag}</span>
-                      </div>
-                    )}
-                    <div className="flex flex-wrap gap-1">
-                      {cellAssignments.map((a) => {
-                        const isMe = user && a.user_id === user.id;
-                        return (
-                          <span
-                            key={a.id}
-                            className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-semibold ${
-                              isMe
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-secondary text-secondary-foreground"
-                            }`}
-                          >
-                            {getName(a.user_id)}
-                          </span>
-                        );
-                      })}
-                    </div>
-                    {cellAssignments.length === 0 && (
-                      <span className="text-[10px] text-muted-foreground/50">—</span>
-                    )}
-                  </div>
-                );
-              })}
+        {/* Weekly grid */}
+        <div className="grid grid-cols-7 gap-1">
+          {/* Day headers */}
+          {dayLabels.map((label, i) => (
+            <div key={label} className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+              {label}
             </div>
-          );
-        })}
+          ))}
+
+          {/* Day cells */}
+          {weekDates.map((date) => {
+            const hasData = dates.includes(date);
+            const daySlots = slots.filter((s) => s.date === date);
+            const dayAssignments = daySlots.length > 0
+              ? assignments.filter((a) => daySlots.some((s) => s.id === a.time_slot_id))
+              : [];
+            const isMyDay = user && dayAssignments.some((a) => a.user_id === user.id);
+            const dayNum = parseISO(date).getDate();
+
+            return (
+              <div
+                key={date}
+                className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${
+                  !hasData
+                    ? "bg-muted/10 border-transparent"
+                    : dayAssignments.length > 0
+                    ? isMyDay
+                      ? "bg-primary/10 border-primary/30"
+                      : "bg-primary/5 border-primary/20"
+                    : "bg-muted/20 border-border/30"
+                }`}
+              >
+                <div className={`text-[10px] font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>
+                  {dayNum}
+                </div>
+                {daySlots.map((slot) => {
+                  const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
+                  if (slotAssigns.length === 0 && !hasData) return null;
+                  return (
+                    <div key={slot.id} className="mb-1">
+                      <div className="text-[9px] text-muted-foreground font-medium">
+                        {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
+                      </div>
+                      {slot.tag && validTags.has(slot.tag) && (
+                        <div className="text-[9px] font-bold text-primary flex items-center gap-0.5">
+                          <MapPin className="h-2 w-2 shrink-0" />{slot.tag}
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-0.5 mt-0.5">
+                        {slotAssigns.map((a) => {
+                          const isMe = user && a.user_id === user.id;
+                          return (
+                            <span
+                              key={a.id}
+                              className={`px-1 py-0.5 rounded text-[9px] font-semibold ${
+                                isMe
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-secondary text-secondary-foreground"
+                              }`}
+                            >
+                              {getName(a.user_id)}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <Tabs defaultValue={showAllAssignments ? "all" : "mine"} className="w-full">
