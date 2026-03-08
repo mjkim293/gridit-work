@@ -100,11 +100,23 @@ const AssignmentEditor = ({
   const updateRequired = (slotId: string, delta: number) => {
     setSlotRequirements((prev) => {
       const next = new Map(prev);
-      const current = next.get(slotId) || 1;
-      next.set(slotId, Math.max(1, current + delta));
+      const current = next.get(slotId) ?? 1;
+      next.set(slotId, Math.max(0, current + delta));
       return next;
     });
   };
+
+  // Slots with zero availability responses
+  const slotsWithNoResponse = useMemo(() => {
+    const set = new Set<string>();
+    for (const slot of slots) {
+      const hasResponse = availability.some(
+        (a) => a.time_slot_id === slot.id && a.status !== "불가"
+      );
+      if (!hasResponse) set.add(slot.id);
+    }
+    return set;
+  }, [slots, availability]);
 
   const handleRun = () => {
     const options: AssignOptions = {
@@ -315,11 +327,17 @@ const AssignmentEditor = ({
                         if (!slot)
                           return <div key={`${date}-${timeKey}`} className="rounded bg-muted/20 h-8" />;
 
-                        const req = slotRequirements.get(slot.id) || 1;
+                        const req = slotRequirements.get(slot.id) ?? 1;
+                        const noResponse = slotsWithNoResponse.has(slot.id);
                         return (
                           <div
                             key={slot.id}
-                            className="flex items-center justify-center gap-1 rounded-lg bg-secondary/50 border border-border/50 h-8"
+                            className={`flex items-center justify-center gap-1 rounded-lg border h-8 ${
+                              noResponse
+                                ? "bg-muted border-muted-foreground/30"
+                                : "bg-secondary/50 border-border/50"
+                            }`}
+                            title={noResponse ? "응답 없음" : undefined}
                           >
                             <button
                               onClick={() => updateRequired(slot.id, -1)}
