@@ -29,6 +29,7 @@ interface Project {
   group_id: string;
   hidden: boolean;
   survey_type: string;
+  latest_slot_date?: string | null;
 }
 
 interface Group {
