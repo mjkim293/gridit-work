@@ -568,7 +568,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 <div>
                   <p className="text-xs text-muted-foreground">응답 마감</p>
                   <p className="text-sm font-semibold text-foreground">
-                    {new Date(project.response_deadline).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "short" })}
+                    {new Date(project.response_deadline).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" })}
                     {" "}
                     <span className="text-primary">
                       {new Date(project.response_deadline).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false })}
