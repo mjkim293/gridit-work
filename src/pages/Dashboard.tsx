@@ -120,6 +120,38 @@ const Dashboard = () => {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
+  const leaveGroup = async (groupId: string, groupName: string, role: "admin" | "member", memberCount: number) => {
+    if (role === "admin" && memberCount > 1) {
+      // Check if this user is the only admin
+      const { data: admins } = await supabase
+        .from("group_members")
+        .select("id")
+        .eq("group_id", groupId)
+        .eq("role", "admin");
+      if (admins && admins.length <= 1) {
+        toast({
+          title: "마지막 관리자는 탈퇴할 수 없습니다",
+          description: "다른 멤버를 관리자로 지정한 후 탈퇴하세요.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    if (!confirm(`정말 "${groupName}" 그룹에서 탈퇴하시겠습니까?`)) return;
+    try {
+      const { error } = await supabase
+        .from("group_members")
+        .delete()
+        .eq("group_id", groupId)
+        .eq("user_id", user!.id);
+      if (error) throw error;
+      toast({ title: `"${groupName}" 그룹에서 탈퇴했습니다` });
+      fetchData();
+    } catch (e: any) {
+      toast({ title: "오류", description: e.message, variant: "destructive" });
+    }
+  };
+
   if (selectedProject) {
     return (
       <ProjectView
