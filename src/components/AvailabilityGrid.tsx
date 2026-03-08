@@ -299,16 +299,6 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
           )}
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
-          <button
-            onClick={() => setUseUnavailable((v) => !v)}
-            className={`ml-auto px-2 py-0.5 rounded border text-[11px] font-medium transition-colors ${
-              useUnavailable
-                ? "border-destructive/40 bg-destructive/10 text-destructive"
-                : "border-border text-muted-foreground hover:border-destructive/30 hover:text-destructive"
-            }`}
-          >
-            ✗ 불가 {useUnavailable ? "ON" : "OFF"}
-          </button>
         </div>
 
         {isDateOnly ? (
