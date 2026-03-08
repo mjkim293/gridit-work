@@ -203,11 +203,19 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
                 {entries.map((entry, idx) => (
                   <div
                     key={`${entry.slot.id}-${idx}`}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
+                    className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
                   >
                     <span className="text-sm font-medium text-foreground whitespace-nowrap">
                       {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                     </span>
+                    <a
+                      href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 shrink-0"
+                    >
+                      <CalendarIcon className="h-3 w-3" /> 캘린더 추가
+                    </a>
                   </div>
                 ))}
               </div>
