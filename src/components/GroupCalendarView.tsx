@@ -306,35 +306,53 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
   return (
     <Card className="p-4 border mb-6">
-      <div className="flex items-center gap-2 mb-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3">
         <CalendarDays className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-semibold text-foreground">전체 프로젝트 달력</h3>
+        <h3 className="text-sm font-semibold text-foreground mr-auto">전체 프로젝트 달력</h3>
+        <div className="flex items-center bg-muted/50 rounded-md p-0.5">
+          <button
+            onClick={() => setCalMode("weekly")}
+            className={cn(
+              "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+              calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >주간</button>
+          <button
+            onClick={() => setCalMode("monthly")}
+            className={cn(
+              "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+              calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >월간</button>
+        </div>
       </div>
 
-      {/* Week navigation */}
-      <div className="flex items-center justify-between mb-3">
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-2"
-          disabled={currentWeekIdx === 0}
-          onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        <span className="text-xs font-semibold text-foreground">
-          {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
-        </span>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-2"
-          disabled={currentWeekIdx >= weeks.length - 1}
-          onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
+      {/* Navigation */}
+      {calMode === "weekly" ? (
+        <div className="flex items-center justify-between mb-3">
+          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs font-semibold text-foreground">
+            {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
+          </span>
+          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between mb-3">
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs font-semibold text-foreground">
+            {format(currentMonth, "yyyy년 M월", { locale: ko })}
+          </span>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, 1))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
 
       {/* Weekly grid */}
       <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
