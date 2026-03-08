@@ -57,6 +57,25 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [addScheduleOpen, setAddScheduleOpen] = useState(false);
   const [addScheduleDate, setAddScheduleDate] = useState("");
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
+  const allGridRef = useRef<HTMLDivElement>(null);
+  const myGridRef = useRef<HTMLDivElement>(null);
+
+  const saveCalendarAsImage = useCallback(async (ref: React.RefObject<HTMLDivElement | null>, filename: string) => {
+    if (!ref.current) return;
+    try {
+      const canvas = await html2canvas(ref.current, {
+        backgroundColor: null,
+        scale: 2,
+        useCORS: true,
+      });
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch (e) {
+      console.error("Image save failed", e);
+    }
+  }, []);
 
   // Fetch user's groups for AddPersonalScheduleDialog
   useEffect(() => {
