@@ -578,7 +578,7 @@ const Dashboard = () => {
                                     <AlertDialogHeader>
                                       <AlertDialogTitle>프로젝트 삭제</AlertDialogTitle>
                                       <AlertDialogDescription>
-                                        "{project.name}" 프로젝트를 삭제하시겠습니까? 모든 시간대, 응답, 배정 데이터가 영구 삭제됩니다.
+                                        {project.name} 프로젝트를 삭제하시겠습니까? 모든 시간대, 응답, 배정 데이터가 영구 삭제됩니다.
                                       </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
