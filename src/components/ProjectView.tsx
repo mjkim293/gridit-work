@@ -305,6 +305,17 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   />
                 </div>
               )}
+
+              {/* My Schedule View - visible to all after assignment */}
+              {project.status === "배정 완료" && (
+                <div className="mt-6">
+                  <MyScheduleView
+                    key={`schedule-${refreshKey}`}
+                    projectId={project.id}
+                    showAllAssignments={isAdmin || project.show_all_assignments}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <Card className="p-8 text-center border mb-8">
