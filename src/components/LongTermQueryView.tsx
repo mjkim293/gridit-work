@@ -824,18 +824,18 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               <div className="flex items-center bg-muted/50 rounded-md p-0.5">
                 <button
                 onClick={() => setCalMode("weekly")}
-                className={cn(
-                  "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
-                  calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                className={cn("font-medium px-2.5 py-1 rounded transition-colors text-sm",
+
+                calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                 )}>
                 
                   주간
                 </button>
                 <button
                 onClick={() => setCalMode("monthly")}
-                className={cn(
-                  "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
-                  calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                className={cn("font-medium px-2.5 py-1 rounded transition-colors text-sm",
+
+                calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                 )}>
                 
                   월간
