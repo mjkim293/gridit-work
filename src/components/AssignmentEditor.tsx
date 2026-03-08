@@ -134,7 +134,29 @@ const AssignmentEditor = ({
       ...prev,
       { time_slot_id: slotId, user_id: userId, reason: "수동 배정" },
     ]);
+  };
+
+  const addMultipleAssignments = (slotId: string, userIds: string[]) => {
+    setAssignments((prev) => [
+      ...prev,
+      ...userIds.map((uid) => ({ time_slot_id: slotId, user_id: uid, reason: "수동 배정" })),
+    ]);
     setAddingSlot(null);
+    setPendingSelections(new Set());
+  };
+
+  const togglePendingSelection = (userId: string) => {
+    setPendingSelections((prev) => {
+      const next = new Set(prev);
+      if (next.has(userId)) next.delete(userId);
+      else next.add(userId);
+      return next;
+    });
+  };
+
+  const openAddMenu = (slotKey: string) => {
+    setAddingSlot(slotKey);
+    setPendingSelections(new Set());
   };
 
   const getSlotAssignments = (slotId: string) =>
