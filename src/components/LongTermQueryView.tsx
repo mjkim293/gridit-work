@@ -670,7 +670,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                       <Check className="h-4 w-4 text-primary shrink-0" />
                       <span className="font-medium text-foreground whitespace-nowrap shrink-0">{r.display_name}</span>
                       {cnt > 0 &&
-                      <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
                       }
                       {r.chunks.length > 0 &&
                       <span className="text-[10px] text-muted-foreground flex-1 min-w-0">
