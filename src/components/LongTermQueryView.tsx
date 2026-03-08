@@ -119,15 +119,16 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       // Fetch assignments from other projects in the same group
       const { data: otherProjects } = await supabase
         .from("projects")
-        .select("id")
+        .select("id, name")
         .eq("group_id", groupId)
         .neq("id", projectId);
 
       const otherProjectIds = (otherProjects || []).map((p: any) => p.id);
+      const projectNameMap = new Map((otherProjects || []).map((p: any) => [p.id, p.name]));
       if (otherProjectIds.length > 0) {
         const { data: slots } = await supabase
           .from("time_slots")
-          .select("id, date, start_time, end_time")
+          .select("id, date, start_time, end_time, project_id")
           .in("project_id", otherProjectIds);
 
         if (slots && slots.length > 0) {
@@ -145,6 +146,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               date: slot?.date || "",
               start_time: slot?.start_time?.slice(0, 5) || "",
               end_time: slot?.end_time?.slice(0, 5) || "",
+              project_name: projectNameMap.get(slot?.project_id) || "",
             };
           });
           setAssignedSlots(assigned);
