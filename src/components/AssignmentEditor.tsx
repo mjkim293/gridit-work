@@ -690,10 +690,59 @@ const AssignmentEditor = ({
                           : "bg-muted/30 border-transparent"
                       }`}
                     >
-                      {/* Required indicator */}
-                      <div className="text-[9px] text-muted-foreground mb-1">
-                        {assigned.length}/{req}명
+                      {/* Required indicator + tag */}
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <span className="text-[9px] text-muted-foreground">
+                          {assigned.length}/{req}명
+                        </span>
+                        {slotTags.get(slot.id) && !editable && (
+                          <span className="text-[9px] font-medium text-primary flex items-center gap-0.5">
+                            <MapPin className="h-2.5 w-2.5" />{slotTags.get(slot.id)}
+                          </span>
+                        )}
                       </div>
+                      {editable && (
+                        <div className="mb-1">
+                          {projectTags.length > 0 ? (
+                            <Select
+                              value={slotTags.get(slot.id) || "__none__"}
+                              onValueChange={(v) => {
+                                setSlotTags((prev) => {
+                                  const next = new Map(prev);
+                                  if (v === "__none__") next.delete(slot.id);
+                                  else next.set(slot.id, v);
+                                  return next;
+                                });
+                              }}
+                            >
+                              <SelectTrigger className="h-6 text-[10px] w-full">
+                                <SelectValue placeholder="장소 태그" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="__none__">태그 없음</SelectItem>
+                                {projectTags.map((t) => (
+                                  <SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <Input
+                              placeholder="장소 태그"
+                              value={slotTags.get(slot.id) || ""}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setSlotTags((prev) => {
+                                  const next = new Map(prev);
+                                  if (val) next.set(slot.id, val);
+                                  else next.delete(slot.id);
+                                  return next;
+                                });
+                              }}
+                              className="h-6 text-[10px]"
+                            />
+                          )}
+                        </div>
+                      )
 
                       {/* Assigned members */}
                       <div className="flex flex-wrap gap-1">
