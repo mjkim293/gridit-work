@@ -766,7 +766,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                             <PopoverTrigger asChild>
                               <div
                                 className={cn(
-                                  "rounded p-1 min-h-[48px] text-left border transition-colors",
+                                  "rounded p-1 min-h-[40px] sm:min-h-[48px] text-left border transition-colors",
                                   !inMonth && "opacity-20",
                                   dayAssignments.length > 0
                                     ? "bg-primary/5 border-primary/15 cursor-pointer hover:bg-primary/10"
