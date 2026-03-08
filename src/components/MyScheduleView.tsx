@@ -75,11 +75,34 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
           const userIds = [...new Set((assignData || []).map((a) => a.user_id))];
           if (userIds.length > 0) {
+            // Get group_id from project for group-specific names
+            const { data: proj } = await supabase
+              .from("projects")
+              .select("group_id")
+              .eq("id", projectId)
+              .single();
+
+            let gmNames: Record<string, string> = {};
+            if (proj?.group_id) {
+              const { data: gmData } = await supabase
+                .from("group_members")
+                .select("user_id, display_name")
+                .eq("group_id", proj.group_id)
+                .in("user_id", userIds);
+              (gmData || []).forEach((g) => { if (g.display_name) gmNames[g.user_id] = g.display_name; });
+            }
+
             const { data: profileData } = await supabase
               .from("profiles")
               .select("user_id, display_name")
               .in("user_id", userIds);
-            setProfiles(profileData || []);
+
+            setProfiles(
+              (profileData || []).map((p) => ({
+                user_id: p.user_id,
+                display_name: gmNames[p.user_id] || p.display_name,
+              }))
+            );
           }
         }
       } catch (e) {
