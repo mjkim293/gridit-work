@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,6 +44,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
   const [startMin, setStartMin] = useState("00");
   const [endHour, setEndHour] = useState("10");
   const [endMin, setEndMin] = useState("00");
+  const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
 
   // Fetch projects when group changes
@@ -118,7 +120,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
           date,
           start_time: startTime,
           end_time: endTime,
-          tag: selectedTag || null,
+          tag: selectedTag || content || null,
           created_by: user.id,
         })
         .select("id")
@@ -244,6 +246,19 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
                   </Select>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Content */}
+          {selectedProjectId && (
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">내용</label>
+              <Input
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="배정 내용 (예: 2차 미팅, 후속 작업 등)"
+                className="h-9 text-sm"
+              />
             </div>
           )}
 
