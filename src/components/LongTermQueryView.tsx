@@ -558,8 +558,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           {/* Search inline */}
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap pb-3 border-b border-border/30">
             <div className="flex items-center gap-1.5">
-              <Search className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">검색</span>
+              <Search className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-primary">검색</span>
             </div>
             <div className="space-y-0.5">
               <Popover open={searchCalOpen} onOpenChange={setSearchCalOpen}>
