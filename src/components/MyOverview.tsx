@@ -382,6 +382,16 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
           ))}
         </div>
       )}
+
+      {scheduleDialogDate && (
+        <AddPersonalScheduleDialog
+          open={!!scheduleDialogDate}
+          onOpenChange={(open) => { if (!open) setScheduleDialogDate(null); }}
+          date={scheduleDialogDate}
+          groups={groupIds.map((id) => ({ id, name: groupNames[id] || "" }))}
+          onAdded={() => setRefreshKey((k) => k + 1)}
+        />
+      )}
     </Card>
   );
 };
