@@ -88,6 +88,7 @@ const AssignmentEditor = ({
   const [slotDateIdx, setSlotDateIdx] = useState(0);
   const [bulkReq, setBulkReq] = useState(1);
   const [allowUnresponded, setAllowUnresponded] = useState(false);
+  const [gridDateIdx, setGridDateIdx] = useState(0);
 
   // Fetch cross-project conflicts from same group
   useEffect(() => {
@@ -749,8 +750,6 @@ const AssignmentEditor = ({
     </Card>
   );
 
-  // State for mobile grid date navigation
-  const [gridDateIdx, setGridDateIdx] = useState(0);
 
   // Shared cell renderer for a single slot
   function renderSlotCell(slot: SlotInfo | undefined, date: string, timeKey: string, editable: boolean) {
