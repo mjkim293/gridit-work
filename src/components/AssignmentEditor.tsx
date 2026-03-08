@@ -765,7 +765,7 @@ const AssignmentEditor = ({
                 }`}
               >
                 <span className="font-medium">{s.display_name}</span>
-                <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
                   {s.count}회
                 </Badge>
               </div>
