@@ -367,12 +367,12 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
         ) : (
           <div
             className="grid gap-1"
-            style={{ gridTemplateColumns: `72px repeat(${currentWeekDates.length}, minmax(100px, 1fr))` }}
+            style={{ gridTemplateColumns: `80px repeat(${currentWeekDates.length}, minmax(100px, 0.92fr))` }}
           >
             {/* Header */}
             <div />
             {currentWeekDates.map((d) => (
-              <div key={d} className="text-center text-xs sm:text-sm font-semibold text-foreground py-2 px-1">
+              <div key={d} className="text-center text-sm sm:text-base font-semibold text-foreground py-2 px-1">
                 {formatDate(d)}
               </div>
             ))}
