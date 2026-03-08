@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CalendarPlus, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { CalendarPlus, X, Plus, Copy, Check } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -14,70 +15,144 @@ interface AddTimeSlotsDialogProps {
   onCreated: () => void;
 }
 
-const HOURS = Array.from({ length: 13 }, (_, i) => i + 8); // 8~20
+interface TimeRange {
+  id: string;
+  start: string;
+  end: string;
+}
+
+let nextId = 0;
+const genId = () => `tr-${++nextId}`;
 
 const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) => {
   const [open, setOpen] = useState(false);
-  // Map: date ISO string → Set of selected hours
-  const [dateHours, setDateHours] = useState<Map<string, Set<number>>>(new Map());
+  // Map: date ISO string → TimeRange[]
+  const [dateSlots, setDateSlots] = useState<Map<string, TimeRange[]>>(new Map());
   const [loading, setLoading] = useState(false);
 
-  const selectedDates = [...dateHours.keys()].sort();
+  const selectedDates = [...dateSlots.keys()].sort();
 
   const handleDateSelect = (dates: Date[] | undefined) => {
     if (!dates) return;
-    const newMap = new Map(dateHours);
+    const newMap = new Map(dateSlots);
     const newKeys = new Set(dates.map((d) => format(d, "yyyy-MM-dd")));
 
-    // Remove deselected dates
-    for (const key of dateHours.keys()) {
+    for (const key of dateSlots.keys()) {
       if (!newKeys.has(key)) newMap.delete(key);
     }
-    // Add new dates
     for (const d of dates) {
       const key = format(d, "yyyy-MM-dd");
-      if (!newMap.has(key)) newMap.set(key, new Set());
+      if (!newMap.has(key)) newMap.set(key, []);
     }
-    setDateHours(newMap);
-  };
-
-  const toggleHour = (dateKey: string, hour: number) => {
-    setDateHours((prev) => {
-      const next = new Map(prev);
-      const hours = new Set(next.get(dateKey) || []);
-      if (hours.has(hour)) hours.delete(hour);
-      else hours.add(hour);
-      next.set(dateKey, hours);
-      return next;
-    });
+    setDateSlots(newMap);
   };
 
   const removeDate = (dateKey: string) => {
-    setDateHours((prev) => {
+    setDateSlots((prev) => {
       const next = new Map(prev);
       next.delete(dateKey);
       return next;
     });
   };
 
-  const totalSlots = [...dateHours.values()].reduce((sum, s) => sum + s.size, 0);
+  const addTimeRange = (dateKey: string) => {
+    setDateSlots((prev) => {
+      const next = new Map(prev);
+      const list = [...(next.get(dateKey) || [])];
+      list.push({ id: genId(), start: "", end: "" });
+      next.set(dateKey, list);
+      return next;
+    });
+  };
+
+  const updateTimeRange = (dateKey: string, rangeId: string, field: "start" | "end", value: string) => {
+    setDateSlots((prev) => {
+      const next = new Map(prev);
+      const list = (next.get(dateKey) || []).map((r) =>
+        r.id === rangeId ? { ...r, [field]: value } : r
+      );
+      next.set(dateKey, list);
+      return next;
+    });
+  };
+
+  const removeTimeRange = (dateKey: string, rangeId: string) => {
+    setDateSlots((prev) => {
+      const next = new Map(prev);
+      const list = (next.get(dateKey) || []).filter((r) => r.id !== rangeId);
+      next.set(dateKey, list);
+      return next;
+    });
+  };
+
+  // Apply one date's time ranges to selected other dates
+  const [applySource, setApplySource] = useState<string | null>(null);
+
+  const applyToAll = (sourceDate: string) => {
+    const sourceRanges = dateSlots.get(sourceDate) || [];
+    if (sourceRanges.length === 0) return;
+
+    setDateSlots((prev) => {
+      const next = new Map(prev);
+      for (const key of next.keys()) {
+        if (key !== sourceDate) {
+          next.set(
+            key,
+            sourceRanges.map((r) => ({ ...r, id: genId() }))
+          );
+        }
+      }
+      return next;
+    });
+    toast({ title: "전체 날짜에 동일 시간 적용 완료" });
+  };
+
+  const applyToDate = (sourceDate: string, targetDate: string) => {
+    const sourceRanges = dateSlots.get(sourceDate) || [];
+    if (sourceRanges.length === 0) return;
+
+    setDateSlots((prev) => {
+      const next = new Map(prev);
+      next.set(
+        targetDate,
+        sourceRanges.map((r) => ({ ...r, id: genId() }))
+      );
+      return next;
+    });
+    setApplySource(null);
+    toast({ title: `${formatDateLabel(targetDate)}에 시간 적용 완료` });
+  };
+
+  const formatDateLabel = (dateKey: string) => {
+    try {
+      return format(new Date(dateKey + "T00:00:00"), "M월 d일 (EEE)", { locale: ko });
+    } catch {
+      return dateKey;
+    }
+  };
+
+  const totalSlots = [...dateSlots.values()].reduce(
+    (sum, ranges) => sum + ranges.filter((r) => r.start && r.end).length,
+    0
+  );
 
   const handleSubmit = async () => {
     if (totalSlots === 0) {
-      toast({ title: "시간대를 선택해주세요", variant: "destructive" });
+      toast({ title: "시간대를 입력해주세요", variant: "destructive" });
       return;
     }
 
     setLoading(true);
     try {
       const rows: { project_id: string; date: string; start_time: string; end_time: string; required_members: number }[] = [];
-      dateHours.forEach((hours, dateKey) => {
-        [...hours].sort((a, b) => a - b).forEach((h) => {
+      dateSlots.forEach((ranges, dateKey) => {
+        ranges.forEach((r) => {
+          if (!r.start || !r.end) return;
           rows.push({
             project_id: projectId,
             date: dateKey,
-            start_time: `${String(h).padStart(2, "0")}:00`,
-            end_time: `${String(h + 1).padStart(2, "0")}:00`,
+            start_time: r.start,
+            end_time: r.end,
             required_members: 1,
           });
         });
@@ -98,7 +173,8 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
   };
 
   const resetState = () => {
-    setDateHours(new Map());
+    setDateSlots(new Map());
+    setApplySource(null);
   };
 
   const calendarDates = selectedDates.map((d) => new Date(d + "T00:00:00"));
@@ -128,7 +204,7 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
             />
           </div>
 
-          {/* Right: Per-date time selection */}
+          {/* Right: Per-date time input */}
           <div className="space-y-4 min-w-0">
             {selectedDates.length === 0 ? (
               <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
@@ -136,38 +212,89 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
               </div>
             ) : (
               <>
-                <p className="text-sm text-muted-foreground">각 날짜별로 시간대를 선택하세요</p>
+                <p className="text-sm text-muted-foreground">각 날짜별로 시간대를 입력하세요 (예: 12:40 ~ 13:30)</p>
                 {selectedDates.map((dateKey) => {
-                  const hours = dateHours.get(dateKey) || new Set();
-                  const dateObj = new Date(dateKey + "T00:00:00");
+                  const ranges = dateSlots.get(dateKey) || [];
                   return (
                     <div key={dateKey} className="p-3 rounded-lg border bg-card">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-semibold text-foreground">
-                          {format(dateObj, "M월 d일 (EEE)", { locale: ko })}
+                          {formatDateLabel(dateKey)}
                         </span>
-                        <button onClick={() => removeDate(dateKey)} className="text-muted-foreground hover:text-destructive">
-                          <X className="h-4 w-4" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          {/* Apply to all button */}
+                          {ranges.length > 0 && selectedDates.length > 1 && (
+                            <>
+                              <button
+                                onClick={() => applyToAll(dateKey)}
+                                className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border hover:border-primary/30 transition-colors"
+                                title="이 시간을 모든 날짜에 적용"
+                              >
+                                <Copy className="h-3 w-3" /> 전체 적용
+                              </button>
+                              <button
+                                onClick={() => setApplySource(applySource === dateKey ? null : dateKey)}
+                                className={cn(
+                                  "text-[10px] flex items-center gap-0.5 px-1.5 py-0.5 rounded border transition-colors",
+                                  applySource === dateKey
+                                    ? "text-primary border-primary/30 bg-primary/5"
+                                    : "text-muted-foreground hover:text-primary border-border hover:border-primary/30"
+                                )}
+                                title="특정 날짜에 적용"
+                              >
+                                <Check className="h-3 w-3" /> 선택 적용
+                              </button>
+                            </>
+                          )}
+                          <button onClick={() => removeDate(dateKey)} className="text-muted-foreground hover:text-destructive ml-1">
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {HOURS.map((h) => {
-                          const isSelected = hours.has(h);
-                          return (
+
+                      {/* Apply target indicator */}
+                      {applySource && applySource !== dateKey && (
+                        <button
+                          onClick={() => applyToDate(applySource, dateKey)}
+                          className="w-full mb-2 py-1.5 rounded-md border border-dashed border-primary/40 text-xs text-primary hover:bg-primary/5 transition-colors"
+                        >
+                          여기에 적용
+                        </button>
+                      )}
+
+                      {/* Time range inputs */}
+                      <div className="space-y-2">
+                        {ranges.map((r) => (
+                          <div key={r.id} className="flex items-center gap-2">
+                            <Input
+                              type="time"
+                              value={r.start}
+                              onChange={(e) => updateTimeRange(dateKey, r.id, "start", e.target.value)}
+                              className="h-8 text-xs w-[110px]"
+                              step="60"
+                            />
+                            <span className="text-xs text-muted-foreground">~</span>
+                            <Input
+                              type="time"
+                              value={r.end}
+                              onChange={(e) => updateTimeRange(dateKey, r.id, "end", e.target.value)}
+                              className="h-8 text-xs w-[110px]"
+                              step="60"
+                            />
                             <button
-                              key={h}
-                              onClick={() => toggleHour(dateKey, h)}
-                              className={cn(
-                                "py-1.5 px-2.5 rounded-md text-xs font-medium transition-all border",
-                                isSelected
-                                  ? "bg-primary text-primary-foreground border-primary"
-                                  : "bg-secondary/50 text-secondary-foreground border-transparent hover:bg-secondary"
-                              )}
+                              onClick={() => removeTimeRange(dateKey, r.id)}
+                              className="text-muted-foreground hover:text-destructive shrink-0"
                             >
-                              {h}:00
+                              <X className="h-3.5 w-3.5" />
                             </button>
-                          );
-                        })}
+                          </div>
+                        ))}
+                        <button
+                          onClick={() => addTimeRange(dateKey)}
+                          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+                        >
+                          <Plus className="h-3.5 w-3.5" /> 시간대 추가
+                        </button>
                       </div>
                     </div>
                   );
