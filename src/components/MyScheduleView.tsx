@@ -980,7 +980,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 총 {assignments.length}건
               </Badge>
             </div>
-            </div>
             <div ref={allGridRef}>
               {renderAllScheduleGrid()}
             </div>
