@@ -321,11 +321,18 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
         <Card className="p-4 border">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-foreground">내 배정 일정</h3>
-            <Badge variant="outline" className="text-xs">
-              총 {myAssignmentsByDate.size > 0
-                ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
-                : 0}건
-            </Badge>
+            <div className="flex items-center gap-2">
+              {myAssignmentsByDate.size > 0 && (
+                <Button size="sm" variant="outline" className="h-7 text-[11px] gap-1" onClick={downloadICS}>
+                  <Download className="h-3 w-3" /> ICS 내보내기
+                </Button>
+              )}
+              <Badge variant="outline" className="text-xs">
+                총 {myAssignmentsByDate.size > 0
+                  ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
+                  : 0}건
+              </Badge>
+            </div>
           </div>
           {myAssignmentsByDate.size === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-4">배정된 일정이 없습니다</p>
