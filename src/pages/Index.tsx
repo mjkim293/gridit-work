@@ -220,7 +220,7 @@ const Index = () => {
                 지금 바로 시작하세요
               </h2>
               <p className="text-primary-foreground/75 mb-8 text-xs sm:text-base">
-                팀의 시간을 Cordi가 코디합니다
+                팀의 시간을 Gridit이 정리합니다
               </p>
               <Button
                 size="lg"
