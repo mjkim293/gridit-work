@@ -103,33 +103,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
-  const [isCapturing, setIsCapturing] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
-
-  const saveCalendarAsImage = useCallback(async () => {
-    if (!gridRef.current) return;
-    setIsCapturing(true);
-    await new Promise((r) => setTimeout(r, 150));
-    try {
-      const el = gridRef.current;
-      const canvas = await html2canvas(el, {
-        backgroundColor: "#ffffff",
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        removeContainer: true,
-        allowTaint: true,
-      });
-      const link = document.createElement("a");
-      link.download = `group-calendar-${format(currentMonth, "yyyy-MM")}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch (e) {
-      console.error("Image save failed", e);
-    } finally {
-      setIsCapturing(false);
-    }
-  }, [currentMonth]);
 
   const assignedProjects = useMemo(
     () => projects.filter((p) => p.status === "배정 완료" || p.survey_type === "long_term"),
