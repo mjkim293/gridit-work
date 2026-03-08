@@ -82,6 +82,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   const [blockedData, setBlockedData] = useState<BlockedRow[]>([]);
   const [members, setMembers] = useState<MemberInfo[]>([]);
   const [assignedSlots, setAssignedSlots] = useState<AssignedSlot[]>([]);
+  const [currentProjectAssignments, setCurrentProjectAssignments] = useState<CurrentProjectAssignment[]>([]);
+  const [showAssignmentCal, setShowAssignmentCal] = useState(true);
+  const [assignCalMonth, setAssignCalMonth] = useState<Date>(new Date());
   const [loading, setLoading] = useState(true);
 
   // View mode: "calendar" or "table"
