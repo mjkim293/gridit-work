@@ -319,26 +319,46 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
           }
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
-          {user && availability.some((a) => a.user_id === user.id) && (
-            <button
-              onClick={async () => {
-                if (!user) return;
-                const myEntries = availability.filter((a) => a.user_id === user.id);
-                if (myEntries.length === 0) return;
-                try {
-                  const ids = myEntries.map((a) => a.id);
-                  await supabase.from("availability").delete().in("id", ids);
-                  setAvailability((prev) => prev.filter((a) => a.user_id !== user.id));
-                  toast({ title: "초기화 완료", description: "내 응답이 모두 초기화되었습니다" });
-                } catch (e: any) {
-                  toast({ title: "오류", description: e.message, variant: "destructive" });
-                }
-              }}
-              className="ml-auto flex items-center gap-1 px-2 py-0.5 rounded border border-border text-muted-foreground hover:text-destructive hover:border-destructive/30 transition-colors"
-            >
-              <RotateCcw className="h-3 w-3" /> 초기화
-            </button>
-          )}
+          <div className="ml-auto flex items-center gap-1.5">
+            {isAdmin && availability.length > 0 && (
+              <button
+                onClick={async () => {
+                  if (!confirm("모든 구성원의 응답을 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.")) return;
+                  try {
+                    const slotIds = slots.map((s) => s.id);
+                    await supabase.from("availability").delete().in("time_slot_id", slotIds);
+                    setAvailability([]);
+                    toast({ title: "전체 초기화 완료", description: "모든 구성원의 응답이 초기화되었습니다" });
+                  } catch (e: any) {
+                    toast({ title: "오류", description: e.message, variant: "destructive" });
+                  }
+                }}
+                className="flex items-center gap-1 px-2 py-0.5 rounded border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
+              >
+                <RotateCcw className="h-3 w-3" /> 전체 초기화
+              </button>
+            )}
+            {user && availability.some((a) => a.user_id === user.id) && (
+              <button
+                onClick={async () => {
+                  if (!user) return;
+                  const myEntries = availability.filter((a) => a.user_id === user.id);
+                  if (myEntries.length === 0) return;
+                  try {
+                    const ids = myEntries.map((a) => a.id);
+                    await supabase.from("availability").delete().in("id", ids);
+                    setAvailability((prev) => prev.filter((a) => a.user_id !== user.id));
+                    toast({ title: "초기화 완료", description: "내 응답이 모두 초기화되었습니다" });
+                  } catch (e: any) {
+                    toast({ title: "오류", description: e.message, variant: "destructive" });
+                  }
+                }}
+                className="flex items-center gap-1 px-2 py-0.5 rounded border border-border text-muted-foreground hover:text-destructive hover:border-destructive/30 transition-colors"
+              >
+                <RotateCcw className="h-3 w-3" /> 초기화
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Week navigation */}
