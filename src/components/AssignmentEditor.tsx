@@ -55,6 +55,7 @@ interface AssignmentEditorProps {
   projectId: string;
   groupId: string;
   projectTags?: {id: string;name: string;}[];
+  onTagsChanged?: () => void;
   usePreference?: boolean;
   useUnavailable?: boolean;
   onSaved: () => void;
@@ -68,9 +69,10 @@ const AssignmentEditor = ({
   members,
   projectId,
   groupId,
-  projectTags = [],
+  projectTags: initialProjectTags = [],
   usePreference = false,
   useUnavailable = false,
+  onTagsChanged,
   onSaved
 }: AssignmentEditorProps) => {
   const [step, setStep] = useState<WizardStep>("configure");
@@ -78,6 +80,8 @@ const AssignmentEditor = ({
   const [saving, setSaving] = useState(false);
   const [addingSlot, setAddingSlot] = useState<string | null>(null);
   const [pendingSelections, setPendingSelections] = useState<Set<string>>(new Set());
+  const [projectTags, setProjectTags] = useState(initialProjectTags);
+  const [newTagName, setNewTagName] = useState("");
   const [slotTags, setSlotTags] = useState<Map<string, string>>(() => {
     const m = new Map<string, string>();
     slots.forEach((s) => {if ((s as any).tag) m.set(s.id, (s as any).tag);});
@@ -277,6 +281,38 @@ const AssignmentEditor = ({
   const handleReset = () => {
     setAssignments([]);
     setStep("configure");
+  };
+
+  const addTag = async () => {
+    if (!newTagName.trim()) return;
+    const { data, error } = await supabase
+      .from("project_tags")
+      .insert({ project_id: projectId, name: newTagName.trim() } as any)
+      .select()
+      .single();
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    if (data) setProjectTags((prev) => [...prev, data as any]);
+    setNewTagName("");
+    onTagsChanged?.();
+  };
+
+  const removeTag = async (tagId: string) => {
+    const tag = projectTags.find((t) => t.id === tagId);
+    if (tag) {
+      await supabase.from("time_slots").update({ tag: null }).eq("project_id", projectId).eq("tag", tag.name);
+      // Also clear from local slotTags
+      setSlotTags((prev) => {
+        const next = new Map(prev);
+        for (const [k, v] of next) { if (v === tag.name) next.delete(k); }
+        return next;
+      });
+    }
+    await supabase.from("project_tags").delete().eq("id", tagId);
+    setProjectTags((prev) => prev.filter((t) => t.id !== tagId));
+    onTagsChanged?.();
   };
 
   const removeAssignment = (slotId: string, userId: string) => {
@@ -606,6 +642,39 @@ const AssignmentEditor = ({
             </div>
           </div>
 
+          {/* Location tag management */}
+          <div>
+            <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5" /> 장소 태그 관리
+            </h4>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {projectTags.map((tag) =>
+                <span
+                  key={tag.id}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent text-accent-foreground text-xs font-medium">
+                  {tag.name}
+                  <button onClick={() => removeTag(tag.id)} className="opacity-60 hover:opacity-100">
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              )}
+              {projectTags.length === 0 &&
+                <span className="text-xs text-muted-foreground">등록된 태그가 없습니다</span>
+              }
+            </div>
+            <div className="flex gap-2">
+              <Input
+                placeholder="새 장소 태그 입력"
+                value={newTagName}
+                onChange={(e) => setNewTagName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && addTag()}
+                className="h-8 text-xs flex-1" />
+              <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={addTag} disabled={!newTagName.trim()}>
+                <Plus className="h-3 w-3" /> 추가
+              </Button>
+            </div>
+          </div>
+
           {/* Exclude members */}
           <div>
             <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
@@ -807,7 +876,6 @@ const AssignmentEditor = ({
         </div>
       }
     </Card>);
-
 
 
   // Shared cell renderer for a single slot
