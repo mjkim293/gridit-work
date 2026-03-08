@@ -33,6 +33,7 @@ const App = () => (
               }
             />
             <Route path="/p/:shareCode" element={<SharedProject />} />
+            <Route path="/invite/:code" element={<InvitePage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
