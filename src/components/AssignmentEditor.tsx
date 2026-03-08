@@ -55,6 +55,7 @@ interface AssignmentEditorProps {
   projectId: string;
   groupId: string;
   projectTags?: {id: string;name: string;}[];
+  onTagsChanged?: () => void;
   usePreference?: boolean;
   useUnavailable?: boolean;
   onSaved: () => void;
