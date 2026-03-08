@@ -412,7 +412,48 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   </span>
                 </div>
 
-                {/* Tag management */}
+                {/* Non-respondent visibility settings */}
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="show-non-respondents"
+                    checked={project.show_non_respondents}
+                    onCheckedChange={async () => {
+                      const newVal = !project.show_non_respondents;
+                      const { error } = await supabase.from("projects").update({ show_non_respondents: newVal } as any).eq("id", project.id);
+                      if (error) { toast({ title: "오류", description: error.message, variant: "destructive" }); return; }
+                      setProject({ ...project, show_non_respondents: newVal });
+                      toast({ title: newVal ? "미응답자 표시 활성화" : "미응답자 표시 비활성화" });
+                    }}
+                  />
+                  <Label htmlFor="show-non-respondents" className="text-sm cursor-pointer">
+                    미응답자 표시
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    {project.show_non_respondents ? "미응답자 목록을 표시합니다" : "미응답자 목록을 숨깁니다"}
+                  </span>
+                </div>
+                {project.show_non_respondents && (
+                  <div className="flex items-center gap-3 pl-6">
+                    <Switch
+                      id="non-respondent-admin-only"
+                      checked={project.non_respondent_admin_only}
+                      onCheckedChange={async () => {
+                        const newVal = !project.non_respondent_admin_only;
+                        const { error } = await supabase.from("projects").update({ non_respondent_admin_only: newVal } as any).eq("id", project.id);
+                        if (error) { toast({ title: "오류", description: error.message, variant: "destructive" }); return; }
+                        setProject({ ...project, non_respondent_admin_only: newVal });
+                        toast({ title: newVal ? "관리자만 미응답자 확인 가능" : "모든 구성원이 미응답자 확인 가능" });
+                      }}
+                    />
+                    <Label htmlFor="non-respondent-admin-only" className="text-sm cursor-pointer">
+                      관리자 전용
+                    </Label>
+                    <span className="text-xs text-muted-foreground">
+                      {project.non_respondent_admin_only ? "관리자만 볼 수 있음" : "모든 구성원이 볼 수 있음"}
+                    </span>
+                  </div>
+                )}
+
                 <div className="pt-2 border-t border-border">
                   <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5" /> 장소 태그 관리
