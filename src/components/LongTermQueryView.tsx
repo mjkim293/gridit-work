@@ -556,14 +556,14 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         <Card className="p-4 border space-y-4">
           {/* Search inline */}
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap pb-3 border-b border-border/30">
-            <div className="flex items-center gap-2 bg-primary/10 rounded-lg px-3 py-1.5">
-              <Search className="h-4 w-4 text-primary" />
-              <span className="text-sm font-semibold text-primary">검색</span>
+            <div className="flex items-center gap-2.5 bg-primary/15 rounded-xl px-4 py-2">
+              <Search className="h-5 w-5 text-primary" />
+              <span className="text-base font-bold text-primary">검색</span>
             </div>
             <div className="space-y-0.5">
               <Popover open={searchCalOpen} onOpenChange={setSearchCalOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className={cn("h-8 text-xs gap-1.5 w-[140px] justify-start", !searchDate && "text-muted-foreground")}>
+                  <Button variant="outline" size="sm" className={cn("h-9 text-sm gap-1.5 w-[160px] justify-start", !searchDate && "text-muted-foreground")}>
                     <CalendarIcon className="h-3 w-3" />
                     {searchDate ? format(searchDate, "M/d (EEE)", { locale: ko }) : "날짜 선택"}
                   </Button>
@@ -581,25 +581,25 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             </div>
             <div className="flex items-center gap-1">
               <Select value={searchHour || "__none__"} onValueChange={(v) => {setSearchHour(v === "__none__" ? "" : v);if (v === "__none__") setSearchMinute("");}}>
-                <SelectTrigger className="h-8 w-[72px] text-xs">
+               <SelectTrigger className="h-9 w-[80px] text-sm">
                   <SelectValue placeholder="시" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]">
-                  <SelectItem value="__none__" className="text-xs text-muted-foreground">전체</SelectItem>
+                  <SelectItem value="__none__" className="text-sm text-muted-foreground">전체</SelectItem>
                   {Array.from({ length: 24 }, (_, i) => {
                   const val = String(i).padStart(2, "0");
-                  return <SelectItem key={val} value={val} className="text-xs">{i}시</SelectItem>;
+                  return <SelectItem key={val} value={val} className="text-sm">{i}시</SelectItem>;
                 }).filter((_, i) => i >= searchTimeRangeStart && i <= searchTimeRangeEnd)}
                 </SelectContent>
               </Select>
-              <span className="text-xs text-muted-foreground">:</span>
+              <span className="text-sm text-muted-foreground">:</span>
               <Select value={searchMinute || "00"} onValueChange={setSearchMinute} disabled={!searchHour}>
-                <SelectTrigger className="h-8 w-[68px] text-xs">
-                  <SelectValue placeholder="분" />
+               <SelectTrigger className="h-9 w-[76px] text-sm">
+                   <SelectValue placeholder="분" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="00" className="text-xs">00분</SelectItem>
-                  <SelectItem value="30" className="text-xs">30분</SelectItem>
+                  <SelectItem value="00" className="text-sm">00분</SelectItem>
+                  <SelectItem value="30" className="text-sm">30분</SelectItem>
                 </SelectContent>
               </Select>
               <Popover>
@@ -621,7 +621,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               </Popover>
             </div>
             {searchDate &&
-          <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground" onClick={() => {setSearchDate(undefined);setSearchHour("");setSearchMinute("");}}>
+          <Button size="sm" variant="ghost" className="h-9 text-sm text-muted-foreground" onClick={() => {setSearchDate(undefined);setSearchHour("");setSearchMinute("");}}>
                 초기화
               </Button>
           }
@@ -644,7 +644,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           const unavailable = searchResults.filter((r) => !r.available);
           return (
             <div className="space-y-3 pb-3 border-b border-border/30">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm font-medium text-muted-foreground">
                   {format(searchDate!, "M월 d일 (EEE)", { locale: ko })}
                   {searchTime && ` ${searchTime}`} 결과
                 </p>
@@ -663,45 +663,45 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         }
                       }}
                       className={cn(
-                        "flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
+                        "flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm bg-primary/10 border border-primary/20 w-full text-left",
                         isAdmin && "cursor-pointer hover:bg-primary/20 transition-colors"
                       )}>
                       
-                      <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+                      <Check className="h-4 w-4 text-primary shrink-0" />
                       <span className="font-medium text-foreground whitespace-nowrap shrink-0">{r.display_name}</span>
                       {cnt > 0 &&
-                      <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
                       }
                       {r.chunks.length > 0 &&
-                      <span className="text-[10px] text-muted-foreground flex-1 min-w-0">
+                      <span className="text-xs text-muted-foreground flex-1 min-w-0">
                           {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                         </span>
                       }
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary whitespace-nowrap shrink-0">
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-primary/15 text-primary whitespace-nowrap shrink-0">
                         {r.reason}
                       </span>
                     </button>);
 
                 })}
                   {available.length === 0 &&
-                <p className="text-xs text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
+                <p className="text-sm text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
                 }
                 </div>
 
                 {/* Unavailable members - horizontal inline */}
                 {unavailable.length > 0 &&
-              <div className="flex flex-wrap items-start gap-x-1 gap-y-0.5 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-start gap-x-1.5 gap-y-0.5 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1 font-medium shrink-0">
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5" />
                       불가 {unavailable.length}명
                     </span>
-                    <span className="text-[10px] text-muted-foreground/70">
+                    <span className="text-xs text-muted-foreground/70">
                       {unavailable.map((r) => `${r.display_name}(${r.reason})`).join(", ")}
                     </span>
                   </div>
               }
 
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   가능: {available.length}명 / 전체: {searchResults.length}명
                 </p>
               </div>);
