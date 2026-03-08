@@ -533,6 +533,23 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-foreground">내 배정 일정</h3>
             <div className="flex items-center gap-2">
+              {/* Weekly/Monthly toggle */}
+              <div className="flex items-center bg-muted/50 rounded-md p-0.5">
+                <button
+                  onClick={() => setMyCalMode("weekly")}
+                  className={cn(
+                    "text-[11px] font-medium px-2 py-0.5 rounded transition-colors",
+                    myCalMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >주간</button>
+                <button
+                  onClick={() => setMyCalMode("monthly")}
+                  className={cn(
+                    "text-[11px] font-medium px-2 py-0.5 rounded transition-colors",
+                    myCalMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >월간</button>
+              </div>
               {myAssignmentsByDate.size > 0 && (
                 <Button size="sm" variant="outline" className="h-7 text-[11px] gap-1" onClick={downloadICS}>
                   <Download className="h-3 w-3" /> ICS 내보내기
@@ -548,7 +565,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           {myAssignmentsByDate.size === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-4">배정된 일정이 없습니다</p>
           ) : (
-            renderMyScheduleList()
+            renderMyCalendar()
           )}
         </Card>
       </TabsContent>
