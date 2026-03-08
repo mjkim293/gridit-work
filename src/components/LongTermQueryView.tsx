@@ -548,7 +548,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               </Select>
               <Popover>
                 <PopoverTrigger asChild>
-                  <button className="text-[10px] text-muted-foreground hover:text-foreground ml-1">⚙</button>
+                  <button className="text-sm text-muted-foreground hover:text-foreground ml-1.5 p-1">⚙</button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-3 space-y-2" align="start">
                   <p className="text-[11px] font-medium text-foreground">시간 범위</p>
