@@ -3,8 +3,11 @@ import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, addDays, startOfWeek, isSameMonth, startOfMonth, addMonths } from "date-fns";
 import { ko } from "date-fns/locale";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface AvailabilityGridProps {
   projectId: string;
@@ -51,6 +54,8 @@ const statusLabels: Record<string, string> = {
   "불가": "✗ 불가",
 };
 
+const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+
 const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, surveyType = "time", responseDeadline, allowLateResponse = true, onDataLoaded }: AvailabilityGridProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<TimeSlot[]>([]);
@@ -58,6 +63,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   const [members, setMembers] = useState<MemberProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
+  const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
 
   const fetchData = async () => {
     try {
@@ -71,6 +77,9 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       setSlots(slotsData || []);
 
       if (slotsData && slotsData.length > 0) {
+        // Set initial month to first slot's month
+        setCurrentMonth(startOfMonth(parseISO(slotsData[0].date)));
+
         const slotIds = slotsData.map((s) => s.id);
         const { data: availData } = await supabase
           .from("availability")
@@ -79,7 +88,6 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
 
         setAvailability(availData || []);
 
-        // Get project's group members
         const { data: project } = await supabase
           .from("projects")
           .select("group_id")
@@ -115,7 +123,6 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     }
   };
 
-  // Notify parent of loaded data
   useEffect(() => {
     if (!loading && slots.length > 0 && onDataLoaded) {
       onDataLoaded(slots, availability, members);
@@ -126,8 +133,15 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     fetchData();
   }, [projectId]);
 
-  // Group slots by date
-  const groupedSlots = useMemo(() => {
+  // Build calendar grid for current month
+  const calendarDays = useMemo(() => {
+    const ms = startOfMonth(currentMonth);
+    const calStart = startOfWeek(ms, { weekStartsOn: 1 });
+    return Array.from({ length: 42 }, (_, i) => format(addDays(calStart, i), "yyyy-MM-dd"));
+  }, [currentMonth]);
+
+  // Slots grouped by date
+  const slotsByDate = useMemo(() => {
     const map = new Map<string, TimeSlot[]>();
     slots.forEach((s) => {
       const existing = map.get(s.date) || [];
@@ -137,7 +151,15 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     return map;
   }, [slots]);
 
-  const dates = useMemo(() => [...groupedSlots.keys()].sort(), [groupedSlots]);
+  // Which months have slots
+  const slotMonths = useMemo(() => {
+    const months = new Set<string>();
+    slots.forEach((s) => months.add(s.date.slice(0, 7)));
+    return [...months].sort();
+  }, [slots]);
+
+  const dates = useMemo(() => [...slotsByDate.keys()].sort(), [slotsByDate]);
+  const todayStr = format(new Date(), "yyyy-MM-dd");
 
   const getMyStatus = (slotId: string): AvailStatus => {
     if (!user) return null;
@@ -156,23 +178,19 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
 
   const cycleStatus = (current: AvailStatus): AvailStatus => {
     if (usePreference && useUnavailable) {
-      // 가능 → 선호 → 불가 → null
       if (!current) return "가능";
       if (current === "가능") return "선호";
       if (current === "선호") return "불가";
       return null;
     } else if (usePreference) {
-      // 가능 → 선호 → null
       if (!current) return "가능";
       if (current === "가능") return "선호";
       return null;
     } else if (useUnavailable) {
-      // 가능 → 불가 → null
       if (!current) return "가능";
       if (current === "가능") return "불가";
       return null;
     } else {
-      // 가능 → null
       if (!current) return "가능";
       return null;
     }
@@ -193,7 +211,6 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     setSaving(slotId);
     try {
       if (nextStatus === null) {
-        // Remove availability
         const existing = availability.find((a) => a.time_slot_id === slotId && a.user_id === user.id);
         if (existing) {
           await supabase.from("availability").delete().eq("id", existing.id);
@@ -232,46 +249,43 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     return null;
   }
 
-  const formatDate = (dateStr: string) => {
-    try {
-      return format(parseISO(dateStr), "M/d (EEE)", { locale: ko });
-    } catch {
-      return dateStr;
-    }
-  };
-
   const formatTime = (t: string) => t.slice(0, 5);
   const isDateOnly = surveyType === "date";
 
-  // Helper to render a slot cell
-  const renderSlotCell = (slot: TimeSlot) => {
+  const renderSlotCompact = (slot: TimeSlot) => {
     const myStatus = getMyStatus(slot.id);
     const respondents = getSlotRespondents(slot.id);
     return (
       <div
         key={slot.id}
-        className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 ${
+        className={cn(
+          "rounded-md px-1.5 py-1 text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 mb-1",
           myStatus && statusColors[myStatus]
             ? statusColors[myStatus]
             : "bg-muted/50 border-transparent"
-        } ${saving === slot.id ? "opacity-50" : ""}`}
+        )}
+        style={{ opacity: saving === slot.id ? 0.5 : 1 }}
         onClick={() => handleToggle(slot.id)}
       >
-        {myStatus && (
-          <div className="mb-1">
-            <span className="text-[10px] font-semibold">{statusLabels[myStatus]}</span>
+        {!isDateOnly && (
+          <div className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground mb-0.5">
+            {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
           </div>
         )}
+        {myStatus && (
+          <div className="text-[10px] sm:text-[11px] font-semibold">{statusLabels[myStatus]}</div>
+        )}
         {isAdmin && respondents.length > 0 && (
-          <div className="flex flex-wrap gap-0.5 mt-1">
+          <div className="flex flex-wrap gap-0.5 mt-0.5">
             {respondents.map((r) => (
               <span
                 key={r.user_id}
-                className={`inline-block px-1 py-0 rounded text-[9px] leading-4 font-medium ${
+                className={cn(
+                  "inline-block px-1 py-0 rounded text-[8px] sm:text-[9px] leading-4 font-medium",
                   r.status === "선호"
                     ? "bg-yellow-500/20 text-yellow-700"
                     : "bg-secondary text-secondary-foreground"
-                }`}
+                )}
               >
                 {r.displayName}
               </span>
@@ -279,16 +293,16 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           </div>
         )}
         {!myStatus && !isAdmin && (
-          <span className="text-muted-foreground/40 text-[10px]">클릭하여 선택</span>
+          <span className="text-muted-foreground/40 text-[9px]">클릭</span>
         )}
       </div>
     );
   };
 
   return (
-    <Card className="overflow-x-auto border">
+    <Card className="border">
       <div className="p-4">
-        {/* Legend + options */}
+        {/* Legend */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 text-xs">
           <span className="text-muted-foreground">클릭하여 선택:</span>
           <span className="px-2 py-0.5 rounded border bg-primary/15 border-primary/30 text-primary">가능</span>
@@ -301,63 +315,96 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
         </div>
 
-        {isDateOnly ? (
-          <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(120px, 1fr))` }}>
-            {dates.map((date) => {
-              const slot = slots.find((s) => s.date === date);
-              if (!slot) return null;
-              return (
-                <div key={date} className="text-center">
-                  <div className="text-xs font-semibold text-foreground py-2">{formatDate(date)}</div>
-                  {renderSlotCell(slot)}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-        <div
-          className="grid gap-1"
-          style={{ gridTemplateColumns: `72px repeat(${dates.length}, minmax(100px, 1fr))` }}
-        >
-          {/* Header */}
-          <div />
-          {dates.map((d) => (
-            <div key={d} className="text-center text-xs font-semibold text-foreground py-2 px-1">
-              {formatDate(d)}
+        {/* Month navigation */}
+        <div className="flex items-center justify-between mb-3">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2"
+            onClick={() => setCurrentMonth((m) => addMonths(m, -1))}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-xs sm:text-sm font-semibold text-foreground">
+            {format(currentMonth, "yyyy년 M월", { locale: ko })}
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2"
+            onClick={() => setCurrentMonth((m) => addMonths(m, 1))}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {/* Calendar grid */}
+        <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
+          {/* Day headers */}
+          {dayLabels.map((label, i) => (
+            <div
+              key={label}
+              className={cn(
+                "text-center text-[11px] sm:text-sm font-semibold py-1.5",
+                i >= 5 ? "text-muted-foreground" : "text-foreground"
+              )}
+            >
+              {label}
             </div>
           ))}
 
-          {/* Get all unique time ranges */}
-          {(() => {
-            const allTimes = [...new Set(slots.map((s) => `${s.start_time}|${s.end_time}`))].sort();
-            return allTimes.map((timeKey) => {
-              const [start, end] = timeKey.split("|");
+          {/* Day cells */}
+          {calendarDays.map((date, idx) => {
+            const inMonth = isSameMonth(parseISO(date), currentMonth);
+            const daySlots = slotsByDate.get(date) || [];
+            const hasSlots = daySlots.length > 0;
+            const dayNum = parseISO(date).getDate();
+            const isToday = date === todayStr;
+
+            // Hide rows that are entirely outside the month and have no slots
+            if (!inMonth && !hasSlots) {
               return (
-                <div key={timeKey} className="contents">
-                  <div className="text-[11px] sm:text-xs text-muted-foreground flex items-start justify-end pr-2 sm:pr-3 pt-2 font-medium whitespace-nowrap">
-                    {formatTime(start)}-{formatTime(end)}
+                <div
+                  key={date + idx}
+                  className="rounded-lg p-1 sm:p-1.5 min-h-[48px] sm:min-h-[64px] opacity-20"
+                >
+                  <div className="text-[10px] sm:text-sm font-semibold text-muted-foreground/40 mb-0.5">
+                    {dayNum}
                   </div>
-                  {dates.map((date) => {
-                    const slot = slots.find(
-                      (s) => s.date === date && s.start_time === start && s.end_time === end
-                    );
-
-                    if (!slot) {
-                      return (
-                        <div key={`${date}-${timeKey}`} className="rounded-lg min-h-[56px] bg-muted/10 border border-dashed border-muted-foreground/10 flex items-center justify-center">
-                          <span className="text-muted-foreground/30 text-[10px]">슬롯 없음</span>
-                        </div>
-                      );
-                    }
-
-                    return renderSlotCell(slot);
-                  })}
                 </div>
               );
-            });
-          })()}
+            }
+
+            return (
+              <div
+                key={date + idx}
+                className={cn(
+                  "rounded-lg p-1 sm:p-1.5 border transition-all min-h-[48px] sm:min-h-[64px]",
+                  !inMonth && "opacity-40",
+                  isToday
+                    ? "bg-primary/5 border-primary/30"
+                    : hasSlots
+                    ? "bg-card border-border/50"
+                    : "bg-muted/10 border-transparent"
+                )}
+              >
+                <div
+                  className={cn(
+                    "text-[10px] sm:text-sm font-semibold mb-0.5",
+                    isToday
+                      ? "text-primary"
+                      : hasSlots
+                      ? "text-foreground"
+                      : "text-muted-foreground/40"
+                  )}
+                >
+                  {dayNum}
+                </div>
+                {daySlots.map((slot) => renderSlotCompact(slot))}
+              </div>
+            );
+          })}
         </div>
-        )}
       </div>
     </Card>
   );
