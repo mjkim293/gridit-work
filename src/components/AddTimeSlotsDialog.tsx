@@ -303,7 +303,8 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                          >
                            {applyTargets.has(dateKey) ? "✓ 선택됨" : "여기에 적용"}
                          </button>
-                       )
+                       )}
+
 
                       {/* Time range inputs */}
                       <div className="space-y-2">
