@@ -21,7 +21,8 @@ import {
   Minus,
   Settings2,
   MapPin,
-  MessageSquare } from
+  MessageSquare,
+  Info } from
 "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -30,6 +31,12 @@ import {
   PopoverTrigger } from
 "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -440,6 +447,17 @@ const AssignmentEditor = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <h3 className="font-semibold text-foreground flex items-center gap-2 shrink-0 text-base">
           <Wand2 className="h-4 w-4 text-primary" /> 배정 마법사
+          <TooltipProvider delayDuration={200}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Info className="h-3.5 w-3.5 text-muted-foreground/50 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-[260px] text-xs leading-relaxed">
+                <p className="font-semibold mb-1">배정 로직</p>
+                <p>가용 인원이 적은 슬롯부터 우선 배정하고, 배정 횟수가 적은 멤버를 먼저 선택하여 <span className="text-primary font-medium">공정하고 균등한</span> 스케줄을 만듭니다.</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </h3>
         <div className="flex items-center gap-1 text-[10px] sm:text-xs">
           {stepLabels.map((s, i) =>
