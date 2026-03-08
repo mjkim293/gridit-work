@@ -68,12 +68,23 @@ interface AssignedSlot {
   project_name: string;
 }
 
+interface CurrentProjectAssignment {
+  user_id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  tag: string | null;
+}
+
 const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
   const { user } = useAuth();
   const [weeklyData, setWeeklyData] = useState<WeeklyRow[]>([]);
   const [blockedData, setBlockedData] = useState<BlockedRow[]>([]);
   const [members, setMembers] = useState<MemberInfo[]>([]);
   const [assignedSlots, setAssignedSlots] = useState<AssignedSlot[]>([]);
+  const [currentProjectAssignments, setCurrentProjectAssignments] = useState<CurrentProjectAssignment[]>([]);
+  const [showAssignmentCal, setShowAssignmentCal] = useState(true);
+  const [assignCalMonth, setAssignCalMonth] = useState<Date>(new Date());
   const [loading, setLoading] = useState(true);
 
   // View mode: "calendar" or "table"
@@ -172,6 +183,36 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         }
       } else {
         setAssignedSlots([]);
+      }
+
+      // Fetch current project's assignments
+      const { data: mySlots } = await supabase
+        .from("time_slots")
+        .select("id, date, start_time, end_time, tag")
+        .eq("project_id", projectId);
+
+      if (mySlots && mySlots.length > 0) {
+        const mySlotIds = mySlots.map((s: any) => s.id);
+        const { data: myAssigns } = await supabase
+          .from("assignments")
+          .select("user_id, time_slot_id")
+          .in("time_slot_id", mySlotIds);
+
+        const mySlotMap = new Map(mySlots.map((s: any) => [s.id, s]));
+        setCurrentProjectAssignments(
+          (myAssigns || []).map((a: any) => {
+            const slot = mySlotMap.get(a.time_slot_id);
+            return {
+              user_id: a.user_id,
+              date: slot?.date || "",
+              start_time: slot?.start_time?.slice(0, 5) || "",
+              end_time: slot?.end_time?.slice(0, 5) || "",
+              tag: slot?.tag || null,
+            };
+          })
+        );
+      } else {
+        setCurrentProjectAssignments([]);
       }
     } catch (e) {
       console.error(e);
@@ -656,7 +697,89 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             );
           })()}
 
-          {/* Calendar header with weekly/monthly toggle */}
+          {/* Current project assignment overview calendar */}
+          {currentProjectAssignments.length > 0 && (
+            <div className="pb-3 border-b border-border/30 space-y-2">
+              <button
+                onClick={() => setShowAssignmentCal((v) => !v)}
+                className="flex items-center justify-between w-full"
+              >
+                <h4 className="text-sm font-semibold text-foreground">배정 현황</h4>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-muted-foreground">{currentProjectAssignments.length}건</span>
+                  <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", showAssignmentCal && "rotate-90")} />
+                </div>
+              </button>
+              {showAssignmentCal && (() => {
+                const acMonthStart = startOfMonth(assignCalMonth);
+                const acCalStart = startOfWeek(acMonthStart, { weekStartsOn: 1 });
+                const acDays: Date[] = [];
+                for (let i = 0; i < 42; i++) acDays.push(addDays(acCalStart, i));
+
+                return (
+                  <div>
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setAssignCalMonth((m) => addMonths(m, -1))}>
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                      </Button>
+                      <span className="text-xs font-medium text-foreground min-w-[80px] text-center">
+                        {format(assignCalMonth, "yyyy년 M월", { locale: ko })}
+                      </span>
+                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setAssignCalMonth((m) => addMonths(m, 1))}>
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-7 gap-0.5">
+                      {DAY_LABELS.map((label, i) => (
+                        <div key={label} className={cn("text-center text-[10px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+                          {label}
+                        </div>
+                      ))}
+                      {acDays.map((date) => {
+                        const dateStr = format(date, "yyyy-MM-dd");
+                        const inMonth = isSameMonth(date, assignCalMonth);
+                        const dayAssignments = currentProjectAssignments.filter((a) => a.date === dateStr);
+                        const dayNum = date.getDate();
+                        // Group by user
+                        const userIds = [...new Set(dayAssignments.map((a) => a.user_id))];
+
+                        return (
+                          <div
+                            key={dateStr}
+                            className={cn(
+                              "rounded p-1 min-h-[48px] text-left border",
+                              !inMonth && "opacity-20",
+                              dayAssignments.length > 0
+                                ? "bg-primary/5 border-primary/15"
+                                : "border-transparent"
+                            )}
+                          >
+                            <div className={cn("text-[9px] font-semibold", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/40")}>
+                              {dayNum}
+                            </div>
+                            {userIds.slice(0, 3).map((uid) => {
+                              const userAssigns = dayAssignments.filter((a) => a.user_id === uid);
+                              const name = getName(uid);
+                              const tag = userAssigns[0]?.tag;
+                              return (
+                                <div key={uid} className="text-[8px] text-primary truncate leading-tight">
+                                  {name}{tag ? ` · ${tag}` : ""}
+                                </div>
+                              );
+                            })}
+                            {userIds.length > 3 && (
+                              <div className="text-[8px] text-muted-foreground">+{userIds.length - 3}명</div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-foreground">가용 현황</h4>
             <div className="flex items-center gap-2">
