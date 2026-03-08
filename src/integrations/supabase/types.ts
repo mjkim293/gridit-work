@@ -91,28 +91,34 @@ export type Database = {
         Row: {
           created_at: string
           end_date: string
+          end_time: string | null
           id: string
           memo: string | null
           project_id: string
           start_date: string
+          start_time: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
           end_date: string
+          end_time?: string | null
           id?: string
           memo?: string | null
           project_id: string
           start_date: string
+          start_time?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           end_date?: string
+          end_time?: string | null
           id?: string
           memo?: string | null
           project_id?: string
           start_date?: string
+          start_time?: string | null
           user_id?: string
         }
         Relationships: [
