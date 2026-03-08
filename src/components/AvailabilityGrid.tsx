@@ -372,7 +372,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             {/* Header */}
             <div />
             {currentWeekDates.map((d) => (
-              <div key={d} className="text-center text-xs font-semibold text-foreground py-2 px-1">
+              <div key={d} className="text-center text-xs sm:text-sm font-semibold text-foreground py-2 px-1">
                 {formatDate(d)}
               </div>
             ))}
