@@ -385,7 +385,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     setProject({ ...project, show_non_respondents: newVal });
                   }} />
                   <Label htmlFor="show-non-respondents" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">미응답자 표시</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
                 </div>
                 {project.show_non_respondents && (
                   <div className="flex items-center gap-2 pl-[52px]">
