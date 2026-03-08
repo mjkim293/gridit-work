@@ -26,9 +26,9 @@ const PROJECT_COLORS = [
   { key: "slate", label: "모노", bg: "bg-slate-500/15", border: "border-slate-500/30", text: "text-slate-600", dot: "bg-slate-500" },
 ];
 
-// Distinct style for group events
-const EVENT_STYLE = {
-  key: "event",
+// Default style for group events (can be overridden by user color choice)
+const DEFAULT_EVENT_STYLE = {
+  key: "slate",
   bg: "bg-slate-500/15",
   border: "border-slate-500/30",
   text: "text-slate-600",
