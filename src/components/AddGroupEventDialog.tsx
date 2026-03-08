@@ -57,6 +57,23 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
   const [recurrence, setRecurrence] = useState("none");
   const [recurrenceEndDate, setRecurrenceEndDate] = useState("");
   const [saving, setSaving] = useState(false);
+  const [existingCategories, setExistingCategories] = useState<string[]>([]);
+  const [showCategoryInput, setShowCategoryInput] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      supabase
+        .from("group_events")
+        .select("category")
+        .eq("group_id", groupId)
+        .then(({ data }) => {
+          if (data) {
+            const unique = [...new Set(data.map((d) => d.category).filter(Boolean))] as string[];
+            setExistingCategories(unique);
+          }
+        });
+    }
+  }, [open, groupId]);
 
   const reset = () => {
     setTitle("");
