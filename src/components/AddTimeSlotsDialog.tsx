@@ -178,18 +178,30 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
     setLoading(true);
     try {
       const rows: { project_id: string; date: string; start_time: string; end_time: string; required_members: number }[] = [];
-      dateSlots.forEach((ranges, dateKey) => {
-        ranges.forEach((r) => {
-          if (!r.start || !r.end) return;
+      if (isDateOnly) {
+        selectedDates.forEach((dateKey) => {
           rows.push({
             project_id: projectId,
             date: dateKey,
-            start_time: r.start,
-            end_time: r.end,
+            start_time: "00:00",
+            end_time: "23:59",
             required_members: 1,
           });
         });
-      });
+      } else {
+        dateSlots.forEach((ranges, dateKey) => {
+          ranges.forEach((r) => {
+            if (!r.start || !r.end) return;
+            rows.push({
+              project_id: projectId,
+              date: dateKey,
+              start_time: r.start,
+              end_time: r.end,
+              required_members: 1,
+            });
+          });
+        });
+      }
 
       const { error } = await supabase.from("time_slots").insert(rows);
       if (error) throw error;
