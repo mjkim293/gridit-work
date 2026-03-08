@@ -61,6 +61,7 @@ const AssignmentEditor = ({
   projectId,
   groupId,
   projectTags = [],
+  usePreference = false,
   onSaved,
 }: AssignmentEditorProps) => {
   const [step, setStep] = useState<WizardStep>("configure");
