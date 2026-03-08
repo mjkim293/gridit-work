@@ -30,7 +30,7 @@ const SharedProject = () => {
       try {
         const { data: proj } = await supabase
           .from("projects")
-          .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code")
+          .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code, allow_late_response")
           .eq("share_code", shareCode)
           .single();
 
@@ -147,6 +147,8 @@ const SharedProject = () => {
                 projectId={project.id}
                 usePreference={project.use_preference}
                 isAdmin={false}
+                responseDeadline={project.response_deadline}
+                allowLateResponse={project.allow_late_response ?? true}
               />
 
               {/* Schedule view if assignment done */}

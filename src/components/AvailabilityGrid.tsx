@@ -11,6 +11,8 @@ interface AvailabilityGridProps {
   usePreference: boolean;
   isAdmin: boolean;
   surveyType?: "time" | "date";
+  responseDeadline?: string | null;
+  allowLateResponse?: boolean;
   onDataLoaded?: (slots: TimeSlot[], availability: AvailabilityEntry[], members: MemberProfile[]) => void;
 }
 
@@ -48,7 +50,7 @@ const statusLabels: Record<string, string> = {
   "불가": "✗ 불가",
 };
 
-const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "time", onDataLoaded }: AvailabilityGridProps) => {
+const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "time", responseDeadline, allowLateResponse = true, onDataLoaded }: AvailabilityGridProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [availability, setAvailability] = useState<AvailabilityEntry[]>([]);
@@ -159,8 +161,15 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "tim
     }
   };
 
+  const isDeadlinePassed = responseDeadline && new Date(responseDeadline) < new Date();
+  const isResponseBlocked = isDeadlinePassed && !allowLateResponse && !isAdmin;
+
   const handleToggle = async (slotId: string) => {
     if (!user) return;
+    if (isResponseBlocked) {
+      toast({ title: "응답 마감", description: "응답 마감일이 지나 더 이상 응답할 수 없습니다.", variant: "destructive" });
+      return;
+    }
     const currentStatus = getMyStatus(slotId);
     const nextStatus = cycleStatus(currentStatus);
 

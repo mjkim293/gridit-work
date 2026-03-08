@@ -29,6 +29,7 @@ interface ProjectData {
   show_all_assignments: boolean;
   share_code: string | null;
   survey_type: string;
+  allow_late_response: boolean;
 }
 
 interface MemberProfile {
@@ -61,7 +62,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase
         .from("projects")
-        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code, survey_type")
+        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code, survey_type, allow_late_response")
         .eq("id", projectId)
         .single();
 
@@ -151,6 +152,22 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     }
     setProject({ ...project, show_all_assignments: newVal });
     toast({ title: newVal ? "전체 일정 공개 활성화" : "전체 일정 공개 비활성화" });
+  };
+
+  const toggleAllowLateResponse = async () => {
+    if (!project) return;
+    const newVal = !project.allow_late_response;
+    const { error } = await supabase
+      .from("projects")
+      .update({ allow_late_response: newVal })
+      .eq("id", project.id);
+
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    setProject({ ...project, allow_late_response: newVal });
+    toast({ title: newVal ? "마감일 이후에도 응답 가능" : "마감일 이후 응답 차단" });
   };
 
   const copyShareLink = () => {
@@ -269,6 +286,21 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                       : "각자 자신의 배정 일정만 볼 수 있음"}
                   </span>
                 </div>
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="allow-late"
+                    checked={project.allow_late_response}
+                    onCheckedChange={toggleAllowLateResponse}
+                  />
+                  <Label htmlFor="allow-late" className="text-sm cursor-pointer">
+                    마감일 이후 응답 허용
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    {project.allow_late_response
+                      ? "마감일이 지나도 응답 가능"
+                      : "마감일이 지나면 응답 불가"}
+                  </span>
+                </div>
               </div>
             </Card>
           )}
@@ -330,6 +362,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 usePreference={project.use_preference}
                 isAdmin={isAdmin}
                 surveyType={(project as any).survey_type || "time"}
+                responseDeadline={project.response_deadline}
+                allowLateResponse={project.allow_late_response}
                 onDataLoaded={handleDataLoaded}
               />
               {/* Assignment editor for admins */}
