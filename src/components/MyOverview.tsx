@@ -351,6 +351,9 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
                         <span className="truncate">{item.sub}</span>
                       </div>
                     )}
+                    {item.memo && (
+                      <div className="text-[7px] text-muted-foreground truncate">📝 {item.memo}</div>
+                    )}
                   </div>
                 ))}
               </div>
