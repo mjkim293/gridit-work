@@ -690,16 +690,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                             <span className="text-[10px] text-muted-foreground">📝 {entry.reason}</span>
                           )}
                         </div>
-                          <a
-                            href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="ml-auto shrink-0 text-muted-foreground hover:text-primary"
-                          >
-                            <CalendarIcon className="h-3.5 w-3.5" />
-                          </a>
-                        </div>
                       ))}
+                    </div>
                     </div>
                     <div className="mt-2 text-center">
                       <Button
