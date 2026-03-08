@@ -204,7 +204,14 @@ const Dashboard = () => {
                         </Button>
                       )}
                       {group.myRole === "admin" && (
-                        <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
+                        <>
+                          <ManageMembersDialog
+                            groupId={group.id}
+                            groupName={group.name}
+                            onUpdated={fetchData}
+                          />
+                          <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
+                        </>
                       )}
                     </div>
                   </div>
