@@ -536,9 +536,9 @@ const AssignmentEditor = ({
 
 
   return (
-    <Card className="border p-4">
+    <Card className="border p-0 overflow-hidden">
       {/* Header with step indicator */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 pt-5 pb-4 border-b border-border/50 bg-secondary/30">
         <h3 className="font-semibold text-foreground flex items-center gap-2 shrink-0 text-base">
           <Wand2 className="h-4 w-4 text-primary" /> 배정 마법사
           <TooltipProvider delayDuration={200}>
@@ -553,220 +553,248 @@ const AssignmentEditor = ({
             </Tooltip>
           </TooltipProvider>
         </h3>
-        <div className="flex items-center gap-1 text-[10px] sm:text-xs">
+        {/* Step indicator - pill style */}
+        <div className="flex items-center gap-0.5 bg-muted/60 rounded-full p-0.5">
           {stepLabels.map((s, i) =>
-          <span key={s.key} className="flex items-center gap-0.5 sm:gap-1">
-              <span
-              className={`px-1.5 sm:px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
-              step === s.key ?
-              "bg-primary text-primary-foreground" :
-              "bg-muted text-muted-foreground"}`
-              }>
-              
-                {i + 1}. {s.label}
+            <button
+              key={s.key}
+              onClick={() => {
+                if (s.key === "configure") handleReset();
+                else if (s.key === "preview" && assignments.length > 0) setStep("preview");
+                else if (s.key === "edit" && assignments.length > 0) setStep("edit");
+              }}
+              disabled={s.key !== "configure" && assignments.length === 0}
+              className={cn(
+                "flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap",
+                step === s.key
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : assignments.length > 0 || s.key === "configure"
+                    ? "text-muted-foreground hover:text-foreground cursor-pointer"
+                    : "text-muted-foreground/40 cursor-not-allowed"
+              )}
+            >
+              <span className={cn(
+                "w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold shrink-0",
+                step === s.key ? "bg-primary-foreground/20" : "bg-muted-foreground/10"
+              )}>
+                {i + 1}
               </span>
-              {i < stepLabels.length - 1 &&
-            <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
-            }
-            </span>
+              {s.label}
+            </button>
           )}
         </div>
       </div>
 
+      <div className="p-5">
       {/* ====== STEP 1: CONFIGURE ====== */}
       {step === "configure" &&
-      <div className="space-y-5">
-          {/* Option: consecutive slot handling (3-way) */}
-          <div>
-            <Label className="text-sm">연속 슬롯 배정 방식</Label>
-            <p className="text-xs text-muted-foreground mt-0.5 mb-2">
-              같은 사람의 연속 시간대 배정을 어떻게 처리할지 선택하세요
-            </p>
-            <div className="flex items-center bg-muted/50 rounded-lg p-0.5 gap-0.5">
-              <button
-                onClick={() => { setPreventConsecutive(true); setClusterEnabled(false); }}
-                className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
-                  preventConsecutive
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}>
-                방지
-              </button>
-              <button
-                onClick={() => { setPreventConsecutive(false); setClusterEnabled(false); }}
-                className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
-                  !preventConsecutive && !clusterEnabled
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}>
-                기본
-              </button>
-              <button
-                onClick={() => { setClusterEnabled(true); setPreventConsecutive(false); }}
-                className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
-                  clusterEnabled
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}>
-                선호
-              </button>
-            </div>
-            {clusterEnabled && (
-              <div className="flex items-center gap-0.5 mt-2 ml-1">
-                <span className="text-[11px] text-muted-foreground mr-1">최대 간격:</span>
-                <button
-                  onClick={() => setClusterMaxGap(Math.max(1, clusterMaxGap - 1))}
-                  className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
-                  <Minus className="h-3 w-3" />
-                </button>
-                <span className="text-xs font-semibold text-foreground w-6 text-center">{clusterMaxGap}</span>
-                <button
-                  onClick={() => setClusterMaxGap(clusterMaxGap + 1)}
-                  className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
-                  <Plus className="h-3 w-3" />
-                </button>
-                <span className="text-[10px] text-muted-foreground ml-1">칸</span>
-              </div>
-            )}
-          </div>
+      <div className="space-y-4">
 
-          {/* Option: max assignments per day */}
-          <div className="flex items-start gap-3">
-            <Switch
-              id="max-per-day"
-              checked={maxPerDayEnabled}
-              onCheckedChange={setMaxPerDayEnabled}
-              className="mt-0.5 shrink-0" />
-            <div className="flex-1">
-              <Label htmlFor="max-per-day" className="text-sm cursor-pointer">
-                하루 최대 배정 횟수 제한
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                개인별 하루 최대 배정 횟수를 정합니다
+          {/* Section 1: 연속 슬롯 + 하루 최대 배정 */}
+          <div className="rounded-xl border border-border/60 bg-card p-4 space-y-4">
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+              <Settings2 className="h-3.5 w-3.5 text-primary" /> 배정 규칙
+            </h4>
+
+            {/* Consecutive slot handling */}
+            <div>
+              <Label className="text-[13px]">연속 슬롯 배정 방식</Label>
+              <p className="text-xs text-muted-foreground mt-0.5 mb-2">
+                같은 사람의 연속 시간대 배정을 어떻게 처리할지 선택하세요
               </p>
-              {maxPerDayEnabled && (
-                <div className="flex items-center gap-0.5 mt-1.5">
+              <div className="flex items-center bg-muted/50 rounded-lg p-0.5 gap-0.5">
+                <button
+                  onClick={() => { setPreventConsecutive(true); setClusterEnabled(false); }}
+                  className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
+                    preventConsecutive
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}>
+                  방지
+                </button>
+                <button
+                  onClick={() => { setPreventConsecutive(false); setClusterEnabled(false); }}
+                  className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
+                    !preventConsecutive && !clusterEnabled
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}>
+                  기본
+                </button>
+                <button
+                  onClick={() => { setClusterEnabled(true); setPreventConsecutive(false); }}
+                  className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
+                    clusterEnabled
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}>
+                  선호
+                </button>
+              </div>
+              {clusterEnabled && (
+                <div className="flex items-center gap-0.5 mt-2 ml-1">
+                  <span className="text-[11px] text-muted-foreground mr-1">최대 간격:</span>
                   <button
-                    onClick={() => setMaxPerDay(Math.max(1, maxPerDay - 1))}
+                    onClick={() => setClusterMaxGap(Math.max(1, clusterMaxGap - 1))}
                     className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
                     <Minus className="h-3 w-3" />
                   </button>
-                  <span className="text-xs font-semibold text-foreground w-6 text-center">{maxPerDay}</span>
+                  <span className="text-xs font-semibold text-foreground w-6 text-center">{clusterMaxGap}</span>
                   <button
-                    onClick={() => setMaxPerDay(maxPerDay + 1)}
+                    onClick={() => setClusterMaxGap(clusterMaxGap + 1)}
                     className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
                     <Plus className="h-3 w-3" />
                   </button>
+                  <span className="text-[10px] text-muted-foreground ml-1">칸</span>
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Allow unresponded assignment (only when useUnavailable is on) */}
-          {useUnavailable &&
-        <div className="flex items-start gap-3">
+            <div className="border-t border-border/40" />
+
+            {/* Max per day */}
+            <div className="flex items-start gap-3">
               <Switch
-            id="allow-unresponded"
-            checked={allowUnresponded}
-            onCheckedChange={setAllowUnresponded}
-            className="mt-0.5 shrink-0" />
-          
-              <div>
-                <Label htmlFor="allow-unresponded" className="text-sm cursor-pointer">
-                  미응답 슬롯에도 배정
+                id="max-per-day"
+                checked={maxPerDayEnabled}
+                onCheckedChange={setMaxPerDayEnabled}
+                className="mt-0.5 shrink-0" />
+              <div className="flex-1">
+                <Label htmlFor="max-per-day" className="text-[13px] cursor-pointer">
+                  하루 최대 배정 횟수 제한
                 </Label>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  응답하지 않은 멤버도 인원이 부족하면 배정합니다 (불가 표시된 곳은 제외)
+                  개인별 하루 최대 배정 횟수를 정합니다
                 </p>
+                {maxPerDayEnabled && (
+                  <div className="flex items-center gap-0.5 mt-1.5">
+                    <button
+                      onClick={() => setMaxPerDay(Math.max(1, maxPerDay - 1))}
+                      className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                      <Minus className="h-3 w-3" />
+                    </button>
+                    <span className="text-xs font-semibold text-foreground w-6 text-center">{maxPerDay}</span>
+                    <button
+                      onClick={() => setMaxPerDay(maxPerDay + 1)}
+                      className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                      <Plus className="h-3 w-3" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
-        }
 
-          {/* Advanced: Priority ordering */}
+            {/* Allow unresponded */}
+            {useUnavailable &&
+              <>
+                <div className="border-t border-border/40" />
+                <div className="flex items-start gap-3">
+                  <Switch
+                    id="allow-unresponded"
+                    checked={allowUnresponded}
+                    onCheckedChange={setAllowUnresponded}
+                    className="mt-0.5 shrink-0" />
+                  <div>
+                    <Label htmlFor="allow-unresponded" className="text-[13px] cursor-pointer">
+                      미응답 슬롯에도 배정
+                    </Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      응답하지 않은 멤버도 인원이 부족하면 배정합니다 (불가 표시된 곳은 제외)
+                    </p>
+                  </div>
+                </div>
+              </>
+            }
+          </div>
+
+          {/* Section 2: Advanced algorithm */}
           <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
             <CollapsibleTrigger asChild>
-              <button className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full">
+              <button className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full px-1">
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform ${advancedOpen ? "rotate-0" : "-rotate-90"}`} />
                 <Settings2 className="h-3.5 w-3.5" />
                 고급: 알고리즘 우선순위 설정
               </button>
             </CollapsibleTrigger>
-            <CollapsibleContent className="mt-3 space-y-3">
-              <p className="text-[11px] text-muted-foreground">
-                순서를 드래그하여 배정 알고리즘의 우선순위를 조정하세요. 위에 있을수록 먼저 고려됩니다.
-              </p>
-              <div className="space-y-1">
-                {priorities.filter((f) => f !== "preference" || usePreference).map((factor, idx) => (
-                  <div
-                    key={factor}
-                    draggable
-                    onDragStart={() => setDraggingIdx(idx)}
-                    onDragOver={(e) => { e.preventDefault(); }}
-                    onDrop={() => {
-                      if (draggingIdx !== null && draggingIdx !== idx) {
-                        movePriority(draggingIdx, idx);
-                      }
-                      setDraggingIdx(null);
-                    }}
-                    onDragEnd={() => setDraggingIdx(null)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-grab active:cursor-grabbing transition-colors ${
-                      draggingIdx === idx
-                        ? "border-primary bg-primary/10"
-                        : "border-border bg-secondary/50 hover:bg-secondary"
-                    }`}
-                  >
-                    <GripVertical className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <span className="text-xs font-semibold text-primary w-5">{idx + 1}</span>
-                    <span className="text-xs text-foreground">{PRIORITY_FACTOR_LABELS[factor]}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Preset save/load */}
-              <div className="border-t border-border pt-3 space-y-2">
-                <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-                  <Bookmark className="h-3 w-3" /> 프리셋 저장 & 불러오기
+            <CollapsibleContent className="mt-3">
+              <div className="rounded-xl border border-border/60 bg-card p-4 space-y-3">
+                <p className="text-[11px] text-muted-foreground">
+                  순서를 드래그하여 배정 알고리즘의 우선순위를 조정하세요. 위에 있을수록 먼저 고려됩니다.
                 </p>
-                {presets.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {presets.map((preset) => (
-                      <div key={preset.id} className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/50 pl-2 pr-1 py-1">
-                        <button
-                          onClick={() => loadPreset(preset)}
-                          className="text-[11px] text-foreground hover:text-primary transition-colors font-medium"
-                        >
-                          {preset.name}
-                        </button>
-                        <button
-                          onClick={() => deletePreset(preset.id)}
-                          className="text-muted-foreground/50 hover:text-destructive transition-colors p-0.5"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ))}
+                <div className="space-y-1">
+                  {priorities.filter((f) => f !== "preference" || usePreference).map((factor, idx) => (
+                    <div
+                      key={factor}
+                      draggable
+                      onDragStart={() => setDraggingIdx(idx)}
+                      onDragOver={(e) => { e.preventDefault(); }}
+                      onDrop={() => {
+                        if (draggingIdx !== null && draggingIdx !== idx) {
+                          movePriority(draggingIdx, idx);
+                        }
+                        setDraggingIdx(null);
+                      }}
+                      onDragEnd={() => setDraggingIdx(null)}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-grab active:cursor-grabbing transition-colors ${
+                        draggingIdx === idx
+                          ? "border-primary bg-primary/10"
+                          : "border-border bg-secondary/50 hover:bg-secondary"
+                      }`}
+                    >
+                      <GripVertical className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                      <span className="text-xs font-semibold text-primary w-5">{idx + 1}</span>
+                      <span className="text-xs text-foreground">{PRIORITY_FACTOR_LABELS[factor]}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Preset save/load */}
+                <div className="border-t border-border/40 pt-3 space-y-2">
+                  <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
+                    <Bookmark className="h-3 w-3" /> 프리셋 저장 & 불러오기
+                  </p>
+                  {presets.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {presets.map((preset) => (
+                        <div key={preset.id} className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/50 pl-2 pr-1 py-1">
+                          <button
+                            onClick={() => loadPreset(preset)}
+                            className="text-[11px] text-foreground hover:text-primary transition-colors font-medium"
+                          >
+                            {preset.name}
+                          </button>
+                          <button
+                            onClick={() => deletePreset(preset.id)}
+                            className="text-muted-foreground/50 hover:text-destructive transition-colors p-0.5"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="프리셋 이름"
+                      value={presetName}
+                      onChange={(e) => setPresetName(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && savePreset()}
+                      className="h-8 text-xs flex-1"
+                    />
+                    <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={savePreset} disabled={!presetName.trim()}>
+                      <Save className="h-3 w-3" /> 저장
+                    </Button>
                   </div>
-                )}
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="프리셋 이름"
-                    value={presetName}
-                    onChange={(e) => setPresetName(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && savePreset()}
-                    className="h-8 text-xs flex-1"
-                  />
-                  <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={savePreset} disabled={!presetName.trim()}>
-                    <Save className="h-3 w-3" /> 저장
-                  </Button>
                 </div>
               </div>
             </CollapsibleContent>
           </Collapsible>
 
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="text-sm font-medium text-foreground flex items-center gap-1.5">
-                <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
+          {/* Section 3: Slot requirements */}
+          <div className="rounded-xl border border-border/60 bg-card p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                <Settings2 className="h-3.5 w-3.5 text-primary" /> 슬롯별 필요 인원
               </h4>
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] sm:text-xs text-muted-foreground whitespace-nowrap">일괄</span>
@@ -774,7 +802,6 @@ const AssignmentEditor = ({
                   <button
                   onClick={() => setBulkReq((v) => Math.max(0, v - 1))}
                   className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
-                  
                     <Minus className="h-3 w-3" />
                   </button>
                   <span className="h-7 w-8 flex items-center justify-center text-xs font-semibold text-foreground border-x border-border">
@@ -783,7 +810,6 @@ const AssignmentEditor = ({
                   <button
                   onClick={() => setBulkReq((v) => v + 1)}
                   className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
-                  
                     <Plus className="h-3 w-3" />
                   </button>
                 </div>
@@ -797,7 +823,6 @@ const AssignmentEditor = ({
                   toast({ title: `전체 슬롯 ${bulkReq}명으로 설정` });
                 }}
                 className="h-7 px-2.5 text-[11px] sm:text-xs font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors whitespace-nowrap">
-                
                   적용
                 </button>
               </div>
@@ -833,8 +858,7 @@ const AssignmentEditor = ({
                         <button onClick={() => updateRequired(slot.id, 1)} className="text-muted-foreground hover:text-foreground p-1"><Plus className="h-3.5 w-3.5" /></button>
                       </div>
                     </div>);
-
-              })}
+                })}
               </div>
             </div>
 
@@ -845,7 +869,6 @@ const AssignmentEditor = ({
               style={{
                 gridTemplateColumns: `100px repeat(${dates.length}, minmax(64px, 1fr))`
               }}>
-              
                 <div />
                 {dates.map((d) =>
               <div key={d} className="text-center text-[10px] sm:text-xs font-semibold text-foreground py-1">
@@ -877,11 +900,9 @@ const AssignmentEditor = ({
                           "bg-secondary/85 border-border/50"}`
                           }
                           title={noResponse ? "응답 없음" : undefined}>
-                          
                             <button
                             onClick={() => updateRequired(slot.id, -1)}
                             className="text-muted-foreground hover:text-foreground p-0.5">
-                            
                               <Minus className="h-3 w-3" />
                             </button>
                             <span className="text-xs font-semibold text-foreground w-4 text-center">
@@ -890,14 +911,11 @@ const AssignmentEditor = ({
                             <button
                             onClick={() => updateRequired(slot.id, 1)}
                             className="text-muted-foreground hover:text-foreground p-0.5">
-                            
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>);
-
                     })}
                     </div>);
-
               })}
               </div>
             </div>
@@ -907,10 +925,10 @@ const AssignmentEditor = ({
             </p>
           </div>
 
-          {/* Location tag management */}
-          <div>
-            <h4 className="text-xs font-medium text-foreground mb-2 flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5" /> 장소 태그 관리
+          {/* Section 4: Location tags */}
+          <div className="rounded-xl border border-border/60 bg-card p-4">
+            <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-primary" /> 장소 태그 관리
             </h4>
             <div className="flex flex-wrap gap-1.5 mb-2">
               {projectTags.map((tag) =>
@@ -940,12 +958,12 @@ const AssignmentEditor = ({
             </div>
           </div>
 
-          {/* Exclude members */}
-          <div>
-            <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
-              <UserMinus className="h-3.5 w-3.5" /> 참여 멤버 선택
+          {/* Section 5: Member selection */}
+          <div className="rounded-xl border border-border/60 bg-card p-4">
+            <h4 className="text-sm font-semibold text-foreground mb-1 flex items-center gap-1.5">
+              <UserMinus className="h-3.5 w-3.5 text-primary" /> 참여 멤버 선택
             </h4>
-            <p className="text-xs text-muted-foreground mb-2">
+            <p className="text-xs text-muted-foreground mb-3">
               배정 대상에서 제외할 멤버를 클릭하세요
             </p>
             <div className="flex flex-wrap gap-2">
@@ -960,17 +978,15 @@ const AssignmentEditor = ({
                   "bg-muted/50 text-muted-foreground border-border line-through opacity-50" :
                   "bg-secondary text-secondary-foreground border-transparent"}`
                   }>
-                  
                     {m.display_name}
                   </button>);
-
             })}
             </div>
           </div>
 
-
+          {/* Conflicts warning */}
           {conflicts.length > 0 &&
-        <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
+        <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3">
               <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
                 ⚠ 다른 프로젝트에서 {conflicts.length}건의 기존 배정이 감지되었습니다.
                 자동 배정 시 시간이 겹치는 멤버는 자동으로 제외됩니다.
@@ -979,7 +995,7 @@ const AssignmentEditor = ({
         }
 
           {/* Run button */}
-          <div className="flex justify-end pt-2">
+          <div className="flex justify-end pt-1">
             <Button className="gap-1.5" onClick={() => handleRun()}>
               <Wand2 className="h-4 w-4" /> 자동 배정 실행
               <ChevronRight className="h-4 w-4" />
@@ -1146,6 +1162,7 @@ const AssignmentEditor = ({
           </div>
         </div>
       }
+    </div>
     </Card>);
 
 
