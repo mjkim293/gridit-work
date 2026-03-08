@@ -98,26 +98,36 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           setIsAdmin(isGroupAdmin || isProjectCreator);
         }
 
-        // Fetch group members with profiles
+        // Fetch group members with profiles (for admin management)
         const { data: groupMembers } = await supabase
           .from("group_members")
           .select("user_id, role, display_name")
           .eq("group_id", proj.group_id);
 
-        if (groupMembers && groupMembers.length > 0) {
-          const userIds = groupMembers.map((m) => m.user_id);
-          const { data: profiles } = await supabase
-            .from("profiles")
-            .select("user_id, display_name")
-            .in("user_id", userIds);
+        const userIds = (groupMembers || []).map((m) => m.user_id);
+        const { data: profiles } = userIds.length > 0
+          ? await supabase.from("profiles").select("user_id, display_name").in("user_id", userIds)
+          : { data: [] };
 
-          setMembers(
-            groupMembers.map((m) => ({
-              user_id: m.user_id,
-              display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
-              role: m.role,
-            }))
-          );
+        const allGM = (groupMembers || []).map((m) => ({
+          user_id: m.user_id,
+          display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
+          role: m.role,
+        }));
+        setAllGroupMembers(allGM);
+
+        // Fetch project members
+        const { data: projMembers } = await supabase
+          .from("project_members")
+          .select("user_id")
+          .eq("project_id", proj.id);
+
+        if (projMembers && projMembers.length > 0) {
+          const projMemberIds = projMembers.map((pm) => pm.user_id);
+          setMembers(allGM.filter((m) => projMemberIds.includes(m.user_id)));
+        } else {
+          // Fallback: if no project_members rows, show all group members (backward compat)
+          setMembers(allGM);
         }
 
         // Count time slots
