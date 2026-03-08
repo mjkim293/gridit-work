@@ -663,7 +663,7 @@ const AssignmentEditor = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className="text-lg font-bold text-foreground">{assignments.length}</p>
-                <p className="text-[10px] text-muted-foreground">총 배정</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">총 배정</p>
               </div>
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className="text-lg font-bold text-foreground">{fairnessInfo.avg}</p>
