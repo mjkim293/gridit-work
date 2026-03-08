@@ -121,6 +121,8 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
   const [newBlockedStartTime, setNewBlockedStartTime] = useState("09:00");
   const [newBlockedEndTime, setNewBlockedEndTime] = useState("18:00");
   const [newBlockedSingleDay, setNewBlockedSingleDay] = useState(true);
+  const [blockedStartCalOpen, setBlockedStartCalOpen] = useState(false);
+  const [blockedEndCalOpen, setBlockedEndCalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isEditingBlocked, setIsEditingBlocked] = useState(false);
 
