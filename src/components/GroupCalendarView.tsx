@@ -459,7 +459,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                         <div
                             className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}>
                             
-                          <div className={`${isCapturing ? "block" : "hidden sm:block"} text-xs font-medium ${isCapturing ? "text-foreground" : color.text} truncate`}>
+                          <div className={`hidden sm:block text-xs font-medium ${color.text} truncate`}>
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
                           <div className={`flex flex-wrap gap-0.5 mt-0.5 ${isCapturing ? "flex-col" : ""}`}>
