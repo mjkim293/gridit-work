@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
+    --background: 200 20% 96%;
     --foreground: 210 40% 10%;
 
     --card: 0 0% 100%;
@@ -34,7 +34,7 @@
     --input: 210 15% 89%;
     --ring: 173 58% 39%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -50,41 +50,41 @@
     --slot-available: 173 45% 92%;
     --slot-selected: 173 58% 39%;
     --slot-conflict: 38 92% 50%;
+
+    /* Glass tokens */
+    --glass-bg: 0 0% 100% / 0.55;
+    --glass-border: 0 0% 100% / 0.6;
+    --glass-highlight: 0 0% 100% / 0.8;
+    --glass-blur: 20px;
+    --glass-shadow: 0 8px 32px hsl(210 20% 50% / 0.12), 0 2px 8px hsl(210 20% 50% / 0.06), inset 0 1px 0 hsl(0 0% 100% / 0.6);
+    --glass-shadow-elevated: 0 16px 48px hsl(210 20% 50% / 0.18), 0 4px 16px hsl(210 20% 50% / 0.08), inset 0 1px 0 hsl(0 0% 100% / 0.7);
+
     --gradient-hero: linear-gradient(135deg, hsl(173 58% 39%), hsl(190 60% 45%));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(210 20% 97%));
-    --shadow-card: 0 1px 3px hsl(210 15% 89% / 0.5), 0 4px 12px hsl(210 15% 89% / 0.3);
-    --shadow-elevated: 0 4px 16px hsl(210 15% 89% / 0.4), 0 12px 32px hsl(210 15% 89% / 0.2);
+    --gradient-mesh: radial-gradient(ellipse at 20% 50%, hsl(173 50% 85% / 0.5) 0%, transparent 50%),
+                     radial-gradient(ellipse at 80% 20%, hsl(200 60% 88% / 0.5) 0%, transparent 50%),
+                     radial-gradient(ellipse at 50% 80%, hsl(250 40% 90% / 0.3) 0%, transparent 50%);
   }
 
   .dark {
     --background: 210 30% 8%;
     --foreground: 210 20% 95%;
-
     --card: 210 25% 12%;
     --card-foreground: 210 20% 95%;
-
     --popover: 210 25% 12%;
     --popover-foreground: 210 20% 95%;
-
     --primary: 173 58% 45%;
     --primary-foreground: 210 30% 8%;
-
     --secondary: 210 20% 16%;
     --secondary-foreground: 210 20% 95%;
-
     --muted: 210 20% 16%;
     --muted-foreground: 210 10% 55%;
-
     --accent: 173 40% 18%;
     --accent-foreground: 173 50% 80%;
-
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-
     --border: 210 20% 18%;
     --input: 210 20% 18%;
     --ring: 173 58% 45%;
-
     --sidebar-background: 210 30% 8%;
     --sidebar-foreground: 210 20% 95%;
     --sidebar-primary: 173 58% 45%;
@@ -93,6 +93,12 @@
     --sidebar-accent-foreground: 173 50% 80%;
     --sidebar-border: 210 20% 18%;
     --sidebar-ring: 173 58% 45%;
+
+    --glass-bg: 210 25% 12% / 0.6;
+    --glass-border: 210 20% 25% / 0.5;
+    --glass-highlight: 210 20% 30% / 0.4;
+    --glass-shadow: 0 8px 32px hsl(210 30% 5% / 0.3), inset 0 1px 0 hsl(210 20% 30% / 0.3);
+    --glass-shadow-elevated: 0 16px 48px hsl(210 30% 5% / 0.4), inset 0 1px 0 hsl(210 20% 30% / 0.4);
   }
 }
 
@@ -108,13 +114,51 @@
 }
 
 @layer utilities {
+  .glass {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-elevated {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(calc(var(--glass-blur) * 1.5));
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.5));
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: var(--glass-shadow-elevated);
+  }
+
+  .glass-subtle {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(0 0% 100% / 0.3);
+  }
+
   .gradient-hero {
     background: var(--gradient-hero);
   }
-  .shadow-card {
-    box-shadow: var(--shadow-card);
+
+  .gradient-mesh {
+    background: var(--gradient-mesh);
   }
-  .shadow-elevated {
-    box-shadow: var(--shadow-elevated);
+
+  .glass-shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-shine::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, hsl(var(--glass-highlight)), transparent);
+    border-radius: inherit;
+    pointer-events: none;
   }
 }
