@@ -132,13 +132,47 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="project-deadline">응답 마감일 (선택)</Label>
-            <Input
-              id="project-deadline"
-              type="datetime-local"
-              value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-            />
+            <Label>응답 마감일 (선택)</Label>
+            <div className="flex items-center gap-2">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "flex-1 justify-start text-left font-normal",
+                      !deadlineDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {deadlineDate ? format(deadlineDate, "M월 d일 (EEE)", { locale: ko }) : "날짜 선택"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={deadlineDate}
+                    onSelect={setDeadlineDate}
+                    className={cn("p-3 pointer-events-auto")}
+                    locale={ko}
+                  />
+                </PopoverContent>
+              </Popover>
+              <Input
+                type="time"
+                value={deadlineTime}
+                onChange={(e) => setDeadlineTime(e.target.value)}
+                className="w-[100px]"
+              />
+              {deadlineDate && (
+                <button
+                  type="button"
+                  onClick={() => { setDeadlineDate(undefined); setDeadlineTime("23:59"); }}
+                  className="text-xs text-muted-foreground hover:text-destructive"
+                >
+                  삭제
+                </button>
+              )}
+            </div>
           </div>
           <Button onClick={handleCreate} disabled={loading || !name.trim()} className="w-full">
             {loading ? "생성 중..." : "프로젝트 생성"}
