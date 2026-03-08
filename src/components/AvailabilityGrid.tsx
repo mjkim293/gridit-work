@@ -282,7 +282,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             {respondents.map((r) => (
               <span
                 key={r.user_id}
-                className={`inline-block px-1 py-0 rounded text-[9px] leading-4 font-medium ${
+                className={`inline-block px-1 py-0 rounded text-[9px] sm:text-[11px] leading-4 font-medium ${
                   r.status === "선호"
                     ? "bg-yellow-500/20 text-yellow-700"
                     : "bg-secondary text-secondary-foreground"
