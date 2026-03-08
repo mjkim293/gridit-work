@@ -362,6 +362,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 usePreference={project.use_preference}
                 isAdmin={isAdmin}
                 surveyType={(project as any).survey_type || "time"}
+                responseDeadline={project.response_deadline}
+                allowLateResponse={project.allow_late_response}
                 onDataLoaded={handleDataLoaded}
               />
               {/* Assignment editor for admins */}

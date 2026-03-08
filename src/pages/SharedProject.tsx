@@ -147,6 +147,8 @@ const SharedProject = () => {
                 projectId={project.id}
                 usePreference={project.use_preference}
                 isAdmin={false}
+                responseDeadline={project.response_deadline}
+                allowLateResponse={project.allow_late_response ?? true}
               />
 
               {/* Schedule view if assignment done */}
