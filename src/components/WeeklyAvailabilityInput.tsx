@@ -102,7 +102,7 @@ function slotSetToChunks(slotSet: Set<string>): TimeChunk[] {
   return chunks;
 }
 
-const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) => {
+const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInputProps) => {
   const { user } = useAuth();
   const [weekly, setWeekly] = useState<Record<number, TimeChunk[]>>(() => {
     const init: Record<number, TimeChunk[]> = {};
