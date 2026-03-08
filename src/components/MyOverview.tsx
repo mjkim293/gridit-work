@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { format, parseISO, isAfter, startOfToday } from "date-fns";
+import { format, parseISO, startOfToday, addDays } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarCheck, Clock, MapPin } from "lucide-react";
+import { CalendarCheck, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 
 interface UpcomingItem {
   id: string;
@@ -21,6 +22,7 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
   const { user } = useAuth();
   const [items, setItems] = useState<UpcomingItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [weekOffset, setWeekOffset] = useState(0);
 
   useEffect(() => {
     if (!user || groupIds.length === 0) {
@@ -28,11 +30,10 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
       return;
     }
 
-    const fetch = async () => {
+    const fetchAll = async () => {
       const today = format(startOfToday(), "yyyy-MM-dd");
       const results: UpcomingItem[] = [];
 
-      // 1. My assignments across all groups
       const { data: myAssignments } = await supabase
         .from("assignments")
         .select("time_slot_id")
@@ -44,7 +45,6 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
           .from("time_slots")
           .select("id, date, start_time, end_time, tag, project_id")
           .in("id", slotIds)
-          .gte("date", today)
           .order("date")
           .order("start_time");
 
@@ -74,12 +74,10 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
         }
       }
 
-      // 2. Group events
       const { data: events } = await supabase
         .from("group_events")
         .select("id, title, date, start_time, end_time, location, group_id, category")
         .in("group_id", groupIds)
-        .gte("date", today)
         .order("date")
         .order("start_time");
 
@@ -96,89 +94,148 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
         });
       });
 
-      // Sort by date then time
       results.sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
         return a.startTime.localeCompare(b.startTime);
       });
 
-      setItems(results.slice(0, 10)); // Show max 10 upcoming
+      setItems(results);
       setLoading(false);
     };
 
-    fetch();
+    fetchAll();
   }, [user, groupIds, groupNames]);
 
-  if (loading) return null;
-  if (items.length === 0) return null;
+  // Calculate current week dates (Mon-Sun)
+  const weekDates = useMemo(() => {
+    const today = startOfToday();
+    const dayOfWeek = today.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = addDays(today, mondayOffset + weekOffset * 7);
+    return Array.from({ length: 7 }, (_, i) => format(addDays(monday, i), "yyyy-MM-dd"));
+  }, [weekOffset]);
 
-  const formatDate = (d: string) => {
+  const todayStr = format(startOfToday(), "yyyy-MM-dd");
+  const formatTime = (t: string) => t.slice(0, 5);
+  const formatDateShort = (d: string) => {
     try {
       return format(parseISO(d), "M/d (EEE)", { locale: ko });
     } catch {
       return d;
     }
   };
-  const formatTime = (t: string) => t.slice(0, 5);
+  const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
 
-  // Group items by date
-  const byDate = items.reduce<Record<string, UpcomingItem[]>>((acc, item) => {
-    if (!acc[item.date]) acc[item.date] = [];
-    acc[item.date].push(item);
-    return acc;
-  }, {});
+  if (loading) return null;
+  if (items.length === 0) return null;
+
+  // Count items in current week
+  const weekDateSet = new Set(weekDates);
+  const weekItemCount = items.filter((i) => weekDateSet.has(i.date)).length;
 
   return (
     <Card className="p-4 border mb-8">
       <div className="flex items-center gap-2 mb-3">
         <CalendarCheck className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-semibold text-foreground">내 다가오는 일정</h3>
-        <span className="text-[10px] text-muted-foreground">{items.length}건</span>
+        <h3 className="text-sm font-semibold text-foreground">내 일정</h3>
       </div>
 
-      <div className="space-y-2.5">
-        {Object.entries(byDate).map(([date, dateItems]) => (
-          <div key={date}>
-            <div className="text-[11px] font-semibold text-muted-foreground mb-1">
-              {formatDate(date)}
-            </div>
-            <div className="space-y-1">
-              {dateItems.map((item) => (
+      {/* Week navigation */}
+      <div className="flex items-center justify-between mb-3">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-2"
+          onClick={() => setWeekOffset((w) => w - 1)}
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
+        <span className="text-xs font-semibold text-foreground">
+          {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
+        </span>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-2"
+          onClick={() => setWeekOffset((w) => w + 1)}
+        >
+          <ChevronRight className="h-4 w-4" />
+        </Button>
+      </div>
+
+      {/* Weekly grid */}
+      <div className="grid grid-cols-7 gap-1">
+        {dayLabels.map((label, i) => (
+          <div
+            key={label}
+            className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}
+          >
+            {label}
+          </div>
+        ))}
+
+        {weekDates.map((date) => {
+          const dayItems = items.filter((i) => i.date === date);
+          const isToday = date === todayStr;
+          const dayNum = parseISO(date).getDate();
+
+          return (
+            <div
+              key={date}
+              className={`rounded-lg p-1.5 min-h-[70px] border text-xs transition-all ${
+                isToday
+                  ? "bg-primary/5 border-primary/30"
+                  : dayItems.length > 0
+                  ? "bg-card border-border/50"
+                  : "bg-muted/10 border-transparent"
+              }`}
+            >
+              <div
+                className={`text-[10px] font-semibold mb-1 ${
+                  isToday
+                    ? "text-primary"
+                    : dayItems.length > 0
+                    ? "text-foreground"
+                    : "text-muted-foreground/40"
+                }`}
+              >
+                {dayNum}
+              </div>
+
+              {dayItems.map((item) => (
                 <div
                   key={item.id}
-                  className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs ${
+                  className={`mb-1 rounded px-1 py-0.5 ${
                     item.type === "assignment"
-                      ? "bg-primary/10 border border-primary/20"
-                      : "bg-muted border border-border"
+                      ? "bg-primary/15 border border-primary/20"
+                      : "bg-slate-500/15"
                   }`}
                 >
                   <div
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      item.type === "assignment" ? "bg-primary" : "bg-muted-foreground"
+                    className={`text-[9px] font-semibold truncate ${
+                      item.type === "assignment" ? "text-primary" : "text-slate-600"
                     }`}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-foreground truncate">{item.label}</span>
-                      {item.sub && (
-                        <span className="text-muted-foreground flex items-center gap-0.5 shrink-0">
-                          <MapPin className="h-2.5 w-2.5" />{item.sub}
-                        </span>
-                      )}
+                  >
+                    {item.label}
+                  </div>
+                  <div
+                    className={`text-[8px] ${
+                      item.type === "assignment" ? "text-primary/70" : "text-slate-500"
+                    }`}
+                  >
+                    {formatTime(item.startTime)}-{formatTime(item.endTime)}
+                  </div>
+                  {item.sub && (
+                    <div className="text-[8px] text-muted-foreground flex items-center gap-0.5">
+                      <MapPin className="h-2 w-2 shrink-0" />
+                      <span className="truncate">{item.sub}</span>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1 text-muted-foreground shrink-0">
-                    <Clock className="h-2.5 w-2.5" />
-                    <span>{formatTime(item.startTime)}-{formatTime(item.endTime)}</span>
-                  </div>
-                  <span className="text-[10px] text-muted-foreground/60 shrink-0 hidden sm:inline">
-                    {item.groupName}
-                  </span>
+                  )}
                 </div>
               ))}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </Card>
   );
