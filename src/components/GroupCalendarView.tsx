@@ -294,9 +294,16 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   // Show calendar if there are any events or assigned slots
   const hasAnyContent = groupEvents.length > 0 || assignments.length > 0;
   if (!hasAnyContent) return null;
-  if (weeks.length === 0) return null;
+  const todayStr = format(startOfToday(), "yyyy-MM-dd");
+
+  const monthDays = useMemo(() => {
+    const ms = startOfMonth(currentMonth);
+    const calStart = startOfWeek(ms, { weekStartsOn: 1 });
+    return Array.from({ length: 42 }, (_, i) => format(addDays(calStart, i), "yyyy-MM-dd"));
+  }, [currentMonth]);
 
   const weekDates = weeks[currentWeekIdx] || weeks[0];
+  const activeDates = calMode === "weekly" ? weekDates : monthDays;
 
   return (
     <Card className="p-4 border mb-6">
