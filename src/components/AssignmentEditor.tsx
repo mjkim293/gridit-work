@@ -21,7 +21,8 @@ import {
   Minus,
   Settings2,
   MapPin,
-  MessageSquare } from
+  MessageSquare,
+  Info } from
 "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
