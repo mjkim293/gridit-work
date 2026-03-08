@@ -53,9 +53,7 @@ const Index = () => {
       <nav className="fixed top-0 w-full z-50 bg-background/60 backdrop-blur-xl border-b">
         <div className="container mx-auto flex items-center justify-between h-14 px-6">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg gradient-hero flex items-center justify-center">
-              <Clock className="h-4 w-4 text-primary-foreground" />
-            </div>
+            <img src={griditLogo} alt="Gridit" className="w-8 h-8 rounded-lg" />
             <span className="text-xl font-extrabold tracking-tight text-foreground">Gridit</span>
           </div>
           <Button onClick={() => navigate("/login")} size="sm" className="rounded-full px-5">
