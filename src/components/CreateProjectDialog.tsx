@@ -41,6 +41,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
   const [groupMembers, setGroupMembers] = useState<GroupMember[]>([]);
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [allSelected, setAllSelected] = useState(true);
+  const [memberSearch, setMemberSearch] = useState("");
 
   useEffect(() => {
     if (open && groupId) {
