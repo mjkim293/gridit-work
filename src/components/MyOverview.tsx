@@ -34,7 +34,7 @@ function buildGoogleCalendarUrl(item: UpcomingItem): string {
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dateStr}T${startStr}/${dateStr}T${endStr}&details=${details}&location=${location}`;
 }
 
-const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string[];groupNames: Record<string, string>;onScheduleAdded?: () => void;}) => {
+const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: {groupIds: string[];groupNames: Record<string, string>;onScheduleAdded?: () => void;onSelectProject?: (projectId: string) => void;}) => {
   const { user } = useAuth();
   const [items, setItems] = useState<UpcomingItem[]>([]);
   const [loading, setLoading] = useState(true);
