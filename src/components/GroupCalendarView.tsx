@@ -26,9 +26,9 @@ const PROJECT_COLORS = [
   { key: "slate", label: "모노", bg: "bg-slate-500/15", border: "border-slate-500/30", text: "text-slate-600", dot: "bg-slate-500" },
 ];
 
-// Distinct style for group events
-const EVENT_STYLE = {
-  key: "event",
+// Default style for group events (can be overridden by user color choice)
+const DEFAULT_EVENT_STYLE = {
+  key: "slate",
   bg: "bg-slate-500/15",
   border: "border-slate-500/30",
   text: "text-slate-600",
@@ -116,6 +116,26 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     },
     [colorChoices]
   );
+
+  const getEventCategoryColor = useCallback(
+    (category: string): ColorEntry => {
+      const key = `evt-${category}`;
+      const chosen = colorChoices[key];
+      if (chosen) {
+        const found = PROJECT_COLORS.find((c) => c.key === chosen);
+        if (found) return found;
+      }
+      return DEFAULT_EVENT_STYLE as ColorEntry;
+    },
+    [colorChoices]
+  );
+
+  const setEventCategoryColor = (category: string, colorKey: string) => {
+    const key = `evt-${category}`;
+    const next = { ...colorChoices, [key]: colorKey };
+    setColorChoices(next);
+    saveColorChoices(groupId, next);
+  };
 
   const setProjectColor = (projectId: string, colorKey: string) => {
     const next = { ...colorChoices, [projectId]: colorKey };
@@ -344,24 +364,27 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
               </div>
 
               {/* Group events */}
-              {dayEvents.map((evt) => (
-                <div
-                  key={evt.id}
-                  className={`mb-1 rounded px-1 py-0.5 ${EVENT_STYLE.bg} border border-transparent`}
-                >
-                  <div className={`text-[9px] font-semibold ${EVENT_STYLE.text}`}>
-                    {evt.title}
-                  </div>
-                  <div className={`text-[8px] ${EVENT_STYLE.text}`}>
-                    {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
-                  </div>
-                  {evt.location && (
-                    <div className={`text-[8px] ${EVENT_STYLE.text} flex items-center gap-0.5`}>
-                      <MapPin className="h-2 w-2 shrink-0" />{evt.location}
+              {dayEvents.map((evt) => {
+                const evtColor = getEventCategoryColor(evt.category);
+                return (
+                  <div
+                    key={evt.id}
+                    className={`mb-1 rounded px-1 py-0.5 ${evtColor.bg} border border-transparent`}
+                  >
+                    <div className={`text-[9px] font-semibold ${evtColor.text}`}>
+                      {evt.title}
                     </div>
-                  )}
-                </div>
-              ))}
+                    <div className={`text-[8px] ${evtColor.text}`}>
+                      {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
+                    </div>
+                    {evt.location && (
+                      <div className={`text-[8px] ${evtColor.text} flex items-center gap-0.5`}>
+                        <MapPin className="h-2 w-2 shrink-0" />{evt.location}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
 
               {/* Project slots */}
               {[...slotsByProject.entries()].map(([projectId, projectSlots]) => {
@@ -429,12 +452,35 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
         return (
           <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
-            {weekEventCategories.map((cat) => (
-              <div key={`evt-${cat}`} className="flex items-center gap-1.5">
-                <div className={`w-2.5 h-2.5 rounded-full ${EVENT_STYLE.dot}`} />
-                <span className="text-[11px] font-medium text-foreground">{cat}</span>
-              </div>
-            ))}
+            {weekEventCategories.map((cat) => {
+              const evtColor = getEventCategoryColor(cat);
+              return (
+                <Popover key={`evt-${cat}`}>
+                  <PopoverTrigger asChild>
+                    <button className="flex items-center gap-1.5 hover:opacity-70 transition-opacity group">
+                      <div className={`w-2.5 h-2.5 rounded-full ${evtColor.dot}`} />
+                      <span className="text-[11px] font-medium text-foreground">{cat}</span>
+                      <Palette className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-2" align="start">
+                    <p className="text-[11px] text-muted-foreground mb-2 font-medium">색상 선택</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {PROJECT_COLORS.map((c) => (
+                        <button
+                          key={c.key}
+                          onClick={() => setEventCategoryColor(cat, c.key)}
+                          className={`w-6 h-6 rounded-full ${c.dot} transition-all ${
+                            evtColor.key === c.key ? "ring-2 ring-offset-2 ring-ring scale-110" : "hover:scale-110"
+                          }`}
+                          title={c.label}
+                        />
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              );
+            })}
             {visibleProjects.map((p) => {
               const projIdx = assignedProjects.findIndex((ap) => ap.id === p.id);
               const color = getColor(p.id, projIdx);
