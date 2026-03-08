@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN meeting_dates text[] DEFAULT NULL;
