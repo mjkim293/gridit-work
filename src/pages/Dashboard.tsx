@@ -339,7 +339,7 @@ const Dashboard = () => {
             <div className="w-7 h-7 rounded-md gradient-hero flex items-center justify-center">
               <Clock className="h-3.5 w-3.5 text-primary-foreground" />
             </div>
-            <span className="font-extrabold tracking-tight hidden sm:inline">Cordi</span>
+            <span className="font-extrabold tracking-tight hidden sm:inline text-lg">Cordi</span>
           </button>
           <div className="flex items-center gap-2 sm:gap-3">
             <JoinGroupDialog onJoined={fetchData} />
