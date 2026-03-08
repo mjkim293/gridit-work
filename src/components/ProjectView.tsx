@@ -208,6 +208,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   };
 
 
+  const copyShareLink = () => {
     if (!project?.share_code) return;
     const url = `${window.location.origin}/p/${project.share_code}`;
     navigator.clipboard.writeText(url);
