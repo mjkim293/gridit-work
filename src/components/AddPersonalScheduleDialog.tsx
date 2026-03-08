@@ -249,6 +249,18 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
             </div>
           )}
 
+          {/* Content */}
+          {selectedProjectId && (
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">내용</label>
+              <Input
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="배정 내용 (예: 2차 미팅, 후속 작업 등)"
+                className="h-9 text-sm"
+              />
+            </div>
+
           <Button
             onClick={handleSave}
             disabled={!selectedProjectId || saving}
