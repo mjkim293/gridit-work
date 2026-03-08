@@ -370,12 +370,14 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
             {blocked.map((b, idx) => (
               <div key={idx} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-destructive/5 border border-destructive/20 text-xs">
                 <span className="font-medium text-foreground">
-                  {b.start_date === b.end_date ? b.start_date : `${b.start_date} ~ ${b.end_date}`}
+                  {b.start_date === b.end_date
+                    ? format(new Date(b.start_date + "T00:00"), "M/d (EEE)", { locale: ko })
+                    : `${format(new Date(b.start_date + "T00:00"), "M/d", { locale: ko })} ~ ${format(new Date(b.end_date + "T00:00"), "M/d", { locale: ko })}`}
                 </span>
                 {b.is_all_day ? (
                   <span className="text-muted-foreground">(종일)</span>
                 ) : (
-                  <span className="text-muted-foreground">({b.start_time} ~ {b.end_time})</span>
+                  <span className="text-muted-foreground">{b.start_time}~{b.end_time}</span>
                 )}
                 {b.memo && <span className="text-muted-foreground italic">{b.memo}</span>}
                 <Button
