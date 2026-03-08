@@ -113,7 +113,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   };
 
   // ICS file generator
-  const generateICS = (entries: { date: string; startTime: string; endTime: string }[]) => {
+  const generateICS = (entries: { date: string; startTime: string; endTime: string; tag?: string | null }[]) => {
     const lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -124,11 +124,12 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       const dateClean = e.date.replace(/-/g, "");
       const startClean = e.startTime.slice(0, 5).replace(":", "");
       const endClean = e.endTime.slice(0, 5).replace(":", "");
+      const summary = e.tag ? `${projectName || "배정 일정"} - ${e.tag}` : (projectName || "배정 일정");
       lines.push(
         "BEGIN:VEVENT",
         `DTSTART;TZID=Asia/Seoul:${dateClean}T${startClean}00`,
         `DTEND;TZID=Asia/Seoul:${dateClean}T${endClean}00`,
-        `SUMMARY:${projectName || "배정 일정"}`,
+        `SUMMARY:${summary}`,
         `UID:${e.date}-${startClean}-${Math.random().toString(36).slice(2)}@schedule`,
         "END:VEVENT"
       );
