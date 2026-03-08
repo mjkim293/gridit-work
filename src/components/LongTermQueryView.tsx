@@ -493,7 +493,6 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   return (
     <div className="space-y-4">
 
-      {viewMode === "calendar" && (
         <Card className="p-4 border space-y-4">
           {/* Search inline */}
           <div className="flex items-end gap-3 flex-wrap pb-3 border-b border-border/30">
