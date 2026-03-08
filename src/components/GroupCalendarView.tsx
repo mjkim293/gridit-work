@@ -386,7 +386,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="text-xs font-semibold text-foreground">
+          <span className="text-xs sm:text-sm font-semibold text-foreground">
             {format(currentMonth, "yyyy년 M월", { locale: ko })}
           </span>
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, 1))}>
@@ -401,7 +401,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         {dayLabels.map((label, i) => (
           <div
             key={label}
-            className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}
+            className={`text-center text-[11px] sm:text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}
           >
             {label}
           </div>
@@ -434,7 +434,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
               )}
             >
               <div className={cn(
-                "text-[10px] font-semibold mb-1",
+                "text-[10px] sm:text-sm font-semibold mb-1",
                 date === todayStr ? "text-primary" : hasData ? "text-foreground" : "text-muted-foreground/40"
               )}>
                 {dayNum}
@@ -449,14 +449,14 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                       <div
                         className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${evtColor.bg} border border-transparent`}
                       >
-                        <div className={`text-[8px] sm:text-[9px] font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
+                        <div className={`text-[8px] sm:text-[11px] font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
                           {evt.title}
                         </div>
-                        <div className={`hidden sm:block text-[8px] ${evtColor.text}`}>
+                        <div className={`hidden sm:block text-[10px] ${evtColor.text}`}>
                           {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
                         </div>
                         {evt.location && (
-                          <div className={`hidden sm:flex text-[8px] ${evtColor.text} items-center gap-0.5`}>
+                          <div className={`hidden sm:flex text-[10px] ${evtColor.text} items-center gap-0.5`}>
                             <MapPin className="h-2 w-2 shrink-0" />{evt.location}
                           </div>
                         )}
@@ -498,11 +498,11 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                         <div
                           className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}
                         >
-                          <div className={`hidden sm:block text-[9px] font-medium ${color.text} truncate`}>
+                          <div className={`hidden sm:block text-[11px] font-medium ${color.text} truncate`}>
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
                           {slot.tag && (
-                            <div className={`text-[7px] sm:text-[8px] font-bold ${color.text} truncate`}>
+                            <div className={`text-[7px] sm:text-[10px] font-bold ${color.text} truncate`}>
                               {slot.tag}
                             </div>
                           )}
@@ -512,7 +512,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                               return (
                                 <span
                                   key={`${slot.slotId}-${a.userId}`}
-                                  className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[8px] font-semibold truncate max-w-full ${
+                                  className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[10px] font-semibold truncate max-w-full ${
                                     isCapturing
                                       ? "text-foreground"
                                       : isMe
