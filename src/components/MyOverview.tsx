@@ -489,7 +489,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {item.sub &&
                   <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                            <MapPin className="h-2.5 w-2.5 shrink-0" />{item.sub}
+                            <Pin className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
                   }
                         {item.memo &&
