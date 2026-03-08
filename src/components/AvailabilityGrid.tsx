@@ -106,6 +106,13 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
     }
   };
 
+  // Notify parent of loaded data
+  useEffect(() => {
+    if (!loading && slots.length > 0 && onDataLoaded) {
+      onDataLoaded(slots, availability, members);
+    }
+  }, [loading, slots, availability, members]);
+
   useEffect(() => {
     fetchData();
   }, [projectId]);
