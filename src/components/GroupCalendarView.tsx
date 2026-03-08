@@ -382,12 +382,19 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
           return (
             <div
-              key={date}
-              className={`rounded-lg p-1 sm:p-1.5 min-h-[60px] sm:min-h-[80px] border text-xs transition-all ${
+              key={date + idx}
+              className={cn(
+                "rounded-lg p-1 sm:p-1.5 border text-xs transition-all",
+                calMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[60px] sm:min-h-[80px]",
+                !inMonth && "opacity-30",
+                date === todayStr ? "bg-primary/5 border-primary/30" :
                 hasData ? "bg-card border-border/50" : "bg-muted/10 border-transparent"
-              }`}
+              )}
             >
-              <div className={`text-[10px] font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>
+              <div className={cn(
+                "text-[10px] font-semibold mb-1",
+                date === todayStr ? "text-primary" : hasData ? "text-foreground" : "text-muted-foreground/40"
+              )}>
                 {dayNum}
               </div>
 
