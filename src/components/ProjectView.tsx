@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import AddTimeSlotsDialog from "./AddTimeSlotsDialog";
+import ManageTimeSlotsDialog from "./ManageTimeSlotsDialog";
 import AvailabilityGrid from "./AvailabilityGrid";
 import AssignmentEditor from "./AssignmentEditor";
 import MyScheduleView from "./MyScheduleView";
@@ -445,12 +446,17 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   <Settings2 className="h-3.5 w-3.5" />
                   <span>설정</span>
                 </Button>
-                {project.survey_type !== "long_term" &&
-              <AddTimeSlotsDialog
-                projectId={project.id}
-                surveyType={(project as any).survey_type || "time"}
-                onCreated={() => setRefreshKey((k) => k + 1)} />
-
+                {project.survey_type !== "long_term" && project.meeting_mode !== "free" &&
+              <>
+                <AddTimeSlotsDialog
+                  projectId={project.id}
+                  surveyType={(project as any).survey_type || "time"}
+                  onCreated={() => setRefreshKey((k) => k + 1)} />
+                <ManageTimeSlotsDialog
+                  projectId={project.id}
+                  surveyType={(project as any).survey_type || "time"}
+                  onUpdated={() => setRefreshKey((k) => k + 1)} />
+              </>
               }
               </>
             }
