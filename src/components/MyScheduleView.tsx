@@ -42,6 +42,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
   const [validTags, setValidTags] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
