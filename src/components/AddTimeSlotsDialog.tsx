@@ -275,7 +275,7 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                               )}
                               title="특정 날짜에 적용"
                             >
-                              <Check className="h-3 w-3" /> 선택
+                              <Check className="h-3 w-3" /> 선택적용
                             </button>
                           </>
                         )}
