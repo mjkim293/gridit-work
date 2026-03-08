@@ -458,7 +458,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             );
 
             const allMinutes = allChunks.flatMap((c) => [timeToMinutes(c.start_time), timeToMinutes(c.end_time)]);
-            const axisStart = Math.floor(Math.min(...allMinutes) / 60) * 60; // round down to hour
+            const axisStart = Math.min(Math.floor(Math.min(...allMinutes) / 60) * 60, 360); // min 6:00
             const axisEnd = Math.ceil(Math.max(...allMinutes) / 60) * 60; // round up to hour
             const totalSpan = axisEnd - axisStart;
             if (totalSpan <= 0) return null;
@@ -536,13 +536,13 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 {/* Time axis header */}
                 <div className="flex">
                   <div className="w-[72px] shrink-0" />
-                  <div className="flex-1 relative h-5">
+                  <div className="flex-1 relative h-5 mr-3">
                     {hours.map((h) => {
                       const left = ((h - axisStart) / totalSpan) * 100;
                       return (
                         <span
                           key={h}
-                          className="absolute text-[10px] text-muted-foreground -translate-x-1/2"
+                          className="absolute text-[10px] text-muted-foreground -translate-x-1/2 whitespace-nowrap"
                           style={{ left: `${left}%` }}
                         >
                           {Math.floor(h / 60)}시
