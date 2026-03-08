@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Card } from "@/components/ui/card";
 
 interface TimeSlotGridProps {
   members: string[];
@@ -16,7 +15,6 @@ const generateMockData = (members: string[]): Slot[] => {
   const days = ["3/21 (금)", "3/22 (토)", "3/24 (월)", "3/25 (화)", "3/28 (금)"];
   const times = ["13:00-14:00", "14:00-15:00", "15:00-16:00", "16:00-17:00"];
 
-  // Deterministic "random" availability
   const slots: Slot[] = [];
   days.forEach((day, di) => {
     times.forEach((time, ti) => {
@@ -31,19 +29,16 @@ const generateMockData = (members: string[]): Slot[] => {
 };
 
 const autoAssign = (slots: Slot[], members: string[]): Map<string, string> => {
-  // key: "day-time", value: assigned member name
   const assignments = new Map<string, string>();
   const memberCounts: Record<string, number> = {};
   members.forEach((m) => (memberCounts[m] = 0));
 
-  // Sort slots by number of available people (fewest first = constrained first)
   const sortedSlots = [...slots]
     .filter((s) => s.available.length > 0)
     .sort((a, b) => a.available.length - b.available.length);
 
   for (const slot of sortedSlots) {
     const key = `${slot.day}|${slot.time}`;
-    // Pick the person with fewest assignments among available
     const candidate = slot.available
       .filter((m) => members.includes(m))
       .sort((a, b) => (memberCounts[a] || 0) - (memberCounts[b] || 0))[0];
@@ -71,9 +66,9 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
     slots.find((s) => s.day === day && s.time === time);
 
   return (
-    <Card className="overflow-x-auto border">
-      <div className="p-4">
-        <div className="grid gap-1" style={{ gridTemplateColumns: `100px repeat(${days.length}, minmax(120px, 1fr))` }}>
+    <div className="glass-elevated rounded-2xl overflow-x-auto glass-shine">
+      <div className="p-4 relative z-10">
+        <div className="grid gap-1.5" style={{ gridTemplateColumns: `100px repeat(${days.length}, minmax(120px, 1fr))` }}>
           {/* Header */}
           <div />
           {days.map((d) => (
@@ -100,17 +95,17 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
                 return (
                   <div
                     key={`${day}-${time}`}
-                    className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border ${
+                    className={`rounded-xl p-2 min-h-[56px] text-xs transition-all duration-200 ${
                       autoScheduled && assigned
-                        ? "bg-primary/10 border-primary/30"
+                        ? "bg-primary/12 border border-primary/25"
                         : people.length > 0
-                        ? "bg-accent/60 border-accent-foreground/10"
-                        : "bg-muted/30 border-transparent"
+                        ? "glass-subtle"
+                        : "bg-muted/15 border border-transparent"
                     }`}
                   >
                     {autoScheduled && assigned ? (
                       <div className="flex items-center gap-1">
-                        <span className="inline-block px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold">
+                        <span className="inline-block px-2 py-1 rounded-lg bg-primary text-primary-foreground text-[11px] font-semibold shadow-sm">
                           ✓ {assigned}
                         </span>
                       </div>
@@ -119,13 +114,13 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
                         {people.map((n) => (
                           <span
                             key={n}
-                            className="inline-block px-1.5 py-0.5 rounded bg-secondary text-secondary-foreground text-[10px] font-medium"
+                            className="inline-block px-1.5 py-0.5 rounded-lg bg-primary/8 text-primary text-[10px] font-medium"
                           >
                             {n}
                           </span>
                         ))}
                         {people.length === 0 && (
-                          <span className="text-muted-foreground/50 text-[10px]">비어있음</span>
+                          <span className="text-muted-foreground/40 text-[10px]">비어있음</span>
                         )}
                       </div>
                     )}
@@ -136,7 +131,7 @@ const TimeSlotGrid = ({ members, autoScheduled }: TimeSlotGridProps) => {
           ))}
         </div>
       </div>
-    </Card>
+    </div>
   );
 };
 
