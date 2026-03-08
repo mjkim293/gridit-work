@@ -686,271 +686,185 @@ const AssignmentEditor = ({
     </Card>
   );
 
-  // Shared grid renderer
-  function renderGrid(editable: boolean) {
-    return (
-      <div className="overflow-x-auto">
-        <div
-          className="grid gap-1"
-          style={{
-            gridTemplateColumns: `72px repeat(${dates.length}, minmax(110px, 1fr))`,
-          }}
-        >
-          <div />
-          {dates.map((d) => (
-            <div key={d} className="text-center text-xs font-semibold text-foreground py-2">
-              {formatDate(d)}
-            </div>
-          ))}
+  // State for mobile grid date navigation
+  const [gridDateIdx, setGridDateIdx] = useState(0);
 
-          {allTimes.map((timeKey) => {
-            const [start, end] = timeKey.split("|");
-            return (
-              <div key={timeKey} className="contents">
-                <div className="text-[11px] text-muted-foreground flex items-start justify-end pr-2 pt-2 font-medium whitespace-nowrap">
-                  {formatTime(start)}-{formatTime(end)}
-                </div>
-                {dates.map((date) => {
-                  const slot = slots.find(
-                    (s) => s.date === date && s.start_time === start && s.end_time === end
-                  );
-                  if (!slot) {
-                    if (!editable) {
-                      return (
-                        <div key={`${date}-${timeKey}`} className="rounded-lg bg-muted/20 min-h-[56px]" />
-                      );
-                    }
-                    // In edit mode, show an add button for missing slots
-                    const cellKey = `${date}-${timeKey}`;
-                    return (
-                      <div
-                        key={cellKey}
-                        className="rounded-lg p-2 min-h-[56px] text-xs border bg-muted/20 border-dashed border-muted-foreground/20"
-                      >
-                         {addingSlot === cellKey ? (
-                          <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
-                            {activeMembers.map((m) => {
-                              const selected = pendingSelections.has(m.user_id);
-                              return (
-                                <button
-                                  key={m.user_id}
-                                  onClick={() => togglePendingSelection(m.user_id)}
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${
-                                    selected
-                                      ? "bg-primary text-primary-foreground border-primary"
-                                      : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"
-                                  }`}
-                                >
-                                  {selected ? "✓ " : "+ "}{m.display_name}
-                                </button>
-                              );
-                            })}
-                            <div className="w-full flex gap-1 mt-1">
-                              {pendingSelections.size > 0 && (
-                                <button
-                                  onClick={async () => {
-                                    const { data: newSlot, error } = await supabase
-                                      .from("time_slots")
-                                      .insert({
-                                        project_id: projectId,
-                                        date,
-                                        start_time: start,
-                                        end_time: end,
-                                        required_members: slotRequirements.values().next().value || 1,
-                                      })
-                                      .select()
-                                      .single();
-                                    if (error || !newSlot) {
-                                      toast({ title: "슬롯 생성 오류", description: error?.message, variant: "destructive" });
-                                      return;
-                                    }
-                                    onSaved();
-                                  }}
-                                  className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground"
-                                >
-                                  완료 ({pendingSelections.size}명)
-                                </button>
-                              )}
-                              <button
-                                onClick={() => setAddingSlot(null)}
-                                className="text-[10px] text-muted-foreground hover:text-foreground"
-                              >
-                                취소
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => openAddMenu(cellKey)}
-                            className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5"
-                          >
-                            <Plus className="h-3 w-3" /> 추가
-                          </button>
-                        )}
-                      </div>
-                    );
-                  }
-
-                  const assigned = getSlotAssignments(slot.id);
-                  const req = slotRequirements.get(slot.id) || 1;
-                  const isFull = assigned.length >= req;
-
-                  return (
-                    <div
-                      key={slot.id}
-                      className={`rounded-lg p-2 min-h-[56px] text-xs border transition-all ${
-                        assigned.length > 0
-                          ? isFull
-                            ? "bg-primary/10 border-primary/30"
-                            : "bg-slot-conflict/10 border-slot-conflict/30"
-                          : "bg-muted/30 border-transparent"
-                      }`}
-                    >
-                      {/* Required indicator + tag */}
-                      <div className="flex items-center justify-between gap-1 mb-1 min-w-0">
-                        <span className="text-[9px] text-muted-foreground whitespace-nowrap shrink-0">
-                          {assigned.length}/{req}명
-                        </span>
-                        {slotTags.get(slot.id) && !editable && (
-                          <span className="text-[9px] font-medium text-primary flex items-center gap-0.5 max-w-[100px] truncate" title={slotTags.get(slot.id)}>
-                            <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{slotTags.get(slot.id)}</span>
-                          </span>
-                        )}
-                      </div>
-                      {editable && (
-                        <div className="mb-1">
-                          {projectTags.length > 0 ? (
-                            <Select
-                              value={slotTags.get(slot.id) || "__none__"}
-                              onValueChange={(v) => {
-                                setSlotTags((prev) => {
-                                  const next = new Map(prev);
-                                  if (v === "__none__") next.delete(slot.id);
-                                  else next.set(slot.id, v);
-                                  return next;
-                                });
-                              }}
-                            >
-                              <SelectTrigger className="h-6 text-[10px] w-full">
-                                <SelectValue placeholder="장소 태그" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="__none__">태그 없음</SelectItem>
-                                {projectTags.map((t) => (
-                                  <SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          ) : (
-                            <Input
-                              placeholder="장소 태그"
-                              value={slotTags.get(slot.id) || ""}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setSlotTags((prev) => {
-                                  const next = new Map(prev);
-                                  if (val) next.set(slot.id, val);
-                                  else next.delete(slot.id);
-                                  return next;
-                                });
-                              }}
-                              className="h-6 text-[10px]"
-                            />
-                          )}
-                        </div>
-                      )}
-
-                      {/* Assigned members */}
-                      <div className="flex flex-wrap gap-1">
-                        {assigned.map((a) => {
-                          const name =
-                            members.find((m) => m.user_id === a.user_id)?.display_name || "?";
-                          return (
-                            <span
-                              key={a.user_id}
-                              className="inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold"
-                              title={a.reason}
-                            >
-                              {name}
-                              {editable && (
-                                <button
-                                  onClick={() => removeAssignment(slot.id, a.user_id)}
-                                  className="ml-0.5 opacity-60 hover:opacity-100"
-                                >
-                                  <X className="h-3 w-3" />
-                                </button>
-                              )}
-                            </span>
-                          );
-                        })}
-                      </div>
-
-                      {/* Add button (edit mode only) */}
-                      {editable && (
-                        <>
-                          {addingSlot === slot.id ? (
-                            <div className="mt-1.5 flex flex-wrap gap-1 max-h-32 overflow-y-auto">
-                              {getUnassignedForSlot(slot.id).length > 0 ? (
-                                getUnassignedForSlot(slot.id).map((u) => {
-                                  const selected = pendingSelections.has(u.user_id);
-                                  return (
-                                    <button
-                                      key={u.user_id}
-                                      onClick={() => togglePendingSelection(u.user_id)}
-                                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${
-                                        selected
-                                          ? "bg-primary text-primary-foreground border-primary"
-                                          : u.isAvailable
-                                            ? "bg-secondary text-secondary-foreground border-transparent hover:ring-1 hover:ring-primary/30"
-                                            : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"
-                                      }`}
-                                    >
-                                      {selected ? "✓ " : "+ "}{u.display_name}
-                                    </button>
-                                  );
-                                })
-                              ) : (
-                                <span className="text-[10px] text-muted-foreground">없음</span>
-                              )}
-                              <div className="w-full flex gap-1 mt-1">
-                                {pendingSelections.size > 0 && (
-                                  <button
-                                    onClick={() => addMultipleAssignments(slot.id, [...pendingSelections])}
-                                    className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground"
-                                  >
-                                    완료 ({pendingSelections.size}명)
-                                  </button>
-                                )}
-                                <button
-                                  onClick={() => setAddingSlot(null)}
-                                  className="text-[10px] text-muted-foreground hover:text-foreground"
-                                >
-                                  취소
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() => openAddMenu(slot.id)}
-                              className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5"
-                            >
-                              <Plus className="h-3 w-3" /> 추가
-                            </button>
-                          )}
-                        </>
-                      )}
-
-                      {assigned.length === 0 && !editable && (
-                        <span className="text-[10px] text-muted-foreground/50">배정 없음</span>
-                      )}
-                    </div>
-                  );
-                })}
+  // Shared cell renderer for a single slot
+  function renderSlotCell(slot: SlotInfo | undefined, date: string, timeKey: string, editable: boolean) {
+    const [start, end] = timeKey.split("|");
+    if (!slot) {
+      if (!editable) {
+        return <div key={`${date}-${timeKey}`} className="rounded-lg bg-muted/20 min-h-[56px]" />;
+      }
+      const cellKey = `${date}-${timeKey}`;
+      return (
+        <div key={cellKey} className="rounded-lg p-2 min-h-[56px] text-xs border bg-muted/20 border-dashed border-muted-foreground/20">
+          {addingSlot === cellKey ? (
+            <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
+              {activeMembers.map((m) => {
+                const selected = pendingSelections.has(m.user_id);
+                return (
+                  <button key={m.user_id} onClick={() => togglePendingSelection(m.user_id)}
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
+                    {selected ? "✓ " : "+ "}{m.display_name}
+                  </button>
+                );
+              })}
+              <div className="w-full flex gap-1 mt-1">
+                {pendingSelections.size > 0 && (
+                  <button onClick={async () => {
+                    const { data: newSlot, error } = await supabase.from("time_slots").insert({ project_id: projectId, date, start_time: start, end_time: end, required_members: slotRequirements.values().next().value || 1 }).select().single();
+                    if (error || !newSlot) { toast({ title: "슬롯 생성 오류", description: error?.message, variant: "destructive" }); return; }
+                    onSaved();
+                  }} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
+                )}
+                <button onClick={() => setAddingSlot(null)} className="text-[10px] text-muted-foreground hover:text-foreground">취소</button>
               </div>
+            </div>
+          ) : (
+            <button onClick={() => openAddMenu(cellKey)} className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+              <Plus className="h-3 w-3" /> 추가
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    const assigned = getSlotAssignments(slot.id);
+    const req = slotRequirements.get(slot.id) || 1;
+    const isFull = assigned.length >= req;
+
+    return (
+      <div key={slot.id} className={`rounded-lg p-2 min-h-[56px] text-xs border transition-all ${assigned.length > 0 ? isFull ? "bg-primary/10 border-primary/30" : "bg-slot-conflict/10 border-slot-conflict/30" : "bg-muted/30 border-transparent"}`}>
+        <div className="flex items-center justify-between gap-1 mb-1 min-w-0">
+          <span className="text-[9px] text-muted-foreground whitespace-nowrap shrink-0">{assigned.length}/{req}명</span>
+          {slotTags.get(slot.id) && !editable && (
+            <span className="text-[9px] font-medium text-primary flex items-center gap-0.5 max-w-[100px] truncate" title={slotTags.get(slot.id)}>
+              <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{slotTags.get(slot.id)}</span>
+            </span>
+          )}
+        </div>
+        {editable && (
+          <div className="mb-1">
+            {projectTags.length > 0 ? (
+              <Select value={slotTags.get(slot.id) || "__none__"} onValueChange={(v) => { setSlotTags((prev) => { const next = new Map(prev); if (v === "__none__") next.delete(slot.id); else next.set(slot.id, v); return next; }); }}>
+                <SelectTrigger className="h-6 text-[10px] w-full"><SelectValue placeholder="장소 태그" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">태그 없음</SelectItem>
+                  {projectTags.map((t) => (<SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => { const val = e.target.value; setSlotTags((prev) => { const next = new Map(prev); if (val) next.set(slot.id, val); else next.delete(slot.id); return next; }); }} className="h-6 text-[10px]" />
+            )}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-1">
+          {assigned.map((a) => {
+            const name = members.find((m) => m.user_id === a.user_id)?.display_name || "?";
+            return (
+              <span key={a.user_id} className="inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold" title={a.reason}>
+                {name}
+                {editable && (<button onClick={() => removeAssignment(slot.id, a.user_id)} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>)}
+              </span>
             );
           })}
         </div>
+        {editable && (
+          <>
+            {addingSlot === slot.id ? (
+              <div className="mt-1.5 flex flex-wrap gap-1 max-h-32 overflow-y-auto">
+                {getUnassignedForSlot(slot.id).length > 0 ? (
+                  getUnassignedForSlot(slot.id).map((u) => {
+                    const selected = pendingSelections.has(u.user_id);
+                    return (
+                      <button key={u.user_id} onClick={() => togglePendingSelection(u.user_id)}
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : u.isAvailable ? "bg-secondary text-secondary-foreground border-transparent hover:ring-1 hover:ring-primary/30" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
+                        {selected ? "✓ " : "+ "}{u.display_name}
+                      </button>
+                    );
+                  })
+                ) : (<span className="text-[10px] text-muted-foreground">없음</span>)}
+                <div className="w-full flex gap-1 mt-1">
+                  {pendingSelections.size > 0 && (
+                    <button onClick={() => addMultipleAssignments(slot.id, [...pendingSelections])} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
+                  )}
+                  <button onClick={() => setAddingSlot(null)} className="text-[10px] text-muted-foreground hover:text-foreground">취소</button>
+                </div>
+              </div>
+            ) : (
+              <button onClick={() => openAddMenu(slot.id)} className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+                <Plus className="h-3 w-3" /> 추가
+              </button>
+            )}
+          </>
+        )}
+        {assigned.length === 0 && !editable && (
+          <span className="text-[10px] text-muted-foreground/50">배정 없음</span>
+        )}
       </div>
+    );
+  }
+
+  // Shared grid renderer
+  function renderGrid(editable: boolean) {
+    return (
+      <>
+        {/* Mobile: single date view */}
+        <div className="sm:hidden">
+          <div className="flex items-center justify-between mb-2">
+            <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setGridDateIdx((i) => Math.max(0, i - 1))} disabled={gridDateIdx === 0}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="text-xs font-semibold text-foreground">
+              {formatDate(dates[gridDateIdx] || "")} ({gridDateIdx + 1}/{dates.length})
+            </span>
+            <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setGridDateIdx((i) => Math.min(dates.length - 1, i + 1))} disabled={gridDateIdx >= dates.length - 1}>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="space-y-1.5">
+            {allTimes.map((timeKey) => {
+              const [start, end] = timeKey.split("|");
+              const date = dates[gridDateIdx];
+              const slot = slots.find((s) => s.date === date && s.start_time === start && s.end_time === end);
+              if (!slot && !editable) return null;
+              return (
+                <div key={timeKey}>
+                  <div className="text-[10px] text-muted-foreground font-medium mb-0.5">
+                    {formatTime(start)}-{formatTime(end)}
+                  </div>
+                  {renderSlotCell(slot, date, timeKey, editable)}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop: grid view */}
+        <div className="hidden sm:block overflow-x-auto">
+          <div className="grid gap-1" style={{ gridTemplateColumns: `72px repeat(${dates.length}, minmax(110px, 1fr))` }}>
+            <div />
+            {dates.map((d) => (
+              <div key={d} className="text-center text-xs font-semibold text-foreground py-2">{formatDate(d)}</div>
+            ))}
+            {allTimes.map((timeKey) => {
+              const [start, end] = timeKey.split("|");
+              return (
+                <div key={timeKey} className="contents">
+                  <div className="text-[11px] text-muted-foreground flex items-start justify-end pr-2 pt-2 font-medium whitespace-nowrap">
+                    {formatTime(start)}-{formatTime(end)}
+                  </div>
+                  {dates.map((date) => {
+                    const slot = slots.find((s) => s.date === date && s.start_time === start && s.end_time === end);
+                    return renderSlotCell(slot, date, timeKey, editable);
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </>
     );
   }
 };
