@@ -478,7 +478,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
           </button>
           {showList && itemsByDate.map(([date, dateItems]) =>
         <div key={date}>
-              <div className="text-[11px] font-semibold text-muted-foreground mb-1">
+              <div className="text-xs font-semibold text-muted-foreground mb-1">
                 {formatDateShort(date)}
               </div>
               <div className="space-y-1">
