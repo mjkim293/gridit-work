@@ -771,7 +771,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                                 : "border-transparent"
                             )}
                           >
-                            <div className={cn("text-[9px] font-semibold", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/40")}>
+                            <div className={cn("text-[10px] font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
                               {dayNum}
                             </div>
                             {userIds.slice(0, 3).map((uid) => {
@@ -779,8 +779,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               const name = getName(uid);
                               const tag = userAssigns[0]?.tag;
                               return (
-                                <div key={uid} className="text-[8px] text-primary truncate leading-tight">
-                                  {name}{tag ? ` · ${tag}` : ""}
+                                <div key={uid} className="flex items-center gap-0.5 leading-tight mb-0.5">
+                                  <span className="text-[9px] font-medium text-foreground/80 truncate">{name}</span>
+                                  {tag && <span className="text-[8px] bg-primary/10 text-primary rounded px-1 py-px truncate">{tag}</span>}
                                 </div>
                               );
                             })}
