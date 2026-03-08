@@ -34,7 +34,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
   const [description, setDescription] = useState("");
   const [deadlineDate, setDeadlineDate] = useState<Date | undefined>();
   const [deadlineTime, setDeadlineTime] = useState("23:59");
-  const [surveyType, setSurveyType] = useState<"time" | "date" | "long_term">("time");
+  const [surveyType, setSurveyType] = useState<"time" | "date" | "long_term" | "meeting">("time");
   const [loading, setLoading] = useState(false);
 
   // Member selection
@@ -152,7 +152,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
         <div className="space-y-4 pt-2">
           <div className="space-y-2">
             <Label>조사 단위</Label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setSurveyType("time")}
@@ -165,7 +165,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
               >
                 <Clock className="h-5 w-5" />
                 <span className="font-medium text-xs">시간 단위</span>
-                <span className="text-[10px] text-muted-foreground">날짜+시간대별</span>
+                <span className="text-[10px] text-muted-foreground">날짜+시간대별 배정</span>
               </button>
               <button
                 type="button"
@@ -194,6 +194,20 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
                 <Repeat className="h-5 w-5" />
                 <span className="font-medium text-xs">장기 프로젝트</span>
                 <span className="text-[10px] text-muted-foreground">주간 가용시간</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSurveyType("meeting")}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 transition-colors text-sm",
+                  surveyType === "meeting"
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "border-border text-muted-foreground hover:border-primary/30"
+                )}
+              >
+                <Users className="h-5 w-5" />
+                <span className="font-medium text-xs">회의시간 찾기</span>
+                <span className="text-[10px] text-muted-foreground">모두 가능한 시간</span>
               </button>
             </div>
           </div>
