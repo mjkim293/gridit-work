@@ -86,6 +86,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   const [searchMinute, setSearchMinute] = useState("");
   const [searchCalOpen, setSearchCalOpen] = useState(false);
   const searchTime = searchHour ? `${searchHour}:${searchMinute || "00"}` : "";
+  const [searchTimeRangeStart, setSearchTimeRangeStart] = useState(6);
+  const [searchTimeRangeEnd, setSearchTimeRangeEnd] = useState(21);
 
   // Calendar state
   const [calDate, setCalDate] = useState<Date>(new Date());
