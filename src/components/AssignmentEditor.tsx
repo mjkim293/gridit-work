@@ -133,16 +133,17 @@ const AssignmentEditor = ({
     return set;
   }, [slots, availability]);
 
-  const handleRun = () => {
+  const handleRun = (shuffle = false) => {
     const options: AssignOptions = {
       preventConsecutive,
       excludedMembers,
       slotRequirements,
+      shuffle,
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
     setStep("preview");
-    toast({ title: "자동 배정 완료", description: `${result.length}건 배정됨` });
+    toast({ title: shuffle ? "셔플 완료" : "자동 배정 완료", description: `${result.length}건 배정됨` });
   };
 
   const handleReset = () => {
