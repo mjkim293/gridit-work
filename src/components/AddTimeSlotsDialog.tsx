@@ -66,6 +66,20 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
     });
   };
 
+  const autoCompleteTime = (value: string): string => {
+    const v = value.trim();
+    if (!v) return v;
+    // "11" → "11:00", "9" → "09:00"
+    if (/^\d{1,2}$/.test(v)) {
+      return v.padStart(2, "0") + ":00";
+    }
+    // "11:3" → "11:30"
+    if (/^\d{1,2}:\d$/.test(v)) {
+      return v + "0";
+    }
+    return v;
+  };
+
   const updateTimeRange = (dateKey: string, rangeId: string, field: "start" | "end", value: string) => {
     setDateSlots((prev) => {
       const next = new Map(prev);
@@ -84,6 +98,13 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
       next.set(dateKey, list);
       return next;
     });
+  };
+
+  const handleTimeBlur = (dateKey: string, rangeId: string, field: "start" | "end", value: string) => {
+    const completed = autoCompleteTime(value);
+    if (completed !== value) {
+      updateTimeRange(dateKey, rangeId, field, completed);
+    }
   };
 
   const removeTimeRange = (dateKey: string, rangeId: string) => {
