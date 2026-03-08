@@ -441,35 +441,181 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             })}
           </div>
 
-          {/* Selected date detail */}
-          {calDate && (
-            <div className="mt-3 pt-3 border-t space-y-1">
-              <p className="text-xs font-medium text-foreground mb-2">
-                {format(calDate, "M월 d일 (EEE)", { locale: ko })} 가용 현황
-              </p>
-              {getAvailableMembers(calDate)
-                .sort((a, b) => (a.available === b.available ? 0 : a.available ? -1 : 1))
-                .map((r) => (
-                  <div
-                    key={r.user_id}
-                    className={cn(
-                      "flex items-center justify-between px-2.5 py-1.5 rounded text-xs",
-                      r.available ? "bg-primary/10" : "bg-muted/20"
-                    )}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      {r.available ? <Check className="h-3 w-3 text-primary" /> : <X className="h-3 w-3 text-muted-foreground" />}
-                      <span className={r.available ? "text-foreground font-medium" : "text-muted-foreground"}>{r.display_name}</span>
-                    </div>
-                    {r.available && r.chunks.length > 0 && (
-                      <span className="text-[10px] text-muted-foreground">
-                        {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
-                      </span>
-                    )}
+          {/* Selected date timeline visualization */}
+          {calDate && (() => {
+            const dateStr = format(calDate, "yyyy-MM-dd");
+            const dow = toDayOfWeek(calDate);
+
+            // Determine time range for the axis (find min/max across all members)
+            const allChunks = weeklyData.filter((w) => w.day_of_week === dow);
+            if (allChunks.length === 0) return (
+              <div className="mt-3 pt-3 border-t">
+                <p className="text-xs text-muted-foreground text-center py-4">이 요일에 가용 시간을 설정한 멤버가 없습니다.</p>
+              </div>
+            );
+
+            const allMinutes = allChunks.flatMap((c) => [timeToMinutes(c.start_time), timeToMinutes(c.end_time)]);
+            const axisStart = Math.floor(Math.min(...allMinutes) / 60) * 60; // round down to hour
+            const axisEnd = Math.ceil(Math.max(...allMinutes) / 60) * 60; // round up to hour
+            const totalSpan = axisEnd - axisStart;
+            if (totalSpan <= 0) return null;
+
+            const hours: number[] = [];
+            for (let h = axisStart; h <= axisEnd; h += 60) hours.push(h);
+
+            // Build per-member bars
+            const memberBars = members.map((m) => {
+              const chunks = weeklyData.filter((w) => w.user_id === m.user_id && w.day_of_week === dow);
+              if (chunks.length === 0) return { ...m, bars: [] as { start: number; end: number; type: "available" | "blocked" | "assigned" }[] };
+
+              // Check full-day block
+              const userBlocked = blockedData.filter(
+                (b) => b.user_id === m.user_id && isDateInRange(dateStr, b.start_date, b.end_date)
+              );
+              const isFullDayBlocked = userBlocked.some((b) => !b.start_time);
+              if (isFullDayBlocked) return { ...m, bars: [] };
+
+              // Get time-based blocks
+              const timeBlocks = userBlocked
+                .filter((b) => b.start_time && b.end_time)
+                .map((b) => ({ start: timeToMinutes(b.start_time!), end: timeToMinutes(b.end_time!) }));
+
+              // Get assigned slots on this date
+              const userAssigned = assignedSlots
+                .filter((a) => a.user_id === m.user_id && a.date === dateStr)
+                .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time) }));
+
+              // Build available bars by subtracting blocks and assignments from chunks
+              const bars: { start: number; end: number; type: "available" | "blocked" | "assigned" }[] = [];
+
+              chunks.forEach((c) => {
+                const cs = timeToMinutes(c.start_time);
+                const ce = timeToMinutes(c.end_time);
+
+                // Collect all "cut" ranges (blocked + assigned)
+                const cuts = [...timeBlocks, ...userAssigned]
+                  .filter((r) => r.start < ce && r.end > cs)
+                  .sort((a, b) => a.start - b.start);
+
+                // Add blocked/assigned bars for visualization
+                cuts.forEach((cut) => {
+                  const type = userAssigned.some((a) => a.start === cut.start && a.end === cut.end) ? "assigned" as const : "blocked" as const;
+                  bars.push({ start: Math.max(cut.start, cs), end: Math.min(cut.end, ce), type });
+                });
+
+                // Compute remaining available segments
+                let cursor = cs;
+                cuts.forEach((cut) => {
+                  const cutStart = Math.max(cut.start, cs);
+                  if (cursor < cutStart) {
+                    bars.push({ start: cursor, end: cutStart, type: "available" });
+                  }
+                  cursor = Math.max(cursor, Math.min(cut.end, ce));
+                });
+                if (cursor < ce) {
+                  bars.push({ start: cursor, end: ce, type: "available" });
+                }
+              });
+
+              return { ...m, bars };
+            }).filter((m) => {
+              // Only show members who have weekly data for this day
+              return weeklyData.some((w) => w.user_id === m.user_id && w.day_of_week === dow);
+            });
+
+            return (
+              <div className="mt-3 pt-3 border-t">
+                <p className="text-xs font-medium text-foreground mb-3">
+                  {format(calDate, "M월 d일 (EEE)", { locale: ko })} 타임라인
+                </p>
+
+                {/* Time axis header */}
+                <div className="flex">
+                  <div className="w-[72px] shrink-0" />
+                  <div className="flex-1 relative h-5">
+                    {hours.map((h) => {
+                      const left = ((h - axisStart) / totalSpan) * 100;
+                      return (
+                        <span
+                          key={h}
+                          className="absolute text-[10px] text-muted-foreground -translate-x-1/2"
+                          style={{ left: `${left}%` }}
+                        >
+                          {Math.floor(h / 60)}시
+                        </span>
+                      );
+                    })}
                   </div>
-                ))}
-            </div>
-          )}
+                </div>
+
+                {/* Member rows */}
+                <div className="space-y-1">
+                  {memberBars.map((m) => (
+                    <div key={m.user_id} className="flex items-center">
+                      <div className="w-[72px] shrink-0 text-[11px] font-medium text-foreground truncate pr-2">
+                        {m.display_name}
+                      </div>
+                      <div className="flex-1 relative h-6 bg-muted/20 rounded">
+                        {/* Grid lines */}
+                        {hours.map((h) => {
+                          const left = ((h - axisStart) / totalSpan) * 100;
+                          return (
+                            <div
+                              key={h}
+                              className="absolute top-0 bottom-0 border-l border-border/30"
+                              style={{ left: `${left}%` }}
+                            />
+                          );
+                        })}
+                        {/* Bars */}
+                        {m.bars.map((bar, i) => {
+                          const left = ((bar.start - axisStart) / totalSpan) * 100;
+                          const width = ((bar.end - bar.start) / totalSpan) * 100;
+                          return (
+                            <div
+                              key={i}
+                              className={cn(
+                                "absolute top-1 bottom-1 rounded-sm",
+                                bar.type === "available"
+                                  ? "bg-primary/60"
+                                  : bar.type === "assigned"
+                                  ? "bg-amber-400/60"
+                                  : "bg-destructive/40"
+                              )}
+                              style={{ left: `${left}%`, width: `${width}%` }}
+                              title={
+                                bar.type === "available"
+                                  ? `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
+                                  : bar.type === "assigned"
+                                  ? `다른 배정 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
+                                  : `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
+                              }
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Legend */}
+                <div className="flex gap-3 mt-2 pt-2 border-t border-border/30">
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-2.5 rounded-sm bg-primary/60" />
+                    <span className="text-[10px] text-muted-foreground">가능</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-2.5 rounded-sm bg-destructive/40" />
+                    <span className="text-[10px] text-muted-foreground">불가</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-2.5 rounded-sm bg-amber-400/60" />
+                    <span className="text-[10px] text-muted-foreground">다른 배정</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </Card>
       </TabsContent>
 
