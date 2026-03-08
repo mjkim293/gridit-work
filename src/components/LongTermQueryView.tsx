@@ -662,27 +662,23 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         }
                       }}
                       className={cn(
-                        "flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
+                        "flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
                         isAdmin && "cursor-pointer hover:bg-primary/20 transition-colors"
                       )}
                     >
-                      <div className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 text-primary" />
-                        <span className="font-medium text-foreground">{r.display_name}</span>
-                        {cnt > 0 && (
-                          <span className="text-[10px] text-muted-foreground">이번달 {cnt}회</span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {r.chunks.length > 0 && (
-                          <span className="text-[10px] text-muted-foreground">
-                            {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
-                          </span>
-                        )}
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary">
-                          {r.reason}
+                      <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+                      <span className="font-medium text-foreground whitespace-nowrap shrink-0">{r.display_name}</span>
+                      {cnt > 0 && (
+                        <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
+                      )}
+                      {r.chunks.length > 0 && (
+                        <span className="text-[10px] text-muted-foreground flex-1 min-w-0">
+                          {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                         </span>
-                      </div>
+                      )}
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary whitespace-nowrap shrink-0">
+                        {r.reason}
+                      </span>
                     </button>
                     );
                   })}
