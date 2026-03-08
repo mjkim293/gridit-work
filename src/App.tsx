@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
+import SharedProject from "./pages/SharedProject";
 
 const queryClient = new QueryClient();
 
