@@ -19,6 +19,8 @@ interface UpcomingItem {
   sub?: string | null;
   memo?: string | null;
   groupName: string;
+  projectId?: string | null;
+  groupId?: string | null;
 }
 
 function buildGoogleCalendarUrl(item: UpcomingItem): string {
