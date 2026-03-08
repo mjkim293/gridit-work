@@ -55,8 +55,8 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
   return (
     <div className="mb-6 px-1">
       <div className="flex items-center gap-1.5 mb-3">
-        <span className="text-[11px] text-muted-foreground font-medium tracking-wide">미응답</span>
-        <span className="text-[11px] font-semibold text-destructive">{nonRespondents.length}</span>
+        <span className="text-[11px] sm:text-xs text-muted-foreground font-medium tracking-wide">미응답</span>
+        <span className="text-[11px] sm:text-xs font-semibold text-destructive">{nonRespondents.length}</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {nonRespondents.map((m) => (
