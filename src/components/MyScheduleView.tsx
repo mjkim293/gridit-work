@@ -12,6 +12,7 @@ import { CalendarDays, User, Users, Calendar as CalendarIcon, Download } from "l
 interface MyScheduleViewProps {
   projectId: string;
   showAllAssignments: boolean;
+  projectName?: string;
 }
 
 interface AssignmentRow {
@@ -33,7 +34,7 @@ interface ProfileRow {
   display_name: string | null;
 }
 
-const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) => {
+const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MyScheduleViewProps) => {
   const { user } = useAuth();
   const [assignments, setAssignments] = useState<AssignmentRow[]>([]);
   const [slots, setSlots] = useState<SlotRow[]>([]);
@@ -106,7 +107,7 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
     const endClean = endTime.slice(0, 5).replace(":", "");
     const dtStart = `${dateClean}T${startClean}00`;
     const dtEnd = `${dateClean}T${endClean}00`;
-    const text = encodeURIComponent(title || "배정 일정");
+    const text = encodeURIComponent(title || projectName || "배정 일정");
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dtStart}/${dtEnd}&ctz=Asia/Seoul`;
   };
 
@@ -126,7 +127,7 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
         "BEGIN:VEVENT",
         `DTSTART;TZID=Asia/Seoul:${dateClean}T${startClean}00`,
         `DTEND;TZID=Asia/Seoul:${dateClean}T${endClean}00`,
-        `SUMMARY:배정 일정`,
+        `SUMMARY:${projectName || "배정 일정"}`,
         `UID:${e.date}-${startClean}-${Math.random().toString(36).slice(2)}@schedule`,
         "END:VEVENT"
       );
