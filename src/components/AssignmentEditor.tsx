@@ -560,7 +560,7 @@ const AssignmentEditor = ({
                   const [start, end] = timeKey.split("|");
                   return (
                     <div key={timeKey} className="contents">
-                      <div className="text-[11px] text-muted-foreground flex items-center justify-end pr-2 font-medium whitespace-nowrap">
+                      <div className="text-[11px] sm:text-sm text-muted-foreground flex items-center justify-end pr-2 font-medium whitespace-nowrap">
                         {formatTime(start)}-{formatTime(end)}
                       </div>
                       {dates.map((date) => {
