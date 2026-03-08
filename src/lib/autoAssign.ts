@@ -272,6 +272,10 @@ export function autoAssign(
       });
       assignmentCounts[p.user_id] = count;
 
+      // Track daily count
+      const dayKey = `${p.user_id}|${slot.date}`;
+      dailyCounts.set(dayKey, (dailyCounts.get(dayKey) || 0) + 1);
+
       // Track for consecutive check
       const existing = personSlots.get(p.user_id) || [];
       existing.push(slot);
