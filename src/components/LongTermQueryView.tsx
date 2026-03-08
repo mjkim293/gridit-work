@@ -581,7 +581,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             </div>
             <div className="flex items-center gap-1">
               <Select value={searchHour || "__none__"} onValueChange={(v) => {setSearchHour(v === "__none__" ? "" : v);if (v === "__none__") setSearchMinute("");}}>
-                <SelectTrigger className="h-8 w-[72px] text-xs">
+               <SelectTrigger className="h-9 w-[80px] text-sm">
                   <SelectValue placeholder="시" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]">
