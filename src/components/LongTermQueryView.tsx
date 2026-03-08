@@ -399,7 +399,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
     return (
       <div className="mt-3 pt-3 border-t">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
           <p className="text-xs font-medium text-foreground">
             {format(selectedDate, "M월 d일 (EEE)", { locale: ko })} 타임라인
           </p>
@@ -426,7 +426,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           </div>
         </div>
         <div className="flex">
-          <div className="w-[72px] shrink-0" />
+          <div className="w-[52px] sm:w-[72px] shrink-0" />
           <div className="flex-1 relative h-5 mr-3">
             {hours.map((h) => {
               const left = ((h - axisStart) / totalSpan) * 100;
@@ -445,7 +445,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         <div className="space-y-1">
           {memberBars.map((m) => (
             <div key={m.user_id} className="flex items-center">
-              <div className="w-[72px] shrink-0 text-[11px] font-medium text-foreground truncate pr-2">
+              <div className="w-[52px] sm:w-[72px] shrink-0 text-[10px] sm:text-[11px] font-medium text-foreground truncate pr-1 sm:pr-2">
                 {m.display_name}
               </div>
               <div className="flex-1 relative h-6 bg-muted/20 rounded">
@@ -524,8 +524,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         key={format(date, "yyyy-MM-dd")}
         onClick={() => setCalDate(date)}
         className={cn(
-          "rounded-lg p-1.5 border text-xs transition-all text-left",
-          isCompact ? "min-h-[52px]" : "min-h-[70px]",
+          "rounded-lg p-1 sm:p-1.5 border text-xs transition-all text-left",
+          isCompact ? "min-h-[40px] sm:min-h-[52px]" : "min-h-[52px] sm:min-h-[70px]",
           isSelected
             ? "border-primary bg-primary/10"
             : availCount > 0
@@ -546,7 +546,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
         <Card className="p-4 border space-y-4">
           {/* Search inline */}
-          <div className="flex items-end gap-3 flex-wrap pb-3 border-b border-border/30">
+          <div className="flex items-end gap-2 sm:gap-3 flex-wrap pb-3 border-b border-border/30">
             <div className="flex items-center gap-1.5">
               <Search className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-xs font-medium text-foreground">검색</span>
@@ -766,7 +766,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                             <PopoverTrigger asChild>
                               <div
                                 className={cn(
-                                  "rounded p-1 min-h-[48px] text-left border transition-colors",
+                                  "rounded p-1 min-h-[40px] sm:min-h-[48px] text-left border transition-colors",
                                   !inMonth && "opacity-20",
                                   dayAssignments.length > 0
                                     ? "bg-primary/5 border-primary/15 cursor-pointer hover:bg-primary/10"
@@ -824,7 +824,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             </div>
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between">
             <h4 className="text-sm font-semibold text-foreground">가용 현황</h4>
             <div className="flex items-center gap-2">
               {/* Weekly/Monthly toggle */}
@@ -855,7 +855,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <span className="text-xs text-muted-foreground min-w-[100px] text-center">
+                  <span className="text-[11px] sm:text-xs text-muted-foreground min-w-[80px] sm:min-w-[100px] text-center">
                     {weeks[currentWeekIdx] && format(weeks[currentWeekIdx][0], "M/d", { locale: ko })} - {weeks[currentWeekIdx] && format(weeks[currentWeekIdx][6], "M/d", { locale: ko })}
                   </span>
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>

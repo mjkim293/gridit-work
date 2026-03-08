@@ -328,7 +328,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       </div>
 
       {/* Weekly grid */}
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {dayLabels.map((label, i) => (
           <div
             key={label}
@@ -400,12 +400,12 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                       key={slot.slotId}
                       className={`mb-1 rounded px-1 py-0.5 ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}
                     >
-                      <div className={`text-[9px] font-medium ${color.text}`}>
+                      <div className={`text-[8px] sm:text-[9px] font-medium ${color.text} truncate`}>
                         {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                       </div>
                       {slot.tag && (
-                        <div className={`text-[8px] font-bold ${color.text} flex items-center gap-0.5`}>
-                          <MapPin className="h-2 w-2 shrink-0" />{slot.tag}
+                        <div className={`text-[7px] sm:text-[8px] font-bold ${color.text} flex items-center gap-0.5 truncate`}>
+                          <MapPin className="h-2 w-2 shrink-0 hidden sm:block" /><span className="truncate">{slot.tag}</span>
                         </div>
                       )}
                       <div className="flex flex-wrap gap-0.5 mt-0.5">
@@ -414,7 +414,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           return (
                             <span
                               key={`${slot.slotId}-${a.userId}`}
-                              className={`px-1 py-0.5 rounded text-[8px] font-semibold ${
+                              className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[8px] font-semibold truncate ${
                                 isMe
                                   ? `${color.dot} text-white`
                                   : `${color.bg} ${color.text}`
