@@ -10,6 +10,7 @@ interface AvailabilityGridProps {
   projectId: string;
   usePreference: boolean;
   isAdmin: boolean;
+  surveyType?: "time" | "date";
   onDataLoaded?: (slots: TimeSlot[], availability: AvailabilityEntry[], members: MemberProfile[]) => void;
 }
 
@@ -47,7 +48,7 @@ const statusLabels: Record<string, string> = {
   "불가": "✗ 불가",
 };
 
-const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: AvailabilityGridProps) => {
+const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "time", onDataLoaded }: AvailabilityGridProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [availability, setAvailability] = useState<AvailabilityEntry[]>([]);
@@ -214,6 +215,49 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
   };
 
   const formatTime = (t: string) => t.slice(0, 5);
+  const isDateOnly = surveyType === "date";
+
+  // Helper to render a slot cell
+  const renderSlotCell = (slot: TimeSlot) => {
+    const myStatus = getMyStatus(slot.id);
+    const respondents = getSlotRespondents(slot.id);
+    return (
+      <div
+        key={slot.id}
+        className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 ${
+          myStatus && statusColors[myStatus]
+            ? statusColors[myStatus]
+            : "bg-muted/50 border-transparent"
+        } ${saving === slot.id ? "opacity-50" : ""}`}
+        onClick={() => handleToggle(slot.id)}
+      >
+        {myStatus && (
+          <div className="mb-1">
+            <span className="text-[10px] font-semibold">{statusLabels[myStatus]}</span>
+          </div>
+        )}
+        {isAdmin && respondents.length > 0 && (
+          <div className="flex flex-wrap gap-0.5 mt-1">
+            {respondents.map((r) => (
+              <span
+                key={r.user_id}
+                className={`inline-block px-1 py-0 rounded text-[9px] leading-4 font-medium ${
+                  r.status === "선호"
+                    ? "bg-yellow-500/20 text-yellow-700"
+                    : "bg-secondary text-secondary-foreground"
+                }`}
+              >
+                {r.displayName}
+              </span>
+            ))}
+          </div>
+        )}
+        {!myStatus && !isAdmin && (
+          <span className="text-muted-foreground/40 text-[10px]">클릭하여 선택</span>
+        )}
+      </div>
+    );
+  };
 
   return (
     <Card className="overflow-x-auto border">
@@ -229,6 +273,20 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
         </div>
 
+        {isDateOnly ? (
+          <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(120px, 1fr))` }}>
+            {dates.map((date) => {
+              const slot = slots.find((s) => s.date === date);
+              if (!slot) return null;
+              return (
+                <div key={date} className="text-center">
+                  <div className="text-xs font-semibold text-foreground py-2">{formatDate(date)}</div>
+                  {renderSlotCell(slot)}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
         <div
           className="grid gap-1"
           style={{ gridTemplateColumns: `72px repeat(${dates.length}, minmax(100px, 1fr))` }}
@@ -264,58 +322,14 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
                       );
                     }
 
-                    const myStatus = getMyStatus(slot.id);
-                    const respondents = getSlotRespondents(slot.id);
-
-                    return (
-                      <div
-                        key={slot.id}
-                        className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 ${
-                          myStatus && statusColors[myStatus]
-                            ? statusColors[myStatus]
-                            : "bg-muted/50 border-transparent"
-                        } ${saving === slot.id ? "opacity-50" : ""}`}
-                        onClick={() => handleToggle(slot.id)}
-                      >
-                        {/* My status badge */}
-                        {myStatus && (
-                          <div className="mb-1">
-                            <span className="text-[10px] font-semibold">
-                              {statusLabels[myStatus]}
-                            </span>
-                          </div>
-                        )}
-
-                        {/* Show respondents for admin */}
-                        {isAdmin && respondents.length > 0 && (
-                          <div className="flex flex-wrap gap-0.5 mt-1">
-                            {respondents.map((r) => (
-                              <span
-                                key={r.user_id}
-                                className={`inline-block px-1 py-0 rounded text-[9px] leading-4 font-medium ${
-                                  r.status === "선호"
-                                    ? "bg-yellow-500/20 text-yellow-700"
-                                    : "bg-secondary text-secondary-foreground"
-                                }`}
-                              >
-                                {r.displayName}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        {!myStatus && !isAdmin && (
-                          <span className="text-muted-foreground/40 text-[10px]">클릭하여 선택</span>
-                        )}
-
-                      </div>
-                    );
+                    return renderSlotCell(slot);
                   })}
                 </div>
               );
             });
           })()}
         </div>
+        )}
       </div>
     </Card>
   );

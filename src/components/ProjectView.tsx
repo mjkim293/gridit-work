@@ -28,6 +28,7 @@ interface ProjectData {
   use_preference: boolean;
   show_all_assignments: boolean;
   share_code: string | null;
+  survey_type: string;
 }
 
 interface MemberProfile {
@@ -60,7 +61,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase
         .from("projects")
-        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code")
+        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments, share_code, survey_type")
         .eq("id", projectId)
         .single();
 
@@ -212,6 +213,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </Button>
                 <AddTimeSlotsDialog
                   projectId={project.id}
+                  surveyType={(project as any).survey_type || "time"}
                   onCreated={() => setRefreshKey((k) => k + 1)}
                 />
               </>
@@ -279,7 +281,9 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </Card>
             <Card className="p-3 text-center border">
               <p className="text-2xl font-bold text-foreground">{slotCount}</p>
-              <p className="text-xs text-muted-foreground">시간 슬롯</p>
+              <p className="text-xs text-muted-foreground">
+                {(project as any).survey_type === "date" ? "날짜 슬롯" : "시간 슬롯"}
+              </p>
             </Card>
             <Card className="p-3 text-center border">
               <p className="text-2xl font-bold text-primary">
@@ -312,6 +316,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 projectId={project.id}
                 usePreference={project.use_preference}
                 isAdmin={isAdmin}
+                surveyType={(project as any).survey_type || "time"}
                 onDataLoaded={handleDataLoaded}
               />
               {/* Assignment editor for admins */}

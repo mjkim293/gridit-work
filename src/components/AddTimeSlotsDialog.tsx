@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 interface AddTimeSlotsDialogProps {
   projectId: string;
+  surveyType?: "time" | "date";
   onCreated: () => void;
 }
 
@@ -24,7 +25,7 @@ interface TimeRange {
 let nextId = 0;
 const genId = () => `tr-${++nextId}`;
 
-const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) => {
+const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTimeSlotsDialogProps) => {
   const [open, setOpen] = useState(false);
   // Map: date ISO string → TimeRange[]
   const [dateSlots, setDateSlots] = useState<Map<string, TimeRange[]>>(new Map());
@@ -159,32 +160,48 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
     }
   };
 
-  const totalSlots = [...dateSlots.values()].reduce(
-    (sum, ranges) => sum + ranges.filter((r) => r.start && r.end).length,
-    0
-  );
+  const isDateOnly = surveyType === "date";
+
+  const totalSlots = isDateOnly
+    ? selectedDates.length
+    : [...dateSlots.values()].reduce(
+        (sum, ranges) => sum + ranges.filter((r) => r.start && r.end).length,
+        0
+      );
 
   const handleSubmit = async () => {
     if (totalSlots === 0) {
-      toast({ title: "시간대를 입력해주세요", variant: "destructive" });
+      toast({ title: isDateOnly ? "날짜를 선택해주세요" : "시간대를 입력해주세요", variant: "destructive" });
       return;
     }
 
     setLoading(true);
     try {
       const rows: { project_id: string; date: string; start_time: string; end_time: string; required_members: number }[] = [];
-      dateSlots.forEach((ranges, dateKey) => {
-        ranges.forEach((r) => {
-          if (!r.start || !r.end) return;
+      if (isDateOnly) {
+        selectedDates.forEach((dateKey) => {
           rows.push({
             project_id: projectId,
             date: dateKey,
-            start_time: r.start,
-            end_time: r.end,
+            start_time: "00:00",
+            end_time: "23:59",
             required_members: 1,
           });
         });
-      });
+      } else {
+        dateSlots.forEach((ranges, dateKey) => {
+          ranges.forEach((r) => {
+            if (!r.start || !r.end) return;
+            rows.push({
+              project_id: projectId,
+              date: dateKey,
+              start_time: r.start,
+              end_time: r.end,
+              required_members: 1,
+            });
+          });
+        });
+      }
 
       const { error } = await supabase.from("time_slots").insert(rows);
       if (error) throw error;
@@ -211,14 +228,41 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetState(); }}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-1.5">
-          <CalendarPlus className="h-4 w-4" /> 시간 슬롯 추가
+          <CalendarPlus className="h-4 w-4" /> {isDateOnly ? "날짜 슬롯 추가" : "시간 슬롯 추가"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-2 sm:mx-auto">
+      <DialogContent className={cn("max-h-[90vh] overflow-y-auto mx-2 sm:mx-auto", isDateOnly ? "max-w-md" : "max-w-2xl")}>
         <DialogHeader>
-          <DialogTitle>시간 슬롯 등록</DialogTitle>
+          <DialogTitle>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</DialogTitle>
         </DialogHeader>
 
+        {isDateOnly ? (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">날짜를 클릭하세요 (복수 선택)</p>
+            <Calendar
+              mode="multiple"
+              selected={calendarDates}
+              onSelect={handleDateSelect}
+              className={cn("p-3 pointer-events-auto")}
+              locale={ko}
+            />
+            {selectedDates.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {selectedDates.map((d) => (
+                  <span key={d} className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium">
+                    {formatDateLabel(d)}
+                    <button onClick={() => removeDate(d)} className="hover:text-destructive"><X className="h-3 w-3" /></button>
+                  </span>
+                ))}
+              </div>
+            )}
+            {totalSlots > 0 && (
+              <Button onClick={handleSubmit} disabled={loading} className="w-full">
+                {loading ? "등록 중..." : `${totalSlots}개 날짜 슬롯 등록`}
+              </Button>
+            )}
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 sm:gap-6">
           {/* Left: Calendar */}
           <div>
@@ -369,6 +413,7 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
             )}
           </div>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );

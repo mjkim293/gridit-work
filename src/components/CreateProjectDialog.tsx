@@ -4,10 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus } from "lucide-react";
+import { Plus, Clock, CalendarDays } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 interface CreateProjectDialogProps {
   groupId: string;
@@ -20,6 +21,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [surveyType, setSurveyType] = useState<"time" | "date">("time");
   const [loading, setLoading] = useState(false);
 
   const handleCreate = async () => {
@@ -32,7 +34,8 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
         description: description.trim() || null,
         response_deadline: deadline || null,
         created_by: user.id,
-      });
+        survey_type: surveyType,
+      } as any);
 
       if (error) throw error;
 
@@ -40,6 +43,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
       setName("");
       setDescription("");
       setDeadline("");
+      setSurveyType("time");
       setOpen(false);
       onCreated();
     } catch (e: any) {
@@ -61,6 +65,39 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
           <DialogTitle>새 프로젝트 만들기</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 pt-2">
+          <div className="space-y-2">
+            <Label>조사 유형</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setSurveyType("time")}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 transition-colors text-sm",
+                  surveyType === "time"
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "border-border text-muted-foreground hover:border-primary/30"
+                )}
+              >
+                <Clock className="h-5 w-5" />
+                <span className="font-medium">시간별 조사</span>
+                <span className="text-[10px] text-muted-foreground">날짜 + 시간대별로 조사</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSurveyType("date")}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 transition-colors text-sm",
+                  surveyType === "date"
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "border-border text-muted-foreground hover:border-primary/30"
+                )}
+              >
+                <CalendarDays className="h-5 w-5" />
+                <span className="font-medium">날짜별 조사</span>
+                <span className="text-[10px] text-muted-foreground">날짜만 조사 (시간 없음)</span>
+              </button>
+            </div>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="project-name">프로젝트 이름</Label>
             <Input
