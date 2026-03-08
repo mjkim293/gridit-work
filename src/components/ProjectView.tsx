@@ -64,6 +64,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [gridMembers, setGridMembers] = useState<any[]>([]);
   const [projectTags, setProjectTags] = useState<{ id: string; name: string }[]>([]);
   const [newTagName, setNewTagName] = useState("");
+  const [showMemberManage, setShowMemberManage] = useState(false);
+  const [allGroupMembers, setAllGroupMembers] = useState<AllGroupMember[]>([]);
 
   const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
     setGridSlots(slots);
