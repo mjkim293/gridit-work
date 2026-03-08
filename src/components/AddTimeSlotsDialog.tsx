@@ -66,6 +66,20 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
     });
   };
 
+  const autoCompleteTime = (value: string): string => {
+    const v = value.trim();
+    if (!v) return v;
+    // "11" → "11:00", "9" → "09:00"
+    if (/^\d{1,2}$/.test(v)) {
+      return v.padStart(2, "0") + ":00";
+    }
+    // "11:3" → "11:30"
+    if (/^\d{1,2}:\d$/.test(v)) {
+      return v + "0";
+    }
+    return v;
+  };
+
   const updateTimeRange = (dateKey: string, rangeId: string, field: "start" | "end", value: string) => {
     setDateSlots((prev) => {
       const next = new Map(prev);
@@ -84,6 +98,13 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
       next.set(dateKey, list);
       return next;
     });
+  };
+
+  const handleTimeBlur = (dateKey: string, rangeId: string, field: "start" | "end", value: string) => {
+    const completed = autoCompleteTime(value);
+    if (completed !== value) {
+      updateTimeRange(dateKey, rangeId, field, completed);
+    }
   };
 
   const removeTimeRange = (dateKey: string, rangeId: string) => {
@@ -368,6 +389,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
                                 if (v.length === 2 && !v.includes(":") && r.start.length < v.length) v += ":";
                                 if (v.length <= 5) updateTimeRange(dateKey, r.id, "start", v);
                               }}
+                              onBlur={() => handleTimeBlur(dateKey, r.id, "start", r.start)}
                               className="h-8 text-xs w-[70px] text-center"
                               maxLength={5}
                             />
@@ -382,6 +404,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
                                 if (v.length === 2 && !v.includes(":") && r.end.length < v.length) v += ":";
                                 if (v.length <= 5) updateTimeRange(dateKey, r.id, "end", v);
                               }}
+                              onBlur={() => handleTimeBlur(dateKey, r.id, "end", r.end)}
                               className="h-8 text-xs w-[70px] text-center"
                               maxLength={5}
                             />
