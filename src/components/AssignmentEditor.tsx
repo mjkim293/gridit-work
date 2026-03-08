@@ -827,7 +827,7 @@ const AssignmentEditor = ({
                 const selected = pendingSelections.has(m.user_id);
                 return (
                   <button key={m.user_id} onClick={() => togglePendingSelection(m.user_id)}
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
+                    className={`px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
                     {selected ? "✓ " : "+ "}{m.display_name}
                   </button>
                 );
