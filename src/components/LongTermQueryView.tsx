@@ -451,7 +451,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         <div className="space-y-1">
           {memberBars.map((m) =>
               <div key={m.user_id} className="flex items-center">
-              <div className="w-[52px] sm:w-[72px] shrink-0 text-[10px] sm:text-[11px] font-medium text-foreground truncate pr-1 sm:pr-2">
+              <div className="w-[52px] sm:w-[72px] shrink-0 text-xs sm:text-sm font-medium text-foreground truncate pr-1 sm:pr-2">
                 {m.display_name}
               </div>
               <div className="flex-1 relative h-6 bg-muted/20 rounded">
