@@ -495,11 +495,7 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
                         >
                           {willBeSelected && (
                             <div
-                              className={cn(
-                                "w-full h-full bg-primary/40",
-                                !isPrevSelected && "rounded-t-sm",
-                                !isNextSelected && "rounded-b-sm",
-                              )}
+                               className="w-full h-full bg-primary/40"
                             />
                           )}
                         </div>
