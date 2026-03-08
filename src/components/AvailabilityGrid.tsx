@@ -366,8 +366,8 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           </div>
         ) : (
           <div
-            className="grid gap-1"
-            style={{ gridTemplateColumns: `80px repeat(${currentWeekDates.length}, minmax(100px, 0.92fr))` }}
+            className="grid gap-1 pl-3"
+            style={{ gridTemplateColumns: `80px repeat(${currentWeekDates.length}, minmax(100px, 0.9fr))` }}
           >
             {/* Header */}
             <div />
