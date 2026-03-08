@@ -241,8 +241,10 @@ const Dashboard = () => {
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
         <div className="container mx-auto flex items-center justify-between h-14 px-4 sm:px-6">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 text-foreground">
-            <Clock className="h-5 w-5 text-primary" />
-            <span className="font-bold hidden sm:inline">TimeSync</span>
+            <div className="w-7 h-7 rounded-md gradient-hero flex items-center justify-center">
+              <Clock className="h-3.5 w-3.5 text-primary-foreground" />
+            </div>
+            <span className="font-extrabold tracking-tight hidden sm:inline">Cordi</span>
           </button>
           <div className="flex items-center gap-2 sm:gap-3">
             <JoinGroupDialog onJoined={fetchData} />
