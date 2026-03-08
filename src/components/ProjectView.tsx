@@ -751,6 +751,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </>
           )}
 
+          {/* Non-respondent list (admin only) */}
+          {isAdmin && members.length > 0 && (
+            <NonRespondentSection
+              project={project}
+              members={members}
+              gridAvailability={gridAvailability}
+              refreshKey={refreshKey}
+            />
+          )}
+
           {/* Member list */}
           <div>
             <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
