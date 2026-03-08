@@ -429,17 +429,18 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
 
       })()}
 
-      {/* Mobile: floating add button */}
-      <div className="sm:hidden flex justify-end mt-3">
+      {/* Add button (when no date expanded) */}
+      {!expandedDate &&
+      <div className="flex justify-end mt-3">
         <Button
           size="sm"
           variant="outline"
           className="gap-1.5 text-xs"
-          onClick={() => setScheduleDialogDate(expandedDate || format(new Date(), "yyyy-MM-dd"))}>
-          
+          onClick={() => setScheduleDialogDate(format(new Date(), "yyyy-MM-dd"))}>
           <Plus className="h-3.5 w-3.5" /> 일정 추가
         </Button>
       </div>
+      }
 
       {/* Schedule List */}
       {viewItems.length > 0 &&
