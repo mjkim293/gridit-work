@@ -1,55 +1,123 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Plus, Users, FolderOpen, Clock, ChevronRight, LogOut } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import CreateGroupDialog from "@/components/CreateGroupDialog";
+import JoinGroupDialog from "@/components/JoinGroupDialog";
+import CreateProjectDialog from "@/components/CreateProjectDialog";
 import ProjectView from "@/components/ProjectView";
 
 interface Project {
   id: string;
   name: string;
-  memberCount: number;
-  slotCount: number;
-  status: "수집 중" | "배정 완료";
+  status: string;
+  description: string | null;
+  response_deadline: string | null;
+  group_id: string;
 }
 
 interface Group {
   id: string;
   name: string;
-  members: number;
+  invite_code: string | null;
+  myRole: "admin" | "member";
+  memberCount: number;
   projects: Project[];
 }
-
-const mockGroups: Group[] = [
-  {
-    id: "1",
-    name: "이화 CLL",
-    members: 20,
-    projects: [
-      { id: "p1", name: "3월 정기 프로젝트", memberCount: 18, slotCount: 12, status: "수집 중" },
-      { id: "p2", name: "4월 특별 프로젝트", memberCount: 15, slotCount: 8, status: "배정 완료" },
-    ],
-  },
-  {
-    id: "2",
-    name: "연구실 세미나",
-    members: 8,
-    projects: [
-      { id: "p3", name: "주간 발표", memberCount: 8, slotCount: 5, status: "수집 중" },
-    ],
-  },
-];
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "";
   const avatarUrl = user?.user_metadata?.avatar_url || "";
+
+  const fetchData = useCallback(async () => {
+    if (!user) return;
+    try {
+      // Get groups I'm a member of
+      const { data: memberships, error: memError } = await supabase
+        .from("group_members")
+        .select("group_id, role")
+        .eq("user_id", user.id);
+
+      if (memError) throw memError;
+      if (!memberships || memberships.length === 0) {
+        setGroups([]);
+        setLoading(false);
+        return;
+      }
+
+      const groupIds = memberships.map((m) => m.group_id);
+      const roleMap = Object.fromEntries(memberships.map((m) => [m.group_id, m.role]));
+
+      // Get groups
+      const { data: groupsData, error: gError } = await supabase
+        .from("groups")
+        .select("id, name, invite_code")
+        .in("id", groupIds);
+
+      if (gError) throw gError;
+
+      // Get member counts
+      const { data: allMembers } = await supabase
+        .from("group_members")
+        .select("group_id")
+        .in("group_id", groupIds);
+
+      const memberCounts: Record<string, number> = {};
+      allMembers?.forEach((m) => {
+        memberCounts[m.group_id] = (memberCounts[m.group_id] || 0) + 1;
+      });
+
+      // Get projects
+      const { data: projectsData } = await supabase
+        .from("projects")
+        .select("id, name, status, description, response_deadline, group_id")
+        .in("group_id", groupIds)
+        .order("created_at", { ascending: false });
+
+      const projectsByGroup: Record<string, Project[]> = {};
+      projectsData?.forEach((p) => {
+        if (!projectsByGroup[p.group_id]) projectsByGroup[p.group_id] = [];
+        projectsByGroup[p.group_id].push(p);
+      });
+
+      setGroups(
+        (groupsData || []).map((g) => ({
+          ...g,
+          myRole: roleMap[g.id] as "admin" | "member",
+          memberCount: memberCounts[g.id] || 0,
+          projects: projectsByGroup[g.id] || [],
+        }))
+      );
+    } catch (e: any) {
+      toast({ title: "데이터 로딩 오류", description: e.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const copyInviteCode = (code: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedCode(code);
+    toast({ title: "초대 코드가 복사되었습니다" });
+    setTimeout(() => setCopiedCode(null), 2000);
+  };
 
   if (selectedProject) {
     return (
@@ -62,7 +130,6 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
         <div className="container mx-auto flex items-center justify-between h-14 px-6">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 text-foreground">
@@ -70,9 +137,8 @@ const Dashboard = () => {
             <span className="font-bold">TimeSync</span>
           </button>
           <div className="flex items-center gap-3">
-            <Button size="sm" variant="outline" className="gap-1.5">
-              <Plus className="h-4 w-4" /> 새 그룹
-            </Button>
+            <JoinGroupDialog onJoined={fetchData} />
+            <CreateGroupDialog onCreated={fetchData} />
             <div className="flex items-center gap-2">
               <Avatar className="h-7 w-7">
                 <AvatarImage src={avatarUrl} />
@@ -91,61 +157,102 @@ const Dashboard = () => {
           <h1 className="text-2xl font-bold text-foreground mb-1">대시보드</h1>
           <p className="text-muted-foreground mb-8">그룹과 프로젝트를 관리하세요</p>
 
-          <div className="space-y-8">
-            {mockGroups.map((group) => (
-              <section key={group.id}>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
-                    <Users className="h-4 w-4 text-accent-foreground" />
+          {loading ? (
+            <div className="text-center py-20 text-muted-foreground">로딩 중...</div>
+          ) : groups.length === 0 ? (
+            <Card className="p-12 text-center border">
+              <Users className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
+              <h3 className="font-semibold text-foreground mb-2">아직 참여 중인 그룹이 없습니다</h3>
+              <p className="text-sm text-muted-foreground mb-6">새 그룹을 만들거나 초대 코드로 참여하세요</p>
+              <div className="flex justify-center gap-3">
+                <JoinGroupDialog onJoined={fetchData} />
+                <CreateGroupDialog onCreated={fetchData} />
+              </div>
+            </Card>
+          ) : (
+            <div className="space-y-8">
+              {groups.map((group) => (
+                <section key={group.id}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
+                      <Users className="h-4 w-4 text-accent-foreground" />
+                    </div>
+                    <div>
+                      <h2 className="font-semibold text-foreground">{group.name}</h2>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span>{group.memberCount}명의 구성원</span>
+                        {group.myRole === "admin" && (
+                          <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">관리자</span>
+                        )}
+                      </div>
+                    </div>
+                    {group.invite_code && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="ml-2 gap-1 text-xs text-muted-foreground"
+                        onClick={() => copyInviteCode(group.invite_code!)}
+                      >
+                        {copiedCode === group.invite_code ? (
+                          <Check className="h-3 w-3" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                        {group.invite_code}
+                      </Button>
+                    )}
+                    {group.myRole === "admin" && (
+                      <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
+                    )}
                   </div>
-                  <div>
-                    <h2 className="font-semibold text-foreground">{group.name}</h2>
-                    <p className="text-xs text-muted-foreground">{group.members}명의 구성원</p>
-                  </div>
-                  <Button size="sm" variant="ghost" className="ml-auto gap-1 text-xs">
-                    <Plus className="h-3 w-3" /> 프로젝트 추가
-                  </Button>
-                </div>
 
-                <div className="grid gap-3">
-                  {group.projects.map((project) => (
-                    <Card
-                      key={project.id}
-                      className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
-                      onClick={() => setSelectedProject(project.id)}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
-                            <FolderOpen className="h-4 w-4 text-muted-foreground" />
-                          </div>
-                          <div>
-                            <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
-                            <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
-                              <span>{project.memberCount}명 참여</span>
-                              <span>{project.slotCount}개 슬롯</span>
+                  {group.projects.length === 0 ? (
+                    <Card className="p-6 text-center border">
+                      <p className="text-sm text-muted-foreground">아직 프로젝트가 없습니다</p>
+                    </Card>
+                  ) : (
+                    <div className="grid gap-3">
+                      {group.projects.map((project) => (
+                        <Card
+                          key={project.id}
+                          className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
+                          onClick={() => setSelectedProject(project.id)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
+                                <FolderOpen className="h-4 w-4 text-muted-foreground" />
+                              </div>
+                              <div>
+                                <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
+                                {project.description && (
+                                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span
+                                className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                                  project.status === "수집 중"
+                                    ? "bg-accent text-accent-foreground"
+                                    : project.status === "배정 중"
+                                    ? "bg-slot-conflict/10 text-slot-conflict"
+                                    : "bg-primary/10 text-primary"
+                                }`}
+                              >
+                                {project.status}
+                              </span>
+                              <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                             </div>
                           </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                              project.status === "수집 중"
-                                ? "bg-accent text-accent-foreground"
-                                : "bg-primary/10 text-primary"
-                            }`}
-                          >
-                            {project.status}
-                          </span>
-                          <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              ))}
+            </div>
+          )}
         </motion.div>
       </main>
     </div>
