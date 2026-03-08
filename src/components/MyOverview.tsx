@@ -400,6 +400,9 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
                             <MapPin className="h-2.5 w-2.5 shrink-0" />{item.sub}
                           </span>
                         )}
+                        {item.memo && (
+                          <span className="text-[10px] text-muted-foreground">📝 {item.memo}</span>
+                        )}
                         <span className="text-[10px] text-muted-foreground/60">{item.groupName}</span>
                       </div>
                     </div>
