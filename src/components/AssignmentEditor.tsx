@@ -742,7 +742,7 @@ const AssignmentEditor = ({
                             />
                           )}
                         </div>
-                      )
+                      }
 
                       {/* Assigned members */}
                       <div className="flex flex-wrap gap-1">
