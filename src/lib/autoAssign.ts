@@ -53,11 +53,14 @@ export interface AssignOptions {
   shuffle?: boolean;
   conflicts?: ExternalConflict[]; // cross-project conflicts
   usePreference?: boolean; // when true, preference is last tiebreaker
+  useUnavailable?: boolean; // when true, "불가" responses exist and are respected
+  allowUnresponded?: boolean; // when true + useUnavailable, unresponded members can be assigned
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
-  "선호": 2,
-  "가능": 1,
+  "선호": 3,
+  "가능": 2,
+  "미응답": 1,
 };
 
 /**
@@ -105,6 +108,24 @@ export function autoAssign(
     members.filter((m) => !excludedMembers.has(m.user_id)).map((m) => m.user_id)
   );
 
+  // Build set of users who explicitly marked "불가" per slot
+  const unavailableMap = new Map<string, Set<string>>();
+  if (options.useUnavailable) {
+    for (const a of availability) {
+      if (a.status === "불가") {
+        if (!unavailableMap.has(a.time_slot_id)) unavailableMap.set(a.time_slot_id, new Set());
+        unavailableMap.get(a.time_slot_id)!.add(a.user_id);
+      }
+    }
+  }
+
+  // Build set of users who responded (any status) per slot
+  const respondedMap = new Map<string, Set<string>>();
+  for (const a of availability) {
+    if (!respondedMap.has(a.time_slot_id)) respondedMap.set(a.time_slot_id, new Set());
+    respondedMap.get(a.time_slot_id)!.add(a.user_id);
+  }
+
   // Compute person scarcity: how many slots each person is available for
   const personAvailCount: Record<string, number> = {};
   for (const a of filteredAvail) {
@@ -120,6 +141,23 @@ export function autoAssign(
     const list = slotAvail.get(a.time_slot_id) || [];
     list.push({ user_id: a.user_id, status: a.status });
     slotAvail.set(a.time_slot_id, list);
+  }
+
+  // When allowUnresponded is true, add unresponded members as low-priority candidates
+  if (options.useUnavailable && options.allowUnresponded) {
+    for (const slot of slots) {
+      const responded = respondedMap.get(slot.id) || new Set();
+      const unavailable = unavailableMap.get(slot.id) || new Set();
+      const list = slotAvail.get(slot.id) || [];
+      for (const uid of activeMemberIds) {
+        if (!responded.has(uid) && !unavailable.has(uid) && !excludedMembers.has(uid)) {
+          list.push({ user_id: uid, status: "미응답" });
+          // Count for scarcity
+          personAvailCount[uid] = (personAvailCount[uid] || 0) + 1;
+        }
+      }
+      slotAvail.set(slot.id, list);
+    }
   }
 
   // Get required members for each slot

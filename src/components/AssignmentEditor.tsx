@@ -49,6 +49,7 @@ interface AssignmentEditorProps {
   groupId: string;
   projectTags?: { id: string; name: string }[];
   usePreference?: boolean;
+  useUnavailable?: boolean;
   onSaved: () => void;
 }
 
@@ -62,6 +63,7 @@ const AssignmentEditor = ({
   groupId,
   projectTags = [],
   usePreference = false,
+  useUnavailable = false,
   onSaved,
 }: AssignmentEditorProps) => {
   const [step, setStep] = useState<WizardStep>("configure");
@@ -85,6 +87,7 @@ const AssignmentEditor = ({
   });
   const [slotDateIdx, setSlotDateIdx] = useState(0);
   const [bulkReq, setBulkReq] = useState(1);
+  const [allowUnresponded, setAllowUnresponded] = useState(false);
 
   // Fetch cross-project conflicts from same group
   useEffect(() => {
@@ -205,6 +208,8 @@ const AssignmentEditor = ({
       shuffle,
       conflicts,
       usePreference,
+      useUnavailable,
+      allowUnresponded: useUnavailable && allowUnresponded,
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
@@ -381,7 +386,26 @@ const AssignmentEditor = ({
             </div>
           </div>
 
-          {/* Slot required members */}
+          {/* Allow unresponded assignment (only when useUnavailable is on) */}
+          {useUnavailable && (
+            <div className="flex items-start gap-3">
+              <Switch
+                id="allow-unresponded"
+                checked={allowUnresponded}
+                onCheckedChange={setAllowUnresponded}
+                className="mt-0.5 shrink-0"
+              />
+              <div>
+                <Label htmlFor="allow-unresponded" className="text-sm cursor-pointer">
+                  미응답 슬롯에도 배정
+                </Label>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  응답하지 않은 멤버도 인원이 부족하면 배정합니다 (불가 표시된 곳은 제외)
+                </p>
+              </div>
+            </div>
+          )}
+
           <div>
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-sm font-medium text-foreground flex items-center gap-1.5">

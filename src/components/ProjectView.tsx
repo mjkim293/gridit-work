@@ -721,6 +721,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                         groupId={project.group_id}
                         projectTags={projectTags}
                         usePreference={project.use_preference}
+                        useUnavailable={project.use_unavailable}
                         onSaved={() => setRefreshKey((k) => k + 1)}
                       />
                     </div>
