@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Users, FolderOpen, Settings2 } from "lucide-react";
+import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
