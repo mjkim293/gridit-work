@@ -400,8 +400,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       });
 
       return { ...m, bars };
-    }).filter((m) => weeklyData.some((w) => w.user_id === m.user_id && w.day_of_week === dow))
-      .sort((a, b) => (a.display_name || "").localeCompare(b.display_name || "", "ko"));
+    }).filter((m) => weeklyData.some((w) => w.user_id === m.user_id && w.day_of_week === dow)).
+    sort((a, b) => (a.display_name || "").localeCompare(b.display_name || "", "ko"));
 
     return (
       <div className="mt-3 pt-3 border-t">
@@ -776,8 +776,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               const tag = userAssigns[0]?.tag;
                               return (
                                 <div key={uid} className="leading-tight mb-1 overflow-hidden">
-                                      <span className="text-[8px] sm:text-xs font-medium text-foreground/80 block truncate">{name}</span>
-                                      {tag && <span className="text-[7px] sm:text-xs bg-primary/10 text-primary rounded px-0.5 sm:px-1 py-px block truncate">{tag}</span>}
+                                      <span className="text-[8px] font-medium text-foreground/80 block truncate sm:text-sm">{name}</span>
+                                      {tag && <span className="text-[7px] bg-primary/10 text-primary rounded px-0.5 sm:px-1 py-px block truncate sm:text-sm">{tag}</span>}
                                     </div>);
 
                             })}
