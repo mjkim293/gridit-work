@@ -107,7 +107,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
     const endClean = endTime.slice(0, 5).replace(":", "");
     const dtStart = `${dateClean}T${startClean}00`;
     const dtEnd = `${dateClean}T${endClean}00`;
-    const text = encodeURIComponent(title || "배정 일정");
+    const text = encodeURIComponent(title || projectName || "배정 일정");
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dtStart}/${dtEnd}&ctz=Asia/Seoul`;
   };
 
