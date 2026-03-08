@@ -66,6 +66,7 @@ interface AssignedSlot {
   date: string;
   start_time: string;
   end_time: string;
+  project_name: string;
 }
 
 const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
@@ -118,15 +119,16 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       // Fetch assignments from other projects in the same group
       const { data: otherProjects } = await supabase
         .from("projects")
-        .select("id")
+        .select("id, name")
         .eq("group_id", groupId)
         .neq("id", projectId);
 
       const otherProjectIds = (otherProjects || []).map((p: any) => p.id);
+      const projectNameMap = new Map((otherProjects || []).map((p: any) => [p.id, p.name]));
       if (otherProjectIds.length > 0) {
         const { data: slots } = await supabase
           .from("time_slots")
-          .select("id, date, start_time, end_time")
+          .select("id, date, start_time, end_time, project_id")
           .in("project_id", otherProjectIds);
 
         if (slots && slots.length > 0) {
@@ -144,6 +146,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               date: slot?.date || "",
               start_time: slot?.start_time?.slice(0, 5) || "",
               end_time: slot?.end_time?.slice(0, 5) || "",
+              project_name: projectNameMap.get(slot?.project_id) || "",
             };
           });
           setAssignedSlots(assigned);
@@ -466,7 +469,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             // Build per-member bars
             const memberBars = members.map((m) => {
               const chunks = weeklyData.filter((w) => w.user_id === m.user_id && w.day_of_week === dow);
-              if (chunks.length === 0) return { ...m, bars: [] as { start: number; end: number; type: "available" | "blocked" | "assigned" }[] };
+              if (chunks.length === 0) return { ...m, bars: [] as { start: number; end: number; type: "available" | "blocked" | "assigned"; project_name?: string }[] };
 
               // Check full-day block
               const userBlocked = blockedData.filter(
@@ -483,10 +486,10 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               // Get assigned slots on this date
               const userAssigned = assignedSlots
                 .filter((a) => a.user_id === m.user_id && a.date === dateStr)
-                .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time) }));
+                .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.project_name }));
 
               // Build available bars by subtracting blocks and assignments from chunks
-              const bars: { start: number; end: number; type: "available" | "blocked" | "assigned" }[] = [];
+              const bars: { start: number; end: number; type: "available" | "blocked" | "assigned"; project_name?: string }[] = [];
 
               chunks.forEach((c) => {
                 const cs = timeToMinutes(c.start_time);
@@ -499,8 +502,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
                 // Add blocked/assigned bars for visualization
                 cuts.forEach((cut) => {
-                  const type = userAssigned.some((a) => a.start === cut.start && a.end === cut.end) ? "assigned" as const : "blocked" as const;
-                  bars.push({ start: Math.max(cut.start, cs), end: Math.min(cut.end, ce), type });
+                  const matchedAssignment = userAssigned.find((a) => a.start === cut.start && a.end === cut.end);
+                  const type = matchedAssignment ? "assigned" as const : "blocked" as const;
+                  bars.push({ start: Math.max(cut.start, cs), end: Math.min(cut.end, ce), type, project_name: matchedAssignment?.project_name });
                 });
 
                 // Compute remaining available segments
@@ -575,7 +579,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                             <div
                               key={i}
                               className={cn(
-                                "absolute top-1 bottom-1 rounded-sm",
+                                "absolute top-1 bottom-1 rounded-sm overflow-hidden flex items-center",
                                 bar.type === "available"
                                   ? "bg-primary/60"
                                   : bar.type === "assigned"
@@ -587,10 +591,16 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                                 bar.type === "available"
                                   ? `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
                                   : bar.type === "assigned"
-                                  ? `다른 배정 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
+                                  ? `${bar.project_name || '다른 배정'} ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
                                   : `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
                               }
-                            />
+                            >
+                              {bar.type === "assigned" && bar.project_name && (
+                                <span className="text-[8px] leading-none text-amber-900 font-medium px-0.5 truncate">
+                                  {bar.project_name}
+                                </span>
+                              )}
+                            </div>
                           );
                         })}
                       </div>
