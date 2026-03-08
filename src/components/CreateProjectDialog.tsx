@@ -137,6 +137,7 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
       setDeadlineDate(undefined);
       setDeadlineTime("23:59");
       setSurveyType("time");
+      setMeetingMode("vote");
       setOpen(false);
       onCreated();
     } catch (e: any) {
