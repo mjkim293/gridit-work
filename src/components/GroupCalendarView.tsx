@@ -328,7 +328,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       </div>
 
       {/* Weekly grid */}
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {dayLabels.map((label, i) => (
           <div
             key={label}
