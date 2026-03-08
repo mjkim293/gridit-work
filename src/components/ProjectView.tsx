@@ -657,7 +657,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                       <MeetingResultView
                   key={`meeting-${refreshKey}`}
                   projectId={project.id}
-                  groupId={project.group_id} />
+                  groupId={project.group_id}
+                  isAdmin={isAdmin}
+                  anonymousResults={(project as any).anonymous_results ?? false}
+                  allowVisibilityChange={(project as any).allow_visibility_change ?? true} />
                 
                     </div> :
 
