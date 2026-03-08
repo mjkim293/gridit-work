@@ -386,20 +386,20 @@ const Dashboard = () => {
                                   className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
                                   onClick={() => setSelectedProject(project.id)}
                                 >
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                      <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                                      <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
                                         {project.survey_type === "long_term" ? (
                                           <CalendarDays className="h-4 w-4 text-primary" />
                                         ) : (
                                           <FolderOpen className="h-4 w-4 text-muted-foreground" />
                                         )}
                                       </div>
-                                      <div>
+                                      <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-1.5">
-                                          <h3 className="font-medium text-foreground text-sm">{project.name}</h3>
+                                          <h3 className="font-medium text-foreground text-sm truncate">{project.name}</h3>
                                           {project.survey_type === "long_term" && (
-                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">장기</span>
+                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium shrink-0">장기</span>
                                           )}
                                         </div>
                                         {project.description && (
@@ -407,9 +407,9 @@ const Dashboard = () => {
                                         )}
                                       </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 shrink-0">
                                       <span
-                                        className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+                                        className={`text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
                                           project.status === "수집 중"
                                             ? "bg-accent text-accent-foreground"
                                             : project.status === "배정 중"
