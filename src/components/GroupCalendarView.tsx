@@ -252,11 +252,11 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           const slotIds = allSlots.map((s) => s.slotId);
           const { data: assignData } = await supabase
             .from("assignments")
-            .select("user_id, time_slot_id")
+            .select("user_id, time_slot_id, reason")
             .in("time_slot_id", slotIds);
 
           setAssignments(
-            (assignData || []).map((a) => ({ userId: a.user_id, slotId: a.time_slot_id }))
+            (assignData || []).map((a) => ({ userId: a.user_id, slotId: a.time_slot_id, reason: a.reason }))
           );
 
           const userIds = [...new Set((assignData || []).map((a) => a.user_id))];
