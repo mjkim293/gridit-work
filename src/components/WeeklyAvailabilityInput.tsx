@@ -668,7 +668,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                   <button onClick={() => setNewBlockedSingleDay(false)} className={cn("text-xs font-medium px-2.5 py-1 rounded-full border transition-colors", !newBlockedSingleDay ? "bg-primary text-primary-foreground border-primary" : "bg-secondary text-foreground border-border")}>기간</button>
                 </div>
                 <div className="flex gap-2 flex-wrap items-center">
-                  <Popover>
+                  <Popover open={blockedStartCalOpen} onOpenChange={setBlockedStartCalOpen}>
                     <PopoverTrigger asChild>
                       <Button variant="outline" size="sm" className={cn("h-8 text-xs gap-1", !newBlockedStart && "text-muted-foreground")}>
                         <CalendarIcon className="h-3 w-3" />
@@ -676,7 +676,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar mode="single" selected={newBlockedStart} onSelect={setNewBlockedStart} className={cn("p-3 pointer-events-auto")} locale={ko} />
+                      <Calendar mode="single" selected={newBlockedStart} onSelect={(d) => { setNewBlockedStart(d); setBlockedStartCalOpen(false); }} className={cn("p-3 pointer-events-auto")} locale={ko} />
                     </PopoverContent>
                   </Popover>
                   {!newBlockedSingleDay && (
