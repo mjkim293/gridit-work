@@ -697,7 +697,89 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             );
           })()}
 
-          {/* Calendar header with weekly/monthly toggle */}
+          {/* Current project assignment overview calendar */}
+          {currentProjectAssignments.length > 0 && (
+            <div className="pb-3 border-b border-border/30 space-y-2">
+              <button
+                onClick={() => setShowAssignmentCal((v) => !v)}
+                className="flex items-center justify-between w-full"
+              >
+                <h4 className="text-sm font-semibold text-foreground">배정 현황</h4>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-muted-foreground">{currentProjectAssignments.length}건</span>
+                  <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", showAssignmentCal && "rotate-90")} />
+                </div>
+              </button>
+              {showAssignmentCal && (() => {
+                const acMonthStart = startOfMonth(assignCalMonth);
+                const acCalStart = startOfWeek(acMonthStart, { weekStartsOn: 1 });
+                const acDays: Date[] = [];
+                for (let i = 0; i < 42; i++) acDays.push(addDays(acCalStart, i));
+
+                return (
+                  <div>
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setAssignCalMonth((m) => addMonths(m, -1))}>
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                      </Button>
+                      <span className="text-xs font-medium text-foreground min-w-[80px] text-center">
+                        {format(assignCalMonth, "yyyy년 M월", { locale: ko })}
+                      </span>
+                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setAssignCalMonth((m) => addMonths(m, 1))}>
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-7 gap-0.5">
+                      {DAY_LABELS.map((label, i) => (
+                        <div key={label} className={cn("text-center text-[10px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+                          {label}
+                        </div>
+                      ))}
+                      {acDays.map((date) => {
+                        const dateStr = format(date, "yyyy-MM-dd");
+                        const inMonth = isSameMonth(date, assignCalMonth);
+                        const dayAssignments = currentProjectAssignments.filter((a) => a.date === dateStr);
+                        const dayNum = date.getDate();
+                        // Group by user
+                        const userIds = [...new Set(dayAssignments.map((a) => a.user_id))];
+
+                        return (
+                          <div
+                            key={dateStr}
+                            className={cn(
+                              "rounded p-1 min-h-[48px] text-left border",
+                              !inMonth && "opacity-20",
+                              dayAssignments.length > 0
+                                ? "bg-primary/5 border-primary/15"
+                                : "border-transparent"
+                            )}
+                          >
+                            <div className={cn("text-[9px] font-semibold", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/40")}>
+                              {dayNum}
+                            </div>
+                            {userIds.slice(0, 3).map((uid) => {
+                              const userAssigns = dayAssignments.filter((a) => a.user_id === uid);
+                              const name = getName(uid);
+                              const tag = userAssigns[0]?.tag;
+                              return (
+                                <div key={uid} className="text-[8px] text-primary truncate leading-tight">
+                                  {name}{tag ? ` · ${tag}` : ""}
+                                </div>
+                              );
+                            })}
+                            {userIds.length > 3 && (
+                              <div className="text-[8px] text-muted-foreground">+{userIds.length - 3}명</div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-foreground">가용 현황</h4>
             <div className="flex items-center gap-2">
