@@ -1,0 +1,2 @@
+ALTER TABLE public.assignments DROP CONSTRAINT assignments_assigned_by_check;
+ALTER TABLE public.assignments ADD CONSTRAINT assignments_assigned_by_check CHECK (assigned_by = ANY (ARRAY['auto'::text, 'manual'::text, 'self'::text]));
