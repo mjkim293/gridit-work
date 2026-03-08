@@ -287,7 +287,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                 calMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[48px] sm:min-h-[70px]",
                 !inMonth && "opacity-30",
                 isExpanded ?
-                "bg-primary text-primary-foreground border-primary ring-2 ring-primary/30" :
+                "bg-primary/8 border-primary ring-1 ring-primary/40" :
                 isToday ?
                 "bg-primary/5 border-primary/30" :
                 dayItems.length > 0 ?
