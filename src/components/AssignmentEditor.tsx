@@ -58,6 +58,7 @@ const AssignmentEditor = ({
   availability,
   members,
   projectId,
+  groupId,
   projectTags = [],
   onSaved,
 }: AssignmentEditorProps) => {
