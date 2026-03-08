@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
