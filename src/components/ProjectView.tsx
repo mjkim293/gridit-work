@@ -13,6 +13,8 @@ import AddTimeSlotsDialog from "./AddTimeSlotsDialog";
 import AvailabilityGrid from "./AvailabilityGrid";
 import AssignmentEditor from "./AssignmentEditor";
 import MyScheduleView from "./MyScheduleView";
+import WeeklyAvailabilityInput from "./WeeklyAvailabilityInput";
+import LongTermQueryView from "./LongTermQueryView";
 
 interface ProjectViewProps {
   projectId: string;
