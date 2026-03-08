@@ -780,7 +780,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
                             })}
                                 {userIds.length > 2 &&
-                            <div className="text-[7px] sm:text-[8px] text-muted-foreground">+{userIds.length - 2}명</div>
+                            <div className="text-[7px] sm:text-[10px] text-muted-foreground">+{userIds.length - 2}명</div>
                             }
                               </div>
                             </PopoverTrigger>
