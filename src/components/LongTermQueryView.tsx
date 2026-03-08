@@ -500,6 +500,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             </div>
           ))}
         </div>
+          </div>
+        </div>
         <div className="flex gap-3 mt-2 pt-2 border-t border-border/30">
           <div className="flex items-center gap-1">
             <div className="w-3 h-2.5 rounded-sm bg-primary/60" />
