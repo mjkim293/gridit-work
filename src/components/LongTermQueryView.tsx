@@ -189,7 +189,12 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         const isFullDayBlocked = blockedEntries.some((b) => !b.start_time);
         if (isFullDayBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
 
-        // If time specified in query, check against both weekly chunks and time-based blocks
+        // Check assignments from other projects on this date
+        const userAssignments = assignedSlots.filter(
+          (a) => a.user_id === m.user_id && a.date === dateStr
+        );
+
+        // If time specified in query, check against blocks, assignments, and weekly chunks
         if (time) {
           const queryMin = timeToMinutes(time);
 
@@ -202,6 +207,14 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           });
           if (isTimeBlocked) return { ...m, available: false, reason: "불가 시간", chunks };
 
+          // Check if query time overlaps with an existing assignment
+          const isAssigned = userAssignments.some((a) => {
+            const as_ = timeToMinutes(a.start_time);
+            const ae = timeToMinutes(a.end_time);
+            return queryMin >= as_ && queryMin < ae;
+          });
+          if (isAssigned) return { ...m, available: false, reason: "다른 배정", chunks };
+
           const inRange = chunks.some((c) => {
             const s = timeToMinutes(c.start_time);
             const e = timeToMinutes(c.end_time);
@@ -210,16 +223,32 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           return { ...m, available: inRange, reason: inRange ? "가능" : "시간 불일치", chunks };
         }
 
+        // No specific time: check if any weekly chunk fully overlaps with an assignment
+        if (userAssignments.length > 0) {
+          // Filter chunks to see if all are covered by assignments
+          const hasOpenChunk = chunks.some((c) => {
+            const cs = timeToMinutes(c.start_time);
+            const ce = timeToMinutes(c.end_time);
+            // Check if this chunk has any time NOT covered by assignments
+            return !userAssignments.some((a) => {
+              const as_ = timeToMinutes(a.start_time);
+              const ae = timeToMinutes(a.end_time);
+              return as_ <= cs && ae >= ce;
+            });
+          });
+          if (!hasOpenChunk) return { ...m, available: false, reason: "다른 배정", chunks };
+          return { ...m, available: true, reason: "일부 배정", chunks };
+        }
+
         // No specific time query: filter out blocked time ranges from available chunks
         if (blockedEntries.length > 0 && blockedEntries.every((b) => b.start_time)) {
-          // Has time-specific blocks but not fully blocked — still partially available
           return { ...m, available: true, reason: "일부 불가", chunks };
         }
 
         return { ...m, available: true, reason: "가능", chunks };
       });
     },
-    [members, weeklyData, blockedData]
+    [members, weeklyData, blockedData, assignedSlots]
   );
 
   // Search results
