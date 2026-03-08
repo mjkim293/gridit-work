@@ -596,16 +596,16 @@ const AssignmentEditor = ({
                       {editable && (
                         <>
                           {addingSlot === slot.id ? (
-                            <div className="mt-1.5 flex flex-wrap gap-1">
-                              {getUnassignedAvailable(slot.id).length > 0 ? (
-                                getUnassignedAvailable(slot.id).map((u) => (
+                            <div className="mt-1.5 flex flex-wrap gap-1 max-h-32 overflow-y-auto">
+                              {getUnassignedForSlot(slot.id).length > 0 ? (
+                                getUnassignedForSlot(slot.id).map((u) => (
                                   <button
                                     key={u.user_id}
                                     onClick={() => addAssignment(slot.id, u.user_id)}
                                     className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors hover:ring-1 hover:ring-primary/30 ${
-                                      u.status === "선호"
-                                        ? "bg-yellow-500/20 text-yellow-700 border-yellow-500/30"
-                                        : "bg-secondary text-secondary-foreground border-transparent"
+                                      u.isAvailable
+                                        ? "bg-secondary text-secondary-foreground border-transparent"
+                                        : "bg-muted/50 text-muted-foreground border-dashed border-border"
                                     }`}
                                   >
                                     + {u.display_name}
