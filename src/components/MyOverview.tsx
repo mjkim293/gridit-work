@@ -367,7 +367,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                       {item.label}
                     </div>
                     {item.sub &&
-                  <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium overflow-hidden whitespace-nowrap">
+                  <div className="text-[10px] sm:text-xs text-foreground/60 flex items-center gap-0.5 font-medium overflow-hidden whitespace-nowrap">
                         <Check className="h-2.5 w-2.5 shrink-0" />
                         <span>{item.sub}</span>
                       </div>
