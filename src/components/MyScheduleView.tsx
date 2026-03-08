@@ -441,43 +441,67 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               const entries = myAssignmentsByDate.get(dateStr) || [];
 
               if (entries.length === 0) {
-                return <p className="text-sm text-muted-foreground text-center py-6">일정 없음</p>;
+                return (
+                  <div className="text-center py-6">
+                    <p className="text-sm text-muted-foreground mb-3">일정 없음</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5 text-xs"
+                      onClick={() => { setAddScheduleDate(dateStr); setAddScheduleOpen(true); }}
+                    >
+                      <Plus className="h-3.5 w-3.5" /> 일정 추가
+                    </Button>
+                  </div>
+                );
               }
 
               return (
-                <div className="relative pl-4">
-                  {/* Timeline line */}
-                  <div className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-primary/20 rounded-full" />
+                <div>
+                  <div className="relative pl-4">
+                    {/* Timeline line */}
+                    <div className="absolute left-[7px] top-2 bottom-2 w-0.5 bg-primary/20 rounded-full" />
 
-                  <div className="space-y-3">
-                    {entries.map((entry, idx) => (
-                      <div key={`${entry.slot.id}-${idx}`} className="relative">
-                        {/* Timeline dot */}
-                        <div className="absolute -left-4 top-3 w-3 h-3 rounded-full bg-primary border-2 border-background shadow-sm" />
+                    <div className="space-y-3">
+                      {entries.map((entry, idx) => (
+                        <div key={`${entry.slot.id}-${idx}`} className="relative">
+                          {/* Timeline dot */}
+                          <div className="absolute -left-4 top-3 w-3 h-3 rounded-full bg-primary border-2 border-background shadow-sm" />
 
-                        <div className="ml-2 p-3 rounded-xl bg-primary/8 border border-primary/20 shadow-sm">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm font-semibold text-foreground">
-                              {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
-                            </span>
-                            <a
-                              href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5"
-                            >
-                              <CalendarIcon className="h-3.5 w-3.5" />
-                            </a>
-                          </div>
-                          {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                            <div className="text-xs font-semibold text-primary flex items-center gap-1 mt-1">
-                              <MapPin className="h-3 w-3 shrink-0" />
-                              <span>{entry.slot.tag}</span>
+                          <div className="ml-2 p-3 rounded-xl bg-primary/8 border border-primary/20 shadow-sm">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-sm font-semibold text-foreground">
+                                {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
+                              </span>
+                              <a
+                                href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5"
+                              >
+                                <CalendarIcon className="h-3.5 w-3.5" />
+                              </a>
                             </div>
-                          )}
+                            {entry.slot.tag && validTags.has(entry.slot.tag) && (
+                              <div className="text-xs font-semibold text-primary flex items-center gap-1 mt-1">
+                                <MapPin className="h-3 w-3 shrink-0" />
+                                <span>{entry.slot.tag}</span>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-3 text-center">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="gap-1.5 text-xs text-muted-foreground"
+                      onClick={() => { setAddScheduleDate(dateStr); setAddScheduleOpen(true); }}
+                    >
+                      <Plus className="h-3.5 w-3.5" /> 일정 추가
+                    </Button>
                   </div>
                 </div>
               );
