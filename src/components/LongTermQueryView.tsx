@@ -824,7 +824,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             </div>
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between">
             <h4 className="text-sm font-semibold text-foreground">가용 현황</h4>
             <div className="flex items-center gap-2">
               {/* Weekly/Monthly toggle */}
@@ -855,7 +855,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <span className="text-xs text-muted-foreground min-w-[100px] text-center">
+                  <span className="text-[11px] sm:text-xs text-muted-foreground min-w-[80px] sm:min-w-[100px] text-center">
                     {weeks[currentWeekIdx] && format(weeks[currentWeekIdx][0], "M/d", { locale: ko })} - {weeks[currentWeekIdx] && format(weeks[currentWeekIdx][6], "M/d", { locale: ko })}
                   </span>
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
