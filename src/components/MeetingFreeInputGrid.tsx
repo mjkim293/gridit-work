@@ -214,7 +214,7 @@ const MeetingFreeInputGrid = ({ projectId, dateStart, dateEnd, onSaved }: Meetin
               초기화
             </Button>
           }
-          <Button size="sm" className="gap-1 text-xs h-7" onClick={handleSave} disabled={saving}>
+          <Button size="sm" className="gap-1 text-xs h-8 px-4 font-semibold shadow-sm" onClick={handleSave} disabled={saving}>
             <Save className="h-3 w-3" /> {saving ? "저장 중..." : "저장"}
           </Button>
         </div>
