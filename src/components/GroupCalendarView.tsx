@@ -367,22 +367,42 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
               {dayEvents.map((evt) => {
                 const evtColor = getEventCategoryColor(evt.category);
                 return (
-                  <div
-                    key={evt.id}
-                    className={`mb-1 rounded px-1 py-0.5 ${evtColor.bg} border border-transparent`}
-                  >
-                    <div className={`text-[9px] font-semibold ${evtColor.text}`}>
-                      {evt.title}
-                    </div>
-                    <div className={`text-[8px] ${evtColor.text}`}>
-                      {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
-                    </div>
-                    {evt.location && (
-                      <div className={`text-[8px] ${evtColor.text} flex items-center gap-0.5`}>
-                        <MapPin className="h-2 w-2 shrink-0" />{evt.location}
+                  <Popover key={evt.id}>
+                    <PopoverTrigger asChild>
+                      <div
+                        className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${evtColor.bg} border border-transparent`}
+                      >
+                        <div className={`text-[8px] sm:text-[9px] font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
+                          {evt.title}
+                        </div>
+                        <div className={`hidden sm:block text-[8px] ${evtColor.text}`}>
+                          {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
+                        </div>
+                        {evt.location && (
+                          <div className={`hidden sm:flex text-[8px] ${evtColor.text} items-center gap-0.5`}>
+                            <MapPin className="h-2 w-2 shrink-0" />{evt.location}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-48 p-2.5" side="top" align="center">
+                      <div className="space-y-1">
+                        <div className={`text-xs font-semibold ${evtColor.text}`}>{evt.title}</div>
+                        <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                          <Clock className="h-3 w-3 shrink-0" />
+                          {formatTime(evt.startTime)} - {formatTime(evt.endTime)}
+                        </div>
+                        {evt.location && (
+                          <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                            <MapPin className="h-3 w-3 shrink-0" />{evt.location}
+                          </div>
+                        )}
+                        {evt.memo && (
+                          <div className="text-[10px] text-muted-foreground mt-1">{evt.memo}</div>
+                        )}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
                 );
               })}
 
