@@ -11,6 +11,7 @@ import { toast } from "@/hooks/use-toast";
 import AddTimeSlotsDialog from "./AddTimeSlotsDialog";
 import AvailabilityGrid from "./AvailabilityGrid";
 import AssignmentEditor from "./AssignmentEditor";
+import MyScheduleView from "./MyScheduleView";
 
 interface ProjectViewProps {
   projectId: string;
@@ -25,6 +26,7 @@ interface ProjectData {
   response_deadline: string | null;
   group_id: string;
   use_preference: boolean;
+  show_all_assignments: boolean;
 }
 
 interface MemberProfile {
@@ -56,7 +58,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase
         .from("projects")
-        .select("id, name, description, status, response_deadline, group_id, use_preference")
+        .select("id, name, description, status, response_deadline, group_id, use_preference, show_all_assignments")
         .eq("id", projectId)
         .single();
 
@@ -132,6 +134,22 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     toast({ title: newVal ? "'선호' 옵션을 활성화했습니다" : "'선호' 옵션을 비활성화했습니다" });
   };
 
+  const toggleShowAll = async () => {
+    if (!project) return;
+    const newVal = !project.show_all_assignments;
+    const { error } = await supabase
+      .from("projects")
+      .update({ show_all_assignments: newVal })
+      .eq("id", project.id);
+
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    setProject({ ...project, show_all_assignments: newVal });
+    toast({ title: newVal ? "전체 일정 공개 활성화" : "전체 일정 공개 비활성화" });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -197,20 +215,37 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           {isAdmin && showSettings && (
             <Card className="p-4 border mb-6">
               <h4 className="text-sm font-semibold text-foreground mb-3">프로젝트 설정</h4>
-              <div className="flex items-center gap-3">
-                <Switch
-                  id="use-preference"
-                  checked={project.use_preference}
-                  onCheckedChange={togglePreference}
-                />
-                <Label htmlFor="use-preference" className="text-sm cursor-pointer">
-                  '선호' 옵션 사용
-                </Label>
-                <span className="text-xs text-muted-foreground">
-                  {project.use_preference
-                    ? "구성원이 가능 / 선호 / 불가 중 선택"
-                    : "구성원이 가능 / 불가 중 선택"}
-                </span>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="use-preference"
+                    checked={project.use_preference}
+                    onCheckedChange={togglePreference}
+                  />
+                  <Label htmlFor="use-preference" className="text-sm cursor-pointer">
+                    '선호' 옵션 사용
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    {project.use_preference
+                      ? "구성원이 가능 / 선호 / 불가 중 선택"
+                      : "구성원이 가능 / 불가 중 선택"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="show-all"
+                    checked={project.show_all_assignments}
+                    onCheckedChange={toggleShowAll}
+                  />
+                  <Label htmlFor="show-all" className="text-sm cursor-pointer">
+                    전체 일정 공개
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    {project.show_all_assignments
+                      ? "모든 구성원이 전체 배정 일정을 볼 수 있음"
+                      : "각자 자신의 배정 일정만 볼 수 있음"}
+                  </span>
+                </div>
               </div>
             </Card>
           )}
@@ -267,6 +302,17 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     members={gridMembers}
                     projectId={project.id}
                     onSaved={() => setRefreshKey((k) => k + 1)}
+                  />
+                </div>
+              )}
+
+              {/* My Schedule View - visible to all after assignment */}
+              {project.status === "배정 완료" && (
+                <div className="mt-6">
+                  <MyScheduleView
+                    key={`schedule-${refreshKey}`}
+                    projectId={project.id}
+                    showAllAssignments={isAdmin || project.show_all_assignments}
                   />
                 </div>
               )}
