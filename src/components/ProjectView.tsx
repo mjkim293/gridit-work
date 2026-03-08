@@ -267,16 +267,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="container mx-auto flex items-center h-14 px-4 sm:px-6 gap-2 sm:gap-4">
+        <div className="container mx-auto flex flex-wrap items-center min-h-[3.5rem] px-4 sm:px-6 gap-x-2 gap-y-1 sm:gap-4 py-1.5 sm:py-0">
           <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <FolderOpen className="h-5 w-5 text-primary shrink-0 hidden sm:block" />
-            <span className="font-bold text-foreground truncate">{project.name}</span>
+            <span className="font-bold text-foreground truncate text-sm sm:text-base">{project.name}</span>
           </div>
           <span
-            className={`shrink-0 text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium ${
+            className={`shrink-0 text-[10px] sm:text-xs px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium ${
               project.status === "수집 중"
                 ? "bg-accent text-accent-foreground"
                 : project.status === "배정 중"
