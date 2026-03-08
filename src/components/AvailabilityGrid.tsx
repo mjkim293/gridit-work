@@ -155,14 +155,25 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, surveyType = "tim
   };
 
   const cycleStatus = (current: AvailStatus): AvailStatus => {
-    if (usePreference) {
+    if (usePreference && useUnavailable) {
+      // 가능 → 선호 → 불가 → null
       if (!current) return "가능";
       if (current === "가능") return "선호";
       if (current === "선호") return "불가";
       return null;
-    } else {
+    } else if (usePreference) {
+      // 가능 → 선호 → null
+      if (!current) return "가능";
+      if (current === "가능") return "선호";
+      return null;
+    } else if (useUnavailable) {
+      // 가능 → 불가 → null
       if (!current) return "가능";
       if (current === "가능") return "불가";
+      return null;
+    } else {
+      // 가능 → null
+      if (!current) return "가능";
       return null;
     }
   };
