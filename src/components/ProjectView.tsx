@@ -281,7 +281,9 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </Card>
             <Card className="p-3 text-center border">
               <p className="text-2xl font-bold text-foreground">{slotCount}</p>
-              <p className="text-xs text-muted-foreground">시간 슬롯</p>
+              <p className="text-xs text-muted-foreground">
+                {(project as any).survey_type === "date" ? "날짜 슬롯" : "시간 슬롯"}
+              </p>
             </Card>
             <Card className="p-3 text-center border">
               <p className="text-2xl font-bold text-primary">
