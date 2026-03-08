@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 interface AddTimeSlotsDialogProps {
   projectId: string;
+  surveyType?: "time" | "date";
   onCreated: () => void;
 }
 
