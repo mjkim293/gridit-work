@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, ImageDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getUserMemo } from "@/lib/utils";
 import AddPersonalScheduleDialog from "./AddPersonalScheduleDialog";
 import html2canvas from "html2canvas";
 
@@ -535,9 +535,9 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                                 <span>{entry.slot.tag}</span>
                               </div>
                             )}
-                            {entry.reason && entry.reason !== "수동 배정" && entry.reason !== "자동 배정" && (
+                            {getUserMemo(entry.reason) && (
                               <div className="text-[11px] text-muted-foreground mt-1">
-                                📝 {entry.reason}
+                                📝 {getUserMemo(entry.reason)}
                               </div>
                             )}
                           </div>
@@ -686,8 +686,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                               <CalendarIcon className="h-3.5 w-3.5" />
                             </a>
                           </div>
-                          {entry.reason && entry.reason !== "수동 배정" && entry.reason !== "자동 배정" && (
-                            <span className="text-[10px] text-muted-foreground">📝 {entry.reason}</span>
+                          {getUserMemo(entry.reason) && (
+                            <span className="text-[10px] text-muted-foreground">📝 {getUserMemo(entry.reason)}</span>
                           )}
                         </div>
                       ))}
@@ -843,7 +843,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       <div className="flex flex-wrap gap-0.5">
                         {slotAssigns.map((a) => {
                           const isMe = user && a.user_id === user.id;
-                          const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
+                          const reasonText = getUserMemo(a.reason);
                           return (
                             <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                               {getName(a.user_id)}{reasonText && <span className="hidden sm:inline opacity-80">({reasonText})</span>}
@@ -882,7 +882,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             <div className="flex flex-wrap gap-1">
               {slotAssigns.map((a) => {
                 const isMe = user && a.user_id === user.id;
-                const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
+                const reasonText = getUserMemo(a.reason);
                 return (
                   <span key={a.id} className={`px-2 py-1 rounded text-[11px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                     {getName(a.user_id)}{reasonText && <span className="opacity-80 text-[9px] ml-0.5">({reasonText})</span>}
@@ -926,7 +926,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   <div className="flex flex-wrap gap-0.5 mt-0.5">
                     {slotAssigns.map((a) => {
                       const isMe = user && a.user_id === user.id;
-                      const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
+                      const reasonText = getUserMemo(a.reason);
                       return (
                         <span key={a.id} className={`px-1 py-0.5 rounded text-[9px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                           {getName(a.user_id)}{reasonText && <span className="opacity-80">({reasonText})</span>}

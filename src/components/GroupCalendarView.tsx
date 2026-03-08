@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock, ImageDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getUserMemo } from "@/lib/utils";
 import html2canvas from "html2canvas";
 
 const PROJECT_COLORS = [
@@ -511,7 +511,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                             {slotAssigns.map((a) => {
                               const isMe = user && a.userId === user.id;
                               const nameText = profiles.get(a.userId) || "이름 없음";
-                              const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
+                              const reasonText = getUserMemo(a.reason);
                               return (
                                 <span
                                   key={`${slot.slotId}-${a.userId}`}
@@ -543,7 +543,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           )}
                           <div className="flex flex-wrap gap-1 mt-1">
                             {slotAssigns.map((a) => {
-                              const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
+                              const reasonText = getUserMemo(a.reason);
                               return (
                                 <div key={a.userId} className="flex flex-col">
                                   <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.bg} ${color.text}`}>
