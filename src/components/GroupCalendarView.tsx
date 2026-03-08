@@ -9,16 +9,21 @@ import { ko } from "date-fns/locale";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock } from "lucide-react";
 
 const PROJECT_COLORS = [
-  { key: "teal", label: "청록", bg: "bg-primary/15", border: "border-primary/30", text: "text-primary", dot: "bg-primary" },
-  { key: "orange", label: "주황", bg: "bg-orange-500/15", border: "border-orange-500/30", text: "text-orange-600", dot: "bg-orange-500" },
-  { key: "violet", label: "보라", bg: "bg-violet-500/15", border: "border-violet-500/30", text: "text-violet-600", dot: "bg-violet-500" },
-  { key: "rose", label: "장미", bg: "bg-rose-500/15", border: "border-rose-500/30", text: "text-rose-600", dot: "bg-rose-500" },
-  { key: "amber", label: "호박", bg: "bg-amber-500/15", border: "border-amber-500/30", text: "text-amber-600", dot: "bg-amber-500" },
-  { key: "cyan", label: "하늘", bg: "bg-cyan-500/15", border: "border-cyan-500/30", text: "text-cyan-600", dot: "bg-cyan-500" },
-  { key: "pink", label: "분홍", bg: "bg-pink-500/15", border: "border-pink-500/30", text: "text-pink-600", dot: "bg-pink-500" },
-  { key: "emerald", label: "에메랄드", bg: "bg-emerald-500/15", border: "border-emerald-500/30", text: "text-emerald-600", dot: "bg-emerald-500" },
-  { key: "blue", label: "파랑", bg: "bg-blue-500/15", border: "border-blue-500/30", text: "text-blue-600", dot: "bg-blue-500" },
+  // Warm tones
   { key: "red", label: "빨강", bg: "bg-red-500/15", border: "border-red-500/30", text: "text-red-600", dot: "bg-red-500" },
+  { key: "orange", label: "주황", bg: "bg-orange-500/15", border: "border-orange-500/30", text: "text-orange-600", dot: "bg-orange-500" },
+  { key: "amber", label: "호박", bg: "bg-amber-500/15", border: "border-amber-500/30", text: "text-amber-600", dot: "bg-amber-500" },
+  // Green tones
+  { key: "emerald", label: "에메랄드", bg: "bg-emerald-500/15", border: "border-emerald-500/30", text: "text-emerald-600", dot: "bg-emerald-500" },
+  { key: "teal", label: "청록", bg: "bg-primary/15", border: "border-primary/30", text: "text-primary", dot: "bg-primary" },
+  { key: "cyan", label: "하늘", bg: "bg-cyan-500/15", border: "border-cyan-500/30", text: "text-cyan-600", dot: "bg-cyan-500" },
+  // Cool tones
+  { key: "blue", label: "파랑", bg: "bg-blue-500/15", border: "border-blue-500/30", text: "text-blue-600", dot: "bg-blue-500" },
+  { key: "violet", label: "보라", bg: "bg-violet-500/15", border: "border-violet-500/30", text: "text-violet-600", dot: "bg-violet-500" },
+  { key: "pink", label: "분홍", bg: "bg-pink-500/15", border: "border-pink-500/30", text: "text-pink-600", dot: "bg-pink-500" },
+  { key: "rose", label: "장미", bg: "bg-rose-500/15", border: "border-rose-500/30", text: "text-rose-600", dot: "bg-rose-500" },
+  // Mono
+  { key: "slate", label: "모노", bg: "bg-slate-500/15", border: "border-slate-500/30", text: "text-slate-600", dot: "bg-slate-500" },
 ];
 
 // Distinct style for group events
