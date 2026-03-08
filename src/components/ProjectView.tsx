@@ -545,9 +545,11 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </Card>
             <Card className="p-3 text-center border">
               <p className="text-2xl font-bold text-primary">
-                {project.status === "배정 완료" ? "✓" : "—"}
+                {project.status === "배정 완료" ? "✓" : project.status === "배정 중" ? "⏳" : "—"}
               </p>
-              <p className="text-xs text-muted-foreground">배정 상태</p>
+              <p className="text-xs text-muted-foreground">
+                {project.status === "배정 중" ? "배정 임시저장" : "배정 상태"}
+              </p>
             </Card>
           </div>
 
