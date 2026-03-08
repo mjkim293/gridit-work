@@ -24,6 +24,8 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
   const [items, setItems] = useState<UpcomingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [weekOffset, setWeekOffset] = useState(0);
+  const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
+  const [currentMonth, setCurrentMonth] = useState(new Date());
 
   useEffect(() => {
     if (!user || groupIds.length === 0) {
