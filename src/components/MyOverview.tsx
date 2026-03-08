@@ -256,12 +256,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
             <div
               key={date + idx}
               onClick={() => {
-                // Mobile: expand date detail; Desktop: open add dialog
-                if (window.innerWidth < 640) {
-                  setExpandedDate(isExpanded ? null : date);
-                } else {
-                  setScheduleDialogDate(date);
-                }
+                setExpandedDate(isExpanded ? null : date);
               }}
               className={cn(
                 "rounded-lg p-1 sm:p-1.5 border text-xs transition-all cursor-pointer hover:border-primary/40",
@@ -331,7 +326,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                   
                     <div
                     className={cn(
-                      "text-xs font-bold truncate",
+                      "text-xs font-bold",
                       item.type === "assignment" ? "text-primary" : "text-foreground/80"
                     )}>
                     
@@ -348,11 +343,11 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                     {item.sub &&
                   <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium">
                         <Pin className="h-2.5 w-2.5 shrink-0" />
-                        <span className="truncate">{item.sub}</span>
+                        <span>{item.sub}</span>
                       </div>
                   }
                     {item.memo &&
-                  <div className="text-[10px] text-foreground/70 font-semibold truncate">{item.memo}</div>
+                  <div className="text-[10px] text-foreground/70 font-semibold">{item.memo}</div>
                   }
                   </div>
                 )}
@@ -362,18 +357,27 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
         })}
       </div>
 
-      {/* Mobile: expanded date detail */}
+      {/* Expanded date detail (both mobile and desktop) */}
       {expandedDate && (() => {
         const dayItems = items.filter((i) => i.date === expandedDate);
         return (
-          <div className="sm:hidden mt-3 p-3 rounded-xl bg-secondary/50 border border-border animate-in slide-in-from-top-2 duration-200">
+          <div className="mt-3 p-3 rounded-xl bg-secondary/50 border border-border animate-in slide-in-from-top-2 duration-200">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-semibold text-foreground">
                 {formatDateShort(expandedDate)}
               </span>
-              <button onClick={() => setExpandedDate(null)} className="text-muted-foreground hover:text-foreground">
-                <span className="text-xs">✕</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1 text-xs h-7"
+                  onClick={(e) => { e.stopPropagation(); setScheduleDialogDate(expandedDate); }}>
+                  <Plus className="h-3 w-3" /> 일정 추가
+                </Button>
+                <button onClick={() => setExpandedDate(null)} className="text-muted-foreground hover:text-foreground">
+                  <span className="text-xs">✕</span>
+                </button>
+              </div>
             </div>
             {dayItems.length === 0 ?
             <p className="text-xs text-muted-foreground text-center py-3">일정 없음</p> :
@@ -392,7 +396,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                     <div className={cn("w-1 h-8 rounded-full shrink-0", item.type === "assignment" ? "bg-primary" : "bg-muted-foreground/40")} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-foreground truncate">{item.label}</span>
+                        <span className="font-semibold text-foreground">{item.label}</span>
                         <span className="text-[10px] text-muted-foreground shrink-0">
                           {formatTime(item.startTime)}-{formatTime(item.endTime)}
                         </span>
@@ -425,17 +429,18 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
 
       })()}
 
-      {/* Mobile: floating add button */}
-      <div className="sm:hidden flex justify-end mt-3">
+      {/* Add button (when no date expanded) */}
+      {!expandedDate &&
+      <div className="flex justify-end mt-3">
         <Button
           size="sm"
           variant="outline"
           className="gap-1.5 text-xs"
-          onClick={() => setScheduleDialogDate(expandedDate || format(new Date(), "yyyy-MM-dd"))}>
-          
+          onClick={() => setScheduleDialogDate(format(new Date(), "yyyy-MM-dd"))}>
           <Plus className="h-3.5 w-3.5" /> 일정 추가
         </Button>
       </div>
+      }
 
       {/* Schedule List */}
       {viewItems.length > 0 &&
