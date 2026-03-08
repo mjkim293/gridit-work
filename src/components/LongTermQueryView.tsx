@@ -1,0 +1,445 @@
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Search, CalendarDays, Table2, CalendarIcon, Check, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { format, parseISO, getDay, startOfWeek, addDays, isBefore, isAfter, isEqual } from "date-fns";
+import { ko } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+
+interface LongTermQueryViewProps {
+  projectId: string;
+  groupId: string;
+  isAdmin: boolean;
+}
+
+interface WeeklyRow {
+  user_id: string;
+  day_of_week: number;
+  start_time: string;
+  end_time: string;
+  memo: string | null;
+}
+
+interface BlockedRow {
+  user_id: string;
+  start_date: string;
+  end_date: string;
+  memo: string | null;
+}
+
+interface MemberInfo {
+  user_id: string;
+  display_name: string;
+}
+
+const DAY_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
+
+function toDayOfWeek(date: Date): number {
+  // JS getDay: 0=Sun, 1=Mon...6=Sat → convert to 0=Mon...6=Sun
+  const d = getDay(date);
+  return d === 0 ? 6 : d - 1;
+}
+
+function timeToMinutes(t: string): number {
+  const [h, m] = t.slice(0, 5).split(":").map(Number);
+  return h * 60 + m;
+}
+
+function isDateInRange(dateStr: string, startStr: string, endStr: string): boolean {
+  const d = parseISO(dateStr);
+  const s = parseISO(startStr);
+  const e = parseISO(endStr);
+  return (isEqual(d, s) || isAfter(d, s)) && (isEqual(d, e) || isBefore(d, e));
+}
+
+const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
+  const { user } = useAuth();
+  const [weeklyData, setWeeklyData] = useState<WeeklyRow[]>([]);
+  const [blockedData, setBlockedData] = useState<BlockedRow[]>([]);
+  const [members, setMembers] = useState<MemberInfo[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Search state
+  const [searchDate, setSearchDate] = useState<Date | undefined>();
+  const [searchTime, setSearchTime] = useState("");
+
+  // Calendar state
+  const [calDate, setCalDate] = useState<Date>(new Date());
+  const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
+
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [waRes, bdRes, gmRes] = await Promise.all([
+        supabase.from("weekly_availability").select("user_id, day_of_week, start_time, end_time, memo").eq("project_id", projectId),
+        supabase.from("blocked_dates").select("user_id, start_date, end_date, memo").eq("project_id", projectId),
+        supabase.from("group_members").select("user_id, display_name").eq("group_id", groupId),
+      ]);
+
+      setWeeklyData((waRes.data || []).map((r: any) => ({
+        ...r,
+        start_time: r.start_time?.slice(0, 5) || "",
+        end_time: r.end_time?.slice(0, 5) || "",
+      })));
+      setBlockedData(bdRes.data || []);
+
+      // Get profile names as fallback
+      const userIds = (gmRes.data || []).map((m: any) => m.user_id);
+      const { data: profiles } = await supabase.from("profiles").select("user_id, display_name").in("user_id", userIds);
+
+      setMembers(
+        (gmRes.data || []).map((m: any) => ({
+          user_id: m.user_id,
+          display_name: m.display_name || profiles?.find((p: any) => p.user_id === m.user_id)?.display_name || "이름 없음",
+        }))
+      );
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId, groupId]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const getName = (userId: string) => members.find((m) => m.user_id === userId)?.display_name || "이름 없음";
+
+  // Find available members for a given date + optional time
+  const getAvailableMembers = useCallback(
+    (date: Date, time?: string) => {
+      const dow = toDayOfWeek(date);
+      const dateStr = format(date, "yyyy-MM-dd");
+
+      return members.map((m) => {
+        // Check if blocked on this date
+        const isBlocked = blockedData.some(
+          (b) => b.user_id === m.user_id && isDateInRange(dateStr, b.start_date, b.end_date)
+        );
+        if (isBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
+
+        // Get weekly chunks for this day
+        const chunks = weeklyData.filter((w) => w.user_id === m.user_id && w.day_of_week === dow);
+        if (chunks.length === 0) return { ...m, available: false, reason: "설정 없음", chunks: [] };
+
+        // If time specified, check if it falls within any chunk
+        if (time) {
+          const queryMin = timeToMinutes(time);
+          const inRange = chunks.some((c) => {
+            const s = timeToMinutes(c.start_time);
+            const e = timeToMinutes(c.end_time);
+            return queryMin >= s && queryMin < e;
+          });
+          return { ...m, available: inRange, reason: inRange ? "가능" : "시간 불일치", chunks };
+        }
+
+        return { ...m, available: true, reason: "가능", chunks };
+      });
+    },
+    [members, weeklyData, blockedData]
+  );
+
+  // Search results
+  const searchResults = useMemo(() => {
+    if (!searchDate) return null;
+    return getAvailableMembers(searchDate, searchTime || undefined);
+  }, [searchDate, searchTime, getAvailableMembers]);
+
+  // Calendar week view
+  const weeks = useMemo(() => {
+    const today = new Date();
+    const result: Date[][] = [];
+    for (let w = -2; w < 12; w++) {
+      const weekStart = startOfWeek(addDays(today, w * 7), { weekStartsOn: 1 });
+      const week: Date[] = [];
+      for (let d = 0; d < 7; d++) week.push(addDays(weekStart, d));
+      result.push(week);
+    }
+    return result;
+  }, []);
+
+  // Excel table view data
+  const tableData = useMemo(() => {
+    // Members who have submitted availability
+    const submittedMembers = members.filter((m) =>
+      weeklyData.some((w) => w.user_id === m.user_id)
+    );
+    return submittedMembers;
+  }, [members, weeklyData]);
+
+  if (loading) {
+    return <Card className="p-6 text-center text-sm text-muted-foreground border">로딩 중...</Card>;
+  }
+
+  const membersWithData = members.filter((m) => weeklyData.some((w) => w.user_id === m.user_id));
+
+  return (
+    <Tabs defaultValue="search" className="w-full">
+      <TabsList className="mb-4">
+        <TabsTrigger value="search" className="gap-1 text-xs">
+          <Search className="h-3.5 w-3.5" /> 검색
+        </TabsTrigger>
+        <TabsTrigger value="calendar" className="gap-1 text-xs">
+          <CalendarDays className="h-3.5 w-3.5" /> 캘린더
+        </TabsTrigger>
+        <TabsTrigger value="table" className="gap-1 text-xs">
+          <Table2 className="h-3.5 w-3.5" /> 테이블
+        </TabsTrigger>
+      </TabsList>
+
+      {/* Search Tab */}
+      <TabsContent value="search">
+        <Card className="p-4 border space-y-4">
+          <h4 className="text-sm font-semibold text-foreground">날짜 + 시간 검색</h4>
+          <div className="flex gap-2 flex-wrap items-end">
+            <div className="space-y-1">
+              <Label className="text-xs">날짜</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1 w-[140px]", !searchDate && "text-muted-foreground")}>
+                    <CalendarIcon className="h-3.5 w-3.5" />
+                    {searchDate ? format(searchDate, "M/d (EEE)", { locale: ko }) : "날짜 선택"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={searchDate}
+                    onSelect={setSearchDate}
+                    className={cn("p-3 pointer-events-auto")}
+                    locale={ko}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">시간 (선택)</Label>
+              <Input
+                type="time"
+                value={searchTime}
+                onChange={(e) => setSearchTime(e.target.value)}
+                className="h-9 w-[120px] text-xs"
+                placeholder="예: 14:00"
+              />
+            </div>
+          </div>
+
+          {searchResults && (
+            <div className="space-y-2 pt-2 border-t">
+              <p className="text-xs text-muted-foreground">
+                {format(searchDate!, "M월 d일 (EEE)", { locale: ko })}
+                {searchTime && ` ${searchTime}`} 결과
+              </p>
+              <div className="space-y-1">
+                {searchResults
+                  .sort((a, b) => (a.available === b.available ? 0 : a.available ? -1 : 1))
+                  .map((r) => (
+                    <div
+                      key={r.user_id}
+                      className={cn(
+                        "flex items-center justify-between px-3 py-2 rounded-lg text-xs",
+                        r.available
+                          ? "bg-primary/10 border border-primary/20"
+                          : "bg-muted/30 border border-transparent"
+                      )}
+                    >
+                      <div className="flex items-center gap-2">
+                        {r.available ? (
+                          <Check className="h-3.5 w-3.5 text-primary" />
+                        ) : (
+                          <X className="h-3.5 w-3.5 text-muted-foreground" />
+                        )}
+                        <span className={cn("font-medium", r.available ? "text-foreground" : "text-muted-foreground")}>
+                          {r.display_name}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {r.available && r.chunks.length > 0 && (
+                          <span className="text-[10px] text-muted-foreground">
+                            {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
+                          </span>
+                        )}
+                        <span className={cn(
+                          "text-[10px] px-1.5 py-0.5 rounded",
+                          r.available ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+                        )}>
+                          {r.reason}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+              <p className="text-[10px] text-muted-foreground">
+                가능: {searchResults.filter((r) => r.available).length}명 / 전체: {searchResults.length}명
+              </p>
+            </div>
+          )}
+        </Card>
+      </TabsContent>
+
+      {/* Calendar Tab */}
+      <TabsContent value="calendar">
+        <Card className="p-4 border">
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="text-sm font-semibold text-foreground">주간 가용 현황</h4>
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-xs text-muted-foreground min-w-[120px] text-center">
+                {weeks[currentWeekIdx] && format(weeks[currentWeekIdx][0], "M/d", { locale: ko })} - {weeks[currentWeekIdx] && format(weeks[currentWeekIdx][6], "M/d", { locale: ko })}
+              </span>
+              <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">
+            {DAY_LABELS.map((label, i) => (
+              <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+                {label}
+              </div>
+            ))}
+
+            {weeks[currentWeekIdx]?.map((date) => {
+              const results = getAvailableMembers(date);
+              const availCount = results.filter((r) => r.available).length;
+              const dateStr = format(date, "d");
+              const isSelected = calDate && format(calDate, "yyyy-MM-dd") === format(date, "yyyy-MM-dd");
+
+              return (
+                <button
+                  key={format(date, "yyyy-MM-dd")}
+                  onClick={() => setCalDate(date)}
+                  className={cn(
+                    "rounded-lg p-1.5 min-h-[70px] border text-xs transition-all text-left",
+                    isSelected
+                      ? "border-primary bg-primary/10"
+                      : availCount > 0
+                      ? "border-border/30 bg-primary/5 hover:bg-primary/10"
+                      : "border-transparent bg-muted/20 hover:bg-muted/30"
+                  )}
+                >
+                  <div className="text-[10px] font-semibold mb-0.5">{dateStr}</div>
+                  {availCount > 0 && (
+                    <div className="text-[10px] text-primary font-medium">{availCount}명 가능</div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Selected date detail */}
+          {calDate && (
+            <div className="mt-3 pt-3 border-t space-y-1">
+              <p className="text-xs font-medium text-foreground mb-2">
+                {format(calDate, "M월 d일 (EEE)", { locale: ko })} 가용 현황
+              </p>
+              {getAvailableMembers(calDate)
+                .sort((a, b) => (a.available === b.available ? 0 : a.available ? -1 : 1))
+                .map((r) => (
+                  <div
+                    key={r.user_id}
+                    className={cn(
+                      "flex items-center justify-between px-2.5 py-1.5 rounded text-xs",
+                      r.available ? "bg-primary/10" : "bg-muted/20"
+                    )}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      {r.available ? <Check className="h-3 w-3 text-primary" /> : <X className="h-3 w-3 text-muted-foreground" />}
+                      <span className={r.available ? "text-foreground font-medium" : "text-muted-foreground"}>{r.display_name}</span>
+                    </div>
+                    {r.available && r.chunks.length > 0 && (
+                      <span className="text-[10px] text-muted-foreground">
+                        {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
+                      </span>
+                    )}
+                  </div>
+                ))}
+            </div>
+          )}
+        </Card>
+      </TabsContent>
+
+      {/* Table Tab */}
+      <TabsContent value="table">
+        <Card className="p-4 border overflow-x-auto">
+          <h4 className="text-sm font-semibold text-foreground mb-3">엑셀형 테이블 뷰</h4>
+          {membersWithData.length === 0 ? (
+            <p className="text-xs text-muted-foreground py-4 text-center">아직 응답한 멤버가 없습니다.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr>
+                    <th className="text-left p-2 border-b border-border font-semibold text-foreground min-w-[80px]">이름</th>
+                    {DAY_LABELS.map((d) => (
+                      <th key={d} className="text-center p-2 border-b border-border font-semibold text-foreground min-w-[100px]">{d}</th>
+                    ))}
+                    <th className="text-left p-2 border-b border-border font-semibold text-foreground min-w-[120px]">불가 일시</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {membersWithData.map((m) => {
+                    const userWeekly = weeklyData.filter((w) => w.user_id === m.user_id);
+                    const userBlocked = blockedData.filter((b) => b.user_id === m.user_id);
+
+                    return (
+                      <tr key={m.user_id} className="border-b border-border/50 hover:bg-secondary/30">
+                        <td className="p-2 font-medium text-foreground whitespace-nowrap">{m.display_name}</td>
+                        {[0, 1, 2, 3, 4, 5, 6].map((day) => {
+                          const chunks = userWeekly.filter((w) => w.day_of_week === day);
+                          return (
+                            <td key={day} className="p-2 text-center">
+                              {chunks.length === 0 ? (
+                                <span className="text-muted-foreground/40">—</span>
+                              ) : (
+                                <div className="space-y-0.5">
+                                  {chunks.map((c, i) => (
+                                    <div key={i} className="text-primary font-medium whitespace-nowrap">
+                                      {c.start_time}~{c.end_time}
+                                      {c.memo && <span className="text-muted-foreground font-normal ml-1">({c.memo})</span>}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </td>
+                          );
+                        })}
+                        <td className="p-2">
+                          {userBlocked.length === 0 ? (
+                            <span className="text-muted-foreground/40">—</span>
+                          ) : (
+                            <div className="space-y-0.5">
+                              {userBlocked.map((b, i) => (
+                                <div key={i} className="text-destructive whitespace-nowrap">
+                                  {b.start_date === b.end_date ? b.start_date : `${b.start_date}~${b.end_date}`}
+                                  {b.memo && <span className="text-muted-foreground font-normal ml-1">({b.memo})</span>}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+export default LongTermQueryView;
