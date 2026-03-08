@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -55,14 +55,21 @@ const Dashboard = () => {
   const [nameInput, setNameInput] = useState("");
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
-    const { error } = await supabase.
-    from("projects").
-    update({ hidden: !currentHidden }).
-    eq("id", projectId);
+    const { error } = await supabase.from("projects").update({ hidden: !currentHidden }).eq("id", projectId);
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
     } else {
       toast({ title: currentHidden ? "프로젝트가 표시됩니다" : "프로젝트가 숨겨졌습니다" });
+      fetchData();
+    }
+  };
+
+  const deleteProject = async (projectId: string, projectName: string) => {
+    const { error } = await supabase.from("projects").delete().eq("id", projectId);
+    if (error) {
+      toast({ title: "삭제 실패", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: `"${projectName}" 프로젝트가 삭제되었습니다` });
       fetchData();
     }
   };
@@ -544,18 +551,47 @@ const Dashboard = () => {
                                         {project.status}
                                       </span>
                                       {group.myRole === "admin" &&
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleProjectHidden(project.id, false);
-                                }}
-                                title="프로젝트 숨기기">
-                                
-                                          <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
-                                        </Button>
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleProjectHidden(project.id, false);
+                                  }}
+                                  title="프로젝트 숨기기">
+                                  <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
+                                </Button>
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                      onClick={(e) => e.stopPropagation()}
+                                      title="프로젝트 삭제">
+                                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                    </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>프로젝트 삭제</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        "{project.name}" 프로젝트를 삭제하시겠습니까? 모든 시간대, 응답, 배정 데이터가 영구 삭제됩니다.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>취소</AlertDialogCancel>
+                                      <AlertDialogAction
+                                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                        onClick={() => deleteProject(project.id, project.name)}>
+                                        삭제
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              </>
                               }
                                       <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                                     </div>
@@ -593,18 +629,47 @@ const Dashboard = () => {
                                               <h3 className="font-medium text-muted-foreground text-sm">{project.name}</h3>
                                             </div>
                                           </div>
-                                          <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-xs gap-1"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleProjectHidden(project.id, true);
-                                }}>
-                                
-                                            <Eye className="h-3 w-3" />
-                                            표시
-                                          </Button>
+                                          <div className="flex items-center gap-1">
+                                            <Button
+                                              size="sm"
+                                              variant="ghost"
+                                              className="h-7 px-2 text-xs gap-1"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                toggleProjectHidden(project.id, true);
+                                              }}>
+                                              <Eye className="h-3 w-3" />
+                                              표시
+                                            </Button>
+                                            <AlertDialog>
+                                              <AlertDialogTrigger asChild>
+                                                <Button
+                                                  size="sm"
+                                                  variant="ghost"
+                                                  className="h-7 w-7 p-0"
+                                                  onClick={(e) => e.stopPropagation()}
+                                                  title="프로젝트 삭제">
+                                                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                                </Button>
+                                              </AlertDialogTrigger>
+                                              <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                                <AlertDialogHeader>
+                                                  <AlertDialogTitle>프로젝트 삭제</AlertDialogTitle>
+                                                  <AlertDialogDescription>
+                                                    "{project.name}" 프로젝트를 삭제하시겠습니까? 모든 시간대, 응답, 배정 데이터가 영구 삭제됩니다.
+                                                  </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                  <AlertDialogCancel>취소</AlertDialogCancel>
+                                                  <AlertDialogAction
+                                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                                    onClick={() => deleteProject(project.id, project.name)}>
+                                                    삭제
+                                                  </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                              </AlertDialogContent>
+                                            </AlertDialog>
+                                          </div>
                                         </div>
                                       </Card>
                           )}
