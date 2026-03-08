@@ -45,6 +45,7 @@ interface AssignmentEditorProps {
   availability: AvailEntry[];
   members: MemberInfo[];
   projectId: string;
+  projectTags?: { id: string; name: string }[];
   onSaved: () => void;
 }
 
