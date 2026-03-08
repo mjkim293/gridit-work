@@ -39,6 +39,8 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [showList, setShowList] = useState(true);
+  const [scheduleDialogDate, setScheduleDialogDate] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     if (!user || groupIds.length === 0) {
