@@ -15,19 +15,13 @@ import {
   RotateCcw,
   X,
   Plus,
-  BarChart3,
   ChevronRight,
   ChevronLeft,
   UserMinus,
   Minus,
   Settings2,
   MapPin,
-  MessageSquare,
   Info,
-  GripVertical,
-  ChevronDown,
-  Bookmark,
-  Trash2,
   Check } from
 "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -58,17 +52,9 @@ import {
   type MemberInfo,
   type Assignment,
   type AssignOptions,
-  type ExternalConflict,
-  type PriorityFactor,
-  PRIORITY_FACTOR_LABELS,
-  DEFAULT_PRIORITIES } from
+  type ExternalConflict } from
 "@/lib/autoAssign";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
@@ -127,69 +113,12 @@ const AssignmentEditor = ({
   const [bulkReq, setBulkReq] = useState(1);
   const [allowUnresponded, setAllowUnresponded] = useState(false);
   const [gridDateIdx, setGridDateIdx] = useState(0);
-  // Priority ordering
-  const [priorities, setPriorities] = useState<PriorityFactor[]>(DEFAULT_PRIORITIES);
-  const [presets, setPresets] = useState<{id: string; name: string; priorities: PriorityFactor[]}[]>([]);
-  const [presetName, setPresetName] = useState("");
-  const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
-
-  // Load presets on mount
-  useEffect(() => {
-    if (!user) return;
-    supabase
-      .from("assignment_presets" as any)
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: true })
-      .then(({ data }) => {
-        if (data) {
-          setPresets(data.map((d: any) => ({ id: d.id, name: d.name, priorities: d.priorities as PriorityFactor[] })));
-        }
-      });
-  }, [user]);
-
-  const savePreset = async () => {
-    if (!user || !presetName.trim()) return;
-    const { data, error } = await supabase
-      .from("assignment_presets" as any)
-      .upsert({ user_id: user.id, name: presetName.trim(), priorities, updated_at: new Date().toISOString() } as any, { onConflict: "user_id,name" })
-      .select()
-      .single();
-    if (error) {
-      toast({ title: "저장 오류", description: error.message, variant: "destructive" });
-      return;
-    }
-    if (data) {
-      const d = data as any;
-      setPresets((prev) => {
-        const exists = prev.find((p) => p.id === d.id);
-        if (exists) return prev.map((p) => p.id === d.id ? { id: d.id, name: d.name, priorities: d.priorities } : p);
-        return [...prev, { id: d.id, name: d.name, priorities: d.priorities }];
-      });
-    }
-    setPresetName("");
-    toast({ title: "프리셋 저장 완료" });
-  };
-
-  const loadPreset = (preset: {priorities: PriorityFactor[]}) => {
-    setPriorities([...preset.priorities]);
-    toast({ title: "프리셋 적용됨" });
-  };
-
-  const deletePreset = async (id: string) => {
-    await supabase.from("assignment_presets" as any).delete().eq("id", id);
-    setPresets((prev) => prev.filter((p) => p.id !== id));
-  };
-
-  const movePriority = (fromIdx: number, toIdx: number) => {
-    setPriorities((prev) => {
-      const next = [...prev];
-      const [item] = next.splice(fromIdx, 1);
-      next.splice(toIdx, 0, item);
-      return next;
-    });
-  };
+  // Hardcoded priorities: fairness > scarcity (+ preference if enabled)
+  const priorities = useMemo(() => {
+    const base: ("fairness" | "scarcity" | "preference")[] = ["fairness", "scarcity"];
+    if (usePreference) base.push("preference");
+    return base;
+  }, [usePreference]);
 
   // Memo state: global per member and per slot+member
   const [globalMemos, setGlobalMemos] = useState<Map<string, string>>(new Map());
@@ -596,58 +525,57 @@ const AssignmentEditor = ({
               <Settings2 className="h-3.5 w-3.5 text-primary" /> 배정 규칙
             </h4>
 
-            {/* Consecutive slot handling */}
-            <div>
-              <Label className="text-[13px]">연속 슬롯 배정 방식</Label>
-              <p className="text-xs text-muted-foreground mt-0.5 mb-2">
-                같은 사람의 연속 시간대 배정을 어떻게 처리할지 선택하세요
-              </p>
-              <div className="flex items-center bg-muted/50 rounded-lg p-0.5 gap-0.5">
-                <button
-                  onClick={() => { setPreventConsecutive(true); setClusterEnabled(false); }}
-                  className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
-                    preventConsecutive
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}>
-                  방지
-                </button>
-                <button
-                  onClick={() => { setPreventConsecutive(false); setClusterEnabled(false); }}
-                  className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
-                    !preventConsecutive && !clusterEnabled
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}>
-                  기본
-                </button>
-                <button
-                  onClick={() => { setClusterEnabled(true); setPreventConsecutive(false); }}
-                  className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
-                    clusterEnabled
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}>
-                  선호
-                </button>
+            {/* Prevent consecutive */}
+            <div className="flex items-start gap-3">
+              <Switch
+                id="prevent-consecutive"
+                checked={preventConsecutive}
+                onCheckedChange={(v) => { setPreventConsecutive(v); if (v) setClusterEnabled(false); }}
+                className="mt-0.5 shrink-0" />
+              <div>
+                <Label htmlFor="prevent-consecutive" className="text-[13px] cursor-pointer">
+                  연속 슬롯 금지
+                </Label>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  같은 사람이 연속된 시간대에 배정되지 않도록 합니다
+                </p>
               </div>
-              {clusterEnabled && (
-                <div className="flex items-center gap-0.5 mt-2 ml-1">
-                  <span className="text-[11px] text-muted-foreground mr-1">최대 간격:</span>
-                  <button
-                    onClick={() => setClusterMaxGap(Math.max(1, clusterMaxGap - 1))}
-                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
-                    <Minus className="h-3 w-3" />
-                  </button>
-                  <span className="text-xs font-semibold text-foreground w-6 text-center">{clusterMaxGap}</span>
-                  <button
-                    onClick={() => setClusterMaxGap(clusterMaxGap + 1)}
-                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
-                    <Plus className="h-3 w-3" />
-                  </button>
-                  <span className="text-[10px] text-muted-foreground ml-1">칸</span>
-                </div>
-              )}
+            </div>
+
+            <div className="border-t border-border/40" />
+
+            {/* Cluster preference */}
+            <div className="flex items-start gap-3">
+              <Switch
+                id="cluster-prefer"
+                checked={clusterEnabled}
+                onCheckedChange={(v) => { setClusterEnabled(v); if (v) setPreventConsecutive(false); }}
+                className="mt-0.5 shrink-0" />
+              <div className="flex-1">
+                <Label htmlFor="cluster-prefer" className="text-[13px] cursor-pointer">
+                  연속 배정 선호
+                </Label>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  같은 사람을 가까운 시간대에 몰아서 배정합니다
+                </p>
+                {clusterEnabled && (
+                  <div className="flex items-center gap-0.5 mt-1.5">
+                    <span className="text-[11px] text-muted-foreground mr-1">최대 간격:</span>
+                    <button
+                      onClick={() => setClusterMaxGap(Math.max(1, clusterMaxGap - 1))}
+                      className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                      <Minus className="h-3 w-3" />
+                    </button>
+                    <span className="text-xs font-semibold text-foreground w-6 text-center">{clusterMaxGap}</span>
+                    <button
+                      onClick={() => setClusterMaxGap(clusterMaxGap + 1)}
+                      className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                      <Plus className="h-3 w-3" />
+                    </button>
+                    <span className="text-[10px] text-muted-foreground ml-1">칸</span>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="border-t border-border/40" />
@@ -707,88 +635,6 @@ const AssignmentEditor = ({
             }
           </div>
 
-          {/* Section 2: Advanced algorithm */}
-          <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-            <CollapsibleTrigger asChild>
-              <button className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full px-1">
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${advancedOpen ? "rotate-0" : "-rotate-90"}`} />
-                <Settings2 className="h-3.5 w-3.5" />
-                고급: 알고리즘 우선순위 설정
-              </button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="mt-3">
-              <div className="rounded-xl border border-border/60 bg-card p-4 space-y-3">
-                <p className="text-[11px] text-muted-foreground">
-                  순서를 드래그하여 배정 알고리즘의 우선순위를 조정하세요. 위에 있을수록 먼저 고려됩니다.
-                </p>
-                <div className="space-y-1">
-                  {priorities.filter((f) => f !== "preference" || usePreference).map((factor, idx) => (
-                    <div
-                      key={factor}
-                      draggable
-                      onDragStart={() => setDraggingIdx(idx)}
-                      onDragOver={(e) => { e.preventDefault(); }}
-                      onDrop={() => {
-                        if (draggingIdx !== null && draggingIdx !== idx) {
-                          movePriority(draggingIdx, idx);
-                        }
-                        setDraggingIdx(null);
-                      }}
-                      onDragEnd={() => setDraggingIdx(null)}
-                      className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-grab active:cursor-grabbing transition-colors ${
-                        draggingIdx === idx
-                          ? "border-primary bg-primary/10"
-                          : "border-border bg-secondary/50 hover:bg-secondary"
-                      }`}
-                    >
-                      <GripVertical className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                      <span className="text-xs font-semibold text-primary w-5">{idx + 1}</span>
-                      <span className="text-xs text-foreground">{PRIORITY_FACTOR_LABELS[factor]}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Preset save/load */}
-                <div className="border-t border-border/40 pt-3 space-y-2">
-                  <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-                    <Bookmark className="h-3 w-3" /> 프리셋 저장 & 불러오기
-                  </p>
-                  {presets.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {presets.map((preset) => (
-                        <div key={preset.id} className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/50 pl-2 pr-1 py-1">
-                          <button
-                            onClick={() => loadPreset(preset)}
-                            className="text-[11px] text-foreground hover:text-primary transition-colors font-medium"
-                          >
-                            {preset.name}
-                          </button>
-                          <button
-                            onClick={() => deletePreset(preset.id)}
-                            className="text-muted-foreground/50 hover:text-destructive transition-colors p-0.5"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="프리셋 이름"
-                      value={presetName}
-                      onChange={(e) => setPresetName(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && savePreset()}
-                      className="h-8 text-xs flex-1"
-                    />
-                    <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={savePreset} disabled={!presetName.trim()}>
-                      <Save className="h-3 w-3" /> 저장
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
 
           {/* Section 3: Slot requirements */}
           <div className="rounded-xl border border-border/60 bg-card p-4">
