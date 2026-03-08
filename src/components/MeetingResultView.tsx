@@ -193,7 +193,7 @@ const MeetingResultView = ({ projectId, groupId }: MeetingResultViewProps) => {
                       <span
                         key={m.userId}
                         className={cn(
-                          "inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md font-medium",
+                          "inline-flex items-center gap-1 text-[11px] sm:text-xs px-2 py-1 rounded-md font-medium",
                           m.status === "선호"
                             ? "bg-primary text-primary-foreground"
                             : "bg-primary/15 text-primary"
