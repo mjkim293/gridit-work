@@ -327,11 +327,17 @@ const AssignmentEditor = ({
                         if (!slot)
                           return <div key={`${date}-${timeKey}`} className="rounded bg-muted/20 h-8" />;
 
-                        const req = slotRequirements.get(slot.id) || 1;
+                        const req = slotRequirements.get(slot.id) ?? 1;
+                        const noResponse = slotsWithNoResponse.has(slot.id);
                         return (
                           <div
                             key={slot.id}
-                            className="flex items-center justify-center gap-1 rounded-lg bg-secondary/50 border border-border/50 h-8"
+                            className={`flex items-center justify-center gap-1 rounded-lg border h-8 ${
+                              noResponse
+                                ? "bg-muted border-muted-foreground/30"
+                                : "bg-secondary/50 border-border/50"
+                            }`}
+                            title={noResponse ? "응답 없음" : undefined}
                           >
                             <button
                               onClick={() => updateRequired(slot.id, -1)}
