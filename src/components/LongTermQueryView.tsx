@@ -492,27 +492,6 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
   return (
     <div className="space-y-4">
-      {/* Top bar: view toggle + search */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1">
-          <Button
-            size="sm"
-            variant={viewMode === "calendar" ? "default" : "outline"}
-            className="h-7 text-xs gap-1"
-            onClick={() => setViewMode("calendar")}
-          >
-            <CalendarDays className="h-3.5 w-3.5" /> 현황
-          </Button>
-          <Button
-            size="sm"
-            variant={viewMode === "table" ? "default" : "outline"}
-            className="h-7 text-xs gap-1"
-            onClick={() => setViewMode("table")}
-          >
-            <Table2 className="h-3.5 w-3.5" /> 테이블
-          </Button>
-        </div>
-      </div>
 
       {viewMode === "calendar" && (
         <Card className="p-4 border space-y-4">
