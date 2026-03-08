@@ -629,18 +629,47 @@ const Dashboard = () => {
                                               <h3 className="font-medium text-muted-foreground text-sm">{project.name}</h3>
                                             </div>
                                           </div>
-                                          <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-xs gap-1"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleProjectHidden(project.id, true);
-                                }}>
-                                
-                                            <Eye className="h-3 w-3" />
-                                            표시
-                                          </Button>
+                                          <div className="flex items-center gap-1">
+                                            <Button
+                                              size="sm"
+                                              variant="ghost"
+                                              className="h-7 px-2 text-xs gap-1"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                toggleProjectHidden(project.id, true);
+                                              }}>
+                                              <Eye className="h-3 w-3" />
+                                              표시
+                                            </Button>
+                                            <AlertDialog>
+                                              <AlertDialogTrigger asChild>
+                                                <Button
+                                                  size="sm"
+                                                  variant="ghost"
+                                                  className="h-7 w-7 p-0"
+                                                  onClick={(e) => e.stopPropagation()}
+                                                  title="프로젝트 삭제">
+                                                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                                </Button>
+                                              </AlertDialogTrigger>
+                                              <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                                                <AlertDialogHeader>
+                                                  <AlertDialogTitle>프로젝트 삭제</AlertDialogTitle>
+                                                  <AlertDialogDescription>
+                                                    "{project.name}" 프로젝트를 삭제하시겠습니까? 모든 시간대, 응답, 배정 데이터가 영구 삭제됩니다.
+                                                  </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                  <AlertDialogCancel>취소</AlertDialogCancel>
+                                                  <AlertDialogAction
+                                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                                    onClick={() => deleteProject(project.id, project.name)}>
+                                                    삭제
+                                                  </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                              </AlertDialogContent>
+                                            </AlertDialog>
+                                          </div>
                                         </div>
                                       </Card>
                           )}
