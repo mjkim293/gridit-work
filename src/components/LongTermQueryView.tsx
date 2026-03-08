@@ -426,7 +426,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           </div>
         </div>
         <div className="flex">
-          <div className="w-[72px] shrink-0" />
+          <div className="w-[52px] sm:w-[72px] shrink-0" />
           <div className="flex-1 relative h-5 mr-3">
             {hours.map((h) => {
               const left = ((h - axisStart) / totalSpan) * 100;
