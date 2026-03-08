@@ -323,7 +323,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                 <div
                   key={item.id}
                   className={cn(
-                    "mb-1 rounded px-1 py-0.5",
+                    "mb-1.5 rounded-md px-1.5 py-1",
                     item.type === "assignment" ?
                     "bg-primary/15 border border-primary/20" :
                     "bg-muted/30"
@@ -331,7 +331,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                   
                     <div
                     className={cn(
-                      "text-[10px] font-bold truncate",
+                      "text-xs font-bold truncate",
                       item.type === "assignment" ? "text-primary" : "text-foreground/80"
                     )}>
                     
@@ -339,20 +339,20 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: {groupIds: string
                     </div>
                     <div
                     className={cn(
-                      "text-[9px] font-medium",
+                      "text-[11px] font-medium",
                       item.type === "assignment" ? "text-primary/80" : "text-muted-foreground"
                     )}>
                     
                       {formatTime(item.startTime)}-{formatTime(item.endTime)}
                     </div>
                     {item.sub &&
-                  <div className="text-[8px] text-foreground/60 flex items-center gap-0.5 font-medium">
-                        <Pin className="h-2 w-2 shrink-0" />
+                  <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium">
+                        <Pin className="h-2.5 w-2.5 shrink-0" />
                         <span className="truncate">{item.sub}</span>
                       </div>
                   }
                     {item.memo &&
-                  <div className="text-[8px] text-foreground/70 font-semibold truncate">{item.memo}</div>
+                  <div className="text-[10px] text-foreground/70 font-semibold truncate">{item.memo}</div>
                   }
                   </div>
                 )}
