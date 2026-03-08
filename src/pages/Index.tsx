@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Users, CalendarCheck, Zap, Grid3X3, Clock, Shield, BarChart3 } from "lucide-react";
+import griditLogo from "@/assets/gridit-logo.png";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
