@@ -20,6 +20,7 @@ import LongTermQueryView from "./LongTermQueryView";
 import MeetingResultView from "./MeetingResultView";
 import MeetingFreeInputGrid from "./MeetingFreeInputGrid";
 import MeetingOverlapWizard from "./MeetingOverlapWizard";
+import MemberAvailabilitySheet from "./MemberAvailabilitySheet";
 
 interface ProjectViewProps {
   projectId: string;
