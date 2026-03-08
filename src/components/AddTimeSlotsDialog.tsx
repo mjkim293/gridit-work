@@ -68,9 +68,18 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
   const updateTimeRange = (dateKey: string, rangeId: string, field: "start" | "end", value: string) => {
     setDateSlots((prev) => {
       const next = new Map(prev);
-      const list = (next.get(dateKey) || []).map((r) =>
+      let list = (next.get(dateKey) || []).map((r) =>
         r.id === rangeId ? { ...r, [field]: value } : r
       );
+      // Auto-sort by start time when both start values are complete (HH:MM)
+      const timeRegex = /^\d{2}:\d{2}$/;
+      if (list.every((r) => !r.start || timeRegex.test(r.start))) {
+        list = list.sort((a, b) => {
+          if (!a.start) return 1;
+          if (!b.start) return -1;
+          return a.start.localeCompare(b.start);
+        });
+      }
       next.set(dateKey, list);
       return next;
     });
