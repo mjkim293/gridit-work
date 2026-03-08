@@ -13,5 +13,7 @@ export function getUserMemo(reason: string | null | undefined): string | null {
   if (!reason) return null;
   if (SYSTEM_REASONS.includes(reason)) return null;
   if (SYSTEM_REASON_PATTERNS.some((p) => p.test(reason))) return null;
-  return reason;
+  // Strip leading check marks (✓, ✔, ☑) and whitespace
+  const cleaned = reason.replace(/^[✓✔☑\s]+/, '').trim();
+  return cleaned || null;
 }
