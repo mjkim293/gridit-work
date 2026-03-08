@@ -682,7 +682,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                   {!newBlockedSingleDay && (
                     <>
                       <span className="text-xs text-muted-foreground">~</span>
-                      <Popover>
+                      <Popover open={blockedEndCalOpen} onOpenChange={setBlockedEndCalOpen}>
                         <PopoverTrigger asChild>
                           <Button variant="outline" size="sm" className={cn("h-8 text-xs gap-1", !newBlockedEnd && "text-muted-foreground")}>
                             <CalendarIcon className="h-3 w-3" />
@@ -690,7 +690,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={newBlockedEnd} onSelect={setNewBlockedEnd} className={cn("p-3 pointer-events-auto")} locale={ko} />
+                          <Calendar mode="single" selected={newBlockedEnd} onSelect={(d) => { setNewBlockedEnd(d); setBlockedEndCalOpen(false); }} className={cn("p-3 pointer-events-auto")} locale={ko} />
                         </PopoverContent>
                       </Popover>
                     </>
