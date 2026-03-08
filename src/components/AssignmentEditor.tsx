@@ -1068,8 +1068,11 @@ const AssignmentEditor = ({
               <Button className="gap-1 text-xs font-semibold bg-accent/40 text-accent-foreground hover:bg-accent/60 border border-accent" variant="ghost" onClick={() => setStep("edit")}>
                 수정하기 <ChevronRight className="h-4 w-4" />
               </Button>
-              <Button className="gap-1 text-xs" onClick={handleSave} disabled={saving}>
-                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "이대로 저장"}
+              <Button variant="outline" className="gap-1 text-xs" onClick={handleDraftSave} disabled={saving}>
+                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "임시 저장"}
+              </Button>
+              <Button className="gap-1 text-xs" onClick={handlePublish} disabled={saving}>
+                <Check className="h-3.5 w-3.5" /> 배정 확정
               </Button>
             </div>
           </div>
