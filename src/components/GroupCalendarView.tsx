@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -6,8 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock, ImageDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import html2canvas from "html2canvas";
 
 const PROJECT_COLORS = [
   // Warm tones
@@ -102,6 +103,29 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
+  const [isCapturing, setIsCapturing] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  const saveCalendarAsImage = useCallback(async () => {
+    if (!gridRef.current) return;
+    setIsCapturing(true);
+    await new Promise((r) => setTimeout(r, 50));
+    try {
+      const canvas = await html2canvas(gridRef.current, {
+        backgroundColor: "#ffffff",
+        scale: 3,
+        useCORS: true,
+      });
+      const link = document.createElement("a");
+      link.download = `group-calendar-${format(currentMonth, "yyyy-MM")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch (e) {
+      console.error("Image save failed", e);
+    } finally {
+      setIsCapturing(false);
+    }
+  }, [currentMonth]);
 
   const assignedProjects = useMemo(
     () => projects.filter((p) => p.status === "배정 완료" || p.survey_type === "long_term"),
@@ -325,6 +349,11 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             )}
           >월간</button>
         </div>
+        {calMode === "monthly" && (
+          <Button size="sm" variant="outline" className="gap-1 text-[11px] h-7" onClick={saveCalendarAsImage}>
+            <ImageDown className="h-3 w-3" /> 이미지 저장
+          </Button>
+        )}
       </div>
 
       {/* Navigation */}
@@ -355,6 +384,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       )}
 
       {/* Grid */}
+      <div ref={gridRef}>
       <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {dayLabels.map((label, i) => (
           <div
@@ -471,7 +501,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                 <span
                                   key={`${slot.slotId}-${a.userId}`}
                                   className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[8px] font-semibold truncate max-w-full ${
-                                    isMe
+                                    isCapturing
+                                      ? "text-foreground"
+                                      : isMe
                                       ? `${color.dot} text-white`
                                       : `${color.bg} ${color.text}`
                                   }`}
@@ -509,6 +541,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             </div>
           );
         })}
+      </div>
       </div>
 
       {/* Legend - only show items visible in current week */}
