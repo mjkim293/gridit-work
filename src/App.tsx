@@ -31,6 +31,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+            <Route path="/p/:shareCode" element={<SharedProject />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
