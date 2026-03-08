@@ -1,15 +1,14 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Trash2, CalendarIcon, Save, Ban, Copy } from "lucide-react";
+import { Plus, Trash2, CalendarIcon, Save, Ban } from "lucide-react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -36,10 +35,74 @@ interface BlockedDate {
 }
 
 const DAY_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
+const GRID_START_HOUR = 6;
+const GRID_END_HOUR = 24;
+const SLOT_MINUTES = 30;
+
+// Generate time slots for the grid
+function generateTimeSlots() {
+  const slots: string[] = [];
+  for (let h = GRID_START_HOUR; h < GRID_END_HOUR; h++) {
+    slots.push(`${String(h).padStart(2, "0")}:00`);
+    slots.push(`${String(h).padStart(2, "0")}:30`);
+  }
+  return slots;
+}
+
+const TIME_SLOTS = generateTimeSlots();
+
+// Convert chunks to a set of selected slot keys for efficient lookup
+function chunksToSlotSet(chunks: TimeChunk[]): Set<string> {
+  const set = new Set<string>();
+  chunks.forEach((c) => {
+    const startMin = parseInt(c.start_time.split(":")[0]) * 60 + parseInt(c.start_time.split(":")[1]);
+    const endMin = parseInt(c.end_time.split(":")[0]) * 60 + parseInt(c.end_time.split(":")[1]);
+    for (let m = startMin; m < endMin; m += SLOT_MINUTES) {
+      const h = Math.floor(m / 60);
+      const mm = m % 60;
+      const key = `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      if (TIME_SLOTS.includes(key)) set.add(key);
+    }
+  });
+  return set;
+}
+
+// Convert a set of selected slots back to consolidated chunks
+function slotSetToChunks(slotSet: Set<string>): TimeChunk[] {
+  if (slotSet.size === 0) return [];
+  const sorted = Array.from(slotSet)
+    .map((s) => parseInt(s.split(":")[0]) * 60 + parseInt(s.split(":")[1]))
+    .sort((a, b) => a - b);
+
+  const chunks: TimeChunk[] = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === prev + SLOT_MINUTES) {
+      prev = sorted[i];
+    } else {
+      const endMin = prev + SLOT_MINUTES;
+      chunks.push({
+        start_time: `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`,
+        end_time: `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`,
+        memo: "",
+      });
+      start = sorted[i];
+      prev = sorted[i];
+    }
+  }
+  const endMin = prev + SLOT_MINUTES;
+  chunks.push({
+    start_time: `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`,
+    end_time: `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`,
+    memo: "",
+  });
+  return chunks;
+}
 
 const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) => {
   const { user } = useAuth();
-  // weekly: day_of_week (0-6) -> chunks
   const [weekly, setWeekly] = useState<Record<number, TimeChunk[]>>(() => {
     const init: Record<number, TimeChunk[]> = {};
     for (let i = 0; i < 7; i++) init[i] = [];
@@ -57,8 +120,18 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
   const [newBlockedStartTime, setNewBlockedStartTime] = useState("09:00");
   const [newBlockedEndTime, setNewBlockedEndTime] = useState("18:00");
   const [newBlockedSingleDay, setNewBlockedSingleDay] = useState(true);
-  const [copySource, setCopySource] = useState<number | null>(null);
-  const [copyTargets, setCopyTargets] = useState<number[]>([]);
+
+  // Grid selection state
+  const [gridSlots, setGridSlots] = useState<Record<number, Set<string>>>(() => {
+    const init: Record<number, Set<string>> = {};
+    for (let i = 0; i < 7; i++) init[i] = new Set();
+    return init;
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragMode, setDragMode] = useState<"add" | "remove">("add");
+  const [dragStartCell, setDragStartCell] = useState<{ day: number; slot: string } | null>(null);
+  const [dragCurrentCell, setDragCurrentCell] = useState<{ day: number; slot: string } | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -81,6 +154,13 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         });
       });
       setWeekly(newWeekly);
+
+      // Initialize grid from chunks
+      const newGrid: Record<number, Set<string>> = {};
+      for (let i = 0; i < 7; i++) {
+        newGrid[i] = chunksToSlotSet(newWeekly[i]);
+      }
+      setGridSlots(newGrid);
 
       const { data: bd } = await supabase
         .from("blocked_dates")
@@ -111,57 +191,115 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
     fetchData();
   }, [fetchData]);
 
-  const addChunk = (day: number) => {
-    setWeekly((prev) => ({
-      ...prev,
-      [day]: [...prev[day], { start_time: "09:00", end_time: "18:00", memo: "" }],
-    }));
+  // Sync grid changes back to weekly chunks
+  const syncGridToWeekly = useCallback((newGrid: Record<number, Set<string>>) => {
+    const newWeekly: Record<number, TimeChunk[]> = {};
+    for (let i = 0; i < 7; i++) {
+      newWeekly[i] = slotSetToChunks(newGrid[i]);
+    }
+    setWeekly(newWeekly);
+  }, []);
+
+  // Get drag range cells
+  const getDragRange = useCallback(() => {
+    if (!dragStartCell || !dragCurrentCell) return new Set<string>();
+    if (dragStartCell.day !== dragCurrentCell.day) {
+      // Multi-column drag
+      const minDay = Math.min(dragStartCell.day, dragCurrentCell.day);
+      const maxDay = Math.max(dragStartCell.day, dragCurrentCell.day);
+      const startIdx = TIME_SLOTS.indexOf(dragStartCell.slot);
+      const endIdx = TIME_SLOTS.indexOf(dragCurrentCell.slot);
+      const minIdx = Math.min(startIdx, endIdx);
+      const maxIdx = Math.max(startIdx, endIdx);
+      const cells = new Set<string>();
+      for (let d = minDay; d <= maxDay; d++) {
+        for (let i = minIdx; i <= maxIdx; i++) {
+          cells.add(`${d}-${TIME_SLOTS[i]}`);
+        }
+      }
+      return cells;
+    }
+    const startIdx = TIME_SLOTS.indexOf(dragStartCell.slot);
+    const endIdx = TIME_SLOTS.indexOf(dragCurrentCell.slot);
+    const minIdx = Math.min(startIdx, endIdx);
+    const maxIdx = Math.max(startIdx, endIdx);
+    const cells = new Set<string>();
+    for (let i = minIdx; i <= maxIdx; i++) {
+      cells.add(`${dragStartCell.day}-${TIME_SLOTS[i]}`);
+    }
+    return cells;
+  }, [dragStartCell, dragCurrentCell]);
+
+  const handleMouseDown = (day: number, slot: string) => {
+    const isSelected = gridSlots[day].has(slot);
+    setDragMode(isSelected ? "remove" : "add");
+    setIsDragging(true);
+    setDragStartCell({ day, slot });
+    setDragCurrentCell({ day, slot });
   };
 
-  const removeChunk = (day: number, idx: number) => {
-    setWeekly((prev) => ({
-      ...prev,
-      [day]: prev[day].filter((_, i) => i !== idx),
-    }));
+  const handleMouseEnter = (day: number, slot: string) => {
+    if (!isDragging) return;
+    setDragCurrentCell({ day, slot });
   };
 
-  const updateChunk = (day: number, idx: number, field: keyof TimeChunk, value: string) => {
-    setWeekly((prev) => ({
-      ...prev,
-      [day]: prev[day].map((c, i) => (i === idx ? { ...c, [field]: value } : c)),
-    }));
-  };
+  const handleMouseUp = () => {
+    if (!isDragging || !dragStartCell) {
+      setIsDragging(false);
+      setDragStartCell(null);
+      setDragCurrentCell(null);
+      return;
+    }
 
-  const startCopy = (day: number) => {
-    if (weekly[day].length === 0) return;
-    setCopySource(day);
-    setCopyTargets([]);
-  };
-
-  const toggleCopyTarget = (day: number) => {
-    setCopyTargets((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-    );
-  };
-
-  const applyCopy = () => {
-    if (copySource === null) return;
-    const sourceChunks = weekly[copySource].map((c) => ({
-      start_time: c.start_time,
-      end_time: c.end_time,
-      memo: c.memo,
-    }));
-    setWeekly((prev) => {
+    const range = getDragRange();
+    setGridSlots((prev) => {
       const next = { ...prev };
-      copyTargets.forEach((day) => {
-        next[day] = [...sourceChunks];
+      for (let d = 0; d < 7; d++) {
+        next[d] = new Set(prev[d]);
+      }
+      range.forEach((key) => {
+        const [dayStr, slot] = [key.split("-")[0], key.substring(key.indexOf("-") + 1)];
+        const day = parseInt(dayStr);
+        if (dragMode === "add") {
+          next[day].add(slot);
+        } else {
+          next[day].delete(slot);
+        }
       });
+      syncGridToWeekly(next);
       return next;
     });
-    toast({ title: `${copyTargets.length}개 요일에 복사 완료` });
-    setCopySource(null);
-    setCopyTargets([]);
+
+    setIsDragging(false);
+    setDragStartCell(null);
+    setDragCurrentCell(null);
   };
+
+  // Touch support
+  const handleTouchStart = (day: number, slot: string) => {
+    handleMouseDown(day, slot);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDragging) return;
+    const touch = e.touches[0];
+    const el = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (el) {
+      const day = el.getAttribute("data-day");
+      const slot = el.getAttribute("data-slot");
+      if (day !== null && slot !== null) {
+        setDragCurrentCell({ day: parseInt(day), slot });
+      }
+    }
+  };
+
+  useEffect(() => {
+    const handleGlobalMouseUp = () => {
+      if (isDragging) handleMouseUp();
+    };
+    window.addEventListener("mouseup", handleGlobalMouseUp);
+    return () => window.removeEventListener("mouseup", handleGlobalMouseUp);
+  });
 
   const addBlockedDate = () => {
     if (!newBlockedStart) return;
@@ -247,121 +385,138 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
     }
   };
 
+  const clearAll = () => {
+    const newGrid: Record<number, Set<string>> = {};
+    for (let i = 0; i < 7; i++) newGrid[i] = new Set();
+    setGridSlots(newGrid);
+    syncGridToWeekly(newGrid);
+  };
+
+  const dragRange = getDragRange();
+
+  // Compute summary for display under grid
+  const summaryLines = DAY_LABELS.map((label, day) => {
+    const chunks = weekly[day];
+    if (chunks.length === 0) return null;
+    return { label, chunks };
+  }).filter(Boolean);
+
   if (loading) {
     return <Card className="p-6 text-center text-sm text-muted-foreground border">로딩 중...</Card>;
   }
 
   return (
     <div className="space-y-6">
-      {/* Weekly availability */}
+      {/* Weekly availability - Grid */}
       <Card className="p-4 border">
-        <h4 className="text-sm font-semibold text-foreground mb-3">📅 주간 가용 시간</h4>
-        <p className="text-xs text-muted-foreground mb-4">
-          요일별로 가능한 시간대를 추가하세요. 하루에 여러 구간을 설정할 수 있습니다.
+        <div className="flex items-center justify-between mb-2">
+          <h4 className="text-sm font-semibold text-foreground">📅 주간 가용 시간</h4>
+          <div className="flex gap-1.5">
+            <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
+              초기화
+            </Button>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">
+          클릭 또는 드래그하여 가능한 시간을 선택하세요. 다시 클릭하면 해제됩니다.
         </p>
 
-        {/* Copy mode banner */}
-        {copySource !== null && (
-          <div className="mb-3 p-2.5 rounded-lg border border-primary/30 bg-primary/5 space-y-2">
-            <p className="text-xs font-medium text-foreground">
-              <Copy className="h-3 w-3 inline mr-1" />
-              <strong>{DAY_LABELS[copySource]}</strong>요일의 시간을 복사할 요일을 선택하세요:
-            </p>
-            <div className="flex gap-2 flex-wrap">
-              {DAY_LABELS.map((label, day) => {
-                if (day === copySource) return null;
-                const selected = copyTargets.includes(day);
+        {/* Time Grid */}
+        <div
+          ref={gridRef}
+          className="select-none overflow-x-auto"
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleMouseUp}
+        >
+          <div className="min-w-[400px]">
+            {/* Header row */}
+            <div className="flex">
+              <div className="w-10 shrink-0" />
+              {DAY_LABELS.map((label, day) => (
+                <div
+                  key={day}
+                  className={cn(
+                    "flex-1 text-center text-[11px] font-bold py-1",
+                    day >= 5 ? "text-muted-foreground" : "text-foreground"
+                  )}
+                >
+                  {label}
+                </div>
+              ))}
+            </div>
+
+            {/* Grid body */}
+            <div className="border border-border rounded-md overflow-hidden">
+              {TIME_SLOTS.map((slot, slotIdx) => {
+                const isHour = slot.endsWith(":00");
                 return (
-                  <button
-                    key={day}
-                    onClick={() => toggleCopyTarget(day)}
-                    className={cn(
-                      "text-xs font-medium w-7 h-7 rounded-full border transition-colors",
-                      selected
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-secondary text-foreground border-border hover:border-primary/50"
+                  <div key={slot} className="flex">
+                    {/* Time label */}
+                    <div className={cn(
+                      "w-10 shrink-0 text-[9px] text-muted-foreground pr-1 text-right flex items-center justify-end",
+                      isHour ? "border-t border-border/50" : ""
                     )}
-                  >
-                    {label}
-                  </button>
+                    style={{ height: "16px" }}
+                    >
+                      {isHour ? `${slot.slice(0, 2)}시` : ""}
+                    </div>
+
+                    {/* Day cells */}
+                    {DAY_LABELS.map((_, day) => {
+                      const isSelected = gridSlots[day].has(slot);
+                      const cellKey = `${day}-${slot}`;
+                      const isInDragRange = dragRange.has(cellKey);
+                      const willBeSelected = isInDragRange
+                        ? dragMode === "add"
+                        : isSelected;
+
+                      return (
+                        <div
+                          key={day}
+                          data-day={day}
+                          data-slot={slot}
+                          className={cn(
+                            "flex-1 border-l transition-colors cursor-pointer",
+                            isHour ? "border-t border-border/50" : "border-t border-border/20",
+                            willBeSelected
+                              ? "bg-primary/50"
+                              : isInDragRange && dragMode === "remove"
+                              ? "bg-muted"
+                              : "bg-background hover:bg-muted/40"
+                          )}
+                          style={{ height: "16px" }}
+                          onMouseDown={() => handleMouseDown(day, slot)}
+                          onMouseEnter={() => handleMouseEnter(day, slot)}
+                          onTouchStart={() => handleTouchStart(day, slot)}
+                        />
+                      );
+                    })}
+                  </div>
                 );
               })}
             </div>
-            <div className="flex gap-2">
-              <Button size="sm" className="text-xs h-7" onClick={applyCopy} disabled={copyTargets.length === 0}>
-                {copyTargets.length > 0 ? `${copyTargets.length}개 요일에 적용` : "요일 선택"}
-              </Button>
-              <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => { setCopySource(null); setCopyTargets([]); }}>
-                취소
-              </Button>
+          </div>
+        </div>
+
+        {/* Summary */}
+        {summaryLines.length > 0 && (
+          <div className="mt-3 pt-2 border-t border-border/30">
+            <p className="text-[10px] text-muted-foreground mb-1">선택된 시간:</p>
+            <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+              {summaryLines.map((item: any) => (
+                <span key={item.label} className="text-[10px] text-foreground">
+                  <strong>{item.label}</strong>{" "}
+                  {item.chunks.map((c: TimeChunk, i: number) => (
+                    <span key={i} className="text-muted-foreground">
+                      {c.start_time}~{c.end_time}{i < item.chunks.length - 1 ? ", " : ""}
+                    </span>
+                  ))}
+                </span>
+              ))}
             </div>
           </div>
         )}
 
-        <div className="space-y-3">
-          {DAY_LABELS.map((label, day) => (
-            <div key={day} className="flex gap-2">
-              <div className="w-8 shrink-0 flex items-start justify-center pt-2">
-                <span className={cn(
-                  "text-xs font-bold w-7 h-7 flex items-center justify-center rounded-full",
-                  copySource === day ? "bg-primary text-primary-foreground" :
-                  day >= 5 ? "text-muted-foreground bg-muted/50" : "text-foreground bg-secondary"
-                )}>
-                  {label}
-                </span>
-              </div>
-              <div className="flex-1 space-y-1.5">
-                {weekly[day].length === 0 ? (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground/50 italic">설정 없음</span>
-                    <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] gap-0.5" onClick={() => addChunk(day)}>
-                      <Plus className="h-3 w-3" /> 추가
-                    </Button>
-                  </div>
-                ) : (
-                  <>
-                    {weekly[day].map((chunk, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 flex-wrap">
-                        <Input
-                          type="time"
-                          value={chunk.start_time}
-                          onChange={(e) => updateChunk(day, idx, "start_time", e.target.value)}
-                          className="h-7 w-[90px] text-xs"
-                        />
-                        <span className="text-xs text-muted-foreground">~</span>
-                        <Input
-                          type="time"
-                          value={chunk.end_time}
-                          onChange={(e) => updateChunk(day, idx, "end_time", e.target.value)}
-                          className="h-7 w-[90px] text-xs"
-                        />
-                        <Input
-                          placeholder="메모"
-                          value={chunk.memo}
-                          onChange={(e) => updateChunk(day, idx, "memo", e.target.value)}
-                          className="h-7 flex-1 min-w-[80px] text-xs"
-                        />
-                        <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive" onClick={() => removeChunk(day, idx)}>
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ))}
-                    <div className="flex gap-1">
-                      <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] gap-0.5" onClick={() => addChunk(day)}>
-                        <Plus className="h-3 w-3" /> 구간 추가
-                      </Button>
-                      {copySource === null && (
-                        <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] gap-0.5 text-muted-foreground" onClick={() => startCopy(day)}>
-                          <Copy className="h-3 w-3" /> 다른 요일에 복사
-                        </Button>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
         <div className="flex justify-end mt-4">
           <Button onClick={handleSaveWeekly} disabled={savingWeekly} size="sm" className="gap-1.5 text-xs">
             <Save className="h-3.5 w-3.5" /> {savingWeekly ? "저장 중..." : "저장하기"}
