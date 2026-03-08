@@ -686,171 +686,212 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
 
   const renderAllScheduleGrid = () => {
-    if (weeks.length === 0) return null;
-    const weekDates = weeks[currentWeekIdx] || weeks[0];
+    if (allCalMode === "weekly") {
+      if (weeks.length === 0) return null;
+      const weekDates = weeks[currentWeekIdx] || weeks[0];
+      const safeAllDayIdx = Math.min(allDayIdx, 6);
 
-    // Ensure allDayIdx is valid for current week
-    const safeAllDayIdx = Math.min(allDayIdx, 6);
-
-    const renderDayCellContent = (date: string) => {
-      const daySlots = slots.filter((s) => s.date === date);
-      const dayAssignments = daySlots.length > 0
-        ? assignments.filter((a) => daySlots.some((s) => s.id === a.time_slot_id))
-        : [];
-
-      if (daySlots.length === 0) {
-        return <p className="text-xs text-muted-foreground text-center py-4">배정 없음</p>;
-      }
-
-      return daySlots.map((slot) => {
-        const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
-        if (slotAssigns.length === 0) return null;
-        return (
-          <div key={slot.id} className="flex items-start gap-3 py-2 border-b border-border/30 last:border-0">
-            <div className="text-xs text-muted-foreground font-medium whitespace-nowrap pt-0.5 w-20 shrink-0">
-              {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
-            </div>
-            <div className="flex-1 min-w-0">
-              {slot.tag && validTags.has(slot.tag) && (
-                <div className="text-[11px] font-bold text-primary flex items-center gap-0.5 mb-1">
-                  <MapPin className="h-3 w-3 shrink-0" />{slot.tag}
-                </div>
-              )}
-              <div className="flex flex-wrap gap-1">
-                {slotAssigns.map((a) => {
-                  const isMe = user && a.user_id === user.id;
-                  return (
-                    <span key={a.id} className={`px-2 py-1 rounded text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
-                      {getName(a.user_id)}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
+      return (
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="text-xs font-semibold text-foreground">
+              {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
+            </span>
+            <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
           </div>
-        );
-      });
-    };
 
+          {/* Mobile: single day */}
+          <div className="sm:hidden">
+            <div className="flex items-center justify-between mb-2">
+              <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setAllDayIdx((i) => Math.max(0, i - 1))} disabled={safeAllDayIdx === 0}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-sm font-semibold text-foreground">
+                {formatDateShort(weekDates[safeAllDayIdx])}
+              </span>
+              <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setAllDayIdx((i) => Math.min(6, i + 1))} disabled={safeAllDayIdx >= 6}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+            <div className="flex justify-center gap-1 mb-3">
+              {weekDates.map((date, i) => {
+                const hasSlots = slots.some((s) => s.date === date && assignments.some((a) => a.time_slot_id === s.id));
+                return (
+                  <button key={date} onClick={() => setAllDayIdx(i)} className={cn(
+                    "w-6 h-6 rounded-full text-[10px] font-semibold transition-colors",
+                    i === safeAllDayIdx ? "bg-primary text-primary-foreground" : hasSlots ? "bg-primary/15 text-primary" : "bg-muted/30 text-muted-foreground"
+                  )}>
+                    {parseISO(date).getDate()}
+                  </button>
+                );
+              })}
+            </div>
+            <div>{renderAllDayCellContent(weekDates[safeAllDayIdx])}</div>
+          </div>
+
+          {/* Desktop: Weekly grid */}
+          <div className="hidden sm:block">
+            {renderAllDesktopGrid(weekDates)}
+          </div>
+        </div>
+      );
+    }
+
+    // Monthly mode
     return (
       <div>
-        {/* Week navigation */}
         <div className="flex items-center justify-between mb-3">
-          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setAllMonth((m) => addMonths(m, -1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="text-xs font-semibold text-foreground">
-            {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
+            {format(allMonth, "yyyy년 M월", { locale: ko })}
           </span>
-          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setAllMonth((m) => addMonths(m, 1))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
 
-        {/* Mobile: single day list view */}
-        <div className="sm:hidden">
-          <div className="flex items-center justify-between mb-2">
-            <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setAllDayIdx((i) => Math.max(0, i - 1))} disabled={safeAllDayIdx === 0}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="text-sm font-semibold text-foreground">
-              {formatDateShort(weekDates[safeAllDayIdx])}
-            </span>
-            <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setAllDayIdx((i) => Math.min(6, i + 1))} disabled={safeAllDayIdx >= 6}>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-          {/* Day dots indicator */}
-          <div className="flex justify-center gap-1 mb-3">
-            {weekDates.map((date, i) => {
-              const hasSlots = slots.some((s) => s.date === date && assignments.some((a) => a.time_slot_id === s.id));
-              return (
-                <button key={date} onClick={() => setAllDayIdx(i)} className={cn(
-                  "w-6 h-6 rounded-full text-[10px] font-semibold transition-colors",
-                  i === safeAllDayIdx ? "bg-primary text-primary-foreground" : hasSlots ? "bg-primary/15 text-primary" : "bg-muted/30 text-muted-foreground"
-                )}>
-                  {parseISO(date).getDate()}
-                </button>
-              );
-            })}
-          </div>
-          <div>{renderDayCellContent(weekDates[safeAllDayIdx])}</div>
-        </div>
+        <div className="grid grid-cols-7 gap-1">
+          {dayLabels.map((label, i) => (
+            <div key={label} className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+              {label}
+            </div>
+          ))}
+          {allMonthDays.map((date) => {
+            const inMonth = isSameMonth(parseISO(date), allMonth);
+            const daySlots = slots.filter((s) => s.date === date);
+            const dayAssignments = daySlots.length > 0 ? assignments.filter((a) => daySlots.some((s) => s.id === a.time_slot_id)) : [];
+            const isMyDay = user && dayAssignments.some((a) => a.user_id === user.id);
+            const dayNum = parseISO(date).getDate();
 
-        {/* Desktop: Weekly grid */}
-        <div className="hidden sm:block">
-          <div className="grid grid-cols-7 gap-1">
-            {dayLabels.map((label, i) => (
-              <div key={label} className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
-                {label}
-              </div>
-            ))}
-            {weekDates.map((date) => {
-              const hasData = dates.includes(date);
-              const daySlots = slots.filter((s) => s.date === date);
-              const dayAssignments = daySlots.length > 0
-                ? assignments.filter((a) => daySlots.some((s) => s.id === a.time_slot_id))
-                : [];
-              const isMyDay = user && dayAssignments.some((a) => a.user_id === user.id);
-              const dayNum = parseISO(date).getDate();
-
-              return (
-                <div
-                  key={date}
-                  className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${
-                    !hasData
-                      ? "bg-muted/10 border-transparent"
-                      : dayAssignments.length > 0
-                      ? isMyDay
-                        ? "bg-primary/10 border-primary/30"
-                        : "bg-primary/5 border-primary/20"
-                      : "bg-muted/20 border-border/30"
-                  }`}
-                >
-                  <div className={`text-[10px] font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>
-                    {dayNum}
-                  </div>
-                  {daySlots.map((slot) => {
-                    const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
-                    if (slotAssigns.length === 0) return null;
-                    return (
-                      <div key={slot.id} className="mb-1">
-                        <div className="text-[9px] text-muted-foreground font-medium">
-                          {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
-                        </div>
-                        {slot.tag && validTags.has(slot.tag) && (
-                          <div className="text-[9px] font-bold text-primary flex items-center gap-0.5 max-w-full break-words leading-tight">
-                            <MapPin className="h-2 w-2 shrink-0" /><span className="line-clamp-2">{slot.tag}</span>
-                          </div>
-                        )}
-                        <div className="flex flex-wrap gap-0.5 mt-0.5">
-                          {slotAssigns.map((a) => {
-                            const isMe = user && a.user_id === user.id;
-                            return (
-                              <span
-                                key={a.id}
-                                className={`px-1 py-0.5 rounded text-[9px] font-semibold ${
-                                  isMe
-                                    ? "bg-primary text-primary-foreground"
-                                    : "bg-primary/15 text-primary"
-                                }`}
-                              >
-                                {getName(a.user_id)}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
+            return (
+              <div
+                key={date}
+                className={cn(
+                  "rounded-lg p-1 border text-xs transition-all",
+                  allCalMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[80px]",
+                  !inMonth && "opacity-30",
+                  dayAssignments.length > 0
+                    ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
+                    : "bg-muted/10 border-transparent"
+                )}
+              >
+                <div className={`text-[10px] font-semibold mb-0.5 ${inMonth ? "text-foreground" : "text-muted-foreground/40"}`}>
+                  {dayNum}
                 </div>
-              );
-            })}
-          </div>
+                {daySlots.map((slot) => {
+                  const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
+                  if (slotAssigns.length === 0) return null;
+                  return (
+                    <div key={slot.id} className="mb-0.5">
+                      <div className="text-[8px] text-muted-foreground font-medium leading-tight">
+                        {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
+                      </div>
+                      <div className="flex flex-wrap gap-0.5">
+                        {slotAssigns.map((a) => {
+                          const isMe = user && a.user_id === user.id;
+                          return (
+                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
+                              {getName(a.user_id)}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
       </div>
     );
   };
+
+  const renderAllDayCellContent = (date: string) => {
+    const daySlots = slots.filter((s) => s.date === date);
+    if (daySlots.length === 0) return <p className="text-xs text-muted-foreground text-center py-4">배정 없음</p>;
+    return daySlots.map((slot) => {
+      const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
+      if (slotAssigns.length === 0) return null;
+      return (
+        <div key={slot.id} className="flex items-start gap-3 py-2 border-b border-border/30 last:border-0">
+          <div className="text-xs text-muted-foreground font-medium whitespace-nowrap pt-0.5 w-20 shrink-0">
+            {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
+          </div>
+          <div className="flex-1 min-w-0">
+            {slot.tag && validTags.has(slot.tag) && (
+              <div className="text-[11px] font-bold text-primary flex items-center gap-0.5 mb-1">
+                <MapPin className="h-3 w-3 shrink-0" />{slot.tag}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-1">
+              {slotAssigns.map((a) => {
+                const isMe = user && a.user_id === user.id;
+                return (
+                  <span key={a.id} className={`px-2 py-1 rounded text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
+                    {getName(a.user_id)}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    });
+  };
+
+  const renderAllDesktopGrid = (weekDates: string[]) => (
+    <div className="grid grid-cols-7 gap-1">
+      {dayLabels.map((label, i) => (
+        <div key={label} className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+          {label}
+        </div>
+      ))}
+      {weekDates.map((date) => {
+        const hasData = dates.includes(date);
+        const daySlots = slots.filter((s) => s.date === date);
+        const dayAssignments = daySlots.length > 0 ? assignments.filter((a) => daySlots.some((s) => s.id === a.time_slot_id)) : [];
+        const isMyDay = user && dayAssignments.some((a) => a.user_id === user.id);
+        const dayNum = parseISO(date).getDate();
+        return (
+          <div key={date} className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${!hasData ? "bg-muted/10 border-transparent" : dayAssignments.length > 0 ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" : "bg-muted/20 border-border/30"}`}>
+            <div className={`text-[10px] font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>{dayNum}</div>
+            {daySlots.map((slot) => {
+              const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
+              if (slotAssigns.length === 0) return null;
+              return (
+                <div key={slot.id} className="mb-1">
+                  <div className="text-[9px] text-muted-foreground font-medium">{formatTime(slot.start_time)}-{formatTime(slot.end_time)}</div>
+                  {slot.tag && validTags.has(slot.tag) && (
+                    <div className="text-[9px] font-bold text-primary flex items-center gap-0.5 max-w-full break-words leading-tight">
+                      <MapPin className="h-2 w-2 shrink-0" /><span className="line-clamp-2">{slot.tag}</span>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-0.5 mt-0.5">
+                    {slotAssigns.map((a) => {
+                      const isMe = user && a.user_id === user.id;
+                      return (
+                        <span key={a.id} className={`px-1 py-0.5 rounded text-[9px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
+                          {getName(a.user_id)}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <Tabs defaultValue={showAllAssignments ? "all" : "mine"} className="w-full">
