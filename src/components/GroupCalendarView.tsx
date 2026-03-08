@@ -354,7 +354,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         </div>
       )}
 
-      {/* Weekly grid */}
+      {/* Grid */}
       <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {dayLabels.map((label, i) => (
           <div
@@ -365,7 +365,8 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           </div>
         ))}
 
-        {weekDates.map((date) => {
+        {activeDates.map((date, idx) => {
+          const inMonth = calMode === "monthly" ? isSameMonth(parseISO(date), currentMonth) : true;
           const daySlots = slots.filter((s) => s.date === date);
           const assignedDaySlots = daySlots.filter((s) => assignedSlotIds.has(s.slotId));
           const dayEvents = groupEvents.filter((e) => e.date === date);
