@@ -823,7 +823,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                         {slotAssigns.map((a) => {
                           const isMe = user && a.user_id === user.id;
                           return (
-                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isMe && !isCapturing ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
+                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
                               {getName(a.user_id)}
                             </span>
                           );
