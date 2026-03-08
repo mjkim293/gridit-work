@@ -658,6 +658,10 @@ const AssignmentEditor = ({
               })}
               </div>
             </div>
+            <p className="text-[10px] text-muted-foreground mt-1.5 flex items-center gap-1.5">
+              <span className="inline-block w-4 h-3 rounded border border-dashed border-muted-foreground/50 shrink-0" />
+              아무도 일정을 기입하지 않은 슬롯입니다
+            </p>
           </div>
 
           {/* Location tag management */}
