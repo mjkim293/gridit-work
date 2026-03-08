@@ -285,6 +285,21 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                       : "각자 자신의 배정 일정만 볼 수 있음"}
                   </span>
                 </div>
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="allow-late"
+                    checked={project.allow_late_response}
+                    onCheckedChange={toggleAllowLateResponse}
+                  />
+                  <Label htmlFor="allow-late" className="text-sm cursor-pointer">
+                    마감일 이후 응답 허용
+                  </Label>
+                  <span className="text-xs text-muted-foreground">
+                    {project.allow_late_response
+                      ? "마감일이 지나도 응답 가능"
+                      : "마감일이 지나면 응답 불가"}
+                  </span>
+                </div>
               </div>
             </Card>
           )}
