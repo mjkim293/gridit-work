@@ -458,7 +458,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             );
 
             const allMinutes = allChunks.flatMap((c) => [timeToMinutes(c.start_time), timeToMinutes(c.end_time)]);
-            const axisStart = Math.floor(Math.min(...allMinutes) / 60) * 60; // round down to hour
+            const axisStart = Math.min(Math.floor(Math.min(...allMinutes) / 60) * 60, 360); // min 6:00
             const axisEnd = Math.ceil(Math.max(...allMinutes) / 60) * 60; // round up to hour
             const totalSpan = axisEnd - axisStart;
             if (totalSpan <= 0) return null;
