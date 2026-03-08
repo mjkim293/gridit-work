@@ -285,8 +285,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     }`}
                   >
                     {matchingSlots.some(s => s.tag) && (
-                      <div className="text-xs font-semibold text-primary flex items-center gap-1 mb-1.5">
-                        <MapPin className="h-3 w-3" />{matchingSlots.find(s => s.tag)?.tag}
+                      <div className="text-[11px] font-bold text-primary flex items-center gap-0.5 mb-1">
+                        <MapPin className="h-3 w-3 shrink-0" /><span className="break-all">{matchingSlots.find(s => s.tag)?.tag}</span>
                       </div>
                     )}
                     <div className="flex flex-wrap gap-1">
