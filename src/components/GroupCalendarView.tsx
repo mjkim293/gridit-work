@@ -396,36 +396,58 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                   if (slotAssigns.length === 0) return null;
                   const isMySlot = user && slotAssigns.some((a) => a.userId === user.id);
                   return (
-                    <div
-                      key={slot.slotId}
-                      className={`mb-1 rounded px-1 py-0.5 ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}
-                    >
-                      <div className={`text-[8px] sm:text-[9px] font-medium ${color.text} truncate`}>
-                        {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
-                      </div>
-                      {slot.tag && (
-                        <div className={`text-[7px] sm:text-[8px] font-bold ${color.text} flex items-center gap-0.5 truncate`}>
-                          <MapPin className="h-2 w-2 shrink-0 hidden sm:block" /><span className="truncate">{slot.tag}</span>
+                    <Popover key={slot.slotId}>
+                      <PopoverTrigger asChild>
+                        <div
+                          className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}
+                        >
+                          <div className={`hidden sm:block text-[9px] font-medium ${color.text} truncate`}>
+                            {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
+                          </div>
+                          {slot.tag && (
+                            <div className={`text-[7px] sm:text-[8px] font-bold ${color.text} truncate`}>
+                              {slot.tag}
+                            </div>
+                          )}
+                          <div className="flex flex-wrap gap-0.5 mt-0.5">
+                            {slotAssigns.map((a) => {
+                              const isMe = user && a.userId === user.id;
+                              return (
+                                <span
+                                  key={`${slot.slotId}-${a.userId}`}
+                                  className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[8px] font-semibold truncate max-w-full ${
+                                    isMe
+                                      ? `${color.dot} text-white`
+                                      : `${color.bg} ${color.text}`
+                                  }`}
+                                >
+                                  {profiles.get(a.userId) || "이름 없음"}
+                                </span>
+                              );
+                            })}
+                          </div>
                         </div>
-                      )}
-                      <div className="flex flex-wrap gap-0.5 mt-0.5">
-                        {slotAssigns.map((a) => {
-                          const isMe = user && a.userId === user.id;
-                          return (
-                            <span
-                              key={`${slot.slotId}-${a.userId}`}
-                              className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[8px] font-semibold truncate ${
-                                isMe
-                                  ? `${color.dot} text-white`
-                                  : `${color.bg} ${color.text}`
-                              }`}
-                            >
-                              {profiles.get(a.userId) || "이름 없음"}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-48 p-2.5" side="top" align="center">
+                        <div className="space-y-1">
+                          <div className={`text-xs font-semibold ${color.text}`}>
+                            {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
+                          </div>
+                          {slot.tag && (
+                            <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                              <MapPin className="h-3 w-3 shrink-0" />{slot.tag}
+                            </div>
+                          )}
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {slotAssigns.map((a) => (
+                              <span key={a.userId} className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.bg} ${color.text}`}>
+                                {profiles.get(a.userId) || "이름 없음"}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   );
                 });
               })}
