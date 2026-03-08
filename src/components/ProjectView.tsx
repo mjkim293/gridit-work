@@ -373,7 +373,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 <div className="flex items-center gap-2">
                   <Switch id="allow-late" checked={project.allow_late_response} onCheckedChange={toggleAllowLateResponse} />
                   <Label htmlFor="allow-late" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">마감 후 응답</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
                     {project.allow_late_response ? "마감일이 지나도 응답 가능" : "마감일이 지나면 응답 불가"}
                   </span>
                 </div>
