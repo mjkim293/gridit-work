@@ -255,7 +255,7 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
                   </div>
                   <div className="flex items-center gap-1.5">
                     {isAll && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-medium">
+                      <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-medium">
                         전원 가능
                       </span>
                     )}
