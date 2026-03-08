@@ -1,22 +1,27 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette } from "lucide-react";
 
 const PROJECT_COLORS = [
-  { bg: "bg-primary/15", border: "border-primary/30", text: "text-primary", dot: "bg-primary" },
-  { bg: "bg-orange-500/15", border: "border-orange-500/30", text: "text-orange-600", dot: "bg-orange-500" },
-  { bg: "bg-violet-500/15", border: "border-violet-500/30", text: "text-violet-600", dot: "bg-violet-500" },
-  { bg: "bg-rose-500/15", border: "border-rose-500/30", text: "text-rose-600", dot: "bg-rose-500" },
-  { bg: "bg-amber-500/15", border: "border-amber-500/30", text: "text-amber-600", dot: "bg-amber-500" },
-  { bg: "bg-cyan-500/15", border: "border-cyan-500/30", text: "text-cyan-600", dot: "bg-cyan-500" },
-  { bg: "bg-pink-500/15", border: "border-pink-500/30", text: "text-pink-600", dot: "bg-pink-500" },
-  { bg: "bg-emerald-500/15", border: "border-emerald-500/30", text: "text-emerald-600", dot: "bg-emerald-500" },
+  { key: "teal", label: "청록", bg: "bg-primary/15", border: "border-primary/30", text: "text-primary", dot: "bg-primary" },
+  { key: "orange", label: "주황", bg: "bg-orange-500/15", border: "border-orange-500/30", text: "text-orange-600", dot: "bg-orange-500" },
+  { key: "violet", label: "보라", bg: "bg-violet-500/15", border: "border-violet-500/30", text: "text-violet-600", dot: "bg-violet-500" },
+  { key: "rose", label: "장미", bg: "bg-rose-500/15", border: "border-rose-500/30", text: "text-rose-600", dot: "bg-rose-500" },
+  { key: "amber", label: "호박", bg: "bg-amber-500/15", border: "border-amber-500/30", text: "text-amber-600", dot: "bg-amber-500" },
+  { key: "cyan", label: "하늘", bg: "bg-cyan-500/15", border: "border-cyan-500/30", text: "text-cyan-600", dot: "bg-cyan-500" },
+  { key: "pink", label: "분홍", bg: "bg-pink-500/15", border: "border-pink-500/30", text: "text-pink-600", dot: "bg-pink-500" },
+  { key: "emerald", label: "에메랄드", bg: "bg-emerald-500/15", border: "border-emerald-500/30", text: "text-emerald-600", dot: "bg-emerald-500" },
+  { key: "blue", label: "파랑", bg: "bg-blue-500/15", border: "border-blue-500/30", text: "text-blue-600", dot: "bg-blue-500" },
+  { key: "red", label: "빨강", bg: "bg-red-500/15", border: "border-red-500/30", text: "text-red-600", dot: "bg-red-500" },
 ];
+
+type ColorEntry = (typeof PROJECT_COLORS)[0];
 
 interface GroupCalendarViewProps {
   groupId: string;
@@ -37,6 +42,28 @@ interface Assignment {
   slotId: string;
 }
 
+const STORAGE_KEY = "group-calendar-colors";
+
+function loadColorChoices(groupId: string): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const all = JSON.parse(raw);
+    return all[groupId] || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveColorChoices(groupId: string, choices: Record<string, string>) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const all = raw ? JSON.parse(raw) : {};
+    all[groupId] = choices;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  } catch {}
+}
+
 const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<SlotWithProject[]>([]);
@@ -45,19 +72,36 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [validTags, setValidTags] = useState<Map<string, Set<string>>>(new Map());
   const [loading, setLoading] = useState(true);
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
+  const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
 
   const assignedProjects = useMemo(
     () => projects.filter((p) => p.status === "배정 완료"),
     [projects]
   );
 
-  const colorMap = useMemo(() => {
-    const map = new Map<string, (typeof PROJECT_COLORS)[0]>();
-    assignedProjects.forEach((p, i) => {
-      map.set(p.id, PROJECT_COLORS[i % PROJECT_COLORS.length]);
-    });
-    return map;
-  }, [assignedProjects]);
+  const getColor = useCallback(
+    (projectId: string, index: number): ColorEntry => {
+      const chosen = colorChoices[projectId];
+      if (chosen) {
+        const found = PROJECT_COLORS.find((c) => c.key === chosen);
+        if (found) return found;
+      }
+      return PROJECT_COLORS[index % PROJECT_COLORS.length];
+    },
+    [colorChoices]
+  );
+
+  const setProjectColor = (projectId: string, colorKey: string) => {
+    const next = { ...colorChoices, [projectId]: colorKey };
+    setColorChoices(next);
+    saveColorChoices(groupId, next);
+  };
+
+  // Set of slot IDs that have assignments
+  const assignedSlotIds = useMemo(
+    () => new Set(assignments.map((a) => a.slotId)),
+    [assignments]
+  );
 
   useEffect(() => {
     if (assignedProjects.length === 0) {
@@ -65,11 +109,10 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       return;
     }
 
-    const fetch = async () => {
+    const fetchData = async () => {
       try {
         const projectIds = assignedProjects.map((p) => p.id);
 
-        // Fetch slots for all assigned projects
         const { data: slotsData } = await supabase
           .from("time_slots")
           .select("id, project_id, date, start_time, end_time, tag")
@@ -87,12 +130,11 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         }));
         setSlots(allSlots);
 
-        // Fetch valid tags per project
         const { data: tagsData } = await supabase
           .from("project_tags")
           .select("project_id, name")
           .in("project_id", projectIds);
-        
+
         const tagMap = new Map<string, Set<string>>();
         (tagsData || []).forEach((t: any) => {
           if (!tagMap.has(t.project_id)) tagMap.set(t.project_id, new Set());
@@ -128,7 +170,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         setLoading(false);
       }
     };
-    fetch();
+    fetchData();
   }, [assignedProjects]);
 
   const dates = useMemo(() => [...new Set(slots.map((s) => s.date))].sort(), [slots]);
@@ -167,7 +209,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
   if (loading) return null;
   if (assignedProjects.length === 0) return null;
-  if (slots.length === 0) return null;
+  if (assignments.length === 0) return null;
   if (weeks.length === 0) return null;
 
   const weekDates = weeks[currentWeekIdx] || weeks[0];
@@ -217,12 +259,13 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
         {weekDates.map((date) => {
           const daySlots = slots.filter((s) => s.date === date);
-          const hasData = daySlots.length > 0;
+          // Only show slots that have at least one assignment
+          const assignedDaySlots = daySlots.filter((s) => assignedSlotIds.has(s.slotId));
+          const hasData = assignedDaySlots.length > 0;
           const dayNum = parseISO(date).getDate();
 
-          // Group slots by project
           const slotsByProject = new Map<string, SlotWithProject[]>();
-          daySlots.forEach((s) => {
+          assignedDaySlots.forEach((s) => {
             const list = slotsByProject.get(s.projectId) || [];
             list.push(s);
             slotsByProject.set(s.projectId, list);
@@ -240,10 +283,12 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
               </div>
 
               {[...slotsByProject.entries()].map(([projectId, projectSlots]) => {
-                const color = colorMap.get(projectId)!;
+                const projIdx = assignedProjects.findIndex((p) => p.id === projectId);
+                const color = getColor(projectId, projIdx);
                 const projectValidTags = validTags.get(projectId);
                 return projectSlots.map((slot) => {
                   const slotAssigns = assignments.filter((a) => a.slotId === slot.slotId);
+                  if (slotAssigns.length === 0) return null;
                   const isMySlot = user && slotAssigns.some((a) => a.userId === user.id);
                   return (
                     <div
@@ -284,15 +329,35 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         })}
       </div>
 
-      {/* Legend */}
+      {/* Legend with color picker */}
       <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
-        {assignedProjects.map((p) => {
-          const color = colorMap.get(p.id)!;
+        {assignedProjects.map((p, idx) => {
+          const color = getColor(p.id, idx);
           return (
-            <div key={p.id} className="flex items-center gap-1.5">
-              <div className={`w-2.5 h-2.5 rounded-full ${color.dot}`} />
-              <span className="text-[11px] font-medium text-foreground">{p.name}</span>
-            </div>
+            <Popover key={p.id}>
+              <PopoverTrigger asChild>
+                <button className="flex items-center gap-1.5 hover:opacity-70 transition-opacity group">
+                  <div className={`w-2.5 h-2.5 rounded-full ${color.dot}`} />
+                  <span className="text-[11px] font-medium text-foreground">{p.name}</span>
+                  <Palette className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-2" align="start">
+                <p className="text-[11px] text-muted-foreground mb-2 font-medium">색상 선택</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {PROJECT_COLORS.map((c) => (
+                    <button
+                      key={c.key}
+                      onClick={() => setProjectColor(p.id, c.key)}
+                      className={`w-6 h-6 rounded-full ${c.dot} transition-all ${
+                        color.key === c.key ? "ring-2 ring-offset-2 ring-ring scale-110" : "hover:scale-110"
+                      }`}
+                      title={c.label}
+                    />
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
           );
         })}
       </div>
