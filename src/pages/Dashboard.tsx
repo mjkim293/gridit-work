@@ -29,6 +29,7 @@ interface Project {
   group_id: string;
   hidden: boolean;
   survey_type: string;
+  latest_slot_date?: string | null;
 }
 
 interface Group {
@@ -144,10 +145,29 @@ const Dashboard = () => {
         .in("group_id", groupIds)
         .order("created_at", { ascending: false });
 
+      // For meeting projects, fetch the latest time_slot date
+      const meetingProjectIds = (projectsData || []).filter((p) => p.survey_type === "meeting").map((p) => p.id);
+      let latestSlotMap: Record<string, string> = {};
+      if (meetingProjectIds.length > 0) {
+        const { data: slots } = await supabase
+          .from("time_slots")
+          .select("project_id, date, end_time")
+          .in("project_id", meetingProjectIds)
+          .order("date", { ascending: false });
+        slots?.forEach((s) => {
+          if (!latestSlotMap[s.project_id] || s.date > latestSlotMap[s.project_id]) {
+            latestSlotMap[s.project_id] = `${s.date}T${s.end_time}`;
+          }
+        });
+      }
+
       const projectsByGroup: Record<string, Project[]> = {};
       projectsData?.forEach((p) => {
         if (!projectsByGroup[p.group_id]) projectsByGroup[p.group_id] = [];
-        projectsByGroup[p.group_id].push(p);
+        projectsByGroup[p.group_id].push({
+          ...p,
+          latest_slot_date: latestSlotMap[p.id] || null,
+        });
       });
 
       setGroups(
@@ -372,9 +392,11 @@ const Dashboard = () => {
                     <>
                       <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={group.projects} />
                       {(() => {
-                        const visibleProjects = group.projects.filter((p) => !p.hidden)
+                        const now = new Date().toISOString();
+                        const visibleProjects = group.projects
+                          .filter((p) => !p.hidden && !(p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now))
                           .sort((a, b) => (a.survey_type === "long_term" ? -1 : b.survey_type === "long_term" ? 1 : 0));
-                        const hiddenProjects = group.projects.filter((p) => p.hidden);
+                        const hiddenProjects = group.projects.filter((p) => p.hidden || (p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now));
                         const isShowingHidden = showHidden[group.id];
 
                         return (
