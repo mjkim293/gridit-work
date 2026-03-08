@@ -405,8 +405,8 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       {/* Legend - only show items visible in current week */}
       {(() => {
         const weekDateSet = new Set(weekDates);
-        const weekEventTitles = [...new Set(
-          groupEvents.filter((e) => weekDateSet.has(e.date)).map((e) => e.title)
+        const weekEventCategories = [...new Set(
+          groupEvents.filter((e) => weekDateSet.has(e.date)).map((e) => e.category)
         )];
         const weekProjectIds = new Set<string>();
         slots.forEach((s) => {
