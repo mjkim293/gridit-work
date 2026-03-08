@@ -434,7 +434,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
               )}
             >
               <div className={cn(
-                "text-[10px] font-semibold mb-1",
+                "text-[10px] sm:text-sm font-semibold mb-1",
                 date === todayStr ? "text-primary" : hasData ? "text-foreground" : "text-muted-foreground/40"
               )}>
                 {dayNum}
