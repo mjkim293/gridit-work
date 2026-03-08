@@ -165,10 +165,20 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
     if (!newBlockedStart) return;
     const startStr = format(newBlockedStart, "yyyy-MM-dd");
     const endStr = newBlockedEnd ? format(newBlockedEnd, "yyyy-MM-dd") : startStr;
-    setBlocked((prev) => [...prev, { start_date: startStr, end_date: endStr, memo: newBlockedMemo }]);
+    setBlocked((prev) => [...prev, {
+      start_date: startStr,
+      end_date: endStr,
+      start_time: newBlockedAllDay ? "" : newBlockedStartTime,
+      end_time: newBlockedAllDay ? "" : newBlockedEndTime,
+      is_all_day: newBlockedAllDay,
+      memo: newBlockedMemo,
+    }]);
     setNewBlockedStart(undefined);
     setNewBlockedEnd(undefined);
     setNewBlockedMemo("");
+    setNewBlockedAllDay(true);
+    setNewBlockedStartTime("09:00");
+    setNewBlockedEndTime("18:00");
     setAddingBlockedRange(false);
   };
 
