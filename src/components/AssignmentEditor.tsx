@@ -547,7 +547,7 @@ const AssignmentEditor = ({
               <div
                 className="grid gap-1"
                 style={{
-                  gridTemplateColumns: `80px repeat(${dates.length}, minmax(64px, 1fr))`,
+                  gridTemplateColumns: `100px repeat(${dates.length}, minmax(64px, 1fr))`,
                 }}
               >
                 <div />
