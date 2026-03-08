@@ -277,11 +277,6 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
                 ))}
               </div>
             )}
-            {totalSlots > 0 && (
-              <Button onClick={handleSubmit} disabled={loading} className="w-full">
-                {loading ? "등록 중..." : `${totalSlots}개 날짜 슬롯 등록`}
-              </Button>
-            )}
           </div>
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 sm:gap-6">
