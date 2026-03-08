@@ -666,7 +666,7 @@ const AssignmentEditor = ({
                           className={`flex items-center justify-center gap-1 rounded-lg border h-8 ${
                           noResponse ?
                           "bg-transparent border-dashed border-muted-foreground/50" :
-                          "bg-secondary/70 border-border/50"}`
+                          "bg-secondary/85 border-border/50"}`
                           }
                           title={noResponse ? "응답 없음" : undefined}>
                           
