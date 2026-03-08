@@ -741,6 +741,20 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           {/* Timeline for selected date */}
           {calDate && renderTimeline(calDate)}
         </Card>
+
+        {/* Assign task dialog */}
+        {assignTarget && searchDate && (
+          <AssignTaskDialog
+            open={assignDialogOpen}
+            onOpenChange={setAssignDialogOpen}
+            projectId={projectId}
+            targetUserId={assignTarget.userId}
+            targetUserName={assignTarget.name}
+            date={searchDate}
+            availableChunks={assignTarget.chunks}
+            onAssigned={fetchData}
+          />
+        )}
     </div>
   );
 };
