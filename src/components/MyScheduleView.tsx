@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,9 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, Download, MapPin, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, ImageDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import AddPersonalScheduleDialog from "./AddPersonalScheduleDialog";
+import html2canvas from "html2canvas";
 
 interface MyScheduleViewProps {
   projectId: string;
@@ -56,6 +57,25 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [addScheduleOpen, setAddScheduleOpen] = useState(false);
   const [addScheduleDate, setAddScheduleDate] = useState("");
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
+  const allGridRef = useRef<HTMLDivElement>(null);
+  const myGridRef = useRef<HTMLDivElement>(null);
+
+  const saveCalendarAsImage = useCallback(async (ref: React.RefObject<HTMLDivElement | null>, filename: string) => {
+    if (!ref.current) return;
+    try {
+      const canvas = await html2canvas(ref.current, {
+        backgroundColor: null,
+        scale: 2,
+        useCORS: true,
+      });
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch (e) {
+      console.error("Image save failed", e);
+    }
+  }, []);
 
   // Fetch user's groups for AddPersonalScheduleDialog
   useEffect(() => {
@@ -932,8 +952,20 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
                 : 0}건
             </Badge>
+            {myCalMode === "monthly" && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                onClick={() => saveCalendarAsImage(myGridRef, `${projectName || "schedule"}-mine-${format(myMonth, "yyyy-MM")}.png`)}
+              >
+                <ImageDown className="h-3 w-3" /> 이미지 저장
+              </Button>
+            )}
           </div>
-          {renderMyCalendar()}
+          <div ref={myGridRef}>
+            {renderMyCalendar()}
+          </div>
         </Card>
       </TabsContent>
 
@@ -961,8 +993,20 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               <Badge variant="outline" className="text-xs">
                 총 {assignments.length}건
               </Badge>
+              {allCalMode === "monthly" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                  onClick={() => saveCalendarAsImage(allGridRef, `${projectName || "schedule"}-all-${format(allMonth, "yyyy-MM")}.png`)}
+                >
+                  <ImageDown className="h-3 w-3" /> 이미지 저장
+                </Button>
+              )}
             </div>
-            {renderAllScheduleGrid()}
+            <div ref={allGridRef}>
+              {renderAllScheduleGrid()}
+            </div>
           </Card>
         </TabsContent>
       )}
