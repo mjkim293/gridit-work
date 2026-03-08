@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, Download } from "lucide-react";
 
 interface MyScheduleViewProps {
   projectId: string;
