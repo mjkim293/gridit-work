@@ -287,7 +287,7 @@ const AssignmentEditor = ({
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
-    setStep("preview");
+    setStep("edit");
     toast({ title: shuffle ? "셔플 완료" : "자동 배정 완료", description: `${result.length}건 배정됨` });
   };
 
