@@ -99,7 +99,7 @@ const MemberAvailabilitySheet = ({ open, onOpenChange, userId, displayName, proj
                       <span className="text-[10px] sm:text-xs font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
                       <div className="flex flex-col gap-0">
                         {item.chunks.map((c: TimeChunk, i: number) => (
-                          <span key={i} className="text-[11px] text-foreground leading-tight">
+                          <span key={i} className="text-[11px] sm:text-xs text-foreground leading-tight">
                             {formatTime(c.start_time)}~{formatTime(c.end_time)}
                           </span>
                         ))}
