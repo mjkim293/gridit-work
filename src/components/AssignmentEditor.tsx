@@ -386,7 +386,26 @@ const AssignmentEditor = ({
             </div>
           </div>
 
-          {/* Slot required members */}
+          {/* Allow unresponded assignment (only when useUnavailable is on) */}
+          {useUnavailable && (
+            <div className="flex items-start gap-3">
+              <Switch
+                id="allow-unresponded"
+                checked={allowUnresponded}
+                onCheckedChange={setAllowUnresponded}
+                className="mt-0.5 shrink-0"
+              />
+              <div>
+                <Label htmlFor="allow-unresponded" className="text-sm cursor-pointer">
+                  미응답 슬롯에도 배정
+                </Label>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  응답하지 않은 멤버도 인원이 부족하면 배정합니다 (불가 표시된 곳은 제외)
+                </p>
+              </div>
+            </div>
+          )}
+
           <div>
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-sm font-medium text-foreground flex items-center gap-1.5">
