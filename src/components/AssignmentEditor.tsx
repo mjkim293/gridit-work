@@ -392,7 +392,7 @@ const AssignmentEditor = ({
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
                   s.count > 0
                     ? "bg-secondary text-secondary-foreground"
-                    : "bg-destructive/10 text-destructive border border-destructive/20"
+                    : "bg-muted text-muted-foreground border border-border"
                 }`}
               >
                 <span className="font-medium">{s.display_name}</span>
@@ -408,13 +408,13 @@ const AssignmentEditor = ({
             const unassigned = stats.filter((s) => s.count === 0);
             if (unassigned.length === 0) return null;
             return (
-              <div className="rounded-lg bg-destructive/5 border border-destructive/20 p-3">
-                <p className="text-xs font-medium text-destructive mb-1.5">
-                  ⚠ 미배정 멤버 ({unassigned.length}명)
+              <div className="rounded-lg bg-muted border border-border p-3">
+                <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                  미배정 멤버 ({unassigned.length}명)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {unassigned.map((s) => (
-                    <span key={s.user_id} className="text-xs text-destructive/80">
+                    <span key={s.user_id} className="text-xs text-foreground/60">
                       {s.display_name}
                     </span>
                   ))}
@@ -460,7 +460,7 @@ const AssignmentEditor = ({
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
                   s.count > 0
                     ? "bg-secondary text-secondary-foreground"
-                    : "bg-destructive/10 text-destructive border border-destructive/20"
+                    : "bg-muted text-muted-foreground border border-border"
                 }`}
               >
                 <span className="font-medium">{s.display_name}</span>
@@ -476,13 +476,13 @@ const AssignmentEditor = ({
             const unassigned = stats.filter((s) => s.count === 0);
             if (unassigned.length === 0) return null;
             return (
-              <div className="rounded-lg bg-destructive/5 border border-destructive/20 p-3">
-                <p className="text-xs font-medium text-destructive mb-1.5">
-                  ⚠ 미배정 멤버 ({unassigned.length}명)
+              <div className="rounded-lg bg-muted border border-border p-3">
+                <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                  미배정 멤버 ({unassigned.length}명)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {unassigned.map((s) => (
-                    <span key={s.user_id} className="text-xs text-destructive/80">
+                    <span key={s.user_id} className="text-xs text-foreground/60">
                       {s.display_name}
                     </span>
                   ))}
