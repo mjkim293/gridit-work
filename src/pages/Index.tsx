@@ -119,7 +119,7 @@ const Index = () => {
               </div>
               <div className="flex-1 mx-8">
                 <div className="h-5 bg-secondary rounded-md flex items-center justify-center">
-                  <span className="text-[10px] text-muted-foreground/60">cordi.app</span>
+                  <span className="text-[10px] text-muted-foreground/60">gridit.app</span>
                 </div>
               </div>
             </div>
