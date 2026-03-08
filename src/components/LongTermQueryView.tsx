@@ -112,26 +112,26 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
   // Assign dialog state
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
-  const [assignTarget, setAssignTarget] = useState<{ userId: string; name: string; chunks: { start_time: string; end_time: string }[] } | null>(null);
+  const [assignTarget, setAssignTarget] = useState<{userId: string;name: string;chunks: {start_time: string;end_time: string;}[];} | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const [waRes, bdRes, gmRes] = await Promise.all([
-        supabase.from("weekly_availability").select("user_id, day_of_week, start_time, end_time, memo").eq("project_id", projectId),
-        supabase.from("blocked_dates").select("user_id, start_date, end_date, start_time, end_time, memo").eq("project_id", projectId),
-        supabase.from("group_members").select("user_id, display_name").eq("group_id", groupId),
-      ]);
+      supabase.from("weekly_availability").select("user_id, day_of_week, start_time, end_time, memo").eq("project_id", projectId),
+      supabase.from("blocked_dates").select("user_id, start_date, end_date, start_time, end_time, memo").eq("project_id", projectId),
+      supabase.from("group_members").select("user_id, display_name").eq("group_id", groupId)]
+      );
 
       setWeeklyData((waRes.data || []).map((r: any) => ({
         ...r,
         start_time: r.start_time?.slice(0, 5) || "",
-        end_time: r.end_time?.slice(0, 5) || "",
+        end_time: r.end_time?.slice(0, 5) || ""
       })));
       setBlockedData((bdRes.data || []).map((b: any) => ({
         ...b,
         start_time: b.start_time?.slice(0, 5) || null,
-        end_time: b.end_time?.slice(0, 5) || null,
+        end_time: b.end_time?.slice(0, 5) || null
       })));
 
       const userIds = (gmRes.data || []).map((m: any) => m.user_id);
@@ -140,31 +140,31 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       setMembers(
         (gmRes.data || []).map((m: any) => ({
           user_id: m.user_id,
-          display_name: m.display_name || profiles?.find((p: any) => p.user_id === m.user_id)?.display_name || "이름 없음",
+          display_name: m.display_name || profiles?.find((p: any) => p.user_id === m.user_id)?.display_name || "이름 없음"
         }))
       );
 
       // Fetch assignments from other projects
-      const { data: otherProjects } = await supabase
-        .from("projects")
-        .select("id, name")
-        .eq("group_id", groupId)
-        .neq("id", projectId);
+      const { data: otherProjects } = await supabase.
+      from("projects").
+      select("id, name").
+      eq("group_id", groupId).
+      neq("id", projectId);
 
       const otherProjectIds = (otherProjects || []).map((p: any) => p.id);
       const projectNameMap = new Map((otherProjects || []).map((p: any) => [p.id, p.name]));
       if (otherProjectIds.length > 0) {
-        const { data: slots } = await supabase
-          .from("time_slots")
-          .select("id, date, start_time, end_time, project_id")
-          .in("project_id", otherProjectIds);
+        const { data: slots } = await supabase.
+        from("time_slots").
+        select("id, date, start_time, end_time, project_id").
+        in("project_id", otherProjectIds);
 
         if (slots && slots.length > 0) {
           const slotIds = slots.map((s: any) => s.id);
-          const { data: assignments } = await supabase
-            .from("assignments")
-            .select("user_id, time_slot_id")
-            .in("time_slot_id", slotIds);
+          const { data: assignments } = await supabase.
+          from("assignments").
+          select("user_id, time_slot_id").
+          in("time_slot_id", slotIds);
 
           const slotMap = new Map(slots.map((s: any) => [s.id, s]));
           const assigned: AssignedSlot[] = (assignments || []).map((a: any) => {
@@ -174,7 +174,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               date: slot?.date || "",
               start_time: slot?.start_time?.slice(0, 5) || "",
               end_time: slot?.end_time?.slice(0, 5) || "",
-              project_name: projectNameMap.get(slot?.project_id) || "",
+              project_name: projectNameMap.get(slot?.project_id) || ""
             };
           });
           setAssignedSlots(assigned);
@@ -186,17 +186,17 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       }
 
       // Fetch current project's assignments
-      const { data: mySlots } = await supabase
-        .from("time_slots")
-        .select("id, date, start_time, end_time, tag")
-        .eq("project_id", projectId);
+      const { data: mySlots } = await supabase.
+      from("time_slots").
+      select("id, date, start_time, end_time, tag").
+      eq("project_id", projectId);
 
       if (mySlots && mySlots.length > 0) {
         const mySlotIds = mySlots.map((s: any) => s.id);
-        const { data: myAssigns } = await supabase
-          .from("assignments")
-          .select("user_id, time_slot_id")
-          .in("time_slot_id", mySlotIds);
+        const { data: myAssigns } = await supabase.
+        from("assignments").
+        select("user_id, time_slot_id").
+        in("time_slot_id", mySlotIds);
 
         const mySlotMap = new Map(mySlots.map((s: any) => [s.id, s]));
         setCurrentProjectAssignments(
@@ -207,7 +207,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               date: slot?.date || "",
               start_time: slot?.start_time?.slice(0, 5) || "",
               end_time: slot?.end_time?.slice(0, 5) || "",
-              tag: slot?.tag || null,
+              tag: slot?.tag || null
             };
           })
         );
@@ -245,9 +245,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         if (isFullDayBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
 
         const userAssignments = [
-          ...assignedSlots.filter((a) => a.user_id === m.user_id && a.date === dateStr),
-          ...currentProjectAssignments.filter((a) => a.user_id === m.user_id && a.date === dateStr).map((a) => ({ ...a, project_name: "" })),
-        ];
+        ...assignedSlots.filter((a) => a.user_id === m.user_id && a.date === dateStr),
+        ...currentProjectAssignments.filter((a) => a.user_id === m.user_id && a.date === dateStr).map((a) => ({ ...a, project_name: "" }))];
+
 
         if (time) {
           const queryMin = timeToMinutes(time);
@@ -347,8 +347,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
     if (allChunks.length === 0) return (
       <div className="mt-3 pt-3 border-t">
         <p className="text-xs text-muted-foreground text-center py-4">이 요일에 가용 시간을 설정한 멤버가 없습니다.</p>
-      </div>
-    );
+      </div>);
+
 
     const axisStart = timelineStartHour * 60;
     const axisEnd = timelineEndHour * 60;
@@ -366,25 +366,25 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       );
       const isFullDayBlocked = userBlocked.some((b) => !b.start_time);
       if (isFullDayBlocked) return { ...m, bars: [] };
-      const timeBlocks = userBlocked
-        .filter((b) => b.start_time && b.end_time)
-        .map((b) => ({ start: timeToMinutes(b.start_time!), end: timeToMinutes(b.end_time!) }));
+      const timeBlocks = userBlocked.
+      filter((b) => b.start_time && b.end_time).
+      map((b) => ({ start: timeToMinutes(b.start_time!), end: timeToMinutes(b.end_time!) }));
       const userAssigned = [
-        ...assignedSlots
-          .filter((a) => a.user_id === m.user_id && a.date === dateStr)
-          .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.project_name })),
-        ...currentProjectAssignments
-          .filter((a) => a.user_id === m.user_id && a.date === dateStr)
-          .map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.tag || "" })),
-      ];
+      ...assignedSlots.
+      filter((a) => a.user_id === m.user_id && a.date === dateStr).
+      map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.project_name })),
+      ...currentProjectAssignments.
+      filter((a) => a.user_id === m.user_id && a.date === dateStr).
+      map((a) => ({ start: timeToMinutes(a.start_time), end: timeToMinutes(a.end_time), project_name: a.tag || "" }))];
 
-      const bars: { start: number; end: number; type: "available" | "blocked" | "assigned"; project_name?: string }[] = [];
+
+      const bars: {start: number;end: number;type: "available" | "blocked" | "assigned";project_name?: string;}[] = [];
       chunks.forEach((c) => {
         const cs = timeToMinutes(c.start_time);
         const ce = timeToMinutes(c.end_time);
-        const cuts = [...timeBlocks, ...userAssigned]
-          .filter((r) => r.start < ce && r.end > cs)
-          .sort((a, b) => a.start - b.start);
+        const cuts = [...timeBlocks, ...userAssigned].
+        filter((r) => r.start < ce && r.end > cs).
+        sort((a, b) => a.start - b.start);
         cuts.forEach((cut) => {
           const matchedAssignment = userAssigned.find((a) => a.start === cut.start && a.end === cut.end);
           const type = matchedAssignment ? "assigned" as const : "blocked" as const;
@@ -405,28 +405,28 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
     return (
       <div className="mt-3 pt-3 border-t">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
-          <p className="text-xs font-medium text-foreground">
+          <p className="font-medium text-foreground text-sm">
             {format(selectedDate, "M월 d일 (EEE)", { locale: ko })} 타임라인
           </p>
           <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
             <select
               value={timelineStartHour}
               onChange={(e) => setTimelineStartHour(Number(e.target.value))}
-              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]"
-            >
-              {Array.from({ length: 24 }, (_, i) => (
-                <option key={i} value={i}>{i}시</option>
-              ))}
+              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]">
+              
+              {Array.from({ length: 24 }, (_, i) =>
+              <option key={i} value={i}>{i}시</option>
+              )}
             </select>
             <span>~</span>
             <select
               value={timelineEndHour}
               onChange={(e) => setTimelineEndHour(Number(e.target.value))}
-              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]"
-            >
-              {Array.from({ length: 24 }, (_, i) => i + 1).map((h) => (
-                <option key={h} value={h}>{h}시</option>
-              ))}
+              className="border border-border rounded px-1 py-0.5 bg-background text-foreground text-[10px]">
+              
+              {Array.from({ length: 24 }, (_, i) => i + 1).map((h) =>
+              <option key={h} value={h}>{h}시</option>
+              )}
             </select>
           </div>
         </div>
@@ -435,70 +435,70 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             <div className="flex">
           <div className="flex-1 relative h-5 mr-3">
             {hours.map((h) => {
-              const left = ((h - axisStart) / totalSpan) * 100;
-              return (
-                <span
-                  key={h}
-                  className="absolute text-[10px] text-muted-foreground -translate-x-1/2 whitespace-nowrap"
-                  style={{ left: `${left}%` }}
-                >
+                  const left = (h - axisStart) / totalSpan * 100;
+                  return (
+                    <span
+                      key={h}
+                      className="absolute text-[10px] text-muted-foreground -translate-x-1/2 whitespace-nowrap"
+                      style={{ left: `${left}%` }}>
+                      
                   {Math.floor(h / 60)}시
-                </span>
-              );
-            })}
+                </span>);
+
+                })}
           </div>
         </div>
         <div className="space-y-1">
-          {memberBars.map((m) => (
-            <div key={m.user_id} className="flex items-center">
+          {memberBars.map((m) =>
+              <div key={m.user_id} className="flex items-center">
               <div className="w-[52px] sm:w-[72px] shrink-0 text-[10px] sm:text-[11px] font-medium text-foreground truncate pr-1 sm:pr-2">
                 {m.display_name}
               </div>
               <div className="flex-1 relative h-6 bg-muted/20 rounded">
                 {hours.map((h) => {
-                  const left = ((h - axisStart) / totalSpan) * 100;
-                  return (
-                    <div
-                      key={h}
-                      className="absolute top-0 bottom-0 border-l border-border/30"
-                      style={{ left: `${left}%` }}
-                    />
-                  );
-                })}
+                    const left = (h - axisStart) / totalSpan * 100;
+                    return (
+                      <div
+                        key={h}
+                        className="absolute top-0 bottom-0 border-l border-border/30"
+                        style={{ left: `${left}%` }} />);
+
+
+                  })}
                 {m.bars.map((bar: any, i: number) => {
-                  const left = ((bar.start - axisStart) / totalSpan) * 100;
-                  const width = ((bar.end - bar.start) / totalSpan) * 100;
-                  return (
-                    <div
-                      key={i}
-                      className={cn(
-                        "absolute top-1 bottom-1 rounded-sm overflow-hidden flex items-center",
-                        bar.type === "available"
-                          ? "bg-primary/60"
-                          : bar.type === "assigned"
-                          ? "bg-amber-400/60"
-                          : "bg-destructive/40"
-                      )}
-                      style={{ left: `${left}%`, width: `${width}%` }}
-                      title={
-                        bar.type === "available"
-                          ? `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
-                          : bar.type === "assigned"
-                          ? `${bar.project_name || '다른 배정'} ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
-                          : `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
-                      }
-                    >
-                      {bar.type === "assigned" && bar.project_name && (
+                    const left = (bar.start - axisStart) / totalSpan * 100;
+                    const width = (bar.end - bar.start) / totalSpan * 100;
+                    return (
+                      <div
+                        key={i}
+                        className={cn(
+                          "absolute top-1 bottom-1 rounded-sm overflow-hidden flex items-center",
+                          bar.type === "available" ?
+                          "bg-primary/60" :
+                          bar.type === "assigned" ?
+                          "bg-amber-400/60" :
+                          "bg-destructive/40"
+                        )}
+                        style={{ left: `${left}%`, width: `${width}%` }}
+                        title={
+                        bar.type === "available" ?
+                        `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
+                        bar.type === "assigned" ?
+                        `${bar.project_name || '다른 배정'} ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
+                        `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
+                        }>
+                        
+                      {bar.type === "assigned" && bar.project_name &&
                         <span className="text-[8px] leading-none text-amber-900 font-medium px-0.5 truncate">
                           {bar.project_name}
                         </span>
-                      )}
-                    </div>
-                  );
-                })}
+                        }
+                    </div>);
+
+                  })}
               </div>
             </div>
-          ))}
+              )}
         </div>
           </div>
         </div>
@@ -516,8 +516,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             <span className="text-[10px] text-muted-foreground">다른 배정</span>
           </div>
         </div>
-      </div>
-    );
+      </div>);
+
   };
 
   // Render calendar date cell
@@ -534,19 +534,19 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         className={cn(
           "rounded-lg p-1 sm:p-1.5 border text-xs transition-all text-left",
           isCompact ? "min-h-[40px] sm:min-h-[52px]" : "min-h-[52px] sm:min-h-[70px]",
-          isSelected
-            ? "border-primary bg-primary/10"
-            : availCount > 0
-            ? "border-border/30 bg-primary/5 hover:bg-primary/10"
-            : "border-transparent bg-muted/20 hover:bg-muted/30"
-        )}
-      >
+          isSelected ?
+          "border-primary bg-primary/10" :
+          availCount > 0 ?
+          "border-border/30 bg-primary/5 hover:bg-primary/10" :
+          "border-transparent bg-muted/20 hover:bg-muted/30"
+        )}>
+        
         <div className="text-[10px] font-semibold mb-0.5">{dateStr}</div>
-        {availCount > 0 && (
-          <div className="text-[10px] text-primary font-medium">{availCount}명</div>
-        )}
-      </button>
-    );
+        {availCount > 0 &&
+        <div className="text-[10px] text-primary font-medium">{availCount}명</div>
+        }
+      </button>);
+
   };
 
   return (
@@ -569,26 +569,26 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
-                    mode="single"
-                    selected={searchDate}
-                    onSelect={(d) => { setSearchDate(d); if (d) setCalDate(d); setSearchCalOpen(false); }}
-                    className={cn("p-3 pointer-events-auto")}
-                    locale={ko}
-                  />
+                  mode="single"
+                  selected={searchDate}
+                  onSelect={(d) => {setSearchDate(d);if (d) setCalDate(d);setSearchCalOpen(false);}}
+                  className={cn("p-3 pointer-events-auto")}
+                  locale={ko} />
+                
                 </PopoverContent>
               </Popover>
             </div>
             <div className="flex items-center gap-1">
-              <Select value={searchHour || "__none__"} onValueChange={(v) => { setSearchHour(v === "__none__" ? "" : v); if (v === "__none__") setSearchMinute(""); }}>
+              <Select value={searchHour || "__none__"} onValueChange={(v) => {setSearchHour(v === "__none__" ? "" : v);if (v === "__none__") setSearchMinute("");}}>
                 <SelectTrigger className="h-8 w-[72px] text-xs">
                   <SelectValue placeholder="시" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[200px]">
                   <SelectItem value="__none__" className="text-xs text-muted-foreground">전체</SelectItem>
                   {Array.from({ length: 24 }, (_, i) => {
-                    const val = String(i).padStart(2, "0");
-                    return <SelectItem key={val} value={val} className="text-xs">{i}시</SelectItem>;
-                  }).filter((_, i) => i >= searchTimeRangeStart && i <= searchTimeRangeEnd)}
+                  const val = String(i).padStart(2, "0");
+                  return <SelectItem key={val} value={val} className="text-xs">{i}시</SelectItem>;
+                }).filter((_, i) => i >= searchTimeRangeStart && i <= searchTimeRangeEnd)}
                 </SelectContent>
               </Select>
               <span className="text-xs text-muted-foreground">:</span>
@@ -603,7 +603,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               </Select>
               <Popover>
                 <PopoverTrigger asChild>
-                  <button className="text-sm text-muted-foreground hover:text-foreground ml-1.5 p-1">⚙</button>
+                  <button className="text-muted-foreground hover:text-foreground ml-1.5 p-1 text-base">⚙</button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-3 space-y-2" align="start">
                   <p className="text-[11px] font-medium text-foreground">시간 범위</p>
@@ -619,30 +619,30 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 </PopoverContent>
               </Popover>
             </div>
-            {searchDate && (
-              <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground" onClick={() => { setSearchDate(undefined); setSearchHour(""); setSearchMinute(""); }}>
+            {searchDate &&
+          <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground" onClick={() => {setSearchDate(undefined);setSearchHour("");setSearchMinute("");}}>
                 초기화
               </Button>
-            )}
+          }
           </div>
 
           {/* Search results */}
           {searchResults && (() => {
-            // Count current project assignments for the search month
-            const searchMonthStr = searchDate ? format(searchDate, "yyyy-MM") : "";
-            const monthAssignCounts = new Map<string, number>();
-            currentProjectAssignments.forEach((a) => {
-              if (a.date.startsWith(searchMonthStr)) {
-                monthAssignCounts.set(a.user_id, (monthAssignCounts.get(a.user_id) || 0) + 1);
-              }
-            });
-            const getMonthCount = (uid: string) => monthAssignCounts.get(uid) || 0;
+          // Count current project assignments for the search month
+          const searchMonthStr = searchDate ? format(searchDate, "yyyy-MM") : "";
+          const monthAssignCounts = new Map<string, number>();
+          currentProjectAssignments.forEach((a) => {
+            if (a.date.startsWith(searchMonthStr)) {
+              monthAssignCounts.set(a.user_id, (monthAssignCounts.get(a.user_id) || 0) + 1);
+            }
+          });
+          const getMonthCount = (uid: string) => monthAssignCounts.get(uid) || 0;
 
-            const available = searchResults.filter((r) => r.available)
-              .sort((a, b) => getMonthCount(a.user_id) - getMonthCount(b.user_id));
-            const unavailable = searchResults.filter((r) => !r.available);
-            return (
-              <div className="space-y-3 pb-3 border-b border-border/30">
+          const available = searchResults.filter((r) => r.available).
+          sort((a, b) => getMonthCount(a.user_id) - getMonthCount(b.user_id));
+          const unavailable = searchResults.filter((r) => !r.available);
+          return (
+            <div className="space-y-3 pb-3 border-b border-border/30">
                 <p className="text-xs text-muted-foreground">
                   {format(searchDate!, "M월 d일 (EEE)", { locale: ko })}
                   {searchTime && ` ${searchTime}`} 결과
@@ -651,8 +651,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 {/* Available members - sorted by least assigned */}
                 <div className="space-y-1">
                   {available.map((r) => {
-                    const cnt = getMonthCount(r.user_id);
-                    return (
+                  const cnt = getMonthCount(r.user_id);
+                  return (
                     <button
                       key={r.user_id}
                       onClick={() => {
@@ -664,32 +664,32 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                       className={cn(
                         "flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
                         isAdmin && "cursor-pointer hover:bg-primary/20 transition-colors"
-                      )}
-                    >
+                      )}>
+                      
                       <Check className="h-3.5 w-3.5 text-primary shrink-0" />
                       <span className="font-medium text-foreground whitespace-nowrap shrink-0">{r.display_name}</span>
-                      {cnt > 0 && (
-                        <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
-                      )}
-                      {r.chunks.length > 0 && (
-                        <span className="text-[10px] text-muted-foreground flex-1 min-w-0">
+                      {cnt > 0 &&
+                      <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
+                      }
+                      {r.chunks.length > 0 &&
+                      <span className="text-[10px] text-muted-foreground flex-1 min-w-0">
                           {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                         </span>
-                      )}
+                      }
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary whitespace-nowrap shrink-0">
                         {r.reason}
                       </span>
-                    </button>
-                    );
-                  })}
-                  {available.length === 0 && (
-                    <p className="text-xs text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
-                  )}
+                    </button>);
+
+                })}
+                  {available.length === 0 &&
+                <p className="text-xs text-muted-foreground text-center py-2">가능한 멤버가 없습니다</p>
+                }
                 </div>
 
                 {/* Unavailable members - horizontal inline */}
-                {unavailable.length > 0 && (
-                  <div className="flex flex-wrap items-start gap-x-1 gap-y-0.5 text-[11px] text-muted-foreground">
+                {unavailable.length > 0 &&
+              <div className="flex flex-wrap items-start gap-x-1 gap-y-0.5 text-[11px] text-muted-foreground">
                     <span className="flex items-center gap-1 font-medium shrink-0">
                       <X className="h-3 w-3" />
                       불가 {unavailable.length}명
@@ -698,41 +698,41 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                       {unavailable.map((r) => `${r.display_name}(${r.reason})`).join(", ")}
                     </span>
                   </div>
-                )}
+              }
 
                 <p className="text-[10px] text-muted-foreground">
                   가능: {available.length}명 / 전체: {searchResults.length}명
                 </p>
-              </div>
-            );
-          })()}
+              </div>);
+
+        })()}
 
           {/* Current project assignment overview calendar */}
-          {currentProjectAssignments.length > 0 && (
-            <div className="pb-3 border-b border-border/30 space-y-2">
+          {currentProjectAssignments.length > 0 &&
+        <div className="pb-3 border-b border-border/30 space-y-2">
               <button
-                onClick={() => setShowAssignmentCal((v) => !v)}
-                className="flex items-center justify-between w-full"
-              >
-                <h4 className="text-sm font-semibold text-foreground">배정 현황</h4>
+            onClick={() => setShowAssignmentCal((v) => !v)}
+            className="flex items-center justify-between w-full">
+            
+                <h4 className="font-semibold text-foreground text-base">배정 현황</h4>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] text-muted-foreground">{currentProjectAssignments.length}건</span>
                   <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", showAssignmentCal && "rotate-90")} />
                 </div>
               </button>
               {showAssignmentCal && (() => {
-                const acMonthStart = startOfMonth(assignCalMonth);
-                const acCalStart = startOfWeek(acMonthStart, { weekStartsOn: 1 });
-                const acDays: Date[] = [];
-                for (let i = 0; i < 42; i++) acDays.push(addDays(acCalStart, i));
+            const acMonthStart = startOfMonth(assignCalMonth);
+            const acCalStart = startOfWeek(acMonthStart, { weekStartsOn: 1 });
+            const acDays: Date[] = [];
+            for (let i = 0; i < 42; i++) acDays.push(addDays(acCalStart, i));
 
-                return (
-                  <div>
+            return (
+              <div>
                     <div className="flex items-center justify-center gap-2 mb-2">
                       <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setAssignCalMonth((m) => addMonths(m, -1))}>
                         <ChevronLeft className="h-3.5 w-3.5" />
                       </Button>
-                      <span className="text-xs font-medium text-foreground min-w-[80px] text-center">
+                      <span className="font-medium text-foreground min-w-[80px] text-center text-base">
                         {format(assignCalMonth, "yyyy년 M월", { locale: ko })}
                       </span>
                       <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setAssignCalMonth((m) => addMonths(m, 1))}>
@@ -740,110 +740,110 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                       </Button>
                     </div>
                     <div className="grid grid-cols-7 gap-0.5">
-                      {DAY_LABELS.map((label, i) => (
-                        <div key={label} className={cn("text-center text-[10px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+                      {DAY_LABELS.map((label, i) =>
+                  <div key={label} className={cn("text-center text-[10px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
                           {label}
                         </div>
-                      ))}
+                  )}
                       {acDays.map((date) => {
-                        const dateStr = format(date, "yyyy-MM-dd");
-                        const inMonth = isSameMonth(date, assignCalMonth);
-                        const dayAssignments = currentProjectAssignments.filter((a) => a.date === dateStr);
-                        const dayNum = date.getDate();
-                        // Group by user
-                        const userIds = [...new Set(dayAssignments.map((a) => a.user_id))];
+                    const dateStr = format(date, "yyyy-MM-dd");
+                    const inMonth = isSameMonth(date, assignCalMonth);
+                    const dayAssignments = currentProjectAssignments.filter((a) => a.date === dateStr);
+                    const dayNum = date.getDate();
+                    // Group by user
+                    const userIds = [...new Set(dayAssignments.map((a) => a.user_id))];
 
-                        return (
-                          <Popover key={dateStr}>
+                    return (
+                      <Popover key={dateStr}>
                             <PopoverTrigger asChild>
                               <div
-                                className={cn(
-                                  "rounded p-1 min-h-[40px] sm:min-h-[48px] text-left border transition-colors",
-                                  !inMonth && "opacity-20",
-                                  dayAssignments.length > 0
-                                    ? "bg-primary/5 border-primary/15 cursor-pointer hover:bg-primary/10"
-                                    : "border-transparent"
-                                )}
-                              >
+                            className={cn(
+                              "rounded p-1 min-h-[40px] sm:min-h-[48px] text-left border transition-colors",
+                              !inMonth && "opacity-20",
+                              dayAssignments.length > 0 ?
+                              "bg-primary/5 border-primary/15 cursor-pointer hover:bg-primary/10" :
+                              "border-transparent"
+                            )}>
+                            
                                 <div className={cn("text-[10px] font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
                                   {dayNum}
                                 </div>
                                 {userIds.slice(0, 2).map((uid) => {
-                                  const userAssigns = dayAssignments.filter((a) => a.user_id === uid);
-                                  const name = getName(uid);
-                                  const tag = userAssigns[0]?.tag;
-                                  return (
-                                    <div key={uid} className="leading-tight mb-0.5 overflow-hidden">
-                                      <span className="text-[8px] sm:text-[9px] font-medium text-foreground/80 block truncate">{name}</span>
-                                      {tag && <span className="text-[7px] sm:text-[8px] bg-primary/10 text-primary rounded px-0.5 sm:px-1 py-px block truncate">{tag}</span>}
-                                    </div>
-                                  );
-                                })}
-                                {userIds.length > 2 && (
-                                  <div className="text-[7px] sm:text-[8px] text-muted-foreground">+{userIds.length - 2}명</div>
-                                )}
+                              const userAssigns = dayAssignments.filter((a) => a.user_id === uid);
+                              const name = getName(uid);
+                              const tag = userAssigns[0]?.tag;
+                              return (
+                                <div key={uid} className="leading-tight mb-0.5 overflow-hidden">
+                                      <span className="text-[8px] font-medium text-foreground/80 block truncate sm:text-xs">{name}</span>
+                                      {tag && <span className="text-[7px] bg-primary/10 text-primary rounded px-0.5 sm:px-1 py-px block truncate sm:text-xs">{tag}</span>}
+                                    </div>);
+
+                            })}
+                                {userIds.length > 2 &&
+                            <div className="text-[7px] sm:text-[8px] text-muted-foreground">+{userIds.length - 2}명</div>
+                            }
                               </div>
                             </PopoverTrigger>
-                            {dayAssignments.length > 0 && (
-                              <PopoverContent className="w-64 p-3" side="right" align="start">
+                            {dayAssignments.length > 0 &&
+                        <PopoverContent className="w-64 p-3" side="right" align="start">
                                 <div className="space-y-2">
                                   <div className="text-xs font-semibold text-foreground border-b border-border pb-1.5">
                                     {format(date, "M월 d일 (EEE)", { locale: ko })} 배정 내역
                                   </div>
-                                  {dayAssignments.map((a, idx) => (
-                                    <div key={idx} className="flex items-start gap-2 text-xs">
+                                  {dayAssignments.map((a, idx) =>
+                            <div key={idx} className="flex items-start gap-2 text-xs">
                                       <div className="flex-1 space-y-0.5">
                                         <div className="font-medium text-foreground">{getName(a.user_id)}</div>
                                         <div className="text-muted-foreground">
                                           {a.start_time?.slice(0, 5)} – {a.end_time?.slice(0, 5)}
                                         </div>
                                       </div>
-                                      {a.tag && (
-                                        <span className="text-[10px] bg-primary/10 text-primary rounded px-1.5 py-0.5 shrink-0">{a.tag}</span>
-                                      )}
+                                      {a.tag &&
+                              <span className="text-[10px] bg-primary/10 text-primary rounded px-1.5 py-0.5 shrink-0">{a.tag}</span>
+                              }
                                     </div>
-                                  ))}
+                            )}
                                 </div>
                               </PopoverContent>
-                            )}
-                          </Popover>
-                        );
-                      })}
+                        }
+                          </Popover>);
+
+                  })}
                     </div>
-                  </div>
-                );
-              })()}
+                  </div>);
+
+          })()}
             </div>
-          )}
+        }
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between">
-            <h4 className="text-sm font-semibold text-foreground">가용 현황</h4>
+            <h4 className="font-semibold text-foreground text-base">가용 현황</h4>
             <div className="flex items-center gap-2">
               {/* Weekly/Monthly toggle */}
               <div className="flex items-center bg-muted/50 rounded-md p-0.5">
                 <button
-                  onClick={() => setCalMode("weekly")}
-                  className={cn(
-                    "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
-                    calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
+                onClick={() => setCalMode("weekly")}
+                className={cn(
+                  "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+                  calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                )}>
+                
                   주간
                 </button>
                 <button
-                  onClick={() => setCalMode("monthly")}
-                  className={cn(
-                    "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
-                    calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
+                onClick={() => setCalMode("monthly")}
+                className={cn(
+                  "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
+                  calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                )}>
+                
                   월간
                 </button>
               </div>
 
               {/* Navigation */}
-              {calMode === "weekly" ? (
-                <div className="flex items-center gap-1">
+              {calMode === "weekly" ?
+            <div className="flex items-center gap-1">
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
@@ -853,9 +853,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
                     <ChevronRight className="h-4 w-4" />
                   </Button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1">
+                </div> :
+
+            <div className="flex items-center gap-1">
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
@@ -866,56 +866,56 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
-              )}
+            }
             </div>
           </div>
 
           {/* Day labels */}
           <div className="grid grid-cols-7 gap-1">
-            {DAY_LABELS.map((label, i) => (
-              <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
+            {DAY_LABELS.map((label, i) =>
+          <div key={label} className={cn("text-center text-[11px] font-semibold py-1", i >= 5 ? "text-muted-foreground" : "text-foreground")}>
                 {label}
               </div>
-            ))}
+          )}
           </div>
 
           {/* Calendar grid */}
-          {calMode === "weekly" ? (
-            <div className="grid grid-cols-7 gap-1">
+          {calMode === "weekly" ?
+        <div className="grid grid-cols-7 gap-1">
               {weeks[currentWeekIdx]?.map((date) => renderDateCell(date))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-7 gap-1">
+            </div> :
+
+        <div className="grid grid-cols-7 gap-1">
               {monthDays.map((date) => {
-                const inMonth = isSameMonth(date, currentMonth);
-                return (
-                  <div key={format(date, "yyyy-MM-dd")} className={cn(!inMonth && "opacity-30")}>
+            const inMonth = isSameMonth(date, currentMonth);
+            return (
+              <div key={format(date, "yyyy-MM-dd")} className={cn(!inMonth && "opacity-30")}>
                     {renderDateCell(date, true)}
-                  </div>
-                );
-              })}
+                  </div>);
+
+          })}
             </div>
-          )}
+        }
 
           {/* Timeline for selected date */}
           {calDate && renderTimeline(calDate)}
         </Card>
 
         {/* Assign task dialog */}
-        {assignTarget && searchDate && (
-          <AssignTaskDialog
-            open={assignDialogOpen}
-            onOpenChange={setAssignDialogOpen}
-            projectId={projectId}
-            targetUserId={assignTarget.userId}
-            targetUserName={assignTarget.name}
-            date={searchDate}
-            availableChunks={assignTarget.chunks}
-            onAssigned={fetchData}
-          />
-        )}
-    </div>
-  );
+        {assignTarget && searchDate &&
+      <AssignTaskDialog
+        open={assignDialogOpen}
+        onOpenChange={setAssignDialogOpen}
+        projectId={projectId}
+        targetUserId={assignTarget.userId}
+        targetUserName={assignTarget.name}
+        date={searchDate}
+        availableChunks={assignTarget.chunks}
+        onAssigned={fetchData} />
+
+      }
+    </div>);
+
 };
 
 export default LongTermQueryView;

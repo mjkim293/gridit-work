@@ -71,9 +71,9 @@ function chunksToSlotSet(chunks: TimeChunk[]): Set<string> {
 // Convert a set of selected slots back to consolidated chunks
 function slotSetToChunks(slotSet: Set<string>): TimeChunk[] {
   if (slotSet.size === 0) return [];
-  const sorted = Array.from(slotSet)
-    .map((s) => parseInt(s.split(":")[0]) * 60 + parseInt(s.split(":")[1]))
-    .sort((a, b) => a - b);
+  const sorted = Array.from(slotSet).
+  map((s) => parseInt(s.split(":")[0]) * 60 + parseInt(s.split(":")[1])).
+  sort((a, b) => a - b);
 
   const chunks: TimeChunk[] = [];
   let start = sorted[0];
@@ -87,7 +87,7 @@ function slotSetToChunks(slotSet: Set<string>): TimeChunk[] {
       chunks.push({
         start_time: `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`,
         end_time: `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`,
-        memo: "",
+        memo: ""
       });
       start = sorted[i];
       prev = sorted[i];
@@ -97,7 +97,7 @@ function slotSetToChunks(slotSet: Set<string>): TimeChunk[] {
   chunks.push({
     start_time: `${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}`,
     end_time: `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`,
-    memo: "",
+    memo: ""
   });
   return chunks;
 }
@@ -134,19 +134,19 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
   });
   const [isDragging, setIsDragging] = useState(false);
   const [dragMode, setDragMode] = useState<"add" | "remove">("add");
-  const [dragStartCell, setDragStartCell] = useState<{ day: number; slot: string } | null>(null);
-  const [dragCurrentCell, setDragCurrentCell] = useState<{ day: number; slot: string } | null>(null);
+  const [dragStartCell, setDragStartCell] = useState<{day: number;slot: string;} | null>(null);
+  const [dragCurrentCell, setDragCurrentCell] = useState<{day: number;slot: string;} | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   const fetchData = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     try {
-      const { data: wa } = await supabase
-        .from("weekly_availability")
-        .select("*")
-        .eq("project_id", projectId)
-        .eq("user_id", user.id);
+      const { data: wa } = await supabase.
+      from("weekly_availability").
+      select("*").
+      eq("project_id", projectId).
+      eq("user_id", user.id);
 
       const newWeekly: Record<number, TimeChunk[]> = {};
       for (let i = 0; i < 7; i++) newWeekly[i] = [];
@@ -155,7 +155,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
           id: row.id,
           start_time: row.start_time?.slice(0, 5) || "09:00",
           end_time: row.end_time?.slice(0, 5) || "18:00",
-          memo: row.memo || "",
+          memo: row.memo || ""
         });
       });
       setWeekly(newWeekly);
@@ -171,12 +171,12 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
       }
       setGridSlots(newGrid);
 
-      const { data: bd } = await supabase
-        .from("blocked_dates")
-        .select("*")
-        .eq("project_id", projectId)
-        .eq("user_id", user.id)
-        .order("start_date");
+      const { data: bd } = await supabase.
+      from("blocked_dates").
+      select("*").
+      eq("project_id", projectId).
+      eq("user_id", user.id).
+      order("start_date");
 
       setBlocked(
         (bd || []).map((b: any) => ({
@@ -186,7 +186,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
           start_time: b.start_time?.slice(0, 5) || "",
           end_time: b.end_time?.slice(0, 5) || "",
           is_all_day: !b.start_time,
-          memo: b.memo || "",
+          memo: b.memo || ""
         }))
       );
     } catch (e) {
@@ -320,7 +320,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
       start_time: newBlockedAllDay ? "" : newBlockedStartTime,
       end_time: newBlockedAllDay ? "" : newBlockedEndTime,
       is_all_day: newBlockedAllDay,
-      memo: newBlockedMemo,
+      memo: newBlockedMemo
     }]);
     setNewBlockedStart(undefined);
     setNewBlockedEnd(undefined);
@@ -350,7 +350,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
             day_of_week: day,
             start_time: chunk.start_time,
             end_time: chunk.end_time,
-            memo: chunk.memo || null,
+            memo: chunk.memo || null
           });
         }
       }
@@ -382,7 +382,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
           end_date: b.end_date,
           start_time: b.is_all_day ? null : b.start_time,
           end_time: b.is_all_day ? null : b.end_time,
-          memo: b.memo || null,
+          memo: b.memo || null
         }));
         const { error } = await supabase.from("blocked_dates").insert(bdRows);
         if (error) throw error;
@@ -423,246 +423,246 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
       {/* Weekly availability - Grid */}
       <Card className="p-4 border">
         <div className="flex items-center justify-between mb-2">
-          <h4 className="text-sm font-semibold text-foreground">주간 가용 시간</h4>
+          <h4 className="font-semibold text-foreground text-base">주간 가용 시간</h4>
           <div className="flex gap-1.5">
-            {!isEditing && summaryLines.length > 0 && (
-              <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditing(true)}>
+            {!isEditing && summaryLines.length > 0 &&
+            <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditing(true)}>
                 <Pencil className="h-3 w-3" /> 수정하기
               </Button>
-            )}
-            {isEditing && (
-              <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
+            }
+            {isEditing &&
+            <Button size="sm" variant="ghost" className="text-[10px] h-6 px-2 text-muted-foreground" onClick={clearAll}>
                 초기화
               </Button>
-            )}
+            }
           </div>
         </div>
 
         {!isEditing ? (
-          /* Read-only summary view */
-          summaryLines.length > 0 ? (
-            <div>
+        /* Read-only summary view */
+        summaryLines.length > 0 ?
+        <div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                {summaryLines.map((item: any) => (
-                  <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
-                    <span className="text-[10px] font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
+                {summaryLines.map((item: any) =>
+            <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
+                    <span className="font-bold text-accent-foreground shrink-0 mt-px text-sm">{item.label}</span>
                     <div className="flex flex-col gap-0">
-                      {item.chunks.map((c: TimeChunk, i: number) => (
-                        <span key={i} className="text-[10px] text-accent-foreground/80">
+                      {item.chunks.map((c: TimeChunk, i: number) =>
+                <span key={i} className="text-accent-foreground/80 text-sm">
                           {c.start_time}~{c.end_time}
                         </span>
-                      ))}
+                )}
                     </div>
                   </div>
-                ))}
+            )}
               </div>
-            </div>
-          ) : (
-            <div className="text-center py-6">
+            </div> :
+
+        <div className="text-center py-6">
               <p className="text-xs text-muted-foreground mb-3">아직 가용 시간이 설정되지 않았습니다.</p>
               <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => setIsEditing(true)}>
                 <Pencil className="h-3 w-3" /> 가용 시간 설정하기
               </Button>
-            </div>
-          )
-        ) : (
-          /* Editing view */
-          <>
+            </div>) : (
+
+
+        /* Editing view */
+        <>
             <p className="text-xs text-muted-foreground mb-3">
               클릭 또는 드래그하여 가능한 시간을 선택하세요. 다시 클릭하면 해제됩니다.
             </p>
 
             {/* Time Grid */}
             <div
-              ref={gridRef}
-              className="select-none overflow-x-auto flex justify-center"
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleMouseUp}
-            >
+            ref={gridRef}
+            className="select-none overflow-x-auto flex justify-center"
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleMouseUp}>
+            
               <div className="w-full max-w-[560px]">
                 {/* Header row */}
                 <div className="flex">
                   <div className="w-11 shrink-0" />
-                  {DAY_LABELS.map((label, day) => (
-                    <div
-                      key={day}
-                      className={cn(
-                        "flex-1 text-center text-[11px] font-bold py-1.5 rounded-t-md",
-                        day >= 5 ? "text-muted-foreground bg-muted/30" : "text-foreground"
-                      )}
-                    >
+                  {DAY_LABELS.map((label, day) =>
+                <div
+                  key={day}
+                  className={cn(
+                    "flex-1 text-center text-[11px] font-bold py-1.5 rounded-t-md",
+                    day >= 5 ? "text-muted-foreground bg-muted/30" : "text-foreground"
+                  )}>
+                  
                       {label}
                     </div>
-                  ))}
+                )}
                 </div>
 
                 {/* Grid body */}
                 <div className="border border-border/60 rounded-lg overflow-hidden bg-muted/10">
                   {TIME_SLOTS.map((slot) => {
-                    const isHour = slot.endsWith(":00");
-                    const hour = parseInt(slot.slice(0, 2));
-                    return (
-                      <div key={slot} className="flex">
+                  const isHour = slot.endsWith(":00");
+                  const hour = parseInt(slot.slice(0, 2));
+                  return (
+                    <div key={slot} className="flex">
                         {/* Time label */}
                         <div className={cn(
-                          "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
-                          isHour ? "border-t border-border/40" : ""
-                        )}
-                        style={{ height: "18px" }}
-                        >
+                        "w-11 shrink-0 text-[10px] font-medium text-muted-foreground text-center flex items-center justify-center",
+                        isHour ? "border-t border-border/40" : ""
+                      )}
+                      style={{ height: "18px" }}>
+                        
                           {isHour ? `${hour}시` : ""}
                         </div>
 
                         {/* Day cells */}
                         {DAY_LABELS.map((_, day) => {
-                          const isSelected = gridSlots[day].has(slot);
-                          const cellKey = `${day}-${slot}`;
-                          const isInDragRange = dragRange.has(cellKey);
-                          const willBeSelected = isInDragRange
-                            ? dragMode === "add"
-                            : isSelected;
+                        const isSelected = gridSlots[day].has(slot);
+                        const cellKey = `${day}-${slot}`;
+                        const isInDragRange = dragRange.has(cellKey);
+                        const willBeSelected = isInDragRange ?
+                        dragMode === "add" :
+                        isSelected;
 
-                          return (
-                            <div
-                              key={day}
-                              data-day={day}
-                              data-slot={slot}
-                              className={cn(
-                                "flex-1 border-l border-border/20 cursor-pointer transition-colors",
-                                isHour && "border-t border-t-border/40",
-                                !isHour && "border-t border-t-border/10",
-                              )}
-                              style={{ height: "18px" }}
-                              onMouseDown={() => handleMouseDown(day, slot)}
-                              onMouseEnter={() => handleMouseEnter(day, slot)}
-                              onTouchStart={() => handleTouchStart(day, slot)}
-                            >
-                              {willBeSelected && (
-                                <div className="w-full h-full bg-primary/40" />
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
+                        return (
+                          <div
+                            key={day}
+                            data-day={day}
+                            data-slot={slot}
+                            className={cn(
+                              "flex-1 border-l border-border/20 cursor-pointer transition-colors",
+                              isHour && "border-t border-t-border/40",
+                              !isHour && "border-t border-t-border/10"
+                            )}
+                            style={{ height: "18px" }}
+                            onMouseDown={() => handleMouseDown(day, slot)}
+                            onMouseEnter={() => handleMouseEnter(day, slot)}
+                            onTouchStart={() => handleTouchStart(day, slot)}>
+                            
+                              {willBeSelected &&
+                            <div className="w-full h-full bg-primary/40" />
+                            }
+                            </div>);
+
+                      })}
+                      </div>);
+
+                })}
                 </div>
               </div>
             </div>
 
             {/* Summary */}
-            {summaryLines.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-border/30">
+            {summaryLines.length > 0 &&
+          <div className="mt-3 pt-3 border-t border-border/30">
                 <p className="text-[10px] font-medium text-muted-foreground mb-2">선택된 시간</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  {summaryLines.map((item: any) => (
-                    <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
+                  {summaryLines.map((item: any) =>
+              <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
                       <span className="text-[10px] font-bold text-accent-foreground shrink-0 mt-px">{item.label}</span>
                       <div className="flex flex-col gap-0">
-                        {item.chunks.map((c: TimeChunk, i: number) => (
-                          <span key={i} className="text-[10px] text-accent-foreground/80">
+                        {item.chunks.map((c: TimeChunk, i: number) =>
+                  <span key={i} className="text-[10px] text-accent-foreground/80">
                             {c.start_time}~{c.end_time}
                           </span>
-                        ))}
+                  )}
                       </div>
                     </div>
-                  ))}
+              )}
                 </div>
               </div>
-            )}
+          }
 
             <div className="flex justify-end gap-2 mt-4">
-              {summaryLines.length > 0 && (
-                <Button size="sm" variant="ghost" className="text-xs" onClick={() => { fetchData(); setIsEditing(false); }}>
+              {summaryLines.length > 0 &&
+            <Button size="sm" variant="ghost" className="text-xs" onClick={() => {fetchData();setIsEditing(false);}}>
                   취소
                 </Button>
-              )}
+            }
               <Button onClick={handleSaveWeekly} disabled={savingWeekly} size="sm" className="gap-1.5 text-xs">
                 <Save className="h-3.5 w-3.5" /> {savingWeekly ? "저장 중..." : "저장하기"}
               </Button>
             </div>
-          </>
-        )}
+          </>)
+        }
       </Card>
 
       {/* Blocked dates */}
       <Card className="p-4 border">
         <div className="flex items-center justify-between mb-2">
-          <h4 className="text-sm font-semibold text-foreground">불가능한 일정</h4>
-          {!isEditingBlocked && blocked.length > 0 && (
-            <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditingBlocked(true)}>
+          <h4 className="font-semibold text-foreground text-base">불가능한 일정</h4>
+          {!isEditingBlocked && blocked.length > 0 &&
+          <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={() => setIsEditingBlocked(true)}>
               <Pencil className="h-3 w-3" /> 수정하기
             </Button>
-          )}
+          }
         </div>
 
         {!isEditingBlocked ? (
-          /* Read-only view */
-          blocked.length > 0 ? (
-            <div className="space-y-1.5">
-              {blocked.map((b, idx) => (
-                <div key={idx} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-destructive/5 border border-destructive/20 text-xs">
+        /* Read-only view */
+        blocked.length > 0 ?
+        <div className="space-y-1.5">
+              {blocked.map((b, idx) =>
+          <div key={idx} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-destructive/5 border border-destructive/20 text-xs">
                   <span className="font-medium text-foreground">
-                    {b.start_date === b.end_date
-                      ? format(new Date(b.start_date + "T00:00"), "M/d (EEE)", { locale: ko })
-                      : `${format(new Date(b.start_date + "T00:00"), "M/d", { locale: ko })} ~ ${format(new Date(b.end_date + "T00:00"), "M/d", { locale: ko })}`}
+                    {b.start_date === b.end_date ?
+              format(new Date(b.start_date + "T00:00"), "M/d (EEE)", { locale: ko }) :
+              `${format(new Date(b.start_date + "T00:00"), "M/d", { locale: ko })} ~ ${format(new Date(b.end_date + "T00:00"), "M/d", { locale: ko })}`}
                   </span>
-                  {b.is_all_day ? (
-                    <span className="text-muted-foreground">(종일)</span>
-                  ) : (
-                    <span className="text-muted-foreground">{b.start_time}~{b.end_time}</span>
-                  )}
+                  {b.is_all_day ?
+            <span className="text-muted-foreground">(종일)</span> :
+
+            <span className="text-muted-foreground">{b.start_time}~{b.end_time}</span>
+            }
                   {b.memo && <span className="text-muted-foreground italic">{b.memo}</span>}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-4">
+          )}
+            </div> :
+
+        <div className="text-center py-4">
               <p className="text-xs text-muted-foreground mb-3">등록된 불가 일정이 없습니다.</p>
               <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => setIsEditingBlocked(true)}>
                 <Plus className="h-3 w-3" /> 불가 일정 추가하기
               </Button>
-            </div>
-          )
-        ) : (
-          /* Editing view */
-          <>
+            </div>) : (
+
+
+        /* Editing view */
+        <>
             <p className="text-xs text-muted-foreground mb-3">
               절대 안 되는 날짜/시간을 추가하세요. 종일 또는 특정 시간대를 지정할 수 있습니다.
             </p>
 
-            {blocked.length > 0 && (
-              <div className="space-y-1.5 mb-3">
-                {blocked.map((b, idx) => (
-                  <div key={idx} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-destructive/5 border border-destructive/20 text-xs">
+            {blocked.length > 0 &&
+          <div className="space-y-1.5 mb-3">
+                {blocked.map((b, idx) =>
+            <div key={idx} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-destructive/5 border border-destructive/20 text-xs">
                     <span className="font-medium text-foreground">
-                      {b.start_date === b.end_date
-                        ? format(new Date(b.start_date + "T00:00"), "M/d (EEE)", { locale: ko })
-                        : `${format(new Date(b.start_date + "T00:00"), "M/d", { locale: ko })} ~ ${format(new Date(b.end_date + "T00:00"), "M/d", { locale: ko })}`}
+                      {b.start_date === b.end_date ?
+                format(new Date(b.start_date + "T00:00"), "M/d (EEE)", { locale: ko }) :
+                `${format(new Date(b.start_date + "T00:00"), "M/d", { locale: ko })} ~ ${format(new Date(b.end_date + "T00:00"), "M/d", { locale: ko })}`}
                     </span>
-                    {b.is_all_day ? (
-                      <span className="text-muted-foreground">(종일)</span>
-                    ) : (
-                      <span className="text-muted-foreground">{b.start_time}~{b.end_time}</span>
-                    )}
+                    {b.is_all_day ?
+              <span className="text-muted-foreground">(종일)</span> :
+
+              <span className="text-muted-foreground">{b.start_time}~{b.end_time}</span>
+              }
                     {b.memo && <span className="text-muted-foreground italic">{b.memo}</span>}
                     <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-5 w-5 p-0 ml-auto text-muted-foreground hover:text-destructive"
-                      onClick={() => removeBlocked(idx)}
-                    >
+                size="sm"
+                variant="ghost"
+                className="h-5 w-5 p-0 ml-auto text-muted-foreground hover:text-destructive"
+                onClick={() => removeBlocked(idx)}>
+                
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>
-                ))}
-              </div>
             )}
+              </div>
+          }
 
-            {addingBlockedRange ? (
-              <div className="space-y-3 p-3 rounded-lg border border-border bg-secondary/30">
+            {addingBlockedRange ?
+          <div className="space-y-3 p-3 rounded-lg border border-border bg-secondary/30">
                 <div className="flex items-center gap-2">
-                  <button onClick={() => { setNewBlockedSingleDay(true); setNewBlockedEnd(undefined); }} className={cn("text-xs font-medium px-2.5 py-1 rounded-full border transition-colors", newBlockedSingleDay ? "bg-primary text-primary-foreground border-primary" : "bg-secondary text-foreground border-border")}>하루</button>
+                  <button onClick={() => {setNewBlockedSingleDay(true);setNewBlockedEnd(undefined);}} className={cn("text-xs font-medium px-2.5 py-1 rounded-full border transition-colors", newBlockedSingleDay ? "bg-primary text-primary-foreground border-primary" : "bg-secondary text-foreground border-border")}>하루</button>
                   <button onClick={() => setNewBlockedSingleDay(false)} className={cn("text-xs font-medium px-2.5 py-1 rounded-full border transition-colors", !newBlockedSingleDay ? "bg-primary text-primary-foreground border-primary" : "bg-secondary text-foreground border-border")}>기간</button>
                 </div>
                 <div className="flex gap-2 flex-wrap items-center">
@@ -674,11 +674,11 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar mode="single" selected={newBlockedStart} onSelect={(d) => { setNewBlockedStart(d); setBlockedStartCalOpen(false); }} className={cn("p-3 pointer-events-auto")} locale={ko} />
+                      <Calendar mode="single" selected={newBlockedStart} onSelect={(d) => {setNewBlockedStart(d);setBlockedStartCalOpen(false);}} className={cn("p-3 pointer-events-auto")} locale={ko} />
                     </PopoverContent>
                   </Popover>
-                  {!newBlockedSingleDay && (
-                    <>
+                  {!newBlockedSingleDay &&
+              <>
                       <span className="text-xs text-muted-foreground">~</span>
                       <Popover open={blockedEndCalOpen} onOpenChange={setBlockedEndCalOpen}>
                         <PopoverTrigger asChild>
@@ -688,50 +688,50 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={newBlockedEnd} onSelect={(d) => { setNewBlockedEnd(d); setBlockedEndCalOpen(false); }} className={cn("p-3 pointer-events-auto")} locale={ko} />
+                          <Calendar mode="single" selected={newBlockedEnd} onSelect={(d) => {setNewBlockedEnd(d);setBlockedEndCalOpen(false);}} className={cn("p-3 pointer-events-auto")} locale={ko} />
                         </PopoverContent>
                       </Popover>
                     </>
-                  )}
+              }
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Checkbox id="blocked-all-day" checked={newBlockedAllDay} onCheckedChange={(v) => setNewBlockedAllDay(!!v)} />
                     <label htmlFor="blocked-all-day" className="text-xs cursor-pointer">종일</label>
                   </div>
-                  {!newBlockedAllDay && (
-                    <div className="flex items-center gap-1.5">
+                  {!newBlockedAllDay &&
+              <div className="flex items-center gap-1.5">
                       <Input type="time" value={newBlockedStartTime} onChange={(e) => setNewBlockedStartTime(e.target.value)} className="h-7 w-[100px] text-xs" />
                       <span className="text-xs text-muted-foreground">~</span>
                       <Input type="time" value={newBlockedEndTime} onChange={(e) => setNewBlockedEndTime(e.target.value)} className="h-7 w-[100px] text-xs" />
                     </div>
-                  )}
+              }
                 </div>
                 <Input placeholder="사유 메모 (선택)" value={newBlockedMemo} onChange={(e) => setNewBlockedMemo(e.target.value)} className="h-8 text-xs" />
                 <div className="flex gap-2">
                   <Button size="sm" className="text-xs h-7" onClick={addBlockedDate} disabled={!newBlockedStart}>추가</Button>
                   <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => setAddingBlockedRange(false)}>취소</Button>
                 </div>
-              </div>
-            ) : (
-              <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => setAddingBlockedRange(true)}>
+              </div> :
+
+          <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => setAddingBlockedRange(true)}>
                 <Plus className="h-3 w-3" /> 불가 날짜 추가
               </Button>
-            )}
+          }
 
             <div className="flex justify-end gap-2 mt-4">
-              <Button size="sm" variant="ghost" className="text-xs" onClick={() => { fetchData(); setIsEditingBlocked(false); }}>
+              <Button size="sm" variant="ghost" className="text-xs" onClick={() => {fetchData();setIsEditingBlocked(false);}}>
                 취소
               </Button>
               <Button onClick={handleSaveBlocked} disabled={savingBlocked} size="sm" className="gap-1.5 text-xs">
                 <Save className="h-3.5 w-3.5" /> {savingBlocked ? "저장 중..." : "저장하기"}
               </Button>
             </div>
-          </>
-        )}
+          </>)
+        }
       </Card>
-    </div>
-  );
+    </div>);
+
 };
 
 export default WeeklyAvailabilityInput;
