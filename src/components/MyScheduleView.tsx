@@ -59,13 +59,17 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
   const allGridRef = useRef<HTMLDivElement>(null);
   const myGridRef = useRef<HTMLDivElement>(null);
+  const [isCapturing, setIsCapturing] = useState(false);
 
   const saveCalendarAsImage = useCallback(async (ref: React.RefObject<HTMLDivElement | null>, filename: string) => {
     if (!ref.current) return;
+    setIsCapturing(true);
+    // Wait for re-render with uniform styles
+    await new Promise((r) => setTimeout(r, 50));
     try {
       const canvas = await html2canvas(ref.current, {
-        backgroundColor: null,
-        scale: 2,
+        backgroundColor: "#ffffff",
+        scale: 3,
         useCORS: true,
       });
       const link = document.createElement("a");
@@ -74,6 +78,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       link.click();
     } catch (e) {
       console.error("Image save failed", e);
+    } finally {
+      setIsCapturing(false);
     }
   }, []);
 
@@ -798,7 +804,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   allCalMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[80px]",
                   !inMonth && "opacity-30",
                   dayAssignments.length > 0
-                    ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
+                    ? (isMyDay && !isCapturing) ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
                     : "bg-muted/10 border-transparent"
                 )}
               >
@@ -817,7 +823,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                         {slotAssigns.map((a) => {
                           const isMe = user && a.user_id === user.id;
                           return (
-                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
+                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isMe && !isCapturing ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
                               {getName(a.user_id)}
                             </span>
                           );
@@ -855,7 +861,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               {slotAssigns.map((a) => {
                 const isMe = user && a.user_id === user.id;
                 return (
-                  <span key={a.id} className={`px-2 py-1 rounded text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
+                  <span key={a.id} className={`px-2 py-1 rounded text-[11px] font-semibold ${isMe && !isCapturing ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
                     {getName(a.user_id)}
                   </span>
                 );
@@ -881,7 +887,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         const isMyDay = user && dayAssignments.some((a) => a.user_id === user.id);
         const dayNum = parseISO(date).getDate();
         return (
-          <div key={date} className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${!hasData ? "bg-muted/10 border-transparent" : dayAssignments.length > 0 ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" : "bg-muted/20 border-border/30"}`}>
+          <div key={date} className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${!hasData ? "bg-muted/10 border-transparent" : dayAssignments.length > 0 ? (isMyDay && !isCapturing) ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" : "bg-muted/20 border-border/30"}`}>
             <div className={`text-[10px] font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>{dayNum}</div>
             {daySlots.map((slot) => {
               const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
@@ -898,7 +904,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     {slotAssigns.map((a) => {
                       const isMe = user && a.user_id === user.id;
                       return (
-                        <span key={a.id} className={`px-1 py-0.5 rounded text-[9px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
+                        <span key={a.id} className={`px-1 py-0.5 rounded text-[9px] font-semibold ${isMe && !isCapturing ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
                           {getName(a.user_id)}
                         </span>
                       );
