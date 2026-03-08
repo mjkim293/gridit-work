@@ -62,7 +62,7 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
         {nonRespondents.map((m) => (
           <span
             key={m.user_id}
-            className="px-3 py-1 text-[11px] font-medium rounded-full text-muted-foreground bg-destructive/5 border border-destructive/25"
+            className="px-3 py-1 text-[11px] font-medium rounded-full text-foreground/70 bg-destructive/5 border border-destructive/25"
           >
             {m.display_name || "이름 없음"}
           </span>
