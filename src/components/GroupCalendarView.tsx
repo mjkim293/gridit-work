@@ -414,7 +414,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           return (
                             <span
                               key={`${slot.slotId}-${a.userId}`}
-                              className={`px-1 py-0.5 rounded text-[8px] font-semibold ${
+                              className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[8px] font-semibold truncate ${
                                 isMe
                                   ? `${color.dot} text-white`
                                   : `${color.bg} ${color.text}`
