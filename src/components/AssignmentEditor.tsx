@@ -334,7 +334,7 @@ const AssignmentEditor = ({
                             key={slot.id}
                             className={`flex items-center justify-center gap-1 rounded-lg border h-8 ${
                               noResponse
-                                ? "bg-muted border-muted-foreground/30"
+                                ? "bg-muted/30 border-dashed border-muted-foreground/40"
                                 : "bg-secondary/50 border-border/50"
                             }`}
                             title={noResponse ? "응답 없음" : undefined}
