@@ -750,8 +750,6 @@ const AssignmentEditor = ({
     </Card>
   );
 
-  // State for mobile grid date navigation
-  const [gridDateIdx, setGridDateIdx] = useState(0);
 
   // Shared cell renderer for a single slot
   function renderSlotCell(slot: SlotInfo | undefined, date: string, timeKey: string, editable: boolean) {
