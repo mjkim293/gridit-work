@@ -70,10 +70,10 @@ const Login = () => {
               <div className="w-9 h-9 rounded-lg gradient-hero flex items-center justify-center">
                 <Clock className="h-4.5 w-4.5 text-primary-foreground" />
               </div>
-              <span className="text-2xl font-extrabold tracking-tight text-foreground">Cordi</span>
+              <span className="text-2xl font-extrabold tracking-tight text-foreground">Gridit</span>
             </div>
             <p className="text-muted-foreground text-sm">
-              팀 스케줄링을 코디합니다
+              팀 스케줄링을 그리드로
             </p>
           </div>
 
