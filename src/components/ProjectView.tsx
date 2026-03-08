@@ -189,8 +189,25 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     setProject({ ...project, allow_late_response: newVal });
     toast({ title: newVal ? "마감일 이후에도 응답 가능" : "마감일 이후 응답 차단" });
   };
+  const addTag = async () => {
+    if (!project || !newTagName.trim()) return;
+    const { error } = await supabase
+      .from("project_tags")
+      .insert({ project_id: project.id, name: newTagName.trim() } as any);
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    setNewTagName("");
+    fetchTags();
+  };
 
-  const copyShareLink = () => {
+  const removeTag = async (tagId: string) => {
+    await supabase.from("project_tags").delete().eq("id", tagId);
+    fetchTags();
+  };
+
+
     if (!project?.share_code) return;
     const url = `${window.location.origin}/p/${project.share_code}`;
     navigator.clipboard.writeText(url);
