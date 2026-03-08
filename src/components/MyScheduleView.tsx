@@ -535,7 +535,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                                 <span>{entry.slot.tag}</span>
                               </div>
                             )}
-                            {entry.reason && entry.reason !== "수동 배정" && entry.reason !== "자동 배정" && (
+                            {getUserMemo(entry.reason) && (
                               <div className="text-[11px] text-muted-foreground mt-1">
                                 📝 {entry.reason}
                               </div>
