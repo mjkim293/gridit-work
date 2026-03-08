@@ -761,34 +761,59 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         const userIds = [...new Set(dayAssignments.map((a) => a.user_id))];
 
                         return (
-                          <div
-                            key={dateStr}
-                            className={cn(
-                              "rounded p-1 min-h-[48px] text-left border",
-                              !inMonth && "opacity-20",
-                              dayAssignments.length > 0
-                                ? "bg-primary/5 border-primary/15"
-                                : "border-transparent"
-                            )}
-                          >
-                            <div className={cn("text-[10px] font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
-                              {dayNum}
-                            </div>
-                            {userIds.slice(0, 3).map((uid) => {
-                              const userAssigns = dayAssignments.filter((a) => a.user_id === uid);
-                              const name = getName(uid);
-                              const tag = userAssigns[0]?.tag;
-                              return (
-                                <div key={uid} className="flex items-center gap-0.5 leading-tight mb-0.5">
-                                  <span className="text-[9px] font-medium text-foreground/80 truncate">{name}</span>
-                                  {tag && <span className="text-[8px] bg-primary/10 text-primary rounded px-1 py-px truncate">{tag}</span>}
+                          <Popover key={dateStr}>
+                            <PopoverTrigger asChild>
+                              <div
+                                className={cn(
+                                  "rounded p-1 min-h-[48px] text-left border transition-colors",
+                                  !inMonth && "opacity-20",
+                                  dayAssignments.length > 0
+                                    ? "bg-primary/5 border-primary/15 cursor-pointer hover:bg-primary/10"
+                                    : "border-transparent"
+                                )}
+                              >
+                                <div className={cn("text-[10px] font-bold mb-0.5", dayAssignments.length > 0 ? "text-foreground" : "text-muted-foreground/50")}>
+                                  {dayNum}
                                 </div>
-                              );
-                            })}
-                            {userIds.length > 3 && (
-                              <div className="text-[8px] text-muted-foreground">+{userIds.length - 3}명</div>
+                                {userIds.slice(0, 3).map((uid) => {
+                                  const userAssigns = dayAssignments.filter((a) => a.user_id === uid);
+                                  const name = getName(uid);
+                                  const tag = userAssigns[0]?.tag;
+                                  return (
+                                    <div key={uid} className="flex items-center gap-0.5 leading-tight mb-0.5">
+                                      <span className="text-[9px] font-medium text-foreground/80 truncate">{name}</span>
+                                      {tag && <span className="text-[8px] bg-primary/10 text-primary rounded px-1 py-px truncate">{tag}</span>}
+                                    </div>
+                                  );
+                                })}
+                                {userIds.length > 3 && (
+                                  <div className="text-[8px] text-muted-foreground">+{userIds.length - 3}명</div>
+                                )}
+                              </div>
+                            </PopoverTrigger>
+                            {dayAssignments.length > 0 && (
+                              <PopoverContent className="w-64 p-3" side="right" align="start">
+                                <div className="space-y-2">
+                                  <div className="text-xs font-semibold text-foreground border-b border-border pb-1.5">
+                                    {format(date, "M월 d일 (EEE)", { locale: ko })} 배정 내역
+                                  </div>
+                                  {dayAssignments.map((a, idx) => (
+                                    <div key={idx} className="flex items-start gap-2 text-xs">
+                                      <div className="flex-1 space-y-0.5">
+                                        <div className="font-medium text-foreground">{getName(a.user_id)}</div>
+                                        <div className="text-muted-foreground">
+                                          {a.start_time?.slice(0, 5)} – {a.end_time?.slice(0, 5)}
+                                        </div>
+                                      </div>
+                                      {a.tag && (
+                                        <span className="text-[10px] bg-primary/10 text-primary rounded px-1.5 py-0.5 shrink-0">{a.tag}</span>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              </PopoverContent>
                             )}
-                          </div>
+                          </Popover>
                         );
                       })}
                     </div>
