@@ -219,7 +219,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       )}
                     </div>
                     <a
-                      href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time)}
+                      href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 shrink-0"
