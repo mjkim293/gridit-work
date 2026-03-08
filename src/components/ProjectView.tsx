@@ -351,7 +351,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 <div className="flex items-center gap-2">
                   <Switch id="use-preference" checked={project.use_preference} onCheckedChange={togglePreference} />
                   <Label htmlFor="use-preference" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'선호' 옵션</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">가능 외에 선호 표시 가능</span>
+                  <span className="text-[11px] text-muted-foreground truncate">선호 표시 가능</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="use-unavailable" checked={project.use_unavailable} onCheckedChange={async () => {
@@ -361,7 +361,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     setProject({ ...project, use_unavailable: newVal });
                   }} />
                   <Label htmlFor="use-unavailable" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'불가' 옵션</Label>
-                  <span className="text-[11px] text-muted-foreground truncate">가능 외에 불가 표시 가능</span>
+                  <span className="text-[11px] text-muted-foreground truncate">불가 표시 가능</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="show-all" checked={project.show_all_assignments} onCheckedChange={toggleShowAll} />
@@ -388,7 +388,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   <span className="text-[11px] text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
                 </div>
                 {project.show_non_respondents && (
-                  <div className="flex items-center gap-2 pl-10">
+                  <div className="flex items-center gap-2 pl-[52px]">
                     <Switch id="non-respondent-admin-only" checked={project.non_respondent_admin_only} onCheckedChange={async () => {
                       const newVal = !project.non_respondent_admin_only;
                       const { error } = await supabase.from("projects").update({ non_respondent_admin_only: newVal } as any).eq("id", project.id);
