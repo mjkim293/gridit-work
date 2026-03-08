@@ -260,6 +260,7 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
                 className="h-9 text-sm"
               />
             </div>
+          )}
 
           <Button
             onClick={handleSave}
