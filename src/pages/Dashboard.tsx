@@ -14,6 +14,7 @@ import CreateProjectDialog from "@/components/CreateProjectDialog";
 import ProjectView from "@/components/ProjectView";
 import ManageMembersDialog from "@/components/ManageMembersDialog";
 import GroupCalendarView from "@/components/GroupCalendarView";
+import AddGroupEventDialog from "@/components/AddGroupEventDialog";
 
 interface Project {
   id: string;
@@ -40,6 +41,7 @@ const Dashboard = () => {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
 
   const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "";
   const avatarUrl = user?.user_metadata?.avatar_url || "";
@@ -244,6 +246,7 @@ const Dashboard = () => {
                         />
                       )}
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
+                      <AddGroupEventDialog groupId={group.id} onCreated={() => setCalendarRefreshKey((k) => k + 1)} />
                       <Button
                         size="sm"
                         variant="ghost"
@@ -258,12 +261,15 @@ const Dashboard = () => {
                   </div>
 
                   {group.projects.length === 0 ? (
-                    <Card className="p-6 text-center border">
-                      <p className="text-sm text-muted-foreground">아직 프로젝트가 없습니다</p>
-                    </Card>
+                    <>
+                      <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={[]} />
+                      <Card className="p-6 text-center border">
+                        <p className="text-sm text-muted-foreground">아직 프로젝트가 없습니다</p>
+                      </Card>
+                    </>
                   ) : (
                     <>
-                      <GroupCalendarView groupId={group.id} projects={group.projects} />
+                      <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={group.projects} />
                       <div className="grid gap-3">
                         {group.projects.map((project) => (
                           <Card

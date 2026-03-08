@@ -87,6 +87,59 @@ export type Database = {
           },
         ]
       }
+      group_events: {
+        Row: {
+          created_at: string
+          created_by: string
+          date: string
+          end_time: string
+          group_id: string
+          id: string
+          location: string | null
+          memo: string | null
+          recurrence: string | null
+          recurrence_end_date: string | null
+          start_time: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          date: string
+          end_time: string
+          group_id: string
+          id?: string
+          location?: string | null
+          memo?: string | null
+          recurrence?: string | null
+          recurrence_end_date?: string | null
+          start_time: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          date?: string
+          end_time?: string
+          group_id?: string
+          id?: string
+          location?: string | null
+          memo?: string | null
+          recurrence?: string | null
+          recurrence_end_date?: string | null
+          start_time?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_events_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_members: {
         Row: {
           group_id: string
