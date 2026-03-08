@@ -201,7 +201,7 @@ const MeetingResultView = ({ projectId, groupId }: MeetingResultViewProps) => {
                       >
                         <Check className="h-2.5 w-2.5" />
                         {m.name}
-                        {m.status === "선호" && <span className="text-[9px] opacity-80">선호</span>}
+                        {m.status === "선호" && <span className="text-[9px] sm:text-[11px] opacity-80">선호</span>}
                       </span>
                     ))}
                   </div>
