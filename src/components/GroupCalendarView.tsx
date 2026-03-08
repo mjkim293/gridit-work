@@ -555,7 +555,6 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                 </div>
                               );
                             })}
-                            ))}
                           </div>
                         </div>
                       </PopoverContent>
