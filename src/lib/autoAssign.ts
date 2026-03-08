@@ -227,6 +227,44 @@ export function autoAssign(
       }
     }
 
+    // Cluster preference: prefer candidates already assigned nearby on same day
+    // and exclude those whose nearest same-day assignment exceeds maxGap
+    if (options.clusterMaxGap != null) {
+      const sameDaySlots = slots.filter(s => s.date === slot.date);
+      const slotIndex = sameDaySlots.findIndex(s => s.id === slot.id);
+
+      const getMinGap = (userId: string): number | null => {
+        const assigned = personSlots.get(userId) || [];
+        const sameDayAssigned = assigned.filter(s => s.date === slot.date);
+        if (sameDayAssigned.length === 0) return null; // no same-day assignments yet
+        let minGap = Infinity;
+        for (const a of sameDayAssigned) {
+          const aIdx = sameDaySlots.findIndex(s => s.id === a.id);
+          if (aIdx >= 0) minGap = Math.min(minGap, Math.abs(slotIndex - aIdx));
+        }
+        return minGap;
+      };
+
+      // Separate candidates into: those with nearby assignments (preferred) and those without
+      const withGap = validCandidates.map(c => ({ ...c, gap: getMinGap(c.user_id) }));
+      // Filter out those exceeding max gap (but only if they already have same-day assignments)
+      const filtered = withGap.filter(c => c.gap === null || c.gap <= options.clusterMaxGap!);
+      if (filtered.length >= required) {
+        validCandidates = filtered;
+      }
+
+      // Sort: candidates with existing nearby assignments first (cluster preference)
+      validCandidates.sort((a, b) => {
+        const aGap = getMinGap(a.user_id);
+        const bGap = getMinGap(b.user_id);
+        // Those with nearby assignments come first
+        if (aGap !== null && bGap === null) return -1;
+        if (aGap === null && bGap !== null) return 1;
+        if (aGap !== null && bGap !== null) return aGap - bGap;
+        return 0;
+      });
+    }
+
     // Sort candidates based on whether preference mode is active
     const sorted = [...validCandidates].sort((a, b) => {
       if (options.usePreference) {
