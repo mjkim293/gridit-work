@@ -53,6 +53,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
   const [endTime, setEndTime] = useState("");
   const [location, setLocation] = useState("");
   const [memo, setMemo] = useState("");
+  const [category, setCategory] = useState("");
   const [recurrence, setRecurrence] = useState("none");
   const [recurrenceEndDate, setRecurrenceEndDate] = useState("");
   const [saving, setSaving] = useState(false);
@@ -64,6 +65,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
     setEndTime("");
     setLocation("");
     setMemo("");
+    setCategory("");
     setRecurrence("none");
     setRecurrenceEndDate("");
   };
@@ -110,6 +112,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
         end_time: endTime || startTime,
         location: location.trim() || null,
         memo: memo.trim() || null,
+        category: category.trim() || "그룹 일정",
         recurrence,
         recurrence_end_date: recurrence !== "none" && recurrenceEndDate ? recurrenceEndDate : null,
       }));
@@ -141,14 +144,25 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
           <DialogTitle className="text-base">그룹 일정 추가</DialogTitle>
         </DialogHeader>
         <div className="space-y-3 mt-2">
-          <div>
-            <Label className="text-xs">제목 *</Label>
-            <Input
-              placeholder="일정 제목"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="h-9 text-sm mt-1"
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">제목 *</Label>
+              <Input
+                placeholder="일정 제목"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="h-9 text-sm mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs">범주</Label>
+              <Input
+                placeholder="그룹 일정"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="h-9 text-sm mt-1"
+              />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>

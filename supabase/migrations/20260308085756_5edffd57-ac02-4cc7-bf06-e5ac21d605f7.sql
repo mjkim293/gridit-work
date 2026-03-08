@@ -1,0 +1,1 @@
+ALTER TABLE public.group_events ADD COLUMN category TEXT DEFAULT '그룹 일정';

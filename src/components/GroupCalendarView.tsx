@@ -64,6 +64,7 @@ interface GroupEvent {
   endTime: string;
   location: string | null;
   memo: string | null;
+  category: string;
 }
 
 const STORAGE_KEY = "group-calendar-colors";
@@ -133,7 +134,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         // Always fetch group events
         const { data: eventsData } = await supabase
           .from("group_events")
-          .select("id, title, date, start_time, end_time, location, memo")
+          .select("id, title, date, start_time, end_time, location, memo, category")
           .eq("group_id", groupId)
           .order("date")
           .order("start_time");
@@ -147,6 +148,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             endTime: e.end_time,
             location: e.location,
             memo: e.memo,
+            category: e.category || "그룹 일정",
           }))
         );
 
@@ -403,8 +405,8 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       {/* Legend - only show items visible in current week */}
       {(() => {
         const weekDateSet = new Set(weekDates);
-        const weekEventTitles = [...new Set(
-          groupEvents.filter((e) => weekDateSet.has(e.date)).map((e) => e.title)
+        const weekEventCategories = [...new Set(
+          groupEvents.filter((e) => weekDateSet.has(e.date)).map((e) => e.category)
         )];
         const weekProjectIds = new Set<string>();
         slots.forEach((s) => {
@@ -414,14 +416,14 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         });
         const visibleProjects = assignedProjects.filter((p) => weekProjectIds.has(p.id));
 
-        if (weekEventTitles.length === 0 && visibleProjects.length === 0) return null;
+        if (weekEventCategories.length === 0 && visibleProjects.length === 0) return null;
 
         return (
           <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
-            {weekEventTitles.map((title) => (
-              <div key={`evt-${title}`} className="flex items-center gap-1.5">
+            {weekEventCategories.map((cat) => (
+              <div key={`evt-${cat}`} className="flex items-center gap-1.5">
                 <div className={`w-2.5 h-2.5 rounded-full ${EVENT_STYLE.dot}`} />
-                <span className="text-[11px] font-medium text-foreground">{title}</span>
+                <span className="text-[11px] font-medium text-foreground">{cat}</span>
               </div>
             ))}
             {visibleProjects.map((p) => {
