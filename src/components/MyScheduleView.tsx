@@ -496,9 +496,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                               </a>
                             </div>
                             {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                              <div className="text-xs font-semibold text-primary flex items-center gap-1 mt-1">
-                                <MapPin className="h-3 w-3 shrink-0" />
-                                <span>{entry.slot.tag}</span>
+                              <div className="text-xs font-semibold text-primary mt-1">
+                                {entry.slot.tag}
                               </div>
                             )}
                             {getUserMemo(entry.reason) && (
@@ -639,8 +638,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                               {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                             </span>
                             {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                              <span className="text-[11px] font-bold text-primary flex items-center gap-0.5 truncate">
-                                <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
+                              <span className="text-[11px] font-bold text-primary truncate">
+                                {entry.slot.tag}
                               </span>
                             )}
                             <a
@@ -841,8 +840,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           </div>
           <div className="flex-1 min-w-0">
             {slot.tag && validTags.has(slot.tag) && (
-              <div className="text-[11px] font-bold text-primary flex items-center gap-0.5 mb-1">
-                <MapPin className="h-3 w-3 shrink-0" />{slot.tag}
+              <div className="text-[11px] font-bold text-primary mb-1">
+                {slot.tag}
               </div>
             )}
             <div className="flex flex-wrap gap-1">
@@ -885,8 +884,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 <div key={slot.id} className="mb-1">
                   <div className="text-[11px] text-muted-foreground font-medium">{formatTime(slot.start_time)}-{formatTime(slot.end_time)}</div>
                   {slot.tag && validTags.has(slot.tag) && (
-                    <div className="text-[11px] font-bold text-primary flex items-center gap-0.5 max-w-full break-words leading-tight">
-                      <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="line-clamp-2">{slot.tag}</span>
+                    <div className="text-[11px] font-bold text-primary max-w-full break-words leading-tight">
+                      <span className="line-clamp-2">{slot.tag}</span>
                     </div>
                   )}
                   <div className="flex flex-wrap gap-0.5 mt-0.5">
