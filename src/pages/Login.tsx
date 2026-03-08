@@ -68,9 +68,7 @@ const Login = () => {
         <Card className="p-8 border shadow-elevated">
           <div className="text-center mb-8">
             <div className="flex items-center justify-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-lg gradient-hero flex items-center justify-center">
-                <Clock className="h-4.5 w-4.5 text-primary-foreground" />
-              </div>
+              <img src={griditLogo} alt="Gridit" className="w-9 h-9 rounded-lg" />
               <span className="text-2xl font-extrabold tracking-tight text-foreground">Gridit</span>
             </div>
             <p className="text-muted-foreground text-sm">
