@@ -244,8 +244,9 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
           return (
             <div
               key={date + idx}
+              onClick={() => setScheduleDialogDate(date)}
               className={cn(
-                "rounded-lg p-1.5 border text-xs transition-all",
+                "rounded-lg p-1.5 border text-xs transition-all cursor-pointer hover:border-primary/40",
                 calMode === "monthly" ? "min-h-[52px]" : "min-h-[70px]",
                 !inMonth && "opacity-30",
                 isToday
