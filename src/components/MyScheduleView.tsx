@@ -406,7 +406,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               : "bg-muted/10 border-transparent"
           )}
         >
-          <div className={cn("text-[10px] font-semibold mb-0.5", hasEntries ? "text-foreground" : "text-muted-foreground/40")}>
+          <div className={cn("text-[10px] sm:text-sm font-semibold mb-0.5", hasEntries ? "text-foreground" : "text-muted-foreground/40")}>
             {date.getDate()}
           </div>
           {entries.map((entry, idx) => (
