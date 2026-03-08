@@ -64,7 +64,7 @@ const Dashboard = () => {
     }
   };
 
-  const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "";
+  
   const avatarUrl = user?.user_metadata?.avatar_url || "";
 
   // Fetch profile display_name from DB
