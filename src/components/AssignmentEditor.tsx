@@ -390,39 +390,34 @@ const AssignmentEditor = ({
                 <span className="text-[11px] text-muted-foreground whitespace-nowrap">일괄</span>
                 <div className="flex items-center border border-border rounded-md overflow-hidden">
                   <button
-                    onClick={() => {
-                      const first = slots[0]?.id;
-                      const cur = first ? (slotRequirements.get(first) ?? 1) : 1;
-                      const val = Math.max(0, cur - 1);
-                      setSlotRequirements((prev) => {
-                        const next = new Map(prev);
-                        slots.forEach((s) => next.set(s.id, val));
-                        return next;
-                      });
-                    }}
+                    onClick={() => setBulkReq((v) => Math.max(0, v - 1))}
                     className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                   >
                     <Minus className="h-3 w-3" />
                   </button>
                   <span className="h-7 w-8 flex items-center justify-center text-xs font-semibold text-foreground border-x border-border">
-                    {slotRequirements.get(slots[0]?.id) ?? 1}
+                    {bulkReq}
                   </span>
                   <button
-                    onClick={() => {
-                      const first = slots[0]?.id;
-                      const cur = first ? (slotRequirements.get(first) ?? 1) : 1;
-                      const val = cur + 1;
-                      setSlotRequirements((prev) => {
-                        const next = new Map(prev);
-                        slots.forEach((s) => next.set(s.id, val));
-                        return next;
-                      });
-                    }}
+                    onClick={() => setBulkReq((v) => v + 1)}
                     className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                   >
                     <Plus className="h-3 w-3" />
                   </button>
                 </div>
+                <button
+                  onClick={() => {
+                    setSlotRequirements((prev) => {
+                      const next = new Map(prev);
+                      slots.forEach((s) => next.set(s.id, bulkReq));
+                      return next;
+                    });
+                    toast({ title: `전체 슬롯 ${bulkReq}명으로 설정` });
+                  }}
+                  className="h-7 px-2.5 text-[11px] font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
+                >
+                  적용
+                </button>
               </div>
             </div>
 
