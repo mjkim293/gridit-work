@@ -357,10 +357,10 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
       {/* Blocked dates */}
       <Card className="p-4 border">
         <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-1.5">
-          <Ban className="h-3.5 w-3.5 text-destructive" /> 불가능한 날짜
+          <Ban className="h-3.5 w-3.5 text-destructive" /> 불가능한 일정
         </h4>
         <p className="text-xs text-muted-foreground mb-3">
-          절대 안 되는 날짜를 추가하세요.
+          절대 안 되는 날짜/시간을 추가하세요. 종일 또는 특정 시간대를 지정할 수 있습니다.
         </p>
 
         {blocked.length > 0 && (
@@ -368,11 +368,14 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
             {blocked.map((b, idx) => (
               <div key={idx} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-destructive/5 border border-destructive/20 text-xs">
                 <span className="font-medium text-foreground">
-                  {b.start_date === b.end_date
-                    ? b.start_date
-                    : `${b.start_date} ~ ${b.end_date}`}
+                  {b.start_date === b.end_date ? b.start_date : `${b.start_date} ~ ${b.end_date}`}
                 </span>
-                {b.memo && <span className="text-muted-foreground">({b.memo})</span>}
+                {b.is_all_day ? (
+                  <span className="text-muted-foreground">(종일)</span>
+                ) : (
+                  <span className="text-muted-foreground">({b.start_time} ~ {b.end_time})</span>
+                )}
+                {b.memo && <span className="text-muted-foreground italic">{b.memo}</span>}
                 <Button
                   size="sm"
                   variant="ghost"
@@ -425,6 +428,34 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
                 </PopoverContent>
               </Popover>
             </div>
+
+            {/* All day toggle + time inputs */}
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="blocked-all-day"
+                checked={newBlockedAllDay}
+                onCheckedChange={(v) => setNewBlockedAllDay(!!v)}
+              />
+              <label htmlFor="blocked-all-day" className="text-xs cursor-pointer">종일</label>
+            </div>
+            {!newBlockedAllDay && (
+              <div className="flex items-center gap-1.5">
+                <Input
+                  type="time"
+                  value={newBlockedStartTime}
+                  onChange={(e) => setNewBlockedStartTime(e.target.value)}
+                  className="h-7 w-[100px] text-xs"
+                />
+                <span className="text-xs text-muted-foreground">~</span>
+                <Input
+                  type="time"
+                  value={newBlockedEndTime}
+                  onChange={(e) => setNewBlockedEndTime(e.target.value)}
+                  className="h-7 w-[100px] text-xs"
+                />
+              </div>
+            )}
+
             <Input
               placeholder="사유 메모 (선택)"
               value={newBlockedMemo}
