@@ -214,30 +214,25 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
               </Popover>
             </div>
           )}
-          <div>
-            <Label className="text-xs">시간 *</Label>
-            <div className="flex items-center gap-2 mt-1">
-              <Select value={startTime} onValueChange={setStartTime}>
-                <SelectTrigger className="h-9 text-sm flex-1">
-                  <SelectValue placeholder="시작" />
-                </SelectTrigger>
-                <SelectContent className="max-h-48">
-                  {TIME_OPTIONS.map((t) => (
-                    <SelectItem key={`s-${t}`} value={t}>{t}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <span className="text-muted-foreground text-sm">~</span>
-              <Select value={endTime} onValueChange={setEndTime}>
-                <SelectTrigger className="h-9 text-sm flex-1">
-                  <SelectValue placeholder="종료" />
-                </SelectTrigger>
-                <SelectContent className="max-h-48">
-                  {TIME_OPTIONS.map((t) => (
-                    <SelectItem key={`e-${t}`} value={t}>{t}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs">시작 시간 *</Label>
+              <Input
+                type="time"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+                className="h-9 text-sm mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs">종료 시간</Label>
+              <Input
+                type="time"
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+                className="h-9 text-sm mt-1"
+                placeholder="선택"
+              />
             </div>
           </div>
           <div>
