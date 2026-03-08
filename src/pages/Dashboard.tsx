@@ -173,37 +173,39 @@ const Dashboard = () => {
             <div className="space-y-8">
               {groups.map((group) => (
                 <section key={group.id}>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
+                    <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
                       <Users className="h-4 w-4 text-accent-foreground" />
                     </div>
-                    <div>
-                      <h2 className="font-semibold text-foreground">{group.name}</h2>
+                    <div className="min-w-0">
+                      <h2 className="font-semibold text-foreground truncate">{group.name}</h2>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span>{group.memberCount}명의 구성원</span>
+                        <span>{group.memberCount}명</span>
                         {group.myRole === "admin" && (
                           <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">관리자</span>
                         )}
                       </div>
                     </div>
-                    {group.invite_code && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="ml-2 gap-1 text-xs text-muted-foreground"
-                        onClick={() => copyInviteCode(group.invite_code!)}
-                      >
-                        {copiedCode === group.invite_code ? (
-                          <Check className="h-3 w-3" />
-                        ) : (
-                          <Copy className="h-3 w-3" />
-                        )}
-                        {group.invite_code}
-                      </Button>
-                    )}
-                    {group.myRole === "admin" && (
-                      <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
-                    )}
+                    <div className="flex items-center gap-1.5 ml-auto">
+                      {group.invite_code && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="gap-1 text-xs text-muted-foreground px-2"
+                          onClick={() => copyInviteCode(group.invite_code!)}
+                        >
+                          {copiedCode === group.invite_code ? (
+                            <Check className="h-3 w-3" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                          <span className="hidden sm:inline">{group.invite_code}</span>
+                        </Button>
+                      )}
+                      {group.myRole === "admin" && (
+                        <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
+                      )}
+                    </div>
                   </div>
 
                   {group.projects.length === 0 ? (
