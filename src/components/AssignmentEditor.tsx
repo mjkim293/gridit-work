@@ -26,8 +26,6 @@ import {
   Info,
   GripVertical,
   ChevronDown,
-  Bookmark,
-  Trash2,
   Check } from
 "lucide-react";
 import { Input } from "@/components/ui/input";
