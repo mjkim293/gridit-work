@@ -786,8 +786,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               <div
                 key={date}
                 className={cn(
-                  "rounded-lg p-1 border text-xs transition-all",
-                  allCalMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[80px]",
+                  "rounded-lg p-1.5 border text-xs transition-all",
+                  allCalMode === "monthly" ? "min-h-[52px] sm:min-h-[64px]" : "min-h-[80px]",
                   !inMonth && "opacity-30",
                   dayAssignments.length > 0
                     ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
