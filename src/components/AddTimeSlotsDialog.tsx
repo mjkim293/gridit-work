@@ -14,42 +14,74 @@ interface AddTimeSlotsDialogProps {
   onCreated: () => void;
 }
 
-const HOURS = Array.from({ length: 13 }, (_, i) => i + 8); // 8:00 ~ 20:00
+const HOURS = Array.from({ length: 13 }, (_, i) => i + 8); // 8~20
 
 const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) => {
   const [open, setOpen] = useState(false);
-  const [selectedDates, setSelectedDates] = useState<Date[]>([]);
-  const [selectedHours, setSelectedHours] = useState<Set<number>>(new Set());
+  // Map: date ISO string → Set of selected hours
+  const [dateHours, setDateHours] = useState<Map<string, Set<number>>>(new Map());
   const [loading, setLoading] = useState(false);
-  const [step, setStep] = useState<"dates" | "times">("dates");
 
-  const toggleHour = (hour: number) => {
-    setSelectedHours((prev) => {
-      const next = new Set(prev);
-      if (next.has(hour)) next.delete(hour);
-      else next.add(hour);
+  const selectedDates = [...dateHours.keys()].sort();
+
+  const handleDateSelect = (dates: Date[] | undefined) => {
+    if (!dates) return;
+    const newMap = new Map(dateHours);
+    const newKeys = new Set(dates.map((d) => format(d, "yyyy-MM-dd")));
+
+    // Remove deselected dates
+    for (const key of dateHours.keys()) {
+      if (!newKeys.has(key)) newMap.delete(key);
+    }
+    // Add new dates
+    for (const d of dates) {
+      const key = format(d, "yyyy-MM-dd");
+      if (!newMap.has(key)) newMap.set(key, new Set());
+    }
+    setDateHours(newMap);
+  };
+
+  const toggleHour = (dateKey: string, hour: number) => {
+    setDateHours((prev) => {
+      const next = new Map(prev);
+      const hours = new Set(next.get(dateKey) || []);
+      if (hours.has(hour)) hours.delete(hour);
+      else hours.add(hour);
+      next.set(dateKey, hours);
       return next;
     });
   };
 
+  const removeDate = (dateKey: string) => {
+    setDateHours((prev) => {
+      const next = new Map(prev);
+      next.delete(dateKey);
+      return next;
+    });
+  };
+
+  const totalSlots = [...dateHours.values()].reduce((sum, s) => sum + s.size, 0);
+
   const handleSubmit = async () => {
-    if (selectedDates.length === 0 || selectedHours.size === 0) {
-      toast({ title: "날짜와 시간을 모두 선택해주세요", variant: "destructive" });
+    if (totalSlots === 0) {
+      toast({ title: "시간대를 선택해주세요", variant: "destructive" });
       return;
     }
 
     setLoading(true);
     try {
-      const sortedHours = [...selectedHours].sort((a, b) => a - b);
-      const rows = selectedDates.flatMap((date) =>
-        sortedHours.map((hour) => ({
-          project_id: projectId,
-          date: format(date, "yyyy-MM-dd"),
-          start_time: `${String(hour).padStart(2, "0")}:00`,
-          end_time: `${String(hour + 1).padStart(2, "0")}:00`,
-          required_members: 1,
-        }))
-      );
+      const rows: { project_id: string; date: string; start_time: string; end_time: string; required_members: number }[] = [];
+      dateHours.forEach((hours, dateKey) => {
+        [...hours].sort((a, b) => a - b).forEach((h) => {
+          rows.push({
+            project_id: projectId,
+            date: dateKey,
+            start_time: `${String(h).padStart(2, "0")}:00`,
+            end_time: `${String(h + 1).padStart(2, "0")}:00`,
+            required_members: 1,
+          });
+        });
+      });
 
       const { error } = await supabase.from("time_slots").insert(rows);
       if (error) throw error;
@@ -66,14 +98,10 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
   };
 
   const resetState = () => {
-    setSelectedDates([]);
-    setSelectedHours(new Set());
-    setStep("dates");
+    setDateHours(new Map());
   };
 
-  const handleDateSelect = (dates: Date[] | undefined) => {
-    setSelectedDates(dates || []);
-  };
+  const calendarDates = selectedDates.map((d) => new Date(d + "T00:00:00"));
 
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetState(); }}>
@@ -82,94 +110,78 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
           <CalendarPlus className="h-4 w-4" /> 시간 슬롯 추가
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            {step === "dates" ? "1단계: 날짜 선택" : "2단계: 시간대 선택"}
-          </DialogTitle>
+          <DialogTitle>시간 슬롯 등록</DialogTitle>
         </DialogHeader>
 
-        {step === "dates" ? (
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">가능한 날짜를 클릭해서 여러 개 선택하세요</p>
-            <div className="flex justify-center">
-              <Calendar
-                mode="multiple"
-                selected={selectedDates}
-                onSelect={handleDateSelect}
-                className={cn("p-3 pointer-events-auto")}
-                locale={ko}
-              />
-            </div>
-            {selectedDates.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {selectedDates
-                  .sort((a, b) => a.getTime() - b.getTime())
-                  .map((d) => (
-                    <span
-                      key={d.toISOString()}
-                      className="px-2 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium flex items-center gap-1"
-                    >
-                      {format(d, "M/d (EEE)", { locale: ko })}
-                      <button
-                        onClick={() => setSelectedDates((prev) => prev.filter((pd) => pd.getTime() !== d.getTime()))}
-                        className="hover:text-destructive"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
+        <div className="grid md:grid-cols-[auto_1fr] gap-6">
+          {/* Left: Calendar */}
+          <div>
+            <p className="text-sm text-muted-foreground mb-2">날짜를 클릭하세요 (복수 선택)</p>
+            <Calendar
+              mode="multiple"
+              selected={calendarDates}
+              onSelect={handleDateSelect}
+              className={cn("p-3 pointer-events-auto")}
+              locale={ko}
+            />
+          </div>
+
+          {/* Right: Per-date time selection */}
+          <div className="space-y-4 min-w-0">
+            {selectedDates.length === 0 ? (
+              <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                왼쪽 캘린더에서 날짜를 선택하세요
               </div>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">각 날짜별로 시간대를 선택하세요</p>
+                {selectedDates.map((dateKey) => {
+                  const hours = dateHours.get(dateKey) || new Set();
+                  const dateObj = new Date(dateKey + "T00:00:00");
+                  return (
+                    <div key={dateKey} className="p-3 rounded-lg border bg-card">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          {format(dateObj, "M월 d일 (EEE)", { locale: ko })}
+                        </span>
+                        <button onClick={() => removeDate(dateKey)} className="text-muted-foreground hover:text-destructive">
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {HOURS.map((h) => {
+                          const isSelected = hours.has(h);
+                          return (
+                            <button
+                              key={h}
+                              onClick={() => toggleHour(dateKey, h)}
+                              className={cn(
+                                "py-1.5 px-2.5 rounded-md text-xs font-medium transition-all border",
+                                isSelected
+                                  ? "bg-primary text-primary-foreground border-primary"
+                                  : "bg-secondary/50 text-secondary-foreground border-transparent hover:bg-secondary"
+                              )}
+                            >
+                              {h}:00
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
             )}
-            <Button
-              onClick={() => setStep("times")}
-              disabled={selectedDates.length === 0}
-              className="w-full"
-            >
-              다음 ({selectedDates.length}개 날짜 선택됨)
-            </Button>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              선택한 {selectedDates.length}개 날짜에 적용할 시간대를 선택하세요
-            </p>
-            <div className="grid grid-cols-4 gap-2">
-              {HOURS.map((hour) => {
-                const isSelected = selectedHours.has(hour);
-                return (
-                  <button
-                    key={hour}
-                    onClick={() => toggleHour(hour)}
-                    className={cn(
-                      "py-2.5 px-3 rounded-lg text-sm font-medium transition-all border",
-                      isSelected
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-secondary/50 text-secondary-foreground border-transparent hover:bg-secondary"
-                    )}
-                  >
-                    {hour}:00
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              총 {selectedDates.length} × {selectedHours.size} = {selectedDates.length * selectedHours.size}개 슬롯
-            </p>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setStep("dates")} className="flex-1">
-                이전
+
+            {totalSlots > 0 && (
+              <Button onClick={handleSubmit} disabled={loading} className="w-full">
+                {loading ? "등록 중..." : `${totalSlots}개 시간 슬롯 등록`}
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={loading || selectedHours.size === 0}
-                className="flex-1"
-              >
-                {loading ? "등록 중..." : "시간 슬롯 등록"}
-              </Button>
-            </div>
+            )}
           </div>
-        )}
+        </div>
       </DialogContent>
     </Dialog>
   );
