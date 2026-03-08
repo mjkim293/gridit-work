@@ -567,55 +567,58 @@ const AssignmentEditor = ({
       {/* ====== STEP 1: CONFIGURE ====== */}
       {step === "configure" &&
       <div className="space-y-5">
-          {/* Option: consecutive prevention */}
-          <div className="flex items-start gap-3">
-            <Switch
-            id="prevent-consecutive"
-            checked={preventConsecutive}
-            onCheckedChange={(v) => { setPreventConsecutive(v); if (v) setClusterEnabled(false); }}
-            className="mt-0.5 shrink-0" />
-          
-            <div>
-              <Label htmlFor="prevent-consecutive" className="text-sm cursor-pointer">
-                연속 슬롯 배정 방지
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                같은 사람이 연속된 시간대에 배정되지 않도록 합니다
-              </p>
+          {/* Option: consecutive slot handling (3-way) */}
+          <div>
+            <Label className="text-sm">연속 슬롯 배정 방식</Label>
+            <p className="text-xs text-muted-foreground mt-0.5 mb-2">
+              같은 사람의 연속 시간대 배정을 어떻게 처리할지 선택하세요
+            </p>
+            <div className="flex items-center bg-muted/50 rounded-lg p-0.5 gap-0.5">
+              <button
+                onClick={() => { setPreventConsecutive(true); setClusterEnabled(false); }}
+                className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
+                  preventConsecutive
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}>
+                방지
+              </button>
+              <button
+                onClick={() => { setPreventConsecutive(false); setClusterEnabled(false); }}
+                className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
+                  !preventConsecutive && !clusterEnabled
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}>
+                기본
+              </button>
+              <button
+                onClick={() => { setClusterEnabled(true); setPreventConsecutive(false); }}
+                className={cn("flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
+                  clusterEnabled
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}>
+                선호
+              </button>
             </div>
-          </div>
-
-          {/* Option: cluster consecutive slots */}
-          <div className="flex items-start gap-3">
-            <Switch
-              id="cluster-slots"
-              checked={clusterEnabled}
-              onCheckedChange={(v) => { setClusterEnabled(v); if (v) setPreventConsecutive(false); }}
-              className="mt-0.5 shrink-0" />
-            <div className="flex-1">
-              <Label htmlFor="cluster-slots" className="text-sm cursor-pointer">
-                연속 배정 선호
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                최대한 연속하여 배정합니다. 지정한 칸 이상 떨어지지 않도록 합니다
-              </p>
-              {clusterEnabled && (
-                <div className="flex items-center gap-0.5 mt-1.5">
-                  <button
-                    onClick={() => setClusterMaxGap(Math.max(1, clusterMaxGap - 1))}
-                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
-                    <Minus className="h-3 w-3" />
-                  </button>
-                  <span className="text-xs font-semibold text-foreground w-6 text-center">{clusterMaxGap}</span>
-                  <button
-                    onClick={() => setClusterMaxGap(clusterMaxGap + 1)}
-                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
-                    <Plus className="h-3 w-3" />
-                  </button>
-                  <span className="text-[10px] text-muted-foreground ml-1">칸</span>
-                </div>
-              )}
-            </div>
+            {clusterEnabled && (
+              <div className="flex items-center gap-0.5 mt-2 ml-1">
+                <span className="text-[11px] text-muted-foreground mr-1">최대 간격:</span>
+                <button
+                  onClick={() => setClusterMaxGap(Math.max(1, clusterMaxGap - 1))}
+                  className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                  <Minus className="h-3 w-3" />
+                </button>
+                <span className="text-xs font-semibold text-foreground w-6 text-center">{clusterMaxGap}</span>
+                <button
+                  onClick={() => setClusterMaxGap(clusterMaxGap + 1)}
+                  className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                  <Plus className="h-3 w-3" />
+                </button>
+                <span className="text-[10px] text-muted-foreground ml-1">칸</span>
+              </div>
+            )}
           </div>
 
           {/* Option: max assignments per day */}
