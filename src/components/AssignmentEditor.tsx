@@ -1057,7 +1057,7 @@ const AssignmentEditor = ({
     return (
       <div key={slot.id} className={`rounded-lg p-2 min-h-[56px] text-xs border transition-all ${assigned.length > 0 ? isFull ? "bg-primary/10 border-primary/30" : "bg-slot-conflict/10 border-slot-conflict/30" : "bg-muted/30 border-transparent"}`}>
         <div className="flex items-center justify-between gap-1 mb-1 min-w-0">
-          <span className="text-[9px] text-muted-foreground whitespace-nowrap shrink-0">{assigned.length}/{req}명</span>
+          <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap shrink-0">{assigned.length}/{req}명</span>
           {slotTags.get(slot.id) && !editable &&
           <span className="text-[9px] font-medium text-primary flex items-center gap-0.5 max-w-[100px] truncate" title={slotTags.get(slot.id)}>
               <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{slotTags.get(slot.id)}</span>
