@@ -39,6 +39,7 @@ interface ProjectData {
   response_deadline: string | null;
   group_id: string;
   use_preference: boolean;
+  use_unavailable: boolean;
   show_all_assignments: boolean;
   share_code: string | null;
   survey_type: string;
