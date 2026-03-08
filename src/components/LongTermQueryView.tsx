@@ -31,6 +31,8 @@ interface BlockedRow {
   user_id: string;
   start_date: string;
   end_date: string;
+  start_time: string | null;
+  end_time: string | null;
   memo: string | null;
 }
 
@@ -79,7 +81,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
     try {
       const [waRes, bdRes, gmRes] = await Promise.all([
         supabase.from("weekly_availability").select("user_id, day_of_week, start_time, end_time, memo").eq("project_id", projectId),
-        supabase.from("blocked_dates").select("user_id, start_date, end_date, memo").eq("project_id", projectId),
+        supabase.from("blocked_dates").select("user_id, start_date, end_date, start_time, end_time, memo").eq("project_id", projectId),
         supabase.from("group_members").select("user_id, display_name").eq("group_id", groupId),
       ]);
 
@@ -88,7 +90,11 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         start_time: r.start_time?.slice(0, 5) || "",
         end_time: r.end_time?.slice(0, 5) || "",
       })));
-      setBlockedData(bdRes.data || []);
+      setBlockedData((bdRes.data || []).map((b: any) => ({
+        ...b,
+        start_time: b.start_time?.slice(0, 5) || null,
+        end_time: b.end_time?.slice(0, 5) || null,
+      })));
 
       // Get profile names as fallback
       const userIds = (gmRes.data || []).map((m: any) => m.user_id);
@@ -120,25 +126,47 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       const dateStr = format(date, "yyyy-MM-dd");
 
       return members.map((m) => {
-        // Check if blocked on this date
-        const isBlocked = blockedData.some(
-          (b) => b.user_id === m.user_id && isDateInRange(dateStr, b.start_date, b.end_date)
-        );
-        if (isBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
+        const dow = toDayOfWeek(date);
+        const dateStr = format(date, "yyyy-MM-dd");
 
         // Get weekly chunks for this day
         const chunks = weeklyData.filter((w) => w.user_id === m.user_id && w.day_of_week === dow);
-        if (chunks.length === 0) return { ...m, available: false, reason: "설정 없음", chunks: [] };
+        if (chunks.length === 0) return { ...m, available: false, reason: "설정 없음", chunks: [] as WeeklyRow[] };
 
-        // If time specified, check if it falls within any chunk
+        // Check blocked dates for this user on this date
+        const blockedEntries = blockedData.filter(
+          (b) => b.user_id === m.user_id && isDateInRange(dateStr, b.start_date, b.end_date)
+        );
+
+        // If any blocked entry is all-day (no time specified), fully blocked
+        const isFullDayBlocked = blockedEntries.some((b) => !b.start_time);
+        if (isFullDayBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
+
+        // If time specified in query, check against both weekly chunks and time-based blocks
         if (time) {
           const queryMin = timeToMinutes(time);
+
+          // Check if query time falls in a time-based block
+          const isTimeBlocked = blockedEntries.some((b) => {
+            if (!b.start_time || !b.end_time) return false;
+            const bs = timeToMinutes(b.start_time);
+            const be = timeToMinutes(b.end_time);
+            return queryMin >= bs && queryMin < be;
+          });
+          if (isTimeBlocked) return { ...m, available: false, reason: "불가 시간", chunks };
+
           const inRange = chunks.some((c) => {
             const s = timeToMinutes(c.start_time);
             const e = timeToMinutes(c.end_time);
             return queryMin >= s && queryMin < e;
           });
           return { ...m, available: inRange, reason: inRange ? "가능" : "시간 불일치", chunks };
+        }
+
+        // No specific time query: filter out blocked time ranges from available chunks
+        if (blockedEntries.length > 0 && blockedEntries.every((b) => b.start_time)) {
+          // Has time-specific blocks but not fully blocked — still partially available
+          return { ...m, available: true, reason: "일부 불가", chunks };
         }
 
         return { ...m, available: true, reason: "가능", chunks };
@@ -423,6 +451,8 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               {userBlocked.map((b, i) => (
                                 <div key={i} className="text-destructive whitespace-nowrap">
                                   {b.start_date === b.end_date ? b.start_date : `${b.start_date}~${b.end_date}`}
+                                  {b.start_time && b.end_time && <span className="ml-1">{b.start_time.slice(0,5)}~{b.end_time.slice(0,5)}</span>}
+                                  {!b.start_time && <span className="text-muted-foreground ml-1">(종일)</span>}
                                   {b.memo && <span className="text-muted-foreground font-normal ml-1">({b.memo})</span>}
                                 </div>
                               ))}

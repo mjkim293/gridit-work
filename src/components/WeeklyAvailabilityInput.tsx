@@ -52,9 +52,10 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
   const [newBlockedStart, setNewBlockedStart] = useState<Date | undefined>();
   const [newBlockedEnd, setNewBlockedEnd] = useState<Date | undefined>();
   const [newBlockedMemo, setNewBlockedMemo] = useState("");
-  const [newBlockedAllDay, setNewBlockedAllDay] = useState(true);
+  const [newBlockedAllDay, setNewBlockedAllDay] = useState(false);
   const [newBlockedStartTime, setNewBlockedStartTime] = useState("09:00");
   const [newBlockedEndTime, setNewBlockedEndTime] = useState("18:00");
+  const [newBlockedSingleDay, setNewBlockedSingleDay] = useState(true);
   const [copySource, setCopySource] = useState<number | null>(null);
   const [copyTargets, setCopyTargets] = useState<number[]>([]);
 
@@ -176,9 +177,10 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
     setNewBlockedStart(undefined);
     setNewBlockedEnd(undefined);
     setNewBlockedMemo("");
-    setNewBlockedAllDay(true);
+    setNewBlockedAllDay(false);
     setNewBlockedStartTime("09:00");
     setNewBlockedEndTime("18:00");
+    setNewBlockedSingleDay(true);
     setAddingBlockedRange(false);
   };
 
@@ -368,12 +370,14 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
             {blocked.map((b, idx) => (
               <div key={idx} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-destructive/5 border border-destructive/20 text-xs">
                 <span className="font-medium text-foreground">
-                  {b.start_date === b.end_date ? b.start_date : `${b.start_date} ~ ${b.end_date}`}
+                  {b.start_date === b.end_date
+                    ? format(new Date(b.start_date + "T00:00"), "M/d (EEE)", { locale: ko })
+                    : `${format(new Date(b.start_date + "T00:00"), "M/d", { locale: ko })} ~ ${format(new Date(b.end_date + "T00:00"), "M/d", { locale: ko })}`}
                 </span>
                 {b.is_all_day ? (
                   <span className="text-muted-foreground">(종일)</span>
                 ) : (
-                  <span className="text-muted-foreground">({b.start_time} ~ {b.end_time})</span>
+                  <span className="text-muted-foreground">{b.start_time}~{b.end_time}</span>
                 )}
                 {b.memo && <span className="text-muted-foreground italic">{b.memo}</span>}
                 <Button
@@ -390,85 +394,57 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         )}
 
         {addingBlockedRange ? (
-          <div className="space-y-2 p-3 rounded-lg border border-border bg-secondary/30">
-            <div className="flex gap-2 flex-wrap">
+          <div className="space-y-3 p-3 rounded-lg border border-border bg-secondary/30">
+            <div className="flex items-center gap-2">
+              <button onClick={() => { setNewBlockedSingleDay(true); setNewBlockedEnd(undefined); }} className={cn("text-xs font-medium px-2.5 py-1 rounded-full border transition-colors", newBlockedSingleDay ? "bg-primary text-primary-foreground border-primary" : "bg-secondary text-foreground border-border")}>하루</button>
+              <button onClick={() => setNewBlockedSingleDay(false)} className={cn("text-xs font-medium px-2.5 py-1 rounded-full border transition-colors", !newBlockedSingleDay ? "bg-primary text-primary-foreground border-primary" : "bg-secondary text-foreground border-border")}>기간</button>
+            </div>
+            <div className="flex gap-2 flex-wrap items-center">
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline" size="sm" className={cn("h-8 text-xs gap-1", !newBlockedStart && "text-muted-foreground")}>
                     <CalendarIcon className="h-3 w-3" />
-                    {newBlockedStart ? format(newBlockedStart, "M/d", { locale: ko }) : "시작일"}
+                    {newBlockedStart ? format(newBlockedStart, "M/d (EEE)", { locale: ko }) : "날짜 선택"}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={newBlockedStart}
-                    onSelect={setNewBlockedStart}
-                    className={cn("p-3 pointer-events-auto")}
-                    locale={ko}
-                  />
+                  <Calendar mode="single" selected={newBlockedStart} onSelect={setNewBlockedStart} className={cn("p-3 pointer-events-auto")} locale={ko} />
                 </PopoverContent>
               </Popover>
-              <span className="text-xs text-muted-foreground self-center">~</span>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className={cn("h-8 text-xs gap-1", !newBlockedEnd && "text-muted-foreground")}>
-                    <CalendarIcon className="h-3 w-3" />
-                    {newBlockedEnd ? format(newBlockedEnd, "M/d", { locale: ko }) : "종료일 (선택)"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={newBlockedEnd}
-                    onSelect={setNewBlockedEnd}
-                    className={cn("p-3 pointer-events-auto")}
-                    locale={ko}
-                  />
-                </PopoverContent>
-              </Popover>
+              {!newBlockedSingleDay && (
+                <>
+                  <span className="text-xs text-muted-foreground">~</span>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" size="sm" className={cn("h-8 text-xs gap-1", !newBlockedEnd && "text-muted-foreground")}>
+                        <CalendarIcon className="h-3 w-3" />
+                        {newBlockedEnd ? format(newBlockedEnd, "M/d (EEE)", { locale: ko }) : "종료일"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar mode="single" selected={newBlockedEnd} onSelect={setNewBlockedEnd} className={cn("p-3 pointer-events-auto")} locale={ko} />
+                    </PopoverContent>
+                  </Popover>
+                </>
+              )}
             </div>
-
-            {/* All day toggle + time inputs */}
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="blocked-all-day"
-                checked={newBlockedAllDay}
-                onCheckedChange={(v) => setNewBlockedAllDay(!!v)}
-              />
-              <label htmlFor="blocked-all-day" className="text-xs cursor-pointer">종일</label>
-            </div>
-            {!newBlockedAllDay && (
-              <div className="flex items-center gap-1.5">
-                <Input
-                  type="time"
-                  value={newBlockedStartTime}
-                  onChange={(e) => setNewBlockedStartTime(e.target.value)}
-                  className="h-7 w-[100px] text-xs"
-                />
-                <span className="text-xs text-muted-foreground">~</span>
-                <Input
-                  type="time"
-                  value={newBlockedEndTime}
-                  onChange={(e) => setNewBlockedEndTime(e.target.value)}
-                  className="h-7 w-[100px] text-xs"
-                />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Checkbox id="blocked-all-day" checked={newBlockedAllDay} onCheckedChange={(v) => setNewBlockedAllDay(!!v)} />
+                <label htmlFor="blocked-all-day" className="text-xs cursor-pointer">종일</label>
               </div>
-            )}
-
-            <Input
-              placeholder="사유 메모 (선택)"
-              value={newBlockedMemo}
-              onChange={(e) => setNewBlockedMemo(e.target.value)}
-              className="h-8 text-xs"
-            />
+              {!newBlockedAllDay && (
+                <div className="flex items-center gap-1.5">
+                  <Input type="time" value={newBlockedStartTime} onChange={(e) => setNewBlockedStartTime(e.target.value)} className="h-7 w-[100px] text-xs" />
+                  <span className="text-xs text-muted-foreground">~</span>
+                  <Input type="time" value={newBlockedEndTime} onChange={(e) => setNewBlockedEndTime(e.target.value)} className="h-7 w-[100px] text-xs" />
+                </div>
+              )}
+            </div>
+            <Input placeholder="사유 메모 (선택)" value={newBlockedMemo} onChange={(e) => setNewBlockedMemo(e.target.value)} className="h-8 text-xs" />
             <div className="flex gap-2">
-              <Button size="sm" className="text-xs h-7" onClick={addBlockedDate} disabled={!newBlockedStart}>
-                추가
-              </Button>
-              <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => setAddingBlockedRange(false)}>
-                취소
-              </Button>
+              <Button size="sm" className="text-xs h-7" onClick={addBlockedDate} disabled={!newBlockedStart}>추가</Button>
+              <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => setAddingBlockedRange(false)}>취소</Button>
             </div>
           </div>
         ) : (
