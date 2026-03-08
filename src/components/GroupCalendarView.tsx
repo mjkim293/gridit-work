@@ -457,7 +457,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
                         </div>
                         {evt.location && (
-                          <div className={`hidden sm:flex text-[10px] ${evtColor.text} items-center gap-0.5`}>
+                          <div className={`hidden sm:flex text-xs ${evtColor.text} items-center gap-0.5`}>
                             <MapPin className="h-2 w-2 shrink-0" />{evt.location}
                           </div>
                         )}
