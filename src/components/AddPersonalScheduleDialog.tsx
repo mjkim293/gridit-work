@@ -315,33 +315,42 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
                 <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
                   {existingSlots.map((slot) => {
                     const isSelected = selectedSlotId === slot.id;
+                    const isAlreadyAssigned = assignedSlotIds.has(slot.id);
                     return (
                       <button
                         key={slot.id}
                         type="button"
-                        onClick={() => setSelectedSlotId(isSelected ? null : slot.id)}
+                        disabled={isAlreadyAssigned}
+                        onClick={() => !isAlreadyAssigned && setSelectedSlotId(isSelected ? null : slot.id)}
                         className={cn(
                           "w-full flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all",
-                          isSelected
+                          isAlreadyAssigned
+                            ? "border-border bg-muted/30 opacity-60 cursor-not-allowed"
+                            : isSelected
                             ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                             : "border-border hover:border-primary/30 hover:bg-muted/30"
                         )}
                       >
                         <div className={cn(
                           "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
-                          isSelected ? "border-primary bg-primary" : "border-muted-foreground/30"
+                          isAlreadyAssigned
+                            ? "border-muted-foreground/30 bg-muted-foreground/20"
+                            : isSelected ? "border-primary bg-primary" : "border-muted-foreground/30"
                         )}>
-                          {isSelected && <Check className="h-3 w-3 text-primary-foreground" />}
+                          {(isSelected || isAlreadyAssigned) && <Check className={cn("h-3 w-3", isAlreadyAssigned ? "text-muted-foreground" : "text-primary-foreground")} />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
                             <Clock className="h-3 w-3 text-muted-foreground shrink-0" />
                             <span className={cn(
                               "text-sm font-medium",
-                              isSelected ? "text-primary" : "text-foreground"
+                              isAlreadyAssigned ? "text-muted-foreground" : isSelected ? "text-primary" : "text-foreground"
                             )}>
                               {formatSlotTime(slot.start_time)} - {formatSlotTime(slot.end_time)}
                             </span>
+                            {isAlreadyAssigned && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium">등록됨</span>
+                            )}
                           </div>
                           {slot.tag && (
                             <div className="flex items-center gap-1 mt-0.5">
