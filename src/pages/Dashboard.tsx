@@ -248,6 +248,7 @@ const Dashboard = () => {
                       )}
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
                       <AddGroupEventDialog groupId={group.id} onCreated={() => setCalendarRefreshKey((k) => k + 1)} />
+                      <ManageGroupEventsDialog groupId={group.id} isAdmin={group.myRole === "admin"} onUpdated={() => setCalendarRefreshKey((k) => k + 1)} />
                       <Button
                         size="sm"
                         variant="ghost"
