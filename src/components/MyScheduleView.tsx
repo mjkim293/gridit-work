@@ -615,7 +615,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   )}
                 >
                   <div className={cn(
-                    "text-[10px] font-semibold mb-0.5",
+                    "text-[10px] sm:text-sm font-semibold mb-0.5",
                     isExpanded ? "text-primary-foreground" : hasEntries ? "text-foreground" : "text-muted-foreground/40"
                   )}>
                     {date.getDate()}
