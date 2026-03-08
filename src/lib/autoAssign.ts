@@ -1,12 +1,13 @@
 /**
- * Local auto-assignment algorithm.
- * No external API calls — pure function that runs in the browser.
+ * Enhanced auto-assignment algorithm.
+ * Runs entirely in the browser — no external API calls.
  *
- * Strategy (greedy, constraint-first):
- * 1. Sort slots by number of available members (ascending) — most constrained first.
- * 2. For each slot, pick `required_members` people from the available pool.
- * 3. Preference priority: "선호" > "가능".
- * 4. Among equal preference, pick whoever has the fewest assignments so far (fairness).
+ * Strategy:
+ * 1. Person-scarcity priority: people with fewer available slots are assigned first.
+ * 2. Slot-constraint priority: slots with fewer available candidates are filled first.
+ * 3. Preference: "선호" > "가능".
+ * 4. Fairness: balance total assignments across members.
+ * 5. Optional: prevent consecutive slot assignments for the same person.
  */
 
 export interface SlotInfo {
@@ -34,64 +35,135 @@ export interface Assignment {
   reason: string;
 }
 
+export interface AssignOptions {
+  preventConsecutive: boolean;
+  excludedMembers: Set<string>; // user_ids to exclude
+  slotRequirements: Map<string, number>; // slot_id -> required count override
+}
+
 const STATUS_PRIORITY: Record<string, number> = {
   "선호": 2,
   "가능": 1,
 };
 
+/**
+ * Check if two slots are consecutive (same date, end_time of one equals start_time of other)
+ */
+function areConsecutive(a: SlotInfo, b: SlotInfo): boolean {
+  return a.date === b.date && (a.end_time === b.start_time || b.end_time === a.start_time);
+}
+
 export function autoAssign(
   slots: SlotInfo[],
   availability: AvailEntry[],
-  members: MemberInfo[]
+  members: MemberInfo[],
+  options: AssignOptions
 ): Assignment[] {
-  // Build availability lookup: slotId -> [{user_id, status}]
+  const { preventConsecutive, excludedMembers, slotRequirements } = options;
+
+  // Filter out excluded members from availability
+  const filteredAvail = availability.filter(
+    (a) => a.status !== "불가" && !excludedMembers.has(a.user_id)
+  );
+  const activeMemberIds = new Set(
+    members.filter((m) => !excludedMembers.has(m.user_id)).map((m) => m.user_id)
+  );
+
+  // Compute person scarcity: how many slots each person is available for
+  const personAvailCount: Record<string, number> = {};
+  for (const a of filteredAvail) {
+    if (activeMemberIds.has(a.user_id)) {
+      personAvailCount[a.user_id] = (personAvailCount[a.user_id] || 0) + 1;
+    }
+  }
+
+  // Build availability lookup: slotId -> candidates
   const slotAvail = new Map<string, { user_id: string; status: string }[]>();
-  for (const a of availability) {
-    if (a.status === "불가") continue;
+  for (const a of filteredAvail) {
+    if (!activeMemberIds.has(a.user_id)) continue;
     const list = slotAvail.get(a.time_slot_id) || [];
     list.push({ user_id: a.user_id, status: a.status });
     slotAvail.set(a.time_slot_id, list);
   }
 
-  // Sort slots: most constrained (fewest available / highest required) first
+  // Get required members for each slot
+  const getRequired = (slot: SlotInfo): number => {
+    return slotRequirements.get(slot.id) ?? slot.required_members;
+  };
+
+  // Sort slots: most constrained first (fewest candidates / highest required ratio)
   const sortedSlots = [...slots].sort((a, b) => {
     const aAvail = slotAvail.get(a.id)?.length || 0;
     const bAvail = slotAvail.get(b.id)?.length || 0;
-    const aRatio = aAvail === 0 ? Infinity : aAvail / a.required_members;
-    const bRatio = bAvail === 0 ? Infinity : bAvail / b.required_members;
+    const aRatio = aAvail === 0 ? Infinity : aAvail / getRequired(a);
+    const bRatio = bAvail === 0 ? Infinity : bAvail / getRequired(b);
     return aRatio - bRatio;
   });
 
   const assignmentCounts: Record<string, number> = {};
-  members.forEach((m) => (assignmentCounts[m.user_id] = 0));
+  activeMemberIds.forEach((id) => (assignmentCounts[id] = 0));
 
   const results: Assignment[] = [];
+
+  // Track which slots each person is assigned to (for consecutive check)
+  const personSlots = new Map<string, SlotInfo[]>();
 
   for (const slot of sortedSlots) {
     const candidates = slotAvail.get(slot.id) || [];
     if (candidates.length === 0) continue;
 
-    // Sort candidates: higher preference first, then fewer assignments
-    const sorted = [...candidates].sort((a, b) => {
-      const prefDiff = (STATUS_PRIORITY[b.status] || 0) - (STATUS_PRIORITY[a.status] || 0);
+    const required = getRequired(slot);
+
+    // Filter candidates if consecutive prevention is on
+    let validCandidates = candidates;
+    if (preventConsecutive) {
+      validCandidates = candidates.filter((c) => {
+        const assigned = personSlots.get(c.user_id) || [];
+        return !assigned.some((s) => areConsecutive(s, slot));
+      });
+      // If too few valid candidates, fall back to all candidates
+      if (validCandidates.length < required) {
+        validCandidates = candidates;
+      }
+    }
+
+    // Sort candidates:
+    // 1. Person scarcity (fewer available slots = higher priority)
+    // 2. Preference (선호 > 가능)
+    // 3. Fairness (fewer assignments = higher priority)
+    const sorted = [...validCandidates].sort((a, b) => {
+      // Scarcity first
+      const scarcityDiff =
+        (personAvailCount[a.user_id] || 0) - (personAvailCount[b.user_id] || 0);
+      if (scarcityDiff !== 0) return scarcityDiff;
+
+      // Preference
+      const prefDiff =
+        (STATUS_PRIORITY[b.status] || 0) - (STATUS_PRIORITY[a.status] || 0);
       if (prefDiff !== 0) return prefDiff;
+
+      // Fairness
       return (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
     });
 
-    const picked = sorted.slice(0, slot.required_members);
+    const picked = sorted.slice(0, required);
     for (const p of picked) {
-      const memberName = members.find((m) => m.user_id === p.user_id)?.display_name || "";
-      const reason =
-        p.status === "선호"
-          ? `선호 시간대 (배정 ${(assignmentCounts[p.user_id] || 0) + 1}회차)`
-          : `가능 시간대 (배정 ${(assignmentCounts[p.user_id] || 0) + 1}회차)`;
+      const scarcity = personAvailCount[p.user_id] || 0;
+      const count = (assignmentCounts[p.user_id] || 0) + 1;
+      const prefLabel = p.status === "선호" ? "선호" : "가능";
+      const reason = `${prefLabel} | 가용${scarcity}개 | ${count}회차`;
 
       results.push({
         time_slot_id: slot.id,
         user_id: p.user_id,
         reason,
       });
-      assignmentCounts[p.user_id] = (assignmentCounts[p.user_id] || 0) + 1;
+      assignmentCounts[p.user_id] = count;
+
+      // Track for consecutive check
+      const existing = personSlots.get(p.user_id) || [];
+      existing.push(slot);
+      personSlots.set(p.user_id, existing);
     }
   }
 
@@ -99,18 +171,46 @@ export function autoAssign(
 }
 
 /** Compute fairness stats */
+export interface MemberStat {
+  user_id: string;
+  display_name: string;
+  count: number;
+  availableSlots: number;
+}
+
 export function computeStats(
   assignments: Assignment[],
-  members: MemberInfo[]
-): { user_id: string; display_name: string; count: number }[] {
+  members: MemberInfo[],
+  availability: AvailEntry[],
+  excludedMembers: Set<string>
+): MemberStat[] {
   const counts: Record<string, number> = {};
-  members.forEach((m) => (counts[m.user_id] = 0));
+  const availCounts: Record<string, number> = {};
+
+  members
+    .filter((m) => !excludedMembers.has(m.user_id))
+    .forEach((m) => {
+      counts[m.user_id] = 0;
+      availCounts[m.user_id] = 0;
+    });
+
   assignments.forEach((a) => {
     counts[a.user_id] = (counts[a.user_id] || 0) + 1;
   });
-  return members.map((m) => ({
-    user_id: m.user_id,
-    display_name: m.display_name,
-    count: counts[m.user_id] || 0,
-  }));
+
+  availability.forEach((a) => {
+    if (a.status !== "불가" && !excludedMembers.has(a.user_id)) {
+      availCounts[a.user_id] = (availCounts[a.user_id] || 0) + 1;
+    }
+  });
+
+  return members
+    .filter((m) => !excludedMembers.has(m.user_id))
+    .map((m) => ({
+      user_id: m.user_id,
+      display_name: m.display_name,
+      count: counts[m.user_id] || 0,
+      availableSlots: availCounts[m.user_id] || 0,
+    }))
+    .sort((a, b) => b.count - a.count);
 }

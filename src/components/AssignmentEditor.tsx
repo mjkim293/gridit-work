@@ -2,11 +2,25 @@ import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import { Wand2, Save, RotateCcw, X, Plus, BarChart3 } from "lucide-react";
+import {
+  Wand2,
+  Save,
+  RotateCcw,
+  X,
+  Plus,
+  BarChart3,
+  ChevronRight,
+  ChevronLeft,
+  UserMinus,
+  Minus,
+  Settings2,
+} from "lucide-react";
 import {
   autoAssign,
   computeStats,
@@ -14,6 +28,7 @@ import {
   type AvailEntry,
   type MemberInfo,
   type Assignment,
+  type AssignOptions,
 } from "@/lib/autoAssign";
 
 interface AssignmentEditorProps {
@@ -24,6 +39,8 @@ interface AssignmentEditorProps {
   onSaved: () => void;
 }
 
+type WizardStep = "configure" | "preview" | "edit";
+
 const AssignmentEditor = ({
   slots,
   availability,
@@ -31,33 +48,78 @@ const AssignmentEditor = ({
   projectId,
   onSaved,
 }: AssignmentEditorProps) => {
+  const [step, setStep] = useState<WizardStep>("configure");
   const [assignments, setAssignments] = useState<Assignment[]>([]);
-  const [hasRun, setHasRun] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [showStats, setShowStats] = useState(false);
-  // For adding member to a slot
   const [addingSlot, setAddingSlot] = useState<string | null>(null);
 
-  const dates = useMemo(() => {
-    return [...new Set(slots.map((s) => s.date))].sort();
-  }, [slots]);
+  // Wizard config state
+  const [preventConsecutive, setPreventConsecutive] = useState(false);
+  const [excludedMembers, setExcludedMembers] = useState<Set<string>>(new Set());
+  const [slotRequirements, setSlotRequirements] = useState<Map<string, number>>(() => {
+    const m = new Map<string, number>();
+    slots.forEach((s) => m.set(s.id, s.required_members));
+    return m;
+  });
 
-  const allTimes = useMemo(() => {
-    return [...new Set(slots.map((s) => `${s.start_time}|${s.end_time}`))].sort();
-  }, [slots]);
+  const dates = useMemo(() => [...new Set(slots.map((s) => s.date))].sort(), [slots]);
+  const allTimes = useMemo(
+    () => [...new Set(slots.map((s) => `${s.start_time}|${s.end_time}`))].sort(),
+    [slots]
+  );
 
-  const stats = useMemo(() => computeStats(assignments, members), [assignments, members]);
+  const activeMembers = useMemo(
+    () => members.filter((m) => !excludedMembers.has(m.user_id)),
+    [members, excludedMembers]
+  );
 
-  const handleAutoAssign = () => {
-    const result = autoAssign(slots, availability, members);
+  const stats = useMemo(
+    () => computeStats(assignments, members, availability, excludedMembers),
+    [assignments, members, availability, excludedMembers]
+  );
+
+  const formatDate = (d: string) => {
+    try {
+      return format(parseISO(d), "M/d (EEE)", { locale: ko });
+    } catch {
+      return d;
+    }
+  };
+  const formatTime = (t: string) => t.slice(0, 5);
+
+  const toggleExclude = (userId: string) => {
+    setExcludedMembers((prev) => {
+      const next = new Set(prev);
+      if (next.has(userId)) next.delete(userId);
+      else next.add(userId);
+      return next;
+    });
+  };
+
+  const updateRequired = (slotId: string, delta: number) => {
+    setSlotRequirements((prev) => {
+      const next = new Map(prev);
+      const current = next.get(slotId) || 1;
+      next.set(slotId, Math.max(1, current + delta));
+      return next;
+    });
+  };
+
+  const handleRun = () => {
+    const options: AssignOptions = {
+      preventConsecutive,
+      excludedMembers,
+      slotRequirements,
+    };
+    const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
-    setHasRun(true);
-    toast({ title: `자동 배정 완료`, description: `${result.length}건 배정됨` });
+    setStep("preview");
+    toast({ title: "자동 배정 완료", description: `${result.length}건 배정됨` });
   };
 
   const handleReset = () => {
     setAssignments([]);
-    setHasRun(false);
+    setStep("configure");
   };
 
   const removeAssignment = (slotId: string, userId: string) => {
@@ -67,14 +129,9 @@ const AssignmentEditor = ({
   };
 
   const addAssignment = (slotId: string, userId: string) => {
-    const member = members.find((m) => m.user_id === userId);
     setAssignments((prev) => [
       ...prev,
-      {
-        time_slot_id: slotId,
-        user_id: userId,
-        reason: "수동 배정",
-      },
+      { time_slot_id: slotId, user_id: userId, reason: "수동 배정" },
     ]);
     setAddingSlot(null);
   };
@@ -82,14 +139,16 @@ const AssignmentEditor = ({
   const getSlotAssignments = (slotId: string) =>
     assignments.filter((a) => a.time_slot_id === slotId);
 
-  // Members available for a slot but not yet assigned
   const getUnassignedAvailable = (slotId: string) => {
     const assigned = new Set(getSlotAssignments(slotId).map((a) => a.user_id));
-    const available = availability.filter(
-      (a) => a.time_slot_id === slotId && a.status !== "불가"
-    );
-    return available
-      .filter((a) => !assigned.has(a.user_id))
+    return availability
+      .filter(
+        (a) =>
+          a.time_slot_id === slotId &&
+          a.status !== "불가" &&
+          !assigned.has(a.user_id) &&
+          !excludedMembers.has(a.user_id)
+      )
       .map((a) => {
         const m = members.find((m) => m.user_id === a.user_id);
         return { user_id: a.user_id, display_name: m?.display_name || "?", status: a.status };
@@ -100,11 +159,9 @@ const AssignmentEditor = ({
     if (assignments.length === 0) return;
     setSaving(true);
     try {
-      // Delete existing assignments for this project's slots
       const slotIds = slots.map((s) => s.id);
       await supabase.from("assignments").delete().in("time_slot_id", slotIds);
 
-      // Insert new assignments
       const rows = assignments.map((a) => ({
         time_slot_id: a.time_slot_id,
         user_id: a.user_id,
@@ -115,7 +172,11 @@ const AssignmentEditor = ({
       const { error } = await supabase.from("assignments").insert(rows);
       if (error) throw error;
 
-      // Update project status
+      // Also save updated required_members
+      for (const [slotId, req] of slotRequirements) {
+        await supabase.from("time_slots").update({ required_members: req }).eq("id", slotId);
+      }
+
       await supabase
         .from("projects")
         .update({ status: "배정 완료" })
@@ -130,213 +191,415 @@ const AssignmentEditor = ({
     }
   };
 
-  const formatDate = (d: string) => {
-    try {
-      return format(parseISO(d), "M/d (EEE)", { locale: ko });
-    } catch {
-      return d;
-    }
-  };
-  const formatTime = (t: string) => t.slice(0, 5);
+  // Fairness indicators
+  const fairnessInfo = useMemo(() => {
+    if (stats.length === 0) return null;
+    const counts = stats.map((s) => s.count);
+    const min = Math.min(...counts);
+    const max = Math.max(...counts);
+    const avg = counts.reduce((s, c) => s + c, 0) / counts.length;
+    const variance = counts.reduce((s, c) => s + (c - avg) ** 2, 0) / counts.length;
+    return { min, max, avg: avg.toFixed(1), stdDev: Math.sqrt(variance).toFixed(1), diff: max - min };
+  }, [stats]);
+
+  // ============ RENDER ============
+
+  // Step indicator
+  const stepLabels = [
+    { key: "configure", label: "설정" },
+    { key: "preview", label: "미리보기" },
+    { key: "edit", label: "수정" },
+  ];
 
   return (
     <Card className="border p-4">
+      {/* Header with step indicator */}
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
-          <Wand2 className="h-4 w-4 text-primary" /> 배정 관리
+          <Wand2 className="h-4 w-4 text-primary" /> 배정 마법사
         </h3>
-        <div className="flex gap-2">
-          {hasRun && (
-            <>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-xs gap-1"
-                onClick={() => setShowStats(!showStats)}
+        <div className="flex items-center gap-1 text-xs">
+          {stepLabels.map((s, i) => (
+            <span key={s.key} className="flex items-center gap-1">
+              <span
+                className={`px-2 py-0.5 rounded-full font-medium ${
+                  step === s.key
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+                }`}
               >
-                <BarChart3 className="h-3.5 w-3.5" /> 통계
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-xs gap-1"
-                onClick={handleReset}
-              >
-                <RotateCcw className="h-3.5 w-3.5" /> 초기화
-              </Button>
-              <Button
-                size="sm"
-                className="text-xs gap-1"
-                onClick={handleSave}
-                disabled={saving}
-              >
-                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "저장"}
-              </Button>
-            </>
-          )}
-          {!hasRun && (
-            <Button size="sm" className="text-xs gap-1.5" onClick={handleAutoAssign}>
-              <Wand2 className="h-3.5 w-3.5" /> 자동 배정
-            </Button>
-          )}
+                {i + 1}. {s.label}
+              </span>
+              {i < stepLabels.length - 1 && (
+                <ChevronRight className="h-3 w-3 text-muted-foreground" />
+              )}
+            </span>
+          ))}
         </div>
       </div>
 
-      {/* Fairness stats */}
-      {showStats && hasRun && (
-        <div className="mb-4 flex flex-wrap gap-2">
-          {stats.map((s) => (
-            <div
-              key={s.user_id}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-xs"
-            >
-              <span className="font-medium">{s.display_name}</span>
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                {s.count}회
-              </Badge>
+      {/* ====== STEP 1: CONFIGURE ====== */}
+      {step === "configure" && (
+        <div className="space-y-5">
+          {/* Option: consecutive prevention */}
+          <div className="flex items-center gap-3">
+            <Switch
+              id="prevent-consecutive"
+              checked={preventConsecutive}
+              onCheckedChange={setPreventConsecutive}
+            />
+            <Label htmlFor="prevent-consecutive" className="text-sm cursor-pointer">
+              연속 슬롯 배정 방지
+            </Label>
+            <span className="text-xs text-muted-foreground">
+              같은 사람이 연속된 시간대에 배정되지 않도록 합니다
+            </span>
+          </div>
+
+          {/* Slot required members */}
+          <div>
+            <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
+              <Settings2 className="h-3.5 w-3.5" /> 슬롯별 필요 인원
+            </h4>
+            <div className="overflow-x-auto">
+              <div
+                className="grid gap-1"
+                style={{
+                  gridTemplateColumns: `72px repeat(${dates.length}, minmax(80px, 1fr))`,
+                }}
+              >
+                <div />
+                {dates.map((d) => (
+                  <div key={d} className="text-center text-[11px] font-semibold text-foreground py-1">
+                    {formatDate(d)}
+                  </div>
+                ))}
+                {allTimes.map((timeKey) => {
+                  const [start, end] = timeKey.split("|");
+                  return (
+                    <div key={timeKey} className="contents">
+                      <div className="text-[11px] text-muted-foreground flex items-center justify-end pr-2 font-medium whitespace-nowrap">
+                        {formatTime(start)}-{formatTime(end)}
+                      </div>
+                      {dates.map((date) => {
+                        const slot = slots.find(
+                          (s) => s.date === date && s.start_time === start && s.end_time === end
+                        );
+                        if (!slot)
+                          return <div key={`${date}-${timeKey}`} className="rounded bg-muted/20 h-8" />;
+
+                        const req = slotRequirements.get(slot.id) || 1;
+                        return (
+                          <div
+                            key={slot.id}
+                            className="flex items-center justify-center gap-1 rounded-lg bg-secondary/50 border border-border/50 h-8"
+                          >
+                            <button
+                              onClick={() => updateRequired(slot.id, -1)}
+                              className="text-muted-foreground hover:text-foreground p-0.5"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="text-xs font-semibold text-foreground w-4 text-center">
+                              {req}
+                            </span>
+                            <button
+                              onClick={() => updateRequired(slot.id, 1)}
+                              className="text-muted-foreground hover:text-foreground p-0.5"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          ))}
+          </div>
+
+          {/* Exclude members */}
+          <div>
+            <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
+              <UserMinus className="h-3.5 w-3.5" /> 참여 멤버 선택
+            </h4>
+            <p className="text-xs text-muted-foreground mb-2">
+              배정 대상에서 제외할 멤버를 클릭하세요
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {members.map((m) => {
+                const excluded = excludedMembers.has(m.user_id);
+                const availCount = availability.filter(
+                  (a) => a.user_id === m.user_id && a.status !== "불가"
+                ).length;
+                return (
+                  <button
+                    key={m.user_id}
+                    onClick={() => toggleExclude(m.user_id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
+                      excluded
+                        ? "bg-muted/50 text-muted-foreground border-border line-through opacity-50"
+                        : "bg-secondary text-secondary-foreground border-transparent"
+                    }`}
+                  >
+                    {m.display_name}
+                    <span className="ml-1 text-[10px] opacity-70">({availCount})</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Run button */}
+          <div className="flex justify-end pt-2">
+            <Button className="gap-1.5" onClick={handleRun}>
+              <Wand2 className="h-4 w-4" /> 자동 배정 실행
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       )}
 
-      {!hasRun ? (
-        <div className="text-center py-6 text-sm text-muted-foreground">
-          <p>자동 배정 버튼을 눌러 가용성 데이터를 기반으로</p>
-          <p>최적 배정안을 생성하세요.</p>
-          <p className="text-xs mt-2 text-muted-foreground/60">
-            외부 API 없이 브라우저에서 바로 실행됩니다.
-          </p>
-        </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <div
-            className="grid gap-1"
-            style={{
-              gridTemplateColumns: `72px repeat(${dates.length}, minmax(110px, 1fr))`,
-            }}
-          >
-            {/* Header */}
-            <div />
-            {dates.map((d) => (
+      {/* ====== STEP 2: PREVIEW ====== */}
+      {step === "preview" && (
+        <div className="space-y-4">
+          {/* Fairness dashboard */}
+          {fairnessInfo && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
+                <p className="text-lg font-bold text-foreground">{assignments.length}</p>
+                <p className="text-[10px] text-muted-foreground">총 배정</p>
+              </div>
+              <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
+                <p className="text-lg font-bold text-foreground">{fairnessInfo.avg}</p>
+                <p className="text-[10px] text-muted-foreground">인당 평균</p>
+              </div>
+              <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
+                <p className={`text-lg font-bold ${fairnessInfo.diff <= 1 ? "text-primary" : "text-slot-conflict"}`}>
+                  {fairnessInfo.diff}
+                </p>
+                <p className="text-[10px] text-muted-foreground">최대 편차</p>
+              </div>
+              <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
+                <p className="text-lg font-bold text-foreground">{activeMembers.length}</p>
+                <p className="text-[10px] text-muted-foreground">참여 인원</p>
+              </div>
+            </div>
+          )}
+
+          {/* Per-member stats */}
+          <div className="flex flex-wrap gap-2">
+            {stats.map((s) => (
               <div
-                key={d}
-                className="text-center text-xs font-semibold text-foreground py-2"
+                key={s.user_id}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-xs"
               >
-                {formatDate(d)}
+                <span className="font-medium">{s.display_name}</span>
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                  {s.count}회
+                </Badge>
+                <span className="text-[10px] text-muted-foreground">
+                  (가용 {s.availableSlots})
+                </span>
               </div>
             ))}
+          </div>
 
-            {/* Rows */}
-            {allTimes.map((timeKey) => {
-              const [start, end] = timeKey.split("|");
-              return (
-                <div key={timeKey} className="contents">
-                  <div className="text-xs text-muted-foreground flex items-start justify-end pr-3 pt-2 font-medium">
-                    {formatTime(start)}-{formatTime(end)}
-                  </div>
-                  {dates.map((date) => {
-                    const slot = slots.find(
-                      (s) => s.date === date && s.start_time === start && s.end_time === end
-                    );
-                    if (!slot) {
-                      return (
-                        <div
-                          key={`${date}-${timeKey}`}
-                          className="rounded-lg bg-muted/20 min-h-[56px]"
-                        />
-                      );
-                    }
+          {/* Grid preview */}
+          {renderGrid(false)}
 
-                    const assigned = getSlotAssignments(slot.id);
-                    const unassigned = getUnassignedAvailable(slot.id);
+          {/* Nav buttons */}
+          <div className="flex justify-between pt-2">
+            <Button variant="ghost" className="gap-1 text-xs" onClick={handleReset}>
+              <ChevronLeft className="h-4 w-4" /> 다시 설정
+            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" className="gap-1 text-xs" onClick={() => setStep("edit")}>
+                수정하기 <ChevronRight className="h-4 w-4" />
+              </Button>
+              <Button className="gap-1 text-xs" onClick={handleSave} disabled={saving}>
+                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "이대로 저장"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
-                    return (
-                      <div
-                        key={slot.id}
-                        className={`rounded-lg p-2 min-h-[56px] text-xs border transition-all ${
-                          assigned.length > 0
-                            ? "bg-primary/10 border-primary/30"
-                            : "bg-muted/30 border-transparent"
-                        }`}
-                      >
-                        {/* Assigned members — removable */}
-                        <div className="flex flex-wrap gap-1">
-                          {assigned.map((a) => {
-                            const name =
-                              members.find((m) => m.user_id === a.user_id)
-                                ?.display_name || "?";
-                            return (
-                              <span
-                                key={a.user_id}
-                                className="inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold group"
-                                title={a.reason}
-                              >
-                                {name}
-                                <button
-                                  onClick={() => removeAssignment(slot.id, a.user_id)}
-                                  className="ml-0.5 opacity-60 hover:opacity-100 transition-opacity"
-                                >
-                                  <X className="h-3 w-3" />
-                                </button>
-                              </span>
-                            );
-                          })}
-                        </div>
+      {/* ====== STEP 3: EDIT ====== */}
+      {step === "edit" && (
+        <div className="space-y-4">
+          <p className="text-xs text-muted-foreground">
+            이름의 ✕ 버튼으로 제거하거나, + 추가 버튼으로 멤버를 수동 배정하세요.
+          </p>
 
-                        {/* Add button */}
-                        {addingSlot === slot.id ? (
-                          <div className="mt-1.5 flex flex-wrap gap-1">
-                            {unassigned.length > 0 ? (
-                              unassigned.map((u) => (
-                                <button
-                                  key={u.user_id}
-                                  onClick={() => addAssignment(slot.id, u.user_id)}
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors hover:ring-1 hover:ring-primary/30 ${
-                                    u.status === "선호"
-                                      ? "bg-yellow-500/20 text-yellow-700 border-yellow-500/30"
-                                      : "bg-secondary text-secondary-foreground border-transparent"
-                                  }`}
-                                >
-                                  + {u.display_name}
-                                </button>
-                              ))
-                            ) : (
-                              <span className="text-[10px] text-muted-foreground">
-                                추가 가능한 멤버 없음
-                              </span>
-                            )}
-                            <button
-                              onClick={() => setAddingSlot(null)}
-                              className="text-[10px] text-muted-foreground hover:text-foreground"
-                            >
-                              취소
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => setAddingSlot(slot.id)}
-                            className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 transition-colors"
-                          >
-                            <Plus className="h-3 w-3" /> 추가
-                          </button>
-                        )}
+          {renderGrid(true)}
 
-                        {assigned.length === 0 && (
-                          <span className="text-[10px] text-muted-foreground/50">
-                            배정 없음
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
+          {/* Stats */}
+          <div className="flex flex-wrap gap-2">
+            {stats.map((s) => (
+              <div
+                key={s.user_id}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary text-secondary-foreground text-xs"
+              >
+                <span className="font-medium">{s.display_name}</span>
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                  {s.count}회
+                </Badge>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-between pt-2">
+            <Button variant="ghost" className="gap-1 text-xs" onClick={() => setStep("preview")}>
+              <ChevronLeft className="h-4 w-4" /> 미리보기
+            </Button>
+            <div className="flex gap-2">
+              <Button variant="ghost" className="gap-1 text-xs" onClick={handleReset}>
+                <RotateCcw className="h-3.5 w-3.5" /> 처음부터
+              </Button>
+              <Button className="gap-1 text-xs" onClick={handleSave} disabled={saving}>
+                <Save className="h-3.5 w-3.5" /> {saving ? "저장 중..." : "저장"}
+              </Button>
+            </div>
           </div>
         </div>
       )}
     </Card>
   );
+
+  // Shared grid renderer
+  function renderGrid(editable: boolean) {
+    return (
+      <div className="overflow-x-auto">
+        <div
+          className="grid gap-1"
+          style={{
+            gridTemplateColumns: `72px repeat(${dates.length}, minmax(110px, 1fr))`,
+          }}
+        >
+          <div />
+          {dates.map((d) => (
+            <div key={d} className="text-center text-xs font-semibold text-foreground py-2">
+              {formatDate(d)}
+            </div>
+          ))}
+
+          {allTimes.map((timeKey) => {
+            const [start, end] = timeKey.split("|");
+            return (
+              <div key={timeKey} className="contents">
+                <div className="text-[11px] text-muted-foreground flex items-start justify-end pr-2 pt-2 font-medium whitespace-nowrap">
+                  {formatTime(start)}-{formatTime(end)}
+                </div>
+                {dates.map((date) => {
+                  const slot = slots.find(
+                    (s) => s.date === date && s.start_time === start && s.end_time === end
+                  );
+                  if (!slot) {
+                    return (
+                      <div key={`${date}-${timeKey}`} className="rounded-lg bg-muted/20 min-h-[56px]" />
+                    );
+                  }
+
+                  const assigned = getSlotAssignments(slot.id);
+                  const req = slotRequirements.get(slot.id) || 1;
+                  const isFull = assigned.length >= req;
+
+                  return (
+                    <div
+                      key={slot.id}
+                      className={`rounded-lg p-2 min-h-[56px] text-xs border transition-all ${
+                        assigned.length > 0
+                          ? isFull
+                            ? "bg-primary/10 border-primary/30"
+                            : "bg-slot-conflict/10 border-slot-conflict/30"
+                          : "bg-muted/30 border-transparent"
+                      }`}
+                    >
+                      {/* Required indicator */}
+                      <div className="text-[9px] text-muted-foreground mb-1">
+                        {assigned.length}/{req}명
+                      </div>
+
+                      {/* Assigned members */}
+                      <div className="flex flex-wrap gap-1">
+                        {assigned.map((a) => {
+                          const name =
+                            members.find((m) => m.user_id === a.user_id)?.display_name || "?";
+                          return (
+                            <span
+                              key={a.user_id}
+                              className="inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold"
+                              title={a.reason}
+                            >
+                              {name}
+                              {editable && (
+                                <button
+                                  onClick={() => removeAssignment(slot.id, a.user_id)}
+                                  className="ml-0.5 opacity-60 hover:opacity-100"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+
+                      {/* Add button (edit mode only) */}
+                      {editable && (
+                        <>
+                          {addingSlot === slot.id ? (
+                            <div className="mt-1.5 flex flex-wrap gap-1">
+                              {getUnassignedAvailable(slot.id).length > 0 ? (
+                                getUnassignedAvailable(slot.id).map((u) => (
+                                  <button
+                                    key={u.user_id}
+                                    onClick={() => addAssignment(slot.id, u.user_id)}
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors hover:ring-1 hover:ring-primary/30 ${
+                                      u.status === "선호"
+                                        ? "bg-yellow-500/20 text-yellow-700 border-yellow-500/30"
+                                        : "bg-secondary text-secondary-foreground border-transparent"
+                                    }`}
+                                  >
+                                    + {u.display_name}
+                                  </button>
+                                ))
+                              ) : (
+                                <span className="text-[10px] text-muted-foreground">없음</span>
+                              )}
+                              <button
+                                onClick={() => setAddingSlot(null)}
+                                className="text-[10px] text-muted-foreground hover:text-foreground"
+                              >
+                                취소
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              onClick={() => setAddingSlot(slot.id)}
+                              className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5"
+                            >
+                              <Plus className="h-3 w-3" /> 추가
+                            </button>
+                          )}
+                        </>
+                      )}
+
+                      {assigned.length === 0 && (
+                        <span className="text-[10px] text-muted-foreground/50">배정 없음</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 };
 
 export default AssignmentEditor;
