@@ -502,7 +502,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
                           {slot.tag && (
-                            <div className={`text-[7px] sm:text-[8px] font-bold ${color.text} truncate`}>
+                            <div className={`text-[7px] sm:text-[10px] font-bold ${color.text} truncate`}>
                               {slot.tag}
                             </div>
                           )}
