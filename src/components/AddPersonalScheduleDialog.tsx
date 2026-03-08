@@ -58,8 +58,8 @@ const AddPersonalScheduleDialog = ({ open, onOpenChange, date, groups, onAdded }
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // Slot selection for non-long-term projects
-  const [existingSlots, setExistingSlots] = useState<TimeSlot[]>([]);
+  // Track which slots user is already assigned to
+  const [assignedSlotIds, setAssignedSlotIds] = useState<Set<string>>(new Set());
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
