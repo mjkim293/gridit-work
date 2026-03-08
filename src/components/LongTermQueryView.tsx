@@ -83,6 +83,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   // Search state (inline, not separate tab)
   const [searchDate, setSearchDate] = useState<Date | undefined>();
   const [searchTime, setSearchTime] = useState("");
+  const [searchCalOpen, setSearchCalOpen] = useState(false);
 
   // Calendar state
   const [calDate, setCalDate] = useState<Date>(new Date());
