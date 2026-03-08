@@ -551,78 +551,26 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
 
             /* Mode 2: Free input mode */
             <div className="mb-8 space-y-6">
-                  {/* Date range setup (admin) */}
-                  {isAdmin && (!project.meeting_date_start || !project.meeting_date_end) &&
-              <Card className="p-4 border">
-                      <h4 className="text-sm font-semibold text-foreground mb-3">후보 날짜 범위 설정</h4>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Popover open={startPopoverOpen} onOpenChange={setStartPopoverOpen}>
-                          <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1.5 min-w-[130px] justify-start", !project.meeting_date_start && "text-muted-foreground")}>
-                              <CalendarDays className="h-3.5 w-3.5" />
-                              {project.meeting_date_start ?
-                        format(parseISO(project.meeting_date_start), "M월 d일 (EEE)", { locale: ko }) :
-                        "시작일 선택"}
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                        mode="single"
-                        selected={project.meeting_date_start ? parseISO(project.meeting_date_start) : undefined}
-                        onSelect={(date) => {
-                          if (!date) return;
-                          const val = format(date, "yyyy-MM-dd");
-                          supabase.from("projects").update({ meeting_date_start: val } as any).eq("id", project.id).then(() => {
-                            setProject({ ...project, meeting_date_start: val });
-                          });
-                          setStartPopoverOpen(false);
-                        }}
-                        className={cn("p-3 pointer-events-auto")} />
-                      
-                          </PopoverContent>
-                        </Popover>
-                        <span className="text-xs text-muted-foreground">~</span>
-                        <Popover open={endPopoverOpen} onOpenChange={setEndPopoverOpen}>
-                          <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1.5 min-w-[130px] justify-start", !project.meeting_date_end && "text-muted-foreground")}>
-                              <CalendarDays className="h-3.5 w-3.5" />
-                              {project.meeting_date_end ?
-                        format(parseISO(project.meeting_date_end), "M월 d일 (EEE)", { locale: ko }) :
-                        "종료일 선택"}
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                        mode="single"
-                        selected={project.meeting_date_end ? parseISO(project.meeting_date_end) : undefined}
-                        onSelect={(date) => {
-                          if (!date) return;
-                          const val = format(date, "yyyy-MM-dd");
-                          supabase.from("projects").update({ meeting_date_end: val } as any).eq("id", project.id).then(() => {
-                            setProject({ ...project, meeting_date_end: val });
-                          });
-                          setEndPopoverOpen(false);
-                        }}
-                        disabled={(date) => project.meeting_date_start ? date < parseISO(project.meeting_date_start) : false}
-                        className={cn("p-3 pointer-events-auto")} />
-                      
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-                    </Card>
+                  {/* Date setup (admin) */}
+                  {isAdmin && !hasMeetingDates(project) &&
+              <MeetingDateSetup project={project} setProject={setProject} startPopoverOpen={startPopoverOpen} setStartPopoverOpen={setStartPopoverOpen} endPopoverOpen={endPopoverOpen} setEndPopoverOpen={setEndPopoverOpen} />
               }
 
-                  {project.meeting_date_start && project.meeting_date_end ?
+                  {hasMeetingDates(project) ?
               <>
-                      {/* Admin: show date range edit */}
+                      {/* Admin: show date summary & change */}
                       {isAdmin &&
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span className="text-sm">기간: {project.meeting_date_start} ~ {project.meeting_date_end}</span>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                          <span className="text-sm">
+                            {project.meeting_dates && project.meeting_dates.length > 0
+                              ? `선택 날짜: ${project.meeting_dates.sort().map(d => format(parseISO(d), "M/d", { locale: ko })).join(", ")}`
+                              : `기간: ${project.meeting_date_start} ~ ${project.meeting_date_end}`}
+                          </span>
                           <button
                     className="text-primary hover:underline text-sm"
                     onClick={async () => {
-                      await supabase.from("projects").update({ meeting_date_start: null, meeting_date_end: null } as any).eq("id", project.id);
-                      setProject({ ...project, meeting_date_start: null, meeting_date_end: null });
+                      await supabase.from("projects").update({ meeting_date_start: null, meeting_date_end: null, meeting_dates: null } as any).eq("id", project.id);
+                      setProject({ ...project, meeting_date_start: null, meeting_date_end: null, meeting_dates: null });
                     }}>
                     
                             변경
@@ -635,6 +583,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   projectId={project.id}
                   dateStart={project.meeting_date_start}
                   dateEnd={project.meeting_date_end}
+                  meetingDates={project.meeting_dates}
                   onSaved={() => setRefreshKey((k) => k + 1)} />
                 
 
@@ -648,7 +597,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               <Card className="p-8 text-center border">
                       <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
                       <p className="text-sm text-muted-foreground">
-                        {isAdmin ? "먼저 후보 날짜 범위를 설정해주세요" : "관리자가 날짜 범위를 설정 중입니다"}
+                        {isAdmin ? "먼저 후보 날짜를 설정해주세요" : "관리자가 날짜를 설정 중입니다"}
                       </p>
                     </Card>
               }
