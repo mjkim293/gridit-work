@@ -413,6 +413,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
             )}
           </div>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );
