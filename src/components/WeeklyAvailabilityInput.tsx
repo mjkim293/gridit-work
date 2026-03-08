@@ -362,6 +362,11 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
             </div>
           ))}
         </div>
+        <div className="flex justify-end mt-4">
+          <Button onClick={handleSaveWeekly} disabled={savingWeekly} size="sm" className="gap-1.5 text-xs">
+            <Save className="h-3.5 w-3.5" /> {savingWeekly ? "저장 중..." : "저장하기"}
+          </Button>
+        </div>
       </Card>
 
       {/* Blocked dates */}
