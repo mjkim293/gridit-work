@@ -687,7 +687,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                             </a>
                           </div>
                           {getUserMemo(entry.reason) && (
-                            <span className="text-[10px] text-muted-foreground">📝 {getUserMemo(entry.reason)}</span>
+                            <span className="text-[10px] text-foreground/70 font-medium">{getUserMemo(entry.reason)}</span>
                           )}
                         </div>
                       ))}
