@@ -470,6 +470,16 @@ const AssignmentEditor = ({
             </div>
           </div>
 
+          {/* Cross-project conflict info */}
+          {conflicts.length > 0 && (
+            <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                ⚠ 다른 프로젝트에서 {conflicts.length}건의 기존 배정이 감지되었습니다.
+                자동 배정 시 시간이 겹치는 멤버는 자동으로 제외됩니다.
+              </p>
+            </div>
+          )}
+
           {/* Run button */}
           <div className="flex justify-end pt-2">
             <Button className="gap-1.5" onClick={() => handleRun()}>
