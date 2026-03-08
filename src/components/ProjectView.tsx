@@ -11,6 +11,7 @@ import { toast } from "@/hooks/use-toast";
 import AddTimeSlotsDialog from "./AddTimeSlotsDialog";
 import AvailabilityGrid from "./AvailabilityGrid";
 import AssignmentEditor from "./AssignmentEditor";
+import MyScheduleView from "./MyScheduleView";
 
 interface ProjectViewProps {
   projectId: string;
