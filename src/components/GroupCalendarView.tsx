@@ -11,22 +11,22 @@ import { cn, getUserMemo } from "@/lib/utils";
 import html2canvas from "html2canvas";
 
 const PROJECT_COLORS = [
-  { key: "pink", label: "분홍", bg: "bg-pink-500/15", border: "border-pink-500/30", text: "text-pink-600", dot: "bg-pink-500" },
-  // Warm tones
-  { key: "red", label: "빨강", bg: "bg-red-500/15", border: "border-red-500/30", text: "text-red-600", dot: "bg-red-500" },
-  { key: "orange", label: "주황", bg: "bg-orange-500/15", border: "border-orange-500/30", text: "text-orange-600", dot: "bg-orange-500" },
-  { key: "amber", label: "호박", bg: "bg-amber-500/15", border: "border-amber-500/30", text: "text-amber-600", dot: "bg-amber-500" },
-  // Green tones
-  { key: "emerald", label: "에메랄드", bg: "bg-emerald-500/15", border: "border-emerald-500/30", text: "text-emerald-600", dot: "bg-emerald-500" },
-  { key: "teal", label: "청록", bg: "bg-primary/15", border: "border-primary/30", text: "text-primary", dot: "bg-primary" },
-  { key: "cyan", label: "하늘", bg: "bg-cyan-500/15", border: "border-cyan-500/30", text: "text-cyan-600", dot: "bg-cyan-500" },
-  // Cool tones
-  { key: "blue", label: "파랑", bg: "bg-blue-500/15", border: "border-blue-500/30", text: "text-blue-600", dot: "bg-blue-500" },
-  { key: "violet", label: "보라", bg: "bg-violet-500/15", border: "border-violet-500/30", text: "text-violet-600", dot: "bg-violet-500" },
-  // Mono
-  { key: "slate", label: "모노", bg: "bg-slate-500/15", border: "border-slate-500/30", text: "text-slate-600", dot: "bg-slate-500" },
-  { key: "gray", label: "연모노", bg: "bg-gray-300/20", border: "border-gray-300/40", text: "text-gray-500", dot: "bg-gray-400" },
-];
+{ key: "pink", label: "분홍", bg: "bg-pink-500/15", border: "border-pink-500/30", text: "text-pink-600", dot: "bg-pink-500" },
+// Warm tones
+{ key: "red", label: "빨강", bg: "bg-red-500/15", border: "border-red-500/30", text: "text-red-600", dot: "bg-red-500" },
+{ key: "orange", label: "주황", bg: "bg-orange-500/15", border: "border-orange-500/30", text: "text-orange-600", dot: "bg-orange-500" },
+{ key: "amber", label: "호박", bg: "bg-amber-500/15", border: "border-amber-500/30", text: "text-amber-600", dot: "bg-amber-500" },
+// Green tones
+{ key: "emerald", label: "에메랄드", bg: "bg-emerald-500/15", border: "border-emerald-500/30", text: "text-emerald-600", dot: "bg-emerald-500" },
+{ key: "teal", label: "청록", bg: "bg-primary/15", border: "border-primary/30", text: "text-primary", dot: "bg-primary" },
+{ key: "cyan", label: "하늘", bg: "bg-cyan-500/15", border: "border-cyan-500/30", text: "text-cyan-600", dot: "bg-cyan-500" },
+// Cool tones
+{ key: "blue", label: "파랑", bg: "bg-blue-500/15", border: "border-blue-500/30", text: "text-blue-600", dot: "bg-blue-500" },
+{ key: "violet", label: "보라", bg: "bg-violet-500/15", border: "border-violet-500/30", text: "text-violet-600", dot: "bg-violet-500" },
+// Mono
+{ key: "slate", label: "모노", bg: "bg-slate-500/15", border: "border-slate-500/30", text: "text-slate-600", dot: "bg-slate-500" },
+{ key: "gray", label: "연모노", bg: "bg-gray-300/20", border: "border-gray-300/40", text: "text-gray-500", dot: "bg-gray-400" }];
+
 
 // Default style for group events (can be overridden by user color choice)
 const DEFAULT_EVENT_STYLE = {
@@ -34,14 +34,14 @@ const DEFAULT_EVENT_STYLE = {
   bg: "bg-slate-500/15",
   border: "border-slate-500/30",
   text: "text-slate-600",
-  dot: "bg-slate-500",
+  dot: "bg-slate-500"
 };
 
 type ColorEntry = (typeof PROJECT_COLORS)[0];
 
 interface GroupCalendarViewProps {
   groupId: string;
-  projects: { id: string; name: string; status: string; survey_type?: string }[];
+  projects: {id: string;name: string;status: string;survey_type?: string;}[];
 }
 
 interface SlotWithProject {
@@ -124,7 +124,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         backgroundColor: "#ffffff",
         scale: 3,
         useCORS: true,
-        width: 1200,
+        width: 1200
       });
       const link = document.createElement("a");
       link.download = `group-calendar-${format(currentMonth, "yyyy-MM")}.png`;
@@ -192,12 +192,12 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     const fetchData = async () => {
       try {
         // Always fetch group events
-        const { data: eventsData } = await supabase
-          .from("group_events")
-          .select("id, title, date, start_time, end_time, location, memo, category")
-          .eq("group_id", groupId)
-          .order("date")
-          .order("start_time");
+        const { data: eventsData } = await supabase.
+        from("group_events").
+        select("id, title, date, start_time, end_time, location, memo, category").
+        eq("group_id", groupId).
+        order("date").
+        order("start_time");
 
         setGroupEvents(
           (eventsData || []).map((e: any) => ({
@@ -208,7 +208,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             endTime: e.end_time,
             location: e.location,
             memo: e.memo,
-            category: e.category || "그룹 일정",
+            category: e.category || "그룹 일정"
           }))
         );
 
@@ -219,12 +219,12 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
         const projectIds = assignedProjects.map((p) => p.id);
 
-        const { data: slotsData } = await supabase
-          .from("time_slots")
-          .select("id, project_id, date, start_time, end_time, tag")
-          .in("project_id", projectIds)
-          .order("date")
-          .order("start_time");
+        const { data: slotsData } = await supabase.
+        from("time_slots").
+        select("id, project_id, date, start_time, end_time, tag").
+        in("project_id", projectIds).
+        order("date").
+        order("start_time");
 
         const allSlots: SlotWithProject[] = (slotsData || []).map((s) => ({
           slotId: s.id,
@@ -232,14 +232,14 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
           date: s.date,
           startTime: s.start_time,
           endTime: s.end_time,
-          tag: s.tag,
+          tag: s.tag
         }));
         setSlots(allSlots);
 
-        const { data: tagsData } = await supabase
-          .from("project_tags")
-          .select("project_id, name")
-          .in("project_id", projectIds);
+        const { data: tagsData } = await supabase.
+        from("project_tags").
+        select("project_id, name").
+        in("project_id", projectIds);
 
         const tagMap = new Map<string, Set<string>>();
         (tagsData || []).forEach((t: any) => {
@@ -250,10 +250,10 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
         if (allSlots.length > 0) {
           const slotIds = allSlots.map((s) => s.slotId);
-          const { data: assignData } = await supabase
-            .from("assignments")
-            .select("user_id, time_slot_id, reason")
-            .in("time_slot_id", slotIds);
+          const { data: assignData } = await supabase.
+          from("assignments").
+          select("user_id, time_slot_id, reason").
+          in("time_slot_id", slotIds);
 
           setAssignments(
             (assignData || []).map((a) => ({ userId: a.user_id, slotId: a.time_slot_id, reason: a.reason }))
@@ -261,15 +261,15 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
 
           const userIds = [...new Set((assignData || []).map((a) => a.user_id))];
           if (userIds.length > 0) {
-            const { data: gmData } = await supabase
-              .from("group_members")
-              .select("user_id, display_name")
-              .eq("group_id", groupId)
-              .in("user_id", userIds);
-            const { data: profileData } = await supabase
-              .from("profiles")
-              .select("user_id, display_name")
-              .in("user_id", userIds);
+            const { data: gmData } = await supabase.
+            from("group_members").
+            select("user_id, display_name").
+            eq("group_id", groupId).
+            in("user_id", userIds);
+            const { data: profileData } = await supabase.
+            from("profiles").
+            select("user_id, display_name").
+            in("user_id", userIds);
             const map = new Map<string, string>();
             userIds.forEach((uid) => {
               const gmName = gmData?.find((g) => g.user_id === uid)?.display_name;
@@ -344,46 +344,46 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   return (
     <Card className="p-4 border mb-6">
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <CalendarDays className="h-4 w-4 text-primary" />
-        <h3 className="text-sm font-semibold text-foreground mr-auto">전체 프로젝트 달력</h3>
+        <CalendarDays className="text-primary w-[17px] h-[17px]" />
+        <h3 className="font-semibold text-foreground mr-auto text-base">전체 프로젝트 달력</h3>
         <div className="flex items-center bg-muted/50 rounded-md p-0.5">
           <button
             onClick={() => setCalMode("weekly")}
             className={cn(
               "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
               calMode === "weekly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
-          >주간</button>
+            )}>
+            주간</button>
           <button
             onClick={() => setCalMode("monthly")}
             className={cn(
               "text-[11px] font-medium px-2.5 py-1 rounded transition-colors",
               calMode === "monthly" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
-          >월간</button>
+            )}>
+            월간</button>
         </div>
-        {calMode === "monthly" && (
-          <Button size="sm" variant="outline" className="gap-1 text-[11px] h-7" onClick={saveCalendarAsImage}>
+        {calMode === "monthly" &&
+        <Button size="sm" variant="outline" className="gap-1 text-[11px] h-7" onClick={saveCalendarAsImage}>
             <ImageDown className="h-3 w-3" /> 이미지 저장
           </Button>
-        )}
+        }
       </div>
 
       {/* Navigation */}
-      {calMode === "weekly" ? (
-        <div className="flex items-center justify-between mb-3">
+      {calMode === "weekly" ?
+      <div className="flex items-center justify-between mb-3">
           <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="text-xs font-semibold text-foreground">
+          <span className="font-semibold text-foreground text-sm">
             {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
           </span>
           <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
-        </div>
-      ) : (
-        <div className="flex items-center justify-between mb-3">
+        </div> :
+
+      <div className="flex items-center justify-between mb-3">
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -394,73 +394,73 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-      )}
+      }
 
       {/* Grid */}
       <div ref={gridRef}>
       <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
-        {dayLabels.map((label, i) => (
+        {dayLabels.map((label, i) =>
           <div
             key={label}
-            className={`text-center text-[11px] sm:text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}
-          >
+            className={`text-center text-[11px] sm:text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+            
             {label}
           </div>
-        ))}
+          )}
 
         {activeDates.map((date, idx) => {
-          const inMonth = calMode === "monthly" ? isSameMonth(parseISO(date), currentMonth) : true;
-          const daySlots = slots.filter((s) => s.date === date);
-          const assignedDaySlots = daySlots.filter((s) => assignedSlotIds.has(s.slotId));
-          const dayEvents = groupEvents.filter((e) => e.date === date);
-          const hasData = assignedDaySlots.length > 0 || dayEvents.length > 0;
-          const dayNum = parseISO(date).getDate();
+            const inMonth = calMode === "monthly" ? isSameMonth(parseISO(date), currentMonth) : true;
+            const daySlots = slots.filter((s) => s.date === date);
+            const assignedDaySlots = daySlots.filter((s) => assignedSlotIds.has(s.slotId));
+            const dayEvents = groupEvents.filter((e) => e.date === date);
+            const hasData = assignedDaySlots.length > 0 || dayEvents.length > 0;
+            const dayNum = parseISO(date).getDate();
 
-          const slotsByProject = new Map<string, SlotWithProject[]>();
-          assignedDaySlots.forEach((s) => {
-            const list = slotsByProject.get(s.projectId) || [];
-            list.push(s);
-            slotsByProject.set(s.projectId, list);
-          });
+            const slotsByProject = new Map<string, SlotWithProject[]>();
+            assignedDaySlots.forEach((s) => {
+              const list = slotsByProject.get(s.projectId) || [];
+              list.push(s);
+              slotsByProject.set(s.projectId, list);
+            });
 
-          return (
-            <div
-              key={date + idx}
-              className={cn(
-                "rounded-lg p-1 sm:p-1.5 border text-xs transition-all",
-                calMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[60px] sm:min-h-[80px]",
-                !inMonth && "opacity-30",
-                date === todayStr ? "bg-primary/5 border-primary/30" :
-                hasData ? "bg-card border-border/50" : "bg-muted/10 border-transparent"
-              )}
-            >
+            return (
+              <div
+                key={date + idx}
+                className={cn(
+                  "rounded-lg p-1 sm:p-1.5 border text-xs transition-all",
+                  calMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[60px] sm:min-h-[80px]",
+                  !inMonth && "opacity-30",
+                  date === todayStr ? "bg-primary/5 border-primary/30" :
+                  hasData ? "bg-card border-border/50" : "bg-muted/10 border-transparent"
+                )}>
+                
               <div className={cn(
-                "text-[10px] sm:text-sm font-semibold mb-1",
-                date === todayStr ? "text-primary" : hasData ? "text-foreground" : "text-muted-foreground/40"
-              )}>
+                  "text-[10px] sm:text-sm font-semibold mb-1",
+                  date === todayStr ? "text-primary" : hasData ? "text-foreground" : "text-muted-foreground/40"
+                )}>
                 {dayNum}
               </div>
 
               {/* Group events */}
               {dayEvents.map((evt) => {
-                const evtColor = getEventCategoryColor(evt.category);
-                return (
-                  <Popover key={evt.id}>
+                  const evtColor = getEventCategoryColor(evt.category);
+                  return (
+                    <Popover key={evt.id}>
                     <PopoverTrigger asChild>
                       <div
-                        className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${evtColor.bg} border border-transparent`}
-                      >
+                          className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${evtColor.bg} border border-transparent`}>
+                          
                         <div className={`text-[8px] sm:text-xs font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
                           {evt.title}
                         </div>
                         <div className={`hidden sm:block text-xs ${evtColor.text}`}>
                           {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
                         </div>
-                        {evt.location && (
+                        {evt.location &&
                           <div className={`hidden sm:flex text-xs ${evtColor.text} items-center gap-0.5`}>
                             <MapPin className="h-2 w-2 shrink-0" />{evt.location}
                           </div>
-                        )}
+                          }
                       </div>
                     </PopoverTrigger>
                     <PopoverContent className="w-48 p-2.5" side="top" align="center">
@@ -470,60 +470,60 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           <Clock className="h-3 w-3 shrink-0" />
                           {formatTime(evt.startTime)} - {formatTime(evt.endTime)}
                         </div>
-                        {evt.location && (
+                        {evt.location &&
                           <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                             <MapPin className="h-3 w-3 shrink-0" />{evt.location}
                           </div>
-                        )}
-                        {evt.memo && (
+                          }
+                        {evt.memo &&
                           <div className="text-[10px] text-muted-foreground mt-1">{evt.memo}</div>
-                        )}
+                          }
                       </div>
                     </PopoverContent>
-                  </Popover>
-                );
-              })}
+                  </Popover>);
+
+                })}
 
               {/* Project slots */}
               {[...slotsByProject.entries()].map(([projectId, projectSlots]) => {
-                const projIdx = assignedProjects.findIndex((p) => p.id === projectId);
-                const color = getColor(projectId, projIdx);
-                const projectValidTags = validTags.get(projectId);
-                return projectSlots.map((slot) => {
-                  const slotAssigns = assignments.filter((a) => a.slotId === slot.slotId);
-                  if (slotAssigns.length === 0) return null;
-                  const isMySlot = user && slotAssigns.some((a) => a.userId === user.id);
-                  return (
-                    <Popover key={slot.slotId}>
+                  const projIdx = assignedProjects.findIndex((p) => p.id === projectId);
+                  const color = getColor(projectId, projIdx);
+                  const projectValidTags = validTags.get(projectId);
+                  return projectSlots.map((slot) => {
+                    const slotAssigns = assignments.filter((a) => a.slotId === slot.slotId);
+                    if (slotAssigns.length === 0) return null;
+                    const isMySlot = user && slotAssigns.some((a) => a.userId === user.id);
+                    return (
+                      <Popover key={slot.slotId}>
                       <PopoverTrigger asChild>
                         <div
-                          className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}
-                        >
+                            className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}>
+                            
                           <div className={`${isCapturing ? "block" : "hidden sm:block"} text-xs font-medium ${isCapturing ? "text-foreground" : color.text} truncate`}>
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
                           <div className={`flex flex-wrap gap-0.5 mt-0.5 ${isCapturing ? "flex-col" : ""}`}>
                             {slotAssigns.map((a) => {
-                              const isMe = user && a.userId === user.id;
-                              const nameText = profiles.get(a.userId) || "이름 없음";
-                              const reasonText = getUserMemo(a.reason);
-                              const tagText = slot.tag || null;
-                              const inlineNote = reasonText || tagText;
-                              return (
-                                <span
-                                  key={`${slot.slotId}-${a.userId}`}
-                                  className={isCapturing
-                                    ? "text-[11px] font-medium text-foreground truncate max-w-full"
-                                    : `px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-xs font-semibold truncate max-w-full ${
-                                        isMe ? `${color.dot} text-white` : `${color.bg} ${color.text}`
-                                      }`
-                                  }
-                                  title={inlineNote || undefined}
-                                >
+                                const isMe = user && a.userId === user.id;
+                                const nameText = profiles.get(a.userId) || "이름 없음";
+                                const reasonText = getUserMemo(a.reason);
+                                const tagText = slot.tag || null;
+                                const inlineNote = reasonText || tagText;
+                                return (
+                                  <span
+                                    key={`${slot.slotId}-${a.userId}`}
+                                    className={isCapturing ?
+                                    "text-[11px] font-medium text-foreground truncate max-w-full" :
+                                    `px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-xs font-semibold truncate max-w-full ${
+                                    isMe ? `${color.dot} text-white` : `${color.bg} ${color.text}`}`
+
+                                    }
+                                    title={inlineNote || undefined}>
+                                    
                                   {nameText}{inlineNote && <span className={`${isCapturing ? "" : "opacity-80"} ${isCapturing ? "inline" : "hidden sm:inline"}`}>({inlineNote})</span>}
-                                </span>
-                              );
-                            })}
+                                </span>);
+
+                              })}
                           </div>
                         </div>
                       </PopoverTrigger>
@@ -532,33 +532,33 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                           <div className={`text-xs font-semibold ${color.text}`}>
                             {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
                           </div>
-                          {slot.tag && (
+                          {slot.tag &&
                             <div className="text-[11px] text-muted-foreground flex items-center gap-1">
                               <MapPin className="h-3 w-3 shrink-0" />{slot.tag}
                             </div>
-                          )}
+                            }
                           <div className="flex flex-wrap gap-1 mt-1">
                             {slotAssigns.map((a) => {
-                              const reasonText = getUserMemo(a.reason);
-                              return (
-                                <span
-                                  key={a.userId}
-                                  className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.dot} text-white`}
-                                >
+                                const reasonText = getUserMemo(a.reason);
+                                return (
+                                  <span
+                                    key={a.userId}
+                                    className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${color.dot} text-white`}>
+                                    
                                   {profiles.get(a.userId) || "이름 없음"}{reasonText && ` (${reasonText})`}
-                                </span>
-                              );
-                            })}
+                                </span>);
+
+                              })}
                           </div>
                         </div>
                       </PopoverContent>
-                    </Popover>
-                  );
-                });
-              })}
-            </div>
-          );
-        })}
+                    </Popover>);
+
+                  });
+                })}
+            </div>);
+
+          })}
       </div>
       </div>
 
@@ -594,20 +594,20 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                   <PopoverContent className="w-auto p-2" align="start">
                     <p className="text-[11px] text-muted-foreground mb-2 font-medium">색상 선택</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {PROJECT_COLORS.map((c) => (
-                        <button
-                          key={c.key}
-                          onClick={() => setEventCategoryColor(cat, c.key)}
-                          className={`w-6 h-6 rounded-full ${c.dot} transition-all ${
-                            evtColor.key === c.key ? "ring-2 ring-offset-2 ring-ring scale-110" : "hover:scale-110"
-                          }`}
-                          title={c.label}
-                        />
-                      ))}
+                      {PROJECT_COLORS.map((c) =>
+                      <button
+                        key={c.key}
+                        onClick={() => setEventCategoryColor(cat, c.key)}
+                        className={`w-6 h-6 rounded-full ${c.dot} transition-all ${
+                        evtColor.key === c.key ? "ring-2 ring-offset-2 ring-ring scale-110" : "hover:scale-110"}`
+                        }
+                        title={c.label} />
+
+                      )}
                     </div>
                   </PopoverContent>
-                </Popover>
-              );
+                </Popover>);
+
             })}
             {visibleProjects.map((p) => {
               const projIdx = assignedProjects.findIndex((ap) => ap.id === p.id);
@@ -624,26 +624,26 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                   <PopoverContent className="w-auto p-2" align="start">
                     <p className="text-[11px] text-muted-foreground mb-2 font-medium">색상 선택</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {PROJECT_COLORS.map((c) => (
-                        <button
-                          key={c.key}
-                          onClick={() => setProjectColor(p.id, c.key)}
-                          className={`w-6 h-6 rounded-full ${c.dot} transition-all ${
-                            color.key === c.key ? "ring-2 ring-offset-2 ring-ring scale-110" : "hover:scale-110"
-                          }`}
-                          title={c.label}
-                        />
-                      ))}
+                      {PROJECT_COLORS.map((c) =>
+                      <button
+                        key={c.key}
+                        onClick={() => setProjectColor(p.id, c.key)}
+                        className={`w-6 h-6 rounded-full ${c.dot} transition-all ${
+                        color.key === c.key ? "ring-2 ring-offset-2 ring-ring scale-110" : "hover:scale-110"}`
+                        }
+                        title={c.label} />
+
+                      )}
                     </div>
                   </PopoverContent>
-                </Popover>
-              );
+                </Popover>);
+
             })}
-          </div>
-        );
+          </div>);
+
       })()}
-    </Card>
-  );
+    </Card>);
+
 };
 
 export default GroupCalendarView;
