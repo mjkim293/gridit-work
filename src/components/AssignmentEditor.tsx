@@ -505,6 +505,39 @@ const AssignmentEditor = ({
             </div>
           </div>
 
+          {/* Option: cluster consecutive slots */}
+          <div className="flex items-start gap-3">
+            <Switch
+              id="cluster-slots"
+              checked={clusterEnabled}
+              onCheckedChange={setClusterEnabled}
+              className="mt-0.5 shrink-0" />
+            <div className="flex-1">
+              <Label htmlFor="cluster-slots" className="text-sm cursor-pointer">
+                연속 배정 선호
+              </Label>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                최대한 연속하여 배정합니다. 지정한 칸 이상 떨어지지 않도록 합니다
+              </p>
+              {clusterEnabled && (
+                <div className="flex items-center gap-0.5 mt-1.5">
+                  <button
+                    onClick={() => setClusterMaxGap(Math.max(1, clusterMaxGap - 1))}
+                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                    <Minus className="h-3 w-3" />
+                  </button>
+                  <span className="text-xs font-semibold text-foreground w-6 text-center">{clusterMaxGap}</span>
+                  <button
+                    onClick={() => setClusterMaxGap(clusterMaxGap + 1)}
+                    className="h-6 w-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground">
+                    <Plus className="h-3 w-3" />
+                  </button>
+                  <span className="text-[10px] text-muted-foreground ml-1">칸</span>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Option: max assignments per day */}
           <div className="flex items-start gap-3">
             <Switch
