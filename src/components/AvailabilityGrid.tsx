@@ -274,7 +274,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       >
         {myStatus && (
           <div className="mb-1">
-            <span className="text-[10px] font-semibold">{statusLabels[myStatus]}</span>
+            <span className="text-[10px] sm:text-xs font-semibold">{statusLabels[myStatus]}</span>
           </div>
         )}
         {isAdmin && respondents.length > 0 && (
@@ -282,7 +282,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             {respondents.map((r) => (
               <span
                 key={r.user_id}
-                className={`inline-block px-1 py-0 rounded text-[9px] leading-4 font-medium ${
+                className={`inline-block px-1 py-0 rounded text-[9px] sm:text-[11px] leading-4 font-medium ${
                   r.status === "선호"
                     ? "bg-yellow-500/20 text-yellow-700"
                     : "bg-secondary text-secondary-foreground"
@@ -294,7 +294,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           </div>
         )}
         {!myStatus && !isAdmin && (
-          <span className="text-muted-foreground/40 text-[10px]">클릭하여 선택</span>
+          <span className="text-muted-foreground/40 text-[10px] sm:text-xs">클릭하여 선택</span>
         )}
       </div>
     );

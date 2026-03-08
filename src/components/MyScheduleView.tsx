@@ -410,7 +410,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             {date.getDate()}
           </div>
           {entries.map((entry, idx) => (
-            <div key={idx} className="text-[9px] text-primary font-medium truncate">
+            <div key={idx} className="text-[9px] sm:text-[11px] text-primary font-medium truncate">
               {formatTime(entry.slot.start_time)}-{formatTime(entry.slot.end_time)}
               {entry.slot.tag && validTags.has(entry.slot.tag) && (
                 <span className="text-muted-foreground ml-0.5">{entry.slot.tag}</span>
@@ -624,7 +624,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                     <div
                       key={idx}
                       className={cn(
-                        "text-[8px] font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
+                        "text-[8px] sm:text-[11px] font-semibold leading-tight rounded-sm px-0.5 py-px mb-px overflow-hidden whitespace-nowrap",
                         isExpanded
                           ? "bg-primary-foreground/20 text-primary-foreground"
                           : "bg-primary/20 text-primary"
@@ -837,7 +837,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   if (slotAssigns.length === 0) return null;
                   return (
                     <div key={slot.id} className="mb-0.5">
-                      <div className="text-[8px] text-muted-foreground font-medium leading-tight">
+                      <div className="text-[8px] sm:text-[11px] text-muted-foreground font-medium leading-tight">
                         {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
                       </div>
                       <div className="flex flex-wrap gap-0.5">
@@ -845,7 +845,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                           const isMe = user && a.user_id === user.id;
                           const reasonText = getUserMemo(a.reason);
                           return (
-                            <span key={a.id} className={isCapturing ? "text-[9px] font-medium text-foreground" : `px-1 py-0 rounded text-[8px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                            <span key={a.id} className={isCapturing ? "text-[11px] font-medium text-foreground" : `px-1 py-0 rounded text-[8px] sm:text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                               {getName(a.user_id)}{reasonText && <span className={isCapturing ? "inline" : "hidden sm:inline opacity-80"}>({reasonText})</span>}
                             </span>
                           );
@@ -884,8 +884,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 const isMe = user && a.user_id === user.id;
                 const reasonText = getUserMemo(a.reason);
                 return (
-                  <span key={a.id} className={isCapturing ? "text-[10px] font-medium text-foreground" : `px-2 py-1 rounded text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
-                    {getName(a.user_id)}{reasonText && <span className={isCapturing ? "" : "opacity-80 text-[9px] ml-0.5"}>({reasonText})</span>}
+                  <span key={a.id} className={isCapturing ? "text-[11px] font-medium text-foreground" : `px-2 py-1 rounded text-xs font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                    {getName(a.user_id)}{reasonText && <span className={isCapturing ? "" : "opacity-80 text-[10px] ml-0.5"}>({reasonText})</span>}
                   </span>
                 );
               })}
@@ -928,7 +928,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       const isMe = user && a.user_id === user.id;
                       const reasonText = getUserMemo(a.reason);
                       return (
-                        <span key={a.id} className={isCapturing ? "text-[10px] font-medium text-foreground" : `px-1 py-0.5 rounded text-[9px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                        <span key={a.id} className={isCapturing ? "text-[11px] font-medium text-foreground" : `px-1 py-0.5 rounded text-[9px] sm:text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                           {getName(a.user_id)}{reasonText && <span className={isCapturing ? "" : "opacity-80"}>({reasonText})</span>}
                         </span>
                       );
