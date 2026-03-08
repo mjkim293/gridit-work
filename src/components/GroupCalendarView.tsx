@@ -148,6 +148,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             endTime: e.end_time,
             location: e.location,
             memo: e.memo,
+            category: e.category || "그룹 일정",
           }))
         );
 
