@@ -460,7 +460,7 @@ const AssignmentEditor = ({
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
                   s.count > 0
                     ? "bg-secondary text-secondary-foreground"
-                    : "bg-muted text-muted-foreground border border-border"
+                    : "bg-transparent text-muted-foreground/60 border border-dashed border-border"
                 }`}
               >
                 <span className="font-medium">{s.display_name}</span>
