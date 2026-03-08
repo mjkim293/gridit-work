@@ -48,6 +48,7 @@ interface AssignmentEditorProps {
   projectId: string;
   groupId: string;
   projectTags?: { id: string; name: string }[];
+  usePreference?: boolean;
   onSaved: () => void;
 }
 
@@ -60,6 +61,7 @@ const AssignmentEditor = ({
   projectId,
   groupId,
   projectTags = [],
+  usePreference = false,
   onSaved,
 }: AssignmentEditorProps) => {
   const [step, setStep] = useState<WizardStep>("configure");
@@ -201,6 +203,7 @@ const AssignmentEditor = ({
       slotRequirements,
       shuffle,
       conflicts,
+      usePreference,
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);

@@ -2,12 +2,15 @@
  * Enhanced auto-assignment algorithm.
  * Runs entirely in the browser — no external API calls.
  *
- * Strategy:
+ * Strategy (when preference is enabled):
+ * 1. Slot-constraint priority: slots with fewer candidates are filled first.
+ * 2. Fairness first: balance total assignments across members (everyone gets assigned).
+ * 3. Person-scarcity: people with fewer available slots get priority.
+ * 4. Preference last: "선호" > "가능" as final tie-breaker.
+ *
+ * Strategy (when preference is disabled — legacy):
  * 1. Person-scarcity priority: people with fewer available slots are assigned first.
- * 2. Slot-constraint priority: slots with fewer available candidates are filled first.
- * 3. Preference: "선호" > "가능".
- * 4. Fairness: balance total assignments across members.
- * 5. Optional: prevent consecutive slot assignments for the same person.
+ * 2. Fairness: balance total assignments across members.
  */
 
 export interface SlotInfo {
@@ -49,6 +52,7 @@ export interface AssignOptions {
   slotRequirements: Map<string, number>;
   shuffle?: boolean;
   conflicts?: ExternalConflict[]; // cross-project conflicts
+  usePreference?: boolean; // when true, preference is last tiebreaker
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
@@ -169,24 +173,32 @@ export function autoAssign(
       }
     }
 
-    // Sort candidates:
-    // 1. Person scarcity (fewer available slots = higher priority)
-    // 2. Preference (선호 > 가능)
-    // 3. Fairness (fewer assignments = higher priority)
+    // Sort candidates based on whether preference mode is active
     const sorted = [...validCandidates].sort((a, b) => {
-      // Scarcity first
-      const scarcityDiff =
-        (personAvailCount[a.user_id] || 0) - (personAvailCount[b.user_id] || 0);
-      if (scarcityDiff !== 0) return scarcityDiff;
+      if (options.usePreference) {
+        // When preference enabled:
+        // 1. Fairness first (fewer assignments = higher priority → everyone gets in)
+        const fairnessDiff = (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
+        if (fairnessDiff !== 0) return fairnessDiff;
 
-      // Preference
-      const prefDiff =
-        (STATUS_PRIORITY[b.status] || 0) - (STATUS_PRIORITY[a.status] || 0);
-      if (prefDiff !== 0) return prefDiff;
+        // 2. Person scarcity (fewer available slots = higher priority)
+        const scarcityDiff =
+          (personAvailCount[a.user_id] || 0) - (personAvailCount[b.user_id] || 0);
+        if (scarcityDiff !== 0) return scarcityDiff;
 
-      // Fairness
-      const fairnessDiff = (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
-      if (fairnessDiff !== 0) return fairnessDiff;
+        // 3. Preference last (선호 > 가능)
+        const prefDiff =
+          (STATUS_PRIORITY[b.status] || 0) - (STATUS_PRIORITY[a.status] || 0);
+        if (prefDiff !== 0) return prefDiff;
+      } else {
+        // Legacy: scarcity → fairness
+        const scarcityDiff =
+          (personAvailCount[a.user_id] || 0) - (personAvailCount[b.user_id] || 0);
+        if (scarcityDiff !== 0) return scarcityDiff;
+
+        const fairnessDiff = (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
+        if (fairnessDiff !== 0) return fairnessDiff;
+      }
 
       // Random tie-break when shuffle is enabled
       if (options.shuffle) return Math.random() - 0.5;
