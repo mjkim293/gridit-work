@@ -761,7 +761,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setAllMonth((m) => addMonths(m, -1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="text-xs font-semibold text-foreground">
+          <span className="text-base font-semibold text-foreground">
             {format(allMonth, "yyyy년 M월", { locale: ko })}
           </span>
           <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setAllMonth((m) => addMonths(m, 1))}>
@@ -771,7 +771,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
         <div className="grid grid-cols-7 gap-1">
           {dayLabels.map((label, i) => (
-            <div key={label} className={`text-center text-[11px] font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
+            <div key={label} className={`text-center text-sm font-semibold py-1.5 ${i >= 5 ? "text-muted-foreground" : "text-foreground"}`}>
               {label}
             </div>
           ))}
@@ -786,15 +786,15 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               <div
                 key={date}
                 className={cn(
-                  "rounded-lg p-1 border text-xs transition-all",
-                  allCalMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[80px]",
+                  "rounded-lg p-1.5 border text-xs transition-all",
+                  allCalMode === "monthly" ? "min-h-[52px] sm:min-h-[64px]" : "min-h-[80px]",
                   !inMonth && "opacity-30",
                   dayAssignments.length > 0
                     ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
                     : "bg-muted/10 border-transparent"
                 )}
               >
-                <div className={`text-[10px] font-semibold mb-0.5 ${inMonth ? "text-foreground" : "text-muted-foreground/40"}`}>
+                <div className={`text-[10px] sm:text-sm font-semibold mb-0.5 ${inMonth ? "text-foreground" : "text-muted-foreground/40"}`}>
                   {dayNum}
                 </div>
                 {daySlots.map((slot) => {
@@ -802,7 +802,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   if (slotAssigns.length === 0) return null;
                   return (
                     <div key={slot.id} className="mb-0.5">
-                      <div className="text-[8px] sm:text-[11px] text-muted-foreground font-medium leading-tight">
+                      <div className="text-[9px] sm:text-xs text-muted-foreground font-medium leading-tight">
                         {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
                       </div>
                       <div className="flex flex-wrap gap-0.5">
@@ -810,7 +810,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                           const isMe = user && a.user_id === user.id;
                           const reasonText = getUserMemo(a.reason);
                           return (
-                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] sm:text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                            <span key={a.id} className={`px-1 py-0 rounded text-[9px] sm:text-xs font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
                               {getName(a.user_id)}{reasonText && <span className="hidden sm:inline opacity-80">({reasonText})</span>}
                             </span>
                           );
