@@ -236,6 +236,33 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
           <DialogTitle>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</DialogTitle>
         </DialogHeader>
 
+        {isDateOnly ? (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">날짜를 클릭하세요 (복수 선택)</p>
+            <Calendar
+              mode="multiple"
+              selected={calendarDates}
+              onSelect={handleDateSelect}
+              className={cn("p-3 pointer-events-auto")}
+              locale={ko}
+            />
+            {selectedDates.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {selectedDates.map((d) => (
+                  <span key={d} className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium">
+                    {formatDateLabel(d)}
+                    <button onClick={() => removeDate(d)} className="hover:text-destructive"><X className="h-3 w-3" /></button>
+                  </span>
+                ))}
+              </div>
+            )}
+            {totalSlots > 0 && (
+              <Button onClick={handleSubmit} disabled={loading} className="w-full">
+                {loading ? "등록 중..." : `${totalSlots}개 날짜 슬롯 등록`}
+              </Button>
+            )}
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 sm:gap-6">
           {/* Left: Calendar */}
           <div>
