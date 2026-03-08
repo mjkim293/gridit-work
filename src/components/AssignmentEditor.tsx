@@ -695,8 +695,8 @@ const AssignmentEditor = ({
                       }`}
                     >
                       {/* Required indicator + tag */}
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="text-[9px] text-muted-foreground">
+                      <div className="flex items-center justify-between gap-1 mb-1 min-w-0">
+                        <span className="text-[9px] text-muted-foreground whitespace-nowrap shrink-0">
                           {assigned.length}/{req}명
                         </span>
                         {slotTags.get(slot.id) && !editable && (
