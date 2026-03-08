@@ -513,7 +513,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
                 </div>
                 {project.show_non_respondents &&
-              <div className="flex items-start gap-2 pl-[52px]">
+              <div className="flex items-start gap-2 pl-8">
                     <Switch id="non-respondent-admin-only" checked={project.non_respondent_admin_only} onCheckedChange={async () => {
                   const newVal = !project.non_respondent_admin_only;
                   const { error } = await supabase.from("projects").update({ non_respondent_admin_only: newVal } as any).eq("id", project.id);
