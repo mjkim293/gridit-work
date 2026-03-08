@@ -673,7 +673,7 @@ const AssignmentEditor = ({
                 <p className={`text-lg font-bold ${fairnessInfo.diff <= 1 ? "text-primary" : "text-slot-conflict"}`}>
                   {fairnessInfo.diff}
                 </p>
-                <p className="text-[10px] text-muted-foreground">최대 편차</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">최대 편차</p>
               </div>
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className="text-lg font-bold text-foreground">{activeMembers.length}</p>
