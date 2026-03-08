@@ -67,6 +67,36 @@ const Dashboard = () => {
   const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "";
   const avatarUrl = user?.user_metadata?.avatar_url || "";
 
+  // Fetch profile display_name from DB
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data }) => {
+        const name = data?.display_name || user.user_metadata?.full_name || user.email || "";
+        setProfileName(name);
+      });
+  }, [user]);
+
+  const saveProfileName = async () => {
+    const trimmed = nameInput.trim();
+    if (!trimmed || !user) return;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ display_name: trimmed })
+      .eq("user_id", user.id);
+    if (error) {
+      toast({ title: "이름 변경 실패", description: error.message, variant: "destructive" });
+    } else {
+      setProfileName(trimmed);
+      toast({ title: "이름이 변경되었습니다" });
+    }
+    setEditingName(false);
+  };
+
   const fetchData = useCallback(async () => {
     if (!user) return;
     try {
