@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, Download } from "lucide-react";
 
 interface MyScheduleViewProps {
   projectId: string;
@@ -98,6 +99,59 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
   };
   const formatTime = (t: string) => t.slice(0, 5);
 
+  // Google Calendar URL builder
+  const buildGoogleCalUrl = (date: string, startTime: string, endTime: string, title?: string) => {
+    const dateClean = date.replace(/-/g, "");
+    const startClean = startTime.slice(0, 5).replace(":", "");
+    const endClean = endTime.slice(0, 5).replace(":", "");
+    const dtStart = `${dateClean}T${startClean}00`;
+    const dtEnd = `${dateClean}T${endClean}00`;
+    const text = encodeURIComponent(title || "배정 일정");
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dtStart}/${dtEnd}&ctz=Asia/Seoul`;
+  };
+
+  // ICS file generator
+  const generateICS = (entries: { date: string; startTime: string; endTime: string }[]) => {
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Schedule//KO",
+      "CALSCALE:GREGORIAN",
+    ];
+    for (const e of entries) {
+      const dateClean = e.date.replace(/-/g, "");
+      const startClean = e.startTime.slice(0, 5).replace(":", "");
+      const endClean = e.endTime.slice(0, 5).replace(":", "");
+      lines.push(
+        "BEGIN:VEVENT",
+        `DTSTART;TZID=Asia/Seoul:${dateClean}T${startClean}00`,
+        `DTEND;TZID=Asia/Seoul:${dateClean}T${endClean}00`,
+        `SUMMARY:배정 일정`,
+        `UID:${e.date}-${startClean}-${Math.random().toString(36).slice(2)}@schedule`,
+        "END:VEVENT"
+      );
+    }
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n");
+  };
+
+  const downloadICS = () => {
+    const entries: { date: string; startTime: string; endTime: string }[] = [];
+    myAssignmentsByDate.forEach((items, date) => {
+      for (const item of items) {
+        entries.push({ date, startTime: item.slot.start_time, endTime: item.slot.end_time });
+      }
+    });
+    const ics = generateICS(entries);
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "schedule.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // My assignments by date
   const myAssignmentsByDate = useMemo(() => {
     if (!user) return new Map<string, { slot: SlotRow; reason: string | null }[]>();
@@ -149,11 +203,19 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
                 {entries.map((entry, idx) => (
                   <div
                     key={`${entry.slot.id}-${idx}`}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
+                    className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
                   >
                     <span className="text-sm font-medium text-foreground whitespace-nowrap">
                       {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                     </span>
+                    <a
+                      href={buildGoogleCalUrl(date, entry.slot.start_time, entry.slot.end_time)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 shrink-0"
+                    >
+                      <CalendarIcon className="h-3 w-3" /> 캘린더 추가
+                    </a>
                   </div>
                 ))}
               </div>
@@ -259,11 +321,18 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
         <Card className="p-4 border">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-foreground">내 배정 일정</h3>
-            <Badge variant="outline" className="text-xs">
-              총 {myAssignmentsByDate.size > 0
-                ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
-                : 0}건
-            </Badge>
+            <div className="flex items-center gap-2">
+              {myAssignmentsByDate.size > 0 && (
+                <Button size="sm" variant="outline" className="h-7 text-[11px] gap-1" onClick={downloadICS}>
+                  <Download className="h-3 w-3" /> ICS 내보내기
+                </Button>
+              )}
+              <Badge variant="outline" className="text-xs">
+                총 {myAssignmentsByDate.size > 0
+                  ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
+                  : 0}건
+              </Badge>
+            </div>
           </div>
           {myAssignmentsByDate.size === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-4">배정된 일정이 없습니다</p>
