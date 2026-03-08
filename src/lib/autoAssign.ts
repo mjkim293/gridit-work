@@ -52,6 +52,7 @@ export interface AssignOptions {
   slotRequirements: Map<string, number>;
   shuffle?: boolean;
   conflicts?: ExternalConflict[]; // cross-project conflicts
+  usePreference?: boolean; // when true, preference is last tiebreaker
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
