@@ -64,6 +64,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
 
       if (myAssignments && myAssignments.length > 0) {
         const slotIds = myAssignments.map((a) => a.time_slot_id);
+        const reasonMap = new Map(myAssignments.map((a) => [a.time_slot_id, a.reason]));
         const { data: slots } = await supabase
           .from("time_slots")
           .select("id, date, start_time, end_time, tag, project_id")
