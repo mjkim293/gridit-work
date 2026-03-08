@@ -532,7 +532,7 @@ const Dashboard = () => {
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
                                       <span
-                                className={`text-[11px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
+                                className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
                                 project.status === "수집 중" ?
                                 "bg-primary/10 text-primary border border-primary/20" :
                                 project.status === "배정 중" ?
