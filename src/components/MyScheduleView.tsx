@@ -7,10 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, ImageDown } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
 import AddPersonalScheduleDialog from "./AddPersonalScheduleDialog";
-import html2canvas from "html2canvas";
+
 
 interface MyScheduleViewProps {
   projectId: string;
@@ -59,40 +59,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
   const [groups, setGroups] = useState<{ id: string; name: string }[]>([]);
   const allGridRef = useRef<HTMLDivElement>(null);
   const myGridRef = useRef<HTMLDivElement>(null);
-  const [isCapturing, setIsCapturing] = useState(false);
-
-  const saveCalendarAsImage = useCallback(async (ref: React.RefObject<HTMLDivElement | null>, filename: string) => {
-    if (!ref.current) return;
-    setIsCapturing(true);
-    const el = ref.current;
-    // Force PC-width layout for capture
-    const origWidth = el.style.width;
-    const origMinWidth = el.style.minWidth;
-    const origOverflow = el.style.overflow;
-    el.style.width = "1200px";
-    el.style.minWidth = "1200px";
-    el.style.overflow = "visible";
-    await new Promise((r) => setTimeout(r, 100));
-    try {
-      const canvas = await html2canvas(el, {
-        backgroundColor: "#ffffff",
-        scale: 3,
-        useCORS: true,
-        width: 1200,
-      });
-      const link = document.createElement("a");
-      link.download = filename;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch (e) {
-      console.error("Image save failed", e);
-    } finally {
-      el.style.width = origWidth;
-      el.style.minWidth = origMinWidth;
-      el.style.overflow = origOverflow;
-      setIsCapturing(false);
-    }
-  }, []);
 
   // Fetch user's groups for AddPersonalScheduleDialog
   useEffect(() => {
@@ -825,7 +791,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                   allCalMode === "monthly" ? "min-h-[44px] sm:min-h-[52px]" : "min-h-[80px]",
                   !inMonth && "opacity-30",
                   dayAssignments.length > 0
-                    ? (isMyDay && !isCapturing) ? "bg-primary/10 border-primary/30" : isCapturing ? "bg-primary/5 border-primary/20" : "bg-primary/5 border-primary/20"
+                    ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20"
                     : "bg-muted/10 border-transparent"
                 )}
               >
@@ -845,8 +811,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                           const isMe = user && a.user_id === user.id;
                           const reasonText = getUserMemo(a.reason);
                           return (
-                            <span key={a.id} className={isCapturing ? "text-[11px] font-medium text-foreground" : `px-1 py-0 rounded text-[8px] sm:text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
-                              {getName(a.user_id)}{reasonText && <span className={isCapturing ? "inline" : "hidden sm:inline opacity-80"}>({reasonText})</span>}
+                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] sm:text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                              {getName(a.user_id)}{reasonText && <span className="hidden sm:inline opacity-80">({reasonText})</span>}
                             </span>
                           );
                         })}
@@ -884,8 +850,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 const isMe = user && a.user_id === user.id;
                 const reasonText = getUserMemo(a.reason);
                 return (
-                  <span key={a.id} className={isCapturing ? "text-[11px] font-medium text-foreground" : `px-2 py-1 rounded text-xs font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
-                    {getName(a.user_id)}{reasonText && <span className={isCapturing ? "" : "opacity-80 text-[10px] ml-0.5"}>({reasonText})</span>}
+                  <span key={a.id} className={`px-2 py-1 rounded text-xs font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                    {getName(a.user_id)}{reasonText && <span className="opacity-80 text-[10px] ml-0.5">({reasonText})</span>}
                   </span>
                 );
               })}
@@ -910,7 +876,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
         const isMyDay = user && dayAssignments.some((a) => a.user_id === user.id);
         const dayNum = parseISO(date).getDate();
         return (
-          <div key={date} className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${!hasData ? "bg-muted/10 border-transparent" : dayAssignments.length > 0 ? (isMyDay && !isCapturing) ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" : "bg-muted/20 border-border/30"}`}>
+          <div key={date} className={`rounded-lg p-1.5 min-h-[80px] border text-xs transition-all ${!hasData ? "bg-muted/10 border-transparent" : dayAssignments.length > 0 ? isMyDay ? "bg-primary/10 border-primary/30" : "bg-primary/5 border-primary/20" : "bg-muted/20 border-border/30"}`}>
             <div className={`text-[10px] font-semibold mb-1 ${hasData ? "text-foreground" : "text-muted-foreground/40"}`}>{dayNum}</div>
             {daySlots.map((slot) => {
               const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
@@ -928,8 +894,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       const isMe = user && a.user_id === user.id;
                       const reasonText = getUserMemo(a.reason);
                       return (
-                        <span key={a.id} className={isCapturing ? "text-[11px] font-medium text-foreground" : `px-1 py-0.5 rounded text-[9px] sm:text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
-                          {getName(a.user_id)}{reasonText && <span className={isCapturing ? "" : "opacity-80"}>({reasonText})</span>}
+                        <span key={a.id} className={`px-1 py-0.5 rounded text-[9px] sm:text-[11px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                          {getName(a.user_id)}{reasonText && <span className="opacity-80">({reasonText})</span>}
                         </span>
                       );
                     })}
@@ -982,16 +948,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 ? [...myAssignmentsByDate.values()].reduce((sum, arr) => sum + arr.length, 0)
                 : 0}건
             </Badge>
-            {myCalMode === "monthly" && (
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-7 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
-                onClick={() => saveCalendarAsImage(myGridRef, `${projectName || "schedule"}-mine-${format(myMonth, "yyyy-MM")}.png`)}
-              >
-                <ImageDown className="h-3 w-3" /> 이미지 저장
-              </Button>
-            )}
           </div>
           <div ref={myGridRef}>
             {renderMyCalendar()}
@@ -1023,16 +979,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               <Badge variant="outline" className="text-xs">
                 총 {assignments.length}건
               </Badge>
-              {allCalMode === "monthly" && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-[11px] gap-1 border-primary/30 text-primary hover:bg-primary/10"
-                  onClick={() => saveCalendarAsImage(allGridRef, `${projectName || "schedule"}-all-${format(allMonth, "yyyy-MM")}.png`)}
-                >
-                  <ImageDown className="h-3 w-3" /> 이미지 저장
-                </Button>
-              )}
             </div>
             <div ref={allGridRef}>
               {renderAllScheduleGrid()}

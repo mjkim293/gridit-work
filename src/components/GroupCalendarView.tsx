@@ -6,9 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock, ImageDown } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Palette, Clock } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
-import html2canvas from "html2canvas";
 
 const PROJECT_COLORS = [
 { key: "pink", label: "분홍", bg: "bg-pink-500/15", border: "border-pink-500/30", text: "text-pink-600", dot: "bg-pink-500" },
@@ -104,33 +103,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
-  const [isCapturing, setIsCapturing] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
-
-  const saveCalendarAsImage = useCallback(async () => {
-    if (!gridRef.current) return;
-    setIsCapturing(true);
-    await new Promise((r) => setTimeout(r, 150));
-    try {
-      const el = gridRef.current;
-      const canvas = await html2canvas(el, {
-        backgroundColor: "#ffffff",
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        removeContainer: true,
-        allowTaint: true,
-      });
-      const link = document.createElement("a");
-      link.download = `group-calendar-${format(currentMonth, "yyyy-MM")}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch (e) {
-      console.error("Image save failed", e);
-    } finally {
-      setIsCapturing(false);
-    }
-  }, [currentMonth]);
 
   const assignedProjects = useMemo(
     () => projects.filter((p) => p.status === "배정 완료" || p.survey_type === "long_term"),
@@ -354,11 +327,6 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
             )}>
             월간</button>
         </div>
-        {calMode === "monthly" &&
-        <Button size="sm" variant="outline" className="gap-1 text-[11px] h-7" onClick={saveCalendarAsImage}>
-            <ImageDown className="h-3 w-3" /> 이미지 저장
-          </Button>
-        }
       </div>
 
       {/* Navigation */}
@@ -442,7 +410,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                       <div
                           className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${evtColor.bg} border border-transparent`}>
                           
-                        <div className={`${isCapturing ? "block" : "hidden sm:block"} text-xs ${evtColor.text}`}>
+                        <div className={`hidden sm:block text-xs ${evtColor.text}`}>
                           {formatTime(evt.startTime)}-{formatTime(evt.endTime)}
                         </div>
                         <div className={`text-[10px] sm:text-xs font-semibold ${evtColor.text} overflow-hidden whitespace-nowrap`}>
@@ -491,10 +459,10 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                         <div
                             className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}>
                             
-                          <div className={`${isCapturing ? "block" : "hidden sm:block"} text-xs font-medium ${isCapturing ? "text-foreground" : color.text} truncate`}>
+                          <div className={`hidden sm:block text-xs font-medium ${color.text} truncate`}>
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
-                          <div className={`flex flex-wrap gap-0.5 mt-0.5 ${isCapturing ? "flex-col" : ""}`}>
+                          <div className="flex flex-wrap gap-0.5 mt-0.5">
                             {slotAssigns.map((a) => {
                                 const isMe = user && a.userId === user.id;
                                 const nameText = profiles.get(a.userId) || "이름 없음";
@@ -504,15 +472,11 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                 return (
                                   <span
                                     key={`${slot.slotId}-${a.userId}`}
-                                    className={isCapturing ?
-                                    "text-[11px] font-medium text-foreground truncate max-w-full" :
-                                    `px-0.5 sm:px-1 py-0.5 rounded text-[9px] sm:text-xs font-semibold truncate max-w-full ${
-                                    isMe ? `${color.dot} text-white` : `${color.bg} ${color.text}`}`
-
-                                    }
+                                    className={`px-0.5 sm:px-1 py-0.5 rounded text-[9px] sm:text-xs font-semibold truncate max-w-full ${
+                                    isMe ? `${color.dot} text-white` : `${color.bg} ${color.text}`}`}
                                     title={inlineNote || undefined}>
                                     
-                                  {nameText}{inlineNote && <span className={`${isCapturing ? "" : "opacity-80"} ${isCapturing ? "inline" : "hidden sm:inline"}`}>({inlineNote})</span>}
+                                  {nameText}{inlineNote && <span className="opacity-80 hidden sm:inline">({inlineNote})</span>}
                                 </span>);
 
                               })}
