@@ -692,7 +692,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                         </div>
                       ))}
                     </div>
-                    </div>
                     <div className="mt-2 text-center">
                       <Button
                         size="sm"
@@ -724,7 +723,9 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 </div>
               );
             })}
-                    </div>
+          </div>
+        </div>
+      </div>
     );
   };
 
