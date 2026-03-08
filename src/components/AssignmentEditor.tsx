@@ -577,46 +577,61 @@ const AssignmentEditor = ({
                         key={cellKey}
                         className="rounded-lg p-2 min-h-[56px] text-xs border bg-muted/20 border-dashed border-muted-foreground/20"
                       >
-                        {addingSlot === cellKey ? (
+                         {addingSlot === cellKey ? (
                           <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
-                            {activeMembers.map((m) => (
+                            {activeMembers.map((m) => {
+                              const selected = pendingSelections.has(m.user_id);
+                              return (
+                                <button
+                                  key={m.user_id}
+                                  onClick={() => togglePendingSelection(m.user_id)}
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${
+                                    selected
+                                      ? "bg-primary text-primary-foreground border-primary"
+                                      : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"
+                                  }`}
+                                >
+                                  {selected ? "✓ " : "+ "}{m.display_name}
+                                </button>
+                              );
+                            })}
+                            <div className="w-full flex gap-1 mt-1">
+                              {pendingSelections.size > 0 && (
+                                <button
+                                  onClick={async () => {
+                                    const { data: newSlot, error } = await supabase
+                                      .from("time_slots")
+                                      .insert({
+                                        project_id: projectId,
+                                        date,
+                                        start_time: start,
+                                        end_time: end,
+                                        required_members: slotRequirements.values().next().value || 1,
+                                      })
+                                      .select()
+                                      .single();
+                                    if (error || !newSlot) {
+                                      toast({ title: "슬롯 생성 오류", description: error?.message, variant: "destructive" });
+                                      return;
+                                    }
+                                    onSaved();
+                                  }}
+                                  className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground"
+                                >
+                                  완료 ({pendingSelections.size}명)
+                                </button>
+                              )}
                               <button
-                                key={m.user_id}
-                                onClick={async () => {
-                                  // Create the slot first, then assign
-                                  const { data: newSlot, error } = await supabase
-                                    .from("time_slots")
-                                    .insert({
-                                      project_id: projectId,
-                                      date,
-                                      start_time: start,
-                                      end_time: end,
-                                      required_members: slotRequirements.values().next().value || 1,
-                                    })
-                                    .select()
-                                    .single();
-                                  if (error || !newSlot) {
-                                    toast({ title: "슬롯 생성 오류", description: error?.message, variant: "destructive" });
-                                    return;
-                                  }
-                                  // Reload to pick up the new slot
-                                  onSaved();
-                                }}
-                                className="px-1.5 py-0.5 rounded text-[10px] font-medium border bg-muted/50 text-muted-foreground border-dashed border-border transition-colors hover:ring-1 hover:ring-primary/30"
+                                onClick={() => setAddingSlot(null)}
+                                className="text-[10px] text-muted-foreground hover:text-foreground"
                               >
-                                + {m.display_name}
+                                취소
                               </button>
-                            ))}
-                            <button
-                              onClick={() => setAddingSlot(null)}
-                              className="text-[10px] text-muted-foreground hover:text-foreground"
-                            >
-                              취소
-                            </button>
+                            </div>
                           </div>
                         ) : (
                           <button
-                            onClick={() => setAddingSlot(cellKey)}
+                            onClick={() => openAddMenu(cellKey)}
                             className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5"
                           >
                             <Plus className="h-3 w-3" /> 추가
