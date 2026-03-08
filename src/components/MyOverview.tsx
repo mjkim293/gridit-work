@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfToday, addDays, addMonths, startOfMonth, startOfWeek, endOfMonth, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarCheck, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { CalendarCheck, ChevronLeft, ChevronRight, MapPin, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface UpcomingItem {
@@ -17,6 +17,17 @@ interface UpcomingItem {
   label: string;
   sub?: string | null;
   groupName: string;
+}
+
+function buildGoogleCalendarUrl(item: UpcomingItem): string {
+  const dateStr = item.date.replace(/-/g, "");
+  const startStr = item.startTime.replace(/:/g, "").slice(0, 4) + "00";
+  const endStr = item.endTime.replace(/:/g, "").slice(0, 4) + "00";
+  const title = encodeURIComponent(item.sub ? `${item.label} - ${item.sub}` : item.label);
+  const location = item.sub ? encodeURIComponent(item.sub) : "";
+  const details = encodeURIComponent(`${item.groupName} · ${item.label}`);
+  // Use local timezone format
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dateStr}T${startStr}/${dateStr}T${endStr}&details=${details}&location=${location}`;
 }
 
 const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: Record<string, string> }) => {
@@ -34,7 +45,6 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
     }
 
     const fetchAll = async () => {
-      const today = format(startOfToday(), "yyyy-MM-dd");
       const results: UpcomingItem[] = [];
 
       const { data: myAssignments } = await supabase
@@ -109,7 +119,6 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
     fetchAll();
   }, [user, groupIds, groupNames]);
 
-  // Calculate current week dates (Mon-Sun)
   const weekDates = useMemo(() => {
     const today = startOfToday();
     const dayOfWeek = today.getDay();
@@ -135,12 +144,31 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
   };
   const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
 
+  // Items for the current view's date range
+  const viewDateSet = useMemo(() => {
+    if (calMode === "weekly") return new Set(weekDates);
+    const monthDateStrs = monthDays.filter((d) => isSameMonth(d, currentMonth)).map((d) => format(d, "yyyy-MM-dd"));
+    return new Set(monthDateStrs);
+  }, [calMode, weekDates, monthDays, currentMonth]);
+
+  const viewItems = useMemo(
+    () => items.filter((i) => viewDateSet.has(i.date)),
+    [items, viewDateSet]
+  );
+
+  // Group view items by date for the list
+  const itemsByDate = useMemo(() => {
+    const map = new Map<string, UpcomingItem[]>();
+    viewItems.forEach((item) => {
+      const list = map.get(item.date) || [];
+      list.push(item);
+      map.set(item.date, list);
+    });
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [viewItems]);
+
   if (loading) return null;
   if (items.length === 0) return null;
-
-  // Count items in current week
-  const weekDateSet = new Set(weekDates);
-  const weekItemCount = items.filter((i) => weekDateSet.has(i.date)).length;
 
   return (
     <Card className="p-4 border mb-8">
@@ -274,6 +302,75 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
           );
         })}
       </div>
+
+      {/* Schedule List */}
+      {viewItems.length > 0 && (
+        <div className="mt-4 pt-3 border-t border-border space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-foreground">
+              {calMode === "weekly" ? "이번 주" : format(currentMonth, "M월", { locale: ko })} 일정 목록
+            </span>
+            <span className="text-[11px] text-muted-foreground">{viewItems.length}건</span>
+          </div>
+          {itemsByDate.map(([date, dateItems]) => (
+            <div key={date}>
+              <div className="text-[11px] font-semibold text-muted-foreground mb-1">
+                {formatDateShort(date)}
+              </div>
+              <div className="space-y-1">
+                {dateItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg px-3 py-2 text-xs",
+                      item.type === "assignment"
+                        ? "bg-primary/5 border border-primary/15"
+                        : "bg-muted/20 border border-border/50"
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "w-1 h-8 rounded-full shrink-0",
+                        item.type === "assignment" ? "bg-primary" : "bg-muted-foreground/40"
+                      )}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className={cn(
+                          "font-semibold truncate",
+                          item.type === "assignment" ? "text-foreground" : "text-foreground"
+                        )}>
+                          {item.label}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground shrink-0">
+                          {formatTime(item.startTime)}-{formatTime(item.endTime)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        {item.sub && (
+                          <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+                            <MapPin className="h-2.5 w-2.5 shrink-0" />{item.sub}
+                          </span>
+                        )}
+                        <span className="text-[10px] text-muted-foreground/60">{item.groupName}</span>
+                      </div>
+                    </div>
+                    <a
+                      href={buildGoogleCalendarUrl(item)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 p-1.5 rounded-md hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
+                      title="Google 캘린더에 추가"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </Card>
   );
 };
