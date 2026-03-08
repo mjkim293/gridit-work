@@ -32,12 +32,10 @@ const InvitePage = () => {
     }
 
     const joinGroup = async () => {
-      // Find group by invite code
-      const { data: group } = await supabase
-        .from("groups")
-        .select("id, name")
-        .eq("invite_code", code)
-        .maybeSingle();
+      // Find group by invite code via secure RPC
+      const { data: groups } = await supabase
+        .rpc("get_group_by_invite_code", { _code: code });
+      const group = groups && groups.length > 0 ? groups[0] : null;
 
       if (!group) {
         setStatus("not_found");

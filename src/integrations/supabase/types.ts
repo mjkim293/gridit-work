@@ -602,6 +602,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_group_by_invite_code: {
+        Args: { _code: string }
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

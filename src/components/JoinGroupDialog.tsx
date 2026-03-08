@@ -25,11 +25,9 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
     if (!code.trim() || !user) return;
     setLoading(true);
     try {
-      const { data: group, error } = await supabase
-        .from("groups")
-        .select("id, name")
-        .eq("invite_code", code.trim())
-        .single();
+      const { data: groups, error } = await supabase
+        .rpc("get_group_by_invite_code", { _code: code.trim() });
+      const group = groups && groups.length > 0 ? groups[0] : null;
 
       if (error || !group) {
         toast({ title: "그룹을 찾을 수 없습니다", description: "초대 코드를 다시 확인해주세요.", variant: "destructive" });
