@@ -267,19 +267,31 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                         {ranges.map((r) => (
                           <div key={r.id} className="flex items-center gap-2">
                             <Input
-                              type="time"
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="09:00"
                               value={r.start}
-                              onChange={(e) => updateTimeRange(dateKey, r.id, "start", e.target.value)}
-                              className="h-8 text-xs w-[110px]"
-                              step="60"
+                              onChange={(e) => {
+                                let v = e.target.value.replace(/[^0-9:]/g, "");
+                                if (v.length === 2 && !v.includes(":") && r.start.length < v.length) v += ":";
+                                if (v.length <= 5) updateTimeRange(dateKey, r.id, "start", v);
+                              }}
+                              className="h-8 text-xs w-[70px] text-center font-mono"
+                              maxLength={5}
                             />
                             <span className="text-xs text-muted-foreground">~</span>
                             <Input
-                              type="time"
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="18:00"
                               value={r.end}
-                              onChange={(e) => updateTimeRange(dateKey, r.id, "end", e.target.value)}
-                              className="h-8 text-xs w-[110px]"
-                              step="60"
+                              onChange={(e) => {
+                                let v = e.target.value.replace(/[^0-9:]/g, "");
+                                if (v.length === 2 && !v.includes(":") && r.end.length < v.length) v += ":";
+                                if (v.length <= 5) updateTimeRange(dateKey, r.id, "end", v);
+                              }}
+                              className="h-8 text-xs w-[70px] text-center font-mono"
+                              maxLength={5}
                             />
                             <button
                               onClick={() => removeTimeRange(dateKey, r.id)}
