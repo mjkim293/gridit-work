@@ -34,7 +34,7 @@ interface ProfileRow {
   display_name: string | null;
 }
 
-const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) => {
+const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MyScheduleViewProps) => {
   const { user } = useAuth();
   const [assignments, setAssignments] = useState<AssignmentRow[]>([]);
   const [slots, setSlots] = useState<SlotRow[]>([]);
