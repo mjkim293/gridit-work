@@ -431,7 +431,7 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
           <div className="w-full max-w-[560px]">
             {/* Header row */}
             <div className="flex">
-              <div className="w-10 shrink-0" />
+              <div className="w-11 shrink-0" />
               {DAY_LABELS.map((label, day) => (
                 <div
                   key={day}
