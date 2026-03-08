@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 interface WeeklyAvailabilityInputProps {
   projectId: string;
+  onSaved?: () => void;
 }
 
 interface TimeChunk {
@@ -101,7 +102,7 @@ function slotSetToChunks(slotSet: Set<string>): TimeChunk[] {
   return chunks;
 }
 
-const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) => {
+const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInputProps) => {
   const { user } = useAuth();
   const [weekly, setWeekly] = useState<Record<number, TimeChunk[]>>(() => {
     const init: Record<number, TimeChunk[]> = {};
@@ -351,6 +352,7 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
       }
       toast({ title: "주간 가용 시간이 저장되었습니다" });
       fetchData();
+      onSaved?.();
     } catch (e: any) {
       toast({ title: "저장 오류", description: e.message, variant: "destructive" });
     } finally {
@@ -378,6 +380,7 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
       }
       toast({ title: "불가능한 일정이 저장되었습니다" });
       fetchData();
+      onSaved?.();
     } catch (e: any) {
       toast({ title: "저장 오류", description: e.message, variant: "destructive" });
     } finally {
