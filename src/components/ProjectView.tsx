@@ -296,10 +296,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             <span
               className={`text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium whitespace-nowrap shrink-0 ${
                 project.status === "수집 중"
-                  ? "bg-accent text-accent-foreground"
+                  ? "bg-primary/10 text-primary border border-primary/20"
                   : project.status === "배정 중"
-                  ? "bg-slot-conflict/10 text-slot-conflict"
-                  : "bg-primary/10 text-primary"
+                  ? "bg-slot-conflict/10 text-slot-conflict border border-slot-conflict/20"
+                  : "bg-primary text-primary-foreground"
               }`}
             >
               {project.status}
