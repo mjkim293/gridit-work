@@ -1030,14 +1030,14 @@ const AssignmentEditor = ({
         <div className="mb-1">
             {projectTags.length > 0 ?
           <Select value={slotTags.get(slot.id) || "__none__"} onValueChange={(v) => {setSlotTags((prev) => {const next = new Map(prev);if (v === "__none__") next.delete(slot.id);else next.set(slot.id, v);return next;});}}>
-                <SelectTrigger className="h-6 text-[10px] w-full"><SelectValue placeholder="장소 태그" /></SelectTrigger>
+                <SelectTrigger className="h-6 text-[9px] w-full"><SelectValue placeholder="장소 태그" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">태그 없음</SelectItem>
                   {projectTags.map((t) => <SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>)}
                 </SelectContent>
               </Select> :
 
-          <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => {const val = e.target.value;setSlotTags((prev) => {const next = new Map(prev);if (val) next.set(slot.id, val);else next.delete(slot.id);return next;});}} className="h-6 text-[10px]" />
+          <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => {const val = e.target.value;setSlotTags((prev) => {const next = new Map(prev);if (val) next.set(slot.id, val);else next.delete(slot.id);return next;});}} className="h-6 text-[9px]" />
           }
           </div>
         }
@@ -1050,10 +1050,10 @@ const AssignmentEditor = ({
               <Popover key={a.user_id} open={isEditingThis} onOpenChange={(open) => {if (!open) setEditingMemo(null);}}>
                 <PopoverTrigger asChild>
                   <span
-                    className={`inline-flex flex-col px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold ${editable ? "cursor-pointer hover:bg-primary/80" : ""}`}
+                    className={`inline-flex flex-col px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold max-w-full overflow-hidden ${editable ? "cursor-pointer hover:bg-primary/80" : ""}`}
                     title={memo || a.reason}
                     onClick={(e) => {if (editable) {e.stopPropagation();openMemoEditor(slot.id, a.user_id);}}}>
-                    <span className="inline-flex items-center gap-0.5 whitespace-nowrap">
+                    <span className="inline-flex items-center gap-0.5 overflow-hidden">
                       {name}
                       {editable && <button onClick={(e) => {e.stopPropagation();removeAssignment(slot.id, a.user_id);}} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>}
                     </span>
