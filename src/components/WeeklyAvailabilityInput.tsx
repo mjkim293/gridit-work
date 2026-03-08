@@ -553,7 +553,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
             {/* Summary */}
             {summaryLines.length > 0 &&
           <div className="mt-3 pt-3 border-t border-border/30">
-                <p className="text-[10px] font-medium text-muted-foreground mb-2">선택된 시간</p>
+                <p className="text-[10px] sm:text-xs font-medium text-muted-foreground mb-2">선택된 시간</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   {summaryLines.map((item: any) =>
               <div key={item.label} className="flex items-start gap-1.5 px-2 py-1.5 rounded-md bg-accent/40 border border-accent/60">
