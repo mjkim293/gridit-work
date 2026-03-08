@@ -1,10 +1,15 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Users, FolderOpen } from "lucide-react";
+import { ArrowLeft, Clock, Users, FolderOpen, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "@/hooks/use-toast";
+import AddTimeSlotsDialog from "./AddTimeSlotsDialog";
+import AvailabilityGrid from "./AvailabilityGrid";
 
 interface ProjectViewProps {
   projectId: string;
@@ -18,12 +23,12 @@ interface ProjectData {
   status: string;
   response_deadline: string | null;
   group_id: string;
+  use_preference: boolean;
 }
 
 interface MemberProfile {
   user_id: string;
   display_name: string | null;
-  avatar_url: string | null;
   role: string;
 }
 
@@ -31,54 +36,91 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const { user } = useAuth();
   const [project, setProject] = useState<ProjectData | null>(null);
   const [members, setMembers] = useState<MemberProfile[]>([]);
+  const [slotCount, setSlotCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const fetchProject = async () => {
+    try {
+      const { data: proj } = await supabase
+        .from("projects")
+        .select("id, name, description, status, response_deadline, group_id, use_preference")
+        .eq("id", projectId)
+        .single();
+
+      if (proj) {
+        setProject(proj);
+
+        // Check if current user is admin
+        if (user) {
+          const { data: membership } = await supabase
+            .from("group_members")
+            .select("role")
+            .eq("group_id", proj.group_id)
+            .eq("user_id", user.id)
+            .single();
+
+          setIsAdmin(membership?.role === "admin");
+        }
+
+        // Fetch group members with profiles
+        const { data: groupMembers } = await supabase
+          .from("group_members")
+          .select("user_id, role")
+          .eq("group_id", proj.group_id);
+
+        if (groupMembers && groupMembers.length > 0) {
+          const userIds = groupMembers.map((m) => m.user_id);
+          const { data: profiles } = await supabase
+            .from("profiles")
+            .select("user_id, display_name")
+            .in("user_id", userIds);
+
+          setMembers(
+            groupMembers.map((m) => ({
+              user_id: m.user_id,
+              display_name: profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
+              role: m.role,
+            }))
+          );
+        }
+
+        // Count time slots
+        const { count } = await supabase
+          .from("time_slots")
+          .select("id", { count: "exact", head: true })
+          .eq("project_id", proj.id);
+
+        setSlotCount(count || 0);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchProject = async () => {
-      try {
-        const { data: proj } = await supabase
-          .from("projects")
-          .select("id, name, description, status, response_deadline, group_id")
-          .eq("id", projectId)
-          .single();
-
-        if (proj) {
-          setProject(proj);
-
-          // Fetch group members with profiles
-          const { data: groupMembers } = await supabase
-            .from("group_members")
-            .select("user_id, role")
-            .eq("group_id", proj.group_id);
-
-          if (groupMembers && groupMembers.length > 0) {
-            const userIds = groupMembers.map((m) => m.user_id);
-            const { data: profiles } = await supabase
-              .from("profiles")
-              .select("user_id, display_name, avatar_url")
-              .in("user_id", userIds);
-
-            const merged: MemberProfile[] = groupMembers.map((m) => {
-              const profile = profiles?.find((p) => p.user_id === m.user_id);
-              return {
-                user_id: m.user_id,
-                display_name: profile?.display_name || "이름 없음",
-                avatar_url: profile?.avatar_url || null,
-                role: m.role,
-              };
-            });
-            setMembers(merged);
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchProject();
-  }, [projectId]);
+  }, [projectId, refreshKey]);
+
+  const togglePreference = async () => {
+    if (!project) return;
+    const newVal = !project.use_preference;
+    const { error } = await supabase
+      .from("projects")
+      .update({ use_preference: newVal })
+      .eq("id", project.id);
+
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    setProject({ ...project, use_preference: newVal });
+    toast({ title: newVal ? "'선호' 옵션을 활성화했습니다" : "'선호' 옵션을 비활성화했습니다" });
+  };
 
   if (loading) {
     return (
@@ -108,7 +150,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             <span className="font-bold text-foreground">{project.name}</span>
           </div>
           <span
-            className={`ml-3 text-xs px-2.5 py-1 rounded-full font-medium ${
+            className={`ml-2 text-xs px-2.5 py-1 rounded-full font-medium ${
               project.status === "수집 중"
                 ? "bg-accent text-accent-foreground"
                 : project.status === "배정 중"
@@ -118,44 +160,105 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           >
             {project.status}
           </span>
+          <div className="ml-auto flex items-center gap-2">
+            {isAdmin && (
+              <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="gap-1.5 text-xs"
+                  onClick={() => setShowSettings(!showSettings)}
+                >
+                  <Settings2 className="h-4 w-4" /> 설정
+                </Button>
+                <AddTimeSlotsDialog
+                  projectId={project.id}
+                  onCreated={() => setRefreshKey((k) => k + 1)}
+                />
+              </>
+            )}
+          </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-8 max-w-4xl">
+      <main className="container mx-auto px-6 py-8 max-w-6xl">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          {/* Admin settings panel */}
+          {isAdmin && showSettings && (
+            <Card className="p-4 border mb-6">
+              <h4 className="text-sm font-semibold text-foreground mb-3">프로젝트 설정</h4>
+              <div className="flex items-center gap-3">
+                <Switch
+                  id="use-preference"
+                  checked={project.use_preference}
+                  onCheckedChange={togglePreference}
+                />
+                <Label htmlFor="use-preference" className="text-sm cursor-pointer">
+                  '선호' 옵션 사용
+                </Label>
+                <span className="text-xs text-muted-foreground">
+                  {project.use_preference
+                    ? "구성원이 가능 / 선호 / 불가 중 선택"
+                    : "구성원이 가능 / 불가 중 선택"}
+                </span>
+              </div>
+            </Card>
+          )}
+
           {/* Stats */}
-          <div className="grid grid-cols-2 gap-4 mb-8 max-w-md">
-            <Card className="p-4 text-center border">
+          <div className="grid grid-cols-3 gap-4 mb-8 max-w-lg">
+            <Card className="p-3 text-center border">
               <p className="text-2xl font-bold text-foreground">{members.length}</p>
               <p className="text-xs text-muted-foreground">참여 인원</p>
             </Card>
-            <Card className="p-4 text-center border">
-              <p className="text-2xl font-bold text-foreground">0</p>
+            <Card className="p-3 text-center border">
+              <p className="text-2xl font-bold text-foreground">{slotCount}</p>
               <p className="text-xs text-muted-foreground">시간 슬롯</p>
+            </Card>
+            <Card className="p-3 text-center border">
+              <p className="text-2xl font-bold text-primary">
+                {project.status === "배정 완료" ? "✓" : "—"}
+              </p>
+              <p className="text-xs text-muted-foreground">배정 상태</p>
             </Card>
           </div>
 
           {/* Description */}
           {project.description && (
-            <Card className="p-4 border mb-8">
+            <Card className="p-4 border mb-6">
               <p className="text-sm text-muted-foreground">{project.description}</p>
             </Card>
           )}
 
           {/* Deadline */}
           {project.response_deadline && (
-            <div className="mb-8 flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
               <Clock className="h-4 w-4" />
               <span>응답 마감: {new Date(project.response_deadline).toLocaleString("ko-KR")}</span>
             </div>
           )}
 
-          {/* Time slots placeholder */}
-          <Card className="p-8 text-center border mb-8">
-            <Clock className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">아직 등록된 시간 슬롯이 없습니다</p>
-            <p className="text-xs text-muted-foreground/60 mt-1">관리자가 가능한 시간대를 등록하면 여기에 표시됩니다</p>
-          </Card>
+          {/* Availability Grid */}
+          {slotCount > 0 ? (
+            <div className="mb-8">
+              <AvailabilityGrid
+                key={refreshKey}
+                projectId={project.id}
+                usePreference={project.use_preference}
+                isAdmin={isAdmin}
+              />
+            </div>
+          ) : (
+            <Card className="p-8 text-center border mb-8">
+              <Clock className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+              <p className="text-sm text-muted-foreground">아직 등록된 시간 슬롯이 없습니다</p>
+              {isAdmin && (
+                <p className="text-xs text-muted-foreground/60 mt-1">
+                  상단의 "시간 슬롯 추가" 버튼으로 시간대를 등록하세요
+                </p>
+              )}
+            </Card>
+          )}
 
           {/* Member list */}
           <div>
