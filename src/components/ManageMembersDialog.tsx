@@ -185,10 +185,29 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
                   className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-secondary/50 border border-border/50"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-medium text-foreground truncate">
-                      {m.display_name}
-                    </span>
-                    {isMe && (
+                    {editingNameId === m.id ? (
+                      <form
+                        onSubmit={(e) => { e.preventDefault(); saveGroupName(m.id); }}
+                        className="flex items-center gap-1"
+                      >
+                        <Input
+                          autoFocus
+                          value={nameInput}
+                          onChange={(e) => setNameInput(e.target.value)}
+                          onBlur={() => saveGroupName(m.id)}
+                          className="h-7 w-28 text-xs"
+                        />
+                      </form>
+                    ) : (
+                      <button
+                        onClick={() => { if (isMe) { setNameInput(m.display_name); setEditingNameId(m.id); } }}
+                        className={`text-sm font-medium text-foreground truncate flex items-center gap-1 ${isMe ? "hover:text-primary cursor-pointer" : ""}`}
+                      >
+                        {m.display_name}
+                        {isMe && <Pencil className="h-3 w-3 text-muted-foreground" />}
+                      </button>
+                    )}
+                    {isMe && editingNameId !== m.id && (
                       <span className="text-[10px] text-muted-foreground">(나)</span>
                     )}
                     <Badge
