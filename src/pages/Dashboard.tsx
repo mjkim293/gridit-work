@@ -45,7 +45,11 @@ const mockGroups: Group[] = [
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
+
+  const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "";
+  const avatarUrl = user?.user_metadata?.avatar_url || "";
 
   if (selectedProject) {
     return (
