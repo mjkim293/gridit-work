@@ -700,8 +700,8 @@ const AssignmentEditor = ({
                           {assigned.length}/{req}명
                         </span>
                         {slotTags.get(slot.id) && !editable && (
-                          <span className="text-[9px] font-medium text-primary flex items-center gap-0.5">
-                            <MapPin className="h-2.5 w-2.5" />{slotTags.get(slot.id)}
+                          <span className="text-[9px] font-medium text-primary flex items-center gap-0.5 max-w-[100px] truncate" title={slotTags.get(slot.id)}>
+                            <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{slotTags.get(slot.id)}</span>
                           </span>
                         )}
                       </div>

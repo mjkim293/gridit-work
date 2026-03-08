@@ -247,8 +247,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                         {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                       </span>
                       {entry.slot.tag && validTags.has(entry.slot.tag) && (
-                        <span className="text-[10px] font-bold text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 whitespace-nowrap">
-                          <MapPin className="h-2.5 w-2.5 shrink-0" />{entry.slot.tag}
+                        <span className="text-[10px] font-bold text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 max-w-[140px] break-words leading-tight">
+                          <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{entry.slot.tag}</span>
                         </span>
                       )}
                     </div>
@@ -347,8 +347,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                         {formatTime(slot.start_time)}-{formatTime(slot.end_time)}
                       </div>
                       {slot.tag && validTags.has(slot.tag) && (
-                        <div className="text-[9px] font-bold text-primary flex items-center gap-0.5">
-                          <MapPin className="h-2 w-2 shrink-0" />{slot.tag}
+                        <div className="text-[9px] font-bold text-primary flex items-center gap-0.5 max-w-full break-words leading-tight">
+                          <MapPin className="h-2 w-2 shrink-0" /><span className="line-clamp-2">{slot.tag}</span>
                         </div>
                       )}
                       <div className="flex flex-wrap gap-0.5 mt-0.5">
