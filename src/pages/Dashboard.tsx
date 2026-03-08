@@ -15,6 +15,7 @@ import ProjectView from "@/components/ProjectView";
 import ManageMembersDialog from "@/components/ManageMembersDialog";
 import GroupCalendarView from "@/components/GroupCalendarView";
 import AddGroupEventDialog from "@/components/AddGroupEventDialog";
+import ManageGroupEventsDialog from "@/components/ManageGroupEventsDialog";
 
 interface Project {
   id: string;
@@ -247,6 +248,7 @@ const Dashboard = () => {
                       )}
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
                       <AddGroupEventDialog groupId={group.id} onCreated={() => setCalendarRefreshKey((k) => k + 1)} />
+                      <ManageGroupEventsDialog groupId={group.id} isAdmin={group.myRole === "admin"} onUpdated={() => setCalendarRefreshKey((k) => k + 1)} />
                       <Button
                         size="sm"
                         variant="ghost"
