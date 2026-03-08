@@ -47,7 +47,8 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
   });
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [savingWeekly, setSavingWeekly] = useState(false);
+  const [savingBlocked, setSavingBlocked] = useState(false);
   const [addingBlockedRange, setAddingBlockedRange] = useState(false);
   const [newBlockedStart, setNewBlockedStart] = useState<Date | undefined>();
   const [newBlockedEnd, setNewBlockedEnd] = useState<Date | undefined>();
