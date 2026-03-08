@@ -55,6 +55,7 @@ export interface AssignOptions {
   usePreference?: boolean; // when true, preference is last tiebreaker
   useUnavailable?: boolean; // when true, "불가" responses exist and are respected
   allowUnresponded?: boolean; // when true + useUnavailable, unresponded members can be assigned
+  maxPerDay?: number; // max assignments per person per day
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
@@ -177,6 +178,9 @@ export function autoAssign(
   const assignmentCounts: Record<string, number> = {};
   activeMemberIds.forEach((id) => (assignmentCounts[id] = 0));
 
+  // Track daily assignment counts per person (for maxPerDay)
+  const dailyCounts = new Map<string, number>(); // key: `${userId}|${date}`
+
   const results: Assignment[] = [];
 
   // Track which slots each person is assigned to (for consecutive check)
@@ -208,6 +212,17 @@ export function autoAssign(
       // If too few valid candidates, fall back to all candidates
       if (validCandidates.length < required) {
         validCandidates = candidates;
+      }
+    }
+
+    // Filter candidates if maxPerDay is set
+    if (options.maxPerDay != null) {
+      const filtered = validCandidates.filter((c) => {
+        const key = `${c.user_id}|${slot.date}`;
+        return (dailyCounts.get(key) || 0) < options.maxPerDay!;
+      });
+      if (filtered.length >= required) {
+        validCandidates = filtered;
       }
     }
 
@@ -256,6 +271,10 @@ export function autoAssign(
         reason,
       });
       assignmentCounts[p.user_id] = count;
+
+      // Track daily count
+      const dayKey = `${p.user_id}|${slot.date}`;
+      dailyCounts.set(dayKey, (dailyCounts.get(dayKey) || 0) + 1);
 
       // Track for consecutive check
       const existing = personSlots.get(p.user_id) || [];
