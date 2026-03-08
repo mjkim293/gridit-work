@@ -78,10 +78,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [gridSlots, setGridSlots] = useState<any[]>([]);
   const [gridAvailability, setGridAvailability] = useState<any[]>([]);
   const [gridMembers, setGridMembers] = useState<any[]>([]);
-  const [projectTags, setProjectTags] = useState<{ id: string; name: string }[]>([]);
+  const [projectTags, setProjectTags] = useState<{id: string;name: string;}[]>([]);
   const [newTagName, setNewTagName] = useState("");
   const [showMemberManage, setShowMemberManage] = useState(false);
-  const [selectedMember, setSelectedMember] = useState<{ user_id: string; display_name: string } | null>(null);
+  const [selectedMember, setSelectedMember] = useState<{user_id: string;display_name: string;} | null>(null);
   const [startPopoverOpen, setStartPopoverOpen] = useState(false);
   const [endPopoverOpen, setEndPopoverOpen] = useState(false);
   const [allGroupMembers, setAllGroupMembers] = useState<AllGroupMember[]>([]);
@@ -94,23 +94,23 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
 
   const fetchProject = async () => {
     try {
-      const { data: proj } = await supabase
-        .from("projects")
-        .select("id, name, description, status, response_deadline, group_id, use_preference, use_unavailable, show_all_assignments, share_code, survey_type, allow_late_response, created_by, meeting_mode, meeting_date_start, meeting_date_end, show_non_respondents, non_respondent_admin_only")
-        .eq("id", projectId)
-        .single();
+      const { data: proj } = await supabase.
+      from("projects").
+      select("id, name, description, status, response_deadline, group_id, use_preference, use_unavailable, show_all_assignments, share_code, survey_type, allow_late_response, created_by, meeting_mode, meeting_date_start, meeting_date_end, show_non_respondents, non_respondent_admin_only").
+      eq("id", projectId).
+      single();
 
       if (proj) {
         setProject(proj);
 
         // Check if current user is project admin (creator or group admin)
         if (user) {
-          const { data: membership } = await supabase
-            .from("group_members")
-            .select("role")
-            .eq("group_id", proj.group_id)
-            .eq("user_id", user.id)
-            .single();
+          const { data: membership } = await supabase.
+          from("group_members").
+          select("role").
+          eq("group_id", proj.group_id).
+          eq("user_id", user.id).
+          single();
 
           const isGroupAdmin = membership?.role === "admin";
           const isProjectCreator = proj.created_by === user.id;
@@ -118,28 +118,28 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
         }
 
         // Fetch group members with profiles (for admin management)
-        const { data: groupMembers } = await supabase
-          .from("group_members")
-          .select("user_id, role, display_name")
-          .eq("group_id", proj.group_id);
+        const { data: groupMembers } = await supabase.
+        from("group_members").
+        select("user_id, role, display_name").
+        eq("group_id", proj.group_id);
 
         const userIds = (groupMembers || []).map((m) => m.user_id);
-        const { data: profiles } = userIds.length > 0
-          ? await supabase.from("profiles").select("user_id, display_name").in("user_id", userIds)
-          : { data: [] };
+        const { data: profiles } = userIds.length > 0 ?
+        await supabase.from("profiles").select("user_id, display_name").in("user_id", userIds) :
+        { data: [] };
 
         const allGM = (groupMembers || []).map((m) => ({
           user_id: m.user_id,
           display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
-          role: m.role,
+          role: m.role
         }));
         setAllGroupMembers(allGM);
 
         // Fetch project members
-        const { data: projMembers } = await supabase
-          .from("project_members")
-          .select("user_id")
-          .eq("project_id", proj.id);
+        const { data: projMembers } = await supabase.
+        from("project_members").
+        select("user_id").
+        eq("project_id", proj.id);
 
         if (projMembers && projMembers.length > 0) {
           const projMemberIds = projMembers.map((pm) => pm.user_id);
@@ -150,10 +150,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
         }
 
         // Count time slots
-        const { count } = await supabase
-          .from("time_slots")
-          .select("id", { count: "exact", head: true })
-          .eq("project_id", proj.id);
+        const { count } = await supabase.
+        from("time_slots").
+        select("id", { count: "exact", head: true }).
+        eq("project_id", proj.id);
 
         setSlotCount(count || 0);
       }
@@ -166,11 +166,11 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
 
   const fetchTags = async () => {
     if (!project) return;
-    const { data } = await supabase
-      .from("project_tags")
-      .select("id, name")
-      .eq("project_id", project.id)
-      .order("name");
+    const { data } = await supabase.
+    from("project_tags").
+    select("id, name").
+    eq("project_id", project.id).
+    order("name");
     setProjectTags(data || []);
   };
 
@@ -185,10 +185,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const togglePreference = async () => {
     if (!project) return;
     const newVal = !project.use_preference;
-    const { error } = await supabase
-      .from("projects")
-      .update({ use_preference: newVal })
-      .eq("id", project.id);
+    const { error } = await supabase.
+    from("projects").
+    update({ use_preference: newVal }).
+    eq("id", project.id);
 
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
@@ -201,10 +201,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const toggleShowAll = async () => {
     if (!project) return;
     const newVal = !project.show_all_assignments;
-    const { error } = await supabase
-      .from("projects")
-      .update({ show_all_assignments: newVal })
-      .eq("id", project.id);
+    const { error } = await supabase.
+    from("projects").
+    update({ show_all_assignments: newVal }).
+    eq("id", project.id);
 
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
@@ -217,10 +217,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const toggleAllowLateResponse = async () => {
     if (!project) return;
     const newVal = !project.allow_late_response;
-    const { error } = await supabase
-      .from("projects")
-      .update({ allow_late_response: newVal })
-      .eq("id", project.id);
+    const { error } = await supabase.
+    from("projects").
+    update({ allow_late_response: newVal }).
+    eq("id", project.id);
 
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
@@ -231,9 +231,9 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   };
   const addTag = async () => {
     if (!project || !newTagName.trim()) return;
-    const { error } = await supabase
-      .from("project_tags")
-      .insert({ project_id: project.id, name: newTagName.trim() } as any);
+    const { error } = await supabase.
+    from("project_tags").
+    insert({ project_id: project.id, name: newTagName.trim() } as any);
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
       return;
@@ -246,11 +246,11 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     const tag = projectTags.find((t) => t.id === tagId);
     if (tag && project) {
       // Clear this tag from all time_slots that use it
-      await supabase
-        .from("time_slots")
-        .update({ tag: null })
-        .eq("project_id", project.id)
-        .eq("tag", tag.name);
+      await supabase.
+      from("time_slots").
+      update({ tag: null }).
+      eq("project_id", project.id).
+      eq("tag", tag.name);
     }
     await supabase.from("project_tags").delete().eq("id", tagId);
     fetchTags();
@@ -270,16 +270,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-pulse text-muted-foreground">로딩 중...</div>
-      </div>
-    );
+      </div>);
+
   }
 
   if (!project) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-muted-foreground">프로젝트를 찾을 수 없습니다</div>
-      </div>
-    );
+      </div>);
+
   }
 
   return (
@@ -295,44 +295,44 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             <span className="font-bold text-foreground text-sm sm:text-base truncate min-w-0 flex-1">{project.name}</span>
             <span
               className={`text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium whitespace-nowrap shrink-0 ${
-                project.status === "수집 중"
-                  ? "bg-primary/10 text-primary border border-primary/20"
-                  : project.status === "배정 중"
-                  ? "bg-slot-conflict/10 text-slot-conflict border border-slot-conflict/20"
-                  : "bg-primary text-primary-foreground"
-              }`}
-            >
+              project.status === "수집 중" ?
+              "bg-primary/10 text-primary border border-primary/20" :
+              project.status === "배정 중" ?
+              "bg-slot-conflict/10 text-slot-conflict border border-slot-conflict/20" :
+              "bg-primary text-primary-foreground"}`
+              }>
+              
               {project.status}
             </span>
           </div>
           {/* Row 2: Action buttons (mobile: scrollable row below title) */}
           <div className="flex items-center gap-1.5 sm:gap-2 pb-4 sm:pb-3 sm:-mt-1 overflow-x-auto">
-            {isAdmin && (
-              <>
+            {isAdmin &&
+            <>
                 <Button
-                  size="sm"
-                  variant="ghost"
-                  className="gap-1 text-xs px-2 h-7 sm:h-8 shrink-0"
-                  onClick={() => setShowSettings(!showSettings)}
-                >
+                size="sm"
+                variant="ghost"
+                className="gap-1 text-xs px-2 h-7 sm:h-8 shrink-0"
+                onClick={() => setShowSettings(!showSettings)}>
+                
                   <Settings2 className="h-3.5 w-3.5" />
                   <span>설정</span>
                 </Button>
-                {project.survey_type !== "long_term" && (
-                  <AddTimeSlotsDialog
-                    projectId={project.id}
-                    surveyType={(project as any).survey_type || "time"}
-                    onCreated={() => setRefreshKey((k) => k + 1)}
-                  />
-                )}
+                {project.survey_type !== "long_term" &&
+              <AddTimeSlotsDialog
+                projectId={project.id}
+                surveyType={(project as any).survey_type || "time"}
+                onCreated={() => setRefreshKey((k) => k + 1)} />
+
+              }
               </>
-            )}
+            }
             <Button
               size="sm"
               variant="outline"
               className="gap-1 text-xs px-2 h-7 sm:h-8 shrink-0"
-              onClick={copyShareLink}
-            >
+              onClick={copyShareLink}>
+              
               {copiedLink ? <Check className="h-3 w-3" /> : <Link2 className="h-3 w-3" />}
               {copiedLink ? "복사됨" : "공유"}
             </Button>
@@ -343,8 +343,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
       <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           {/* Admin settings panel */}
-          {isAdmin && showSettings && (
-            <Card className="p-4 border mb-6">
+          {isAdmin && showSettings &&
+          <Card className="p-4 border mb-6">
               <h4 className="text-sm font-semibold text-foreground mb-3">프로젝트 설정</h4>
               <div className="space-y-2.5">
                 {/* Row template: Switch + Label (shrink-0) + Description */}
@@ -355,11 +355,11 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="use-unavailable" checked={project.use_unavailable} onCheckedChange={async () => {
-                    const newVal = !project.use_unavailable;
-                    const { error } = await supabase.from("projects").update({ use_unavailable: newVal } as any).eq("id", project.id);
-                    if (error) { toast({ title: "오류", description: error.message, variant: "destructive" }); return; }
-                    setProject({ ...project, use_unavailable: newVal });
-                  }} />
+                  const newVal = !project.use_unavailable;
+                  const { error } = await supabase.from("projects").update({ use_unavailable: newVal } as any).eq("id", project.id);
+                  if (error) {toast({ title: "오류", description: error.message, variant: "destructive" });return;}
+                  setProject({ ...project, use_unavailable: newVal });
+                }} />
                   <Label htmlFor="use-unavailable" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'불가' 옵션</Label>
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">불가 표시 가능</span>
                 </div>
@@ -379,57 +379,57 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch id="show-non-respondents" checked={project.show_non_respondents} onCheckedChange={async () => {
-                    const newVal = !project.show_non_respondents;
-                    const { error } = await supabase.from("projects").update({ show_non_respondents: newVal } as any).eq("id", project.id);
-                    if (error) { toast({ title: "오류", description: error.message, variant: "destructive" }); return; }
-                    setProject({ ...project, show_non_respondents: newVal });
-                  }} />
+                  const newVal = !project.show_non_respondents;
+                  const { error } = await supabase.from("projects").update({ show_non_respondents: newVal } as any).eq("id", project.id);
+                  if (error) {toast({ title: "오류", description: error.message, variant: "destructive" });return;}
+                  setProject({ ...project, show_non_respondents: newVal });
+                }} />
                   <Label htmlFor="show-non-respondents" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">미응답자 표시</Label>
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
                 </div>
-                {project.show_non_respondents && (
-                  <div className="flex items-center gap-2 pl-[52px]">
+                {project.show_non_respondents &&
+              <div className="flex items-center gap-2 pl-[52px]">
                     <Switch id="non-respondent-admin-only" checked={project.non_respondent_admin_only} onCheckedChange={async () => {
-                      const newVal = !project.non_respondent_admin_only;
-                      const { error } = await supabase.from("projects").update({ non_respondent_admin_only: newVal } as any).eq("id", project.id);
-                      if (error) { toast({ title: "오류", description: error.message, variant: "destructive" }); return; }
-                      setProject({ ...project, non_respondent_admin_only: newVal });
-                    }} />
+                  const newVal = !project.non_respondent_admin_only;
+                  const { error } = await supabase.from("projects").update({ non_respondent_admin_only: newVal } as any).eq("id", project.id);
+                  if (error) {toast({ title: "오류", description: error.message, variant: "destructive" });return;}
+                  setProject({ ...project, non_respondent_admin_only: newVal });
+                }} />
                     <Label htmlFor="non-respondent-admin-only" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">관리자 전용</Label>
                     <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
                       {project.non_respondent_admin_only ? "관리자만 볼 수 있음" : "모든 구성원이 볼 수 있음"}
                     </span>
                   </div>
-                )}
+              }
 
                 <div className="pt-2 border-t border-border">
                   <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5" /> 장소 태그 관리
                   </h4>
                   <div className="flex flex-wrap gap-1.5 mb-2">
-                    {projectTags.map((tag) => (
-                      <span
-                        key={tag.id}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent text-accent-foreground text-xs font-medium"
-                      >
+                    {projectTags.map((tag) =>
+                  <span
+                    key={tag.id}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent text-accent-foreground text-xs font-medium">
+                    
                         {tag.name}
                         <button onClick={() => removeTag(tag.id)} className="opacity-60 hover:opacity-100">
                           <X className="h-3 w-3" />
                         </button>
                       </span>
-                    ))}
-                    {projectTags.length === 0 && (
-                      <span className="text-xs text-muted-foreground">등록된 태그가 없습니다</span>
-                    )}
+                  )}
+                    {projectTags.length === 0 &&
+                  <span className="text-xs text-muted-foreground">등록된 태그가 없습니다</span>
+                  }
                   </div>
                   <div className="flex gap-2">
                     <Input
-                      placeholder="새 장소 태그 입력"
-                      value={newTagName}
-                      onChange={(e) => setNewTagName(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && addTag()}
-                      className="h-8 text-xs flex-1"
-                    />
+                    placeholder="새 장소 태그 입력"
+                    value={newTagName}
+                    onChange={(e) => setNewTagName(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && addTag()}
+                    className="h-8 text-xs flex-1" />
+                  
                     <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={addTag} disabled={!newTagName.trim()}>
                       <Plus className="h-3 w-3" /> 추가
                     </Button>
@@ -437,7 +437,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </div>
               </div>
             </Card>
-          )}
+          }
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-8 max-w-lg">
@@ -460,15 +460,15 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           </div>
 
           {/* Description */}
-          {project.description && (
-            <Card className="p-4 border mb-6">
+          {project.description &&
+          <Card className="p-4 border mb-6">
               <p className="text-sm text-muted-foreground">{project.description}</p>
             </Card>
-          )}
+          }
 
           {/* Deadline */}
-          {project.response_deadline && (
-            <Card className="mb-6 p-3 border border-primary/20 bg-primary/5 inline-flex">
+          {project.response_deadline &&
+          <Card className="mb-6 p-3 border border-primary/20 bg-primary/5 inline-flex">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-full bg-primary/10">
                   <Clock className="h-5 w-5 text-primary" />
@@ -485,132 +485,132 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 </div>
               </div>
             </Card>
-          )}
+          }
 
           {/* Long-term project view */}
-          {project.survey_type === "long_term" ? (
-            <div className="mb-8 space-y-6">
+          {project.survey_type === "long_term" ?
+          <div className="mb-8 space-y-6">
               {/* Member input */}
               <WeeklyAvailabilityInput projectId={project.id} onSaved={() => setRefreshKey((k) => k + 1)} />
 
               {/* Admin query view */}
-              {isAdmin && (
-                <LongTermQueryView
-                  projectId={project.id}
-                  groupId={project.group_id}
-                  isAdmin={isAdmin}
-                  key={refreshKey}
-                />
-              )}
-            </div>
-          ) : project.survey_type === "meeting" ? (
-            /* Meeting time finder view */
-            <>
+              {isAdmin &&
+            <LongTermQueryView
+              projectId={project.id}
+              groupId={project.group_id}
+              isAdmin={isAdmin}
+              key={refreshKey} />
+
+            }
+            </div> :
+          project.survey_type === "meeting" ? (
+          /* Meeting time finder view */
+          <>
               {/* Mode toggle for admin */}
-              {isAdmin && (
-                <div className="flex items-center gap-2 mb-4">
+              {isAdmin &&
+            <div className="flex items-center gap-2 mb-4">
                   <span className="text-xs font-medium text-muted-foreground">모드:</span>
                   <div className="flex items-center bg-muted/50 rounded-md p-0.5">
                     <button
-                      onClick={async () => {
-                        await supabase.from("projects").update({ meeting_mode: "vote" } as any).eq("id", project.id);
-                        setProject({ ...project, meeting_mode: "vote" });
-                      }}
-                      className={cn(
-                        "text-[11px] font-medium px-3 py-1.5 rounded transition-colors",
-                        project.meeting_mode === "vote" || !project.meeting_mode
-                          ? "bg-background text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >후보 투표</button>
+                  onClick={async () => {
+                    await supabase.from("projects").update({ meeting_mode: "vote" } as any).eq("id", project.id);
+                    setProject({ ...project, meeting_mode: "vote" });
+                  }}
+                  className={cn(
+                    "text-[11px] font-medium px-3 py-1.5 rounded transition-colors",
+                    project.meeting_mode === "vote" || !project.meeting_mode ?
+                    "bg-background text-foreground shadow-sm" :
+                    "text-muted-foreground hover:text-foreground"
+                  )}>
+                  후보 투표</button>
                     <button
-                      onClick={async () => {
-                        await supabase.from("projects").update({ meeting_mode: "free" } as any).eq("id", project.id);
-                        setProject({ ...project, meeting_mode: "free" });
-                      }}
-                      className={cn(
-                        "text-[11px] font-medium px-3 py-1.5 rounded transition-colors",
-                        project.meeting_mode === "free"
-                          ? "bg-background text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                    >자유 입력</button>
+                  onClick={async () => {
+                    await supabase.from("projects").update({ meeting_mode: "free" } as any).eq("id", project.id);
+                    setProject({ ...project, meeting_mode: "free" });
+                  }}
+                  className={cn(
+                    "text-[11px] font-medium px-3 py-1.5 rounded transition-colors",
+                    project.meeting_mode === "free" ?
+                    "bg-background text-foreground shadow-sm" :
+                    "text-muted-foreground hover:text-foreground"
+                  )}>
+                  자유 입력</button>
                   </div>
                 </div>
-              )}
+            }
 
               {/* Non-admin: show current mode label */}
-              {!isAdmin && project.meeting_mode === "free" && (
-                <div className="mb-4">
+              {!isAdmin && project.meeting_mode === "free" &&
+            <div className="mb-4">
                   <span className="text-[10px] px-2 py-1 rounded bg-muted text-muted-foreground font-medium">자유 입력 모드</span>
                 </div>
-              )}
+            }
 
-              {(project.meeting_mode === "vote" || !project.meeting_mode) ? (
-                /* Mode 1: Vote mode (existing) */
-                <>
-                  {slotCount > 0 ? (
-                    <div className="mb-8 space-y-6">
+              {project.meeting_mode === "vote" || !project.meeting_mode ? (
+            /* Mode 1: Vote mode (existing) */
+            <>
+                  {slotCount > 0 ?
+              <div className="mb-8 space-y-6">
                       <AvailabilityGrid
-                        key={refreshKey}
-                        projectId={project.id}
-                        usePreference={false}
-                        useUnavailable={project.use_unavailable}
-                        isAdmin={isAdmin}
-                        surveyType="time"
-                        responseDeadline={project.response_deadline}
-                        allowLateResponse={project.allow_late_response}
-                        onDataLoaded={handleDataLoaded}
-                      />
+                  key={refreshKey}
+                  projectId={project.id}
+                  usePreference={false}
+                  useUnavailable={project.use_unavailable}
+                  isAdmin={isAdmin}
+                  surveyType="time"
+                  responseDeadline={project.response_deadline}
+                  allowLateResponse={project.allow_late_response}
+                  onDataLoaded={handleDataLoaded} />
+                
                       <MeetingResultView
-                        key={`meeting-${refreshKey}`}
-                        projectId={project.id}
-                        groupId={project.group_id}
-                      />
-                    </div>
-                  ) : (
-                    <Card className="p-8 text-center border mb-8">
+                  key={`meeting-${refreshKey}`}
+                  projectId={project.id}
+                  groupId={project.group_id} />
+                
+                    </div> :
+
+              <Card className="p-8 text-center border mb-8">
                       <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
                       <p className="text-sm text-muted-foreground">후보 시간대를 등록해주세요</p>
-                      {isAdmin && (
-                        <p className="text-xs text-muted-foreground/60 mt-1">
+                      {isAdmin &&
+                <p className="text-xs text-muted-foreground/60 mt-1">
                           상단의 "시간 슬롯 추가" 버튼으로 후보 시간대를 등록하세요
                         </p>
-                      )}
+                }
                     </Card>
-                  )}
-                </>
-              ) : (
-                /* Mode 2: Free input mode */
-                <div className="mb-8 space-y-6">
+              }
+                </>) : (
+
+            /* Mode 2: Free input mode */
+            <div className="mb-8 space-y-6">
                   {/* Date range setup (admin) */}
-                  {isAdmin && (!project.meeting_date_start || !project.meeting_date_end) && (
-                    <Card className="p-4 border">
+                  {isAdmin && (!project.meeting_date_start || !project.meeting_date_end) &&
+              <Card className="p-4 border">
                       <h4 className="text-sm font-semibold text-foreground mb-3">후보 날짜 범위 설정</h4>
                       <div className="flex flex-wrap items-center gap-2">
                         <Popover open={startPopoverOpen} onOpenChange={setStartPopoverOpen}>
                           <PopoverTrigger asChild>
                             <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1.5 min-w-[130px] justify-start", !project.meeting_date_start && "text-muted-foreground")}>
                               <CalendarDays className="h-3.5 w-3.5" />
-                              {project.meeting_date_start
-                                ? format(parseISO(project.meeting_date_start), "M월 d일 (EEE)", { locale: ko })
-                                : "시작일 선택"}
+                              {project.meeting_date_start ?
+                        format(parseISO(project.meeting_date_start), "M월 d일 (EEE)", { locale: ko }) :
+                        "시작일 선택"}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0" align="start">
                             <Calendar
-                              mode="single"
-                              selected={project.meeting_date_start ? parseISO(project.meeting_date_start) : undefined}
-                              onSelect={(date) => {
-                                if (!date) return;
-                                const val = format(date, "yyyy-MM-dd");
-                                supabase.from("projects").update({ meeting_date_start: val } as any).eq("id", project.id).then(() => {
-                                  setProject({ ...project, meeting_date_start: val });
-                                });
-                                setStartPopoverOpen(false);
-                              }}
-                              className={cn("p-3 pointer-events-auto")}
-                            />
+                        mode="single"
+                        selected={project.meeting_date_start ? parseISO(project.meeting_date_start) : undefined}
+                        onSelect={(date) => {
+                          if (!date) return;
+                          const val = format(date, "yyyy-MM-dd");
+                          supabase.from("projects").update({ meeting_date_start: val } as any).eq("id", project.id).then(() => {
+                            setProject({ ...project, meeting_date_start: val });
+                          });
+                          setStartPopoverOpen(false);
+                        }}
+                        className={cn("p-3 pointer-events-auto")} />
+                      
                           </PopoverContent>
                         </Popover>
                         <span className="text-xs text-muted-foreground">~</span>
@@ -618,155 +618,155 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                           <PopoverTrigger asChild>
                             <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1.5 min-w-[130px] justify-start", !project.meeting_date_end && "text-muted-foreground")}>
                               <CalendarDays className="h-3.5 w-3.5" />
-                              {project.meeting_date_end
-                                ? format(parseISO(project.meeting_date_end), "M월 d일 (EEE)", { locale: ko })
-                                : "종료일 선택"}
+                              {project.meeting_date_end ?
+                        format(parseISO(project.meeting_date_end), "M월 d일 (EEE)", { locale: ko }) :
+                        "종료일 선택"}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0" align="start">
                             <Calendar
-                              mode="single"
-                              selected={project.meeting_date_end ? parseISO(project.meeting_date_end) : undefined}
-                              onSelect={(date) => {
-                                if (!date) return;
-                                const val = format(date, "yyyy-MM-dd");
-                                supabase.from("projects").update({ meeting_date_end: val } as any).eq("id", project.id).then(() => {
-                                  setProject({ ...project, meeting_date_end: val });
-                                });
-                                setEndPopoverOpen(false);
-                              }}
-                              disabled={(date) => project.meeting_date_start ? date < parseISO(project.meeting_date_start) : false}
-                              className={cn("p-3 pointer-events-auto")}
-                            />
+                        mode="single"
+                        selected={project.meeting_date_end ? parseISO(project.meeting_date_end) : undefined}
+                        onSelect={(date) => {
+                          if (!date) return;
+                          const val = format(date, "yyyy-MM-dd");
+                          supabase.from("projects").update({ meeting_date_end: val } as any).eq("id", project.id).then(() => {
+                            setProject({ ...project, meeting_date_end: val });
+                          });
+                          setEndPopoverOpen(false);
+                        }}
+                        disabled={(date) => project.meeting_date_start ? date < parseISO(project.meeting_date_start) : false}
+                        className={cn("p-3 pointer-events-auto")} />
+                      
                           </PopoverContent>
                         </Popover>
                       </div>
                     </Card>
-                  )}
+              }
 
-                  {project.meeting_date_start && project.meeting_date_end ? (
-                    <>
+                  {project.meeting_date_start && project.meeting_date_end ?
+              <>
                       {/* Admin: show date range edit */}
-                      {isAdmin && (
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      {isAdmin &&
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <span>기간: {project.meeting_date_start} ~ {project.meeting_date_end}</span>
                           <button
-                            className="text-primary hover:underline text-[11px]"
-                            onClick={async () => {
-                              await supabase.from("projects").update({ meeting_date_start: null, meeting_date_end: null } as any).eq("id", project.id);
-                              setProject({ ...project, meeting_date_start: null, meeting_date_end: null });
-                            }}
-                          >
+                    className="text-primary hover:underline text-[11px]"
+                    onClick={async () => {
+                      await supabase.from("projects").update({ meeting_date_start: null, meeting_date_end: null } as any).eq("id", project.id);
+                      setProject({ ...project, meeting_date_start: null, meeting_date_end: null });
+                    }}>
+                    
                             변경
                           </button>
                         </div>
-                      )}
+                }
 
                       <MeetingFreeInputGrid
-                        key={`free-${refreshKey}`}
-                        projectId={project.id}
-                        dateStart={project.meeting_date_start}
-                        dateEnd={project.meeting_date_end}
-                        onSaved={() => setRefreshKey((k) => k + 1)}
-                      />
+                  key={`free-${refreshKey}`}
+                  projectId={project.id}
+                  dateStart={project.meeting_date_start}
+                  dateEnd={project.meeting_date_end}
+                  onSaved={() => setRefreshKey((k) => k + 1)} />
+                
 
                       <MeetingOverlapWizard
-                        key={`overlap-${refreshKey}`}
-                        projectId={project.id}
-                        groupId={project.group_id}
-                      />
-                    </>
-                  ) : (
-                    <Card className="p-8 text-center border">
+                  key={`overlap-${refreshKey}`}
+                  projectId={project.id}
+                  groupId={project.group_id} />
+                
+                    </> :
+
+              <Card className="p-8 text-center border">
                       <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
                       <p className="text-sm text-muted-foreground">
                         {isAdmin ? "먼저 후보 날짜 범위를 설정해주세요" : "관리자가 날짜 범위를 설정 중입니다"}
                       </p>
                     </Card>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            /* Regular project view */
-            <>
-              {slotCount > 0 ? (
-                <div className="mb-8">
+              }
+                </div>)
+            }
+            </>) : (
+
+          /* Regular project view */
+          <>
+              {slotCount > 0 ?
+            <div className="mb-8">
                   <AvailabilityGrid
-                    key={refreshKey}
-                    projectId={project.id}
-                    usePreference={project.use_preference}
-                    useUnavailable={project.use_unavailable}
-                    isAdmin={isAdmin}
-                    surveyType={(project as any).survey_type || "time"}
-                    responseDeadline={project.response_deadline}
-                    allowLateResponse={project.allow_late_response}
-                    onDataLoaded={handleDataLoaded}
-                  />
-                  {isAdmin && gridSlots.length > 0 && (
-                    <div className="mt-6">
+                key={refreshKey}
+                projectId={project.id}
+                usePreference={project.use_preference}
+                useUnavailable={project.use_unavailable}
+                isAdmin={isAdmin}
+                surveyType={(project as any).survey_type || "time"}
+                responseDeadline={project.response_deadline}
+                allowLateResponse={project.allow_late_response}
+                onDataLoaded={handleDataLoaded} />
+              
+                  {isAdmin && gridSlots.length > 0 &&
+              <div className="mt-6">
                       <AssignmentEditor
-                        slots={gridSlots}
-                        availability={gridAvailability}
-                        members={gridMembers}
-                        projectId={project.id}
-                        groupId={project.group_id}
-                        projectTags={projectTags}
-                        usePreference={project.use_preference}
-                        useUnavailable={project.use_unavailable}
-                        onSaved={() => setRefreshKey((k) => k + 1)}
-                      />
+                  slots={gridSlots}
+                  availability={gridAvailability}
+                  members={gridMembers}
+                  projectId={project.id}
+                  groupId={project.group_id}
+                  projectTags={projectTags}
+                  usePreference={project.use_preference}
+                  useUnavailable={project.use_unavailable}
+                  onSaved={() => setRefreshKey((k) => k + 1)} />
+                
                     </div>
-                  )}
-                  {project.status === "배정 완료" && (
-                    <div className="mt-6">
+              }
+                  {project.status === "배정 완료" &&
+              <div className="mt-6">
                       <MyScheduleView
-                        key={`schedule-${refreshKey}`}
-                        projectId={project.id}
-                        showAllAssignments={isAdmin || project.show_all_assignments}
-                        projectName={project.name}
-                      />
+                  key={`schedule-${refreshKey}`}
+                  projectId={project.id}
+                  showAllAssignments={isAdmin || project.show_all_assignments}
+                  projectName={project.name} />
+                
                     </div>
-                  )}
-                </div>
-              ) : (
-                <Card className="p-8 text-center border mb-8">
+              }
+                </div> :
+
+            <Card className="p-8 text-center border mb-8">
                   <Clock className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
                   <p className="text-sm text-muted-foreground">아직 등록된 시간 슬롯이 없습니다</p>
-                  {isAdmin && (
-                    <p className="text-xs text-muted-foreground/60 mt-1">
+                  {isAdmin &&
+              <p className="text-xs text-muted-foreground/60 mt-1">
                       상단의 "시간 슬롯 추가" 버튼으로 시간대를 등록하세요
                     </p>
-                  )}
+              }
                 </Card>
-              )}
-            </>
-          )}
+            }
+            </>)
+          }
 
           {/* Non-respondent list */}
-          {project.show_non_respondents && (!project.non_respondent_admin_only || isAdmin) && members.length > 0 && (
-            <NonRespondentSection
-              project={project}
-              members={members}
-              gridAvailability={gridAvailability}
-              refreshKey={refreshKey}
-            />
-          )}
+          {project.show_non_respondents && (!project.non_respondent_admin_only || isAdmin) && members.length > 0 &&
+          <NonRespondentSection
+            project={project}
+            members={members}
+            gridAvailability={gridAvailability}
+            refreshKey={refreshKey} />
+
+          }
 
           {/* Member list */}
           <div>
-            <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+            <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2 text-base">
               <Users className="h-4 w-4" /> 참여 인원 ({members.length}명)
-              {isAdmin && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-6 px-2 text-[10px] gap-0.5"
-                  onClick={() => setShowMemberManage(!showMemberManage)}
-                >
+              {isAdmin &&
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-6 px-2 text-[10px] gap-0.5"
+                onClick={() => setShowMemberManage(!showMemberManage)}>
+                
                   <UserPlus className="h-3 w-3" /> 관리
                 </Button>
-              )}
+              }
             </h3>
             <div className="flex flex-wrap gap-2">
               {members.map((m) => {
@@ -779,88 +779,88 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                     className={cn(
                       "px-3 py-1.5 text-xs font-medium rounded-full bg-secondary text-secondary-foreground flex items-center gap-1.5 transition-colors",
                       isClickable && "hover:bg-primary/10 hover:text-primary cursor-pointer"
-                    )}
-                  >
+                    )}>
+                    
                     {m.display_name}
-                    {m.role === "admin" && (
-                      <span className="text-[10px] text-primary">관리자</span>
-                    )}
-                  </button>
-                );
+                    {m.role === "admin" &&
+                    <span className="text-[10px] text-primary">관리자</span>
+                    }
+                  </button>);
+
               })}
             </div>
 
             {/* Admin member management */}
-            {isAdmin && showMemberManage && project && (
-              <Card className="mt-3 p-4 border">
+            {isAdmin && showMemberManage && project &&
+            <Card className="mt-3 p-4 border">
                 <h4 className="text-sm font-semibold text-foreground mb-2">참여 인원 관리</h4>
                 <p className="text-xs text-muted-foreground mb-3">
                   그룹 멤버 중 이 프로젝트에 참여할 인원을 선택하세요.
                 </p>
                 <div className="space-y-1.5">
                   {allGroupMembers.map((gm) => {
-                    const isInProject = members.some((m) => m.user_id === gm.user_id);
-                    return (
-                      <div key={gm.user_id} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-secondary/50">
+                  const isInProject = members.some((m) => m.user_id === gm.user_id);
+                  return (
+                    <div key={gm.user_id} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-secondary/50">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-medium">{gm.display_name}</span>
-                          {gm.role === "admin" && (
-                            <span className="text-[10px] text-primary">관리자</span>
-                          )}
+                          {gm.role === "admin" &&
+                        <span className="text-[10px] text-primary">관리자</span>
+                        }
                         </div>
-                        {isInProject ? (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-6 px-2 text-[10px] gap-0.5 text-muted-foreground hover:text-destructive"
-                            onClick={async () => {
-                              await supabase
-                                .from("project_members")
-                                .delete()
-                                .eq("project_id", project.id)
-                                .eq("user_id", gm.user_id);
-                              setRefreshKey((k) => k + 1);
-                            }}
-                          >
+                        {isInProject ?
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-2 text-[10px] gap-0.5 text-muted-foreground hover:text-destructive"
+                        onClick={async () => {
+                          await supabase.
+                          from("project_members").
+                          delete().
+                          eq("project_id", project.id).
+                          eq("user_id", gm.user_id);
+                          setRefreshKey((k) => k + 1);
+                        }}>
+                        
                             <UserMinus className="h-3 w-3" /> 제외
-                          </Button>
-                        ) : (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-6 px-2 text-[10px] gap-0.5 text-primary"
-                            onClick={async () => {
-                              await supabase
-                                .from("project_members")
-                                .insert({ project_id: project.id, user_id: gm.user_id });
-                              setRefreshKey((k) => k + 1);
-                            }}
-                          >
+                          </Button> :
+
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-2 text-[10px] gap-0.5 text-primary"
+                        onClick={async () => {
+                          await supabase.
+                          from("project_members").
+                          insert({ project_id: project.id, user_id: gm.user_id });
+                          setRefreshKey((k) => k + 1);
+                        }}>
+                        
                             <UserPlus className="h-3 w-3" /> 추가
                           </Button>
-                        )}
-                      </div>
-                    );
-                  })}
+                      }
+                      </div>);
+
+                })}
                 </div>
               </Card>
-            )}
+            }
           </div>
         </motion.div>
       </main>
 
       {/* Member availability sheet for long-term projects */}
-      {selectedMember && project && (
-        <MemberAvailabilitySheet
-          open={!!selectedMember}
-          onOpenChange={(open) => !open && setSelectedMember(null)}
-          userId={selectedMember.user_id}
-          displayName={selectedMember.display_name}
-          projectId={project.id}
-        />
-      )}
-    </div>
-  );
+      {selectedMember && project &&
+      <MemberAvailabilitySheet
+        open={!!selectedMember}
+        onOpenChange={(open) => !open && setSelectedMember(null)}
+        userId={selectedMember.user_id}
+        displayName={selectedMember.display_name}
+        projectId={project.id} />
+
+      }
+    </div>);
+
 };
 
 export default ProjectView;

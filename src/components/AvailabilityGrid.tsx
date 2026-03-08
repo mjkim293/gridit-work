@@ -45,13 +45,13 @@ type AvailStatus = "가능" | "선호" | "불가" | null;
 const statusColors: Record<string, string> = {
   "가능": "bg-primary/15 border-primary/30 text-primary",
   "선호": "bg-yellow-500/15 border-yellow-500/30 text-yellow-700",
-  "불가": "bg-destructive/10 border-destructive/30 text-destructive",
+  "불가": "bg-destructive/10 border-destructive/30 text-destructive"
 };
 
 const statusLabels: Record<string, string> = {
   "가능": "✓ 가능",
   "선호": "★ 선호",
-  "불가": "✗ 불가",
+  "불가": "✗ 불가"
 };
 
 const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, surveyType = "time", responseDeadline, allowLateResponse = true, onDataLoaded }: AvailabilityGridProps) => {
@@ -65,47 +65,47 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
 
   const fetchData = async () => {
     try {
-      const { data: slotsData } = await supabase
-        .from("time_slots")
-        .select("*")
-        .eq("project_id", projectId)
-        .order("date")
-        .order("start_time");
+      const { data: slotsData } = await supabase.
+      from("time_slots").
+      select("*").
+      eq("project_id", projectId).
+      order("date").
+      order("start_time");
 
       setSlots(slotsData || []);
 
       if (slotsData && slotsData.length > 0) {
         const slotIds = slotsData.map((s) => s.id);
-        const { data: availData } = await supabase
-          .from("availability")
-          .select("id, time_slot_id, user_id, status")
-          .in("time_slot_id", slotIds);
+        const { data: availData } = await supabase.
+        from("availability").
+        select("id, time_slot_id, user_id, status").
+        in("time_slot_id", slotIds);
 
         setAvailability(availData || []);
 
-        const { data: project } = await supabase
-          .from("projects")
-          .select("group_id")
-          .eq("id", projectId)
-          .single();
+        const { data: project } = await supabase.
+        from("projects").
+        select("group_id").
+        eq("id", projectId).
+        single();
 
         if (project) {
-          const { data: groupMembers } = await supabase
-            .from("group_members")
-            .select("user_id, display_name")
-            .eq("group_id", project.group_id);
+          const { data: groupMembers } = await supabase.
+          from("group_members").
+          select("user_id, display_name").
+          eq("group_id", project.group_id);
 
           if (groupMembers) {
             const userIds = groupMembers.map((m) => m.user_id);
-            const { data: profiles } = await supabase
-              .from("profiles")
-              .select("user_id, display_name")
-              .in("user_id", userIds);
+            const { data: profiles } = await supabase.
+            from("profiles").
+            select("user_id, display_name").
+            in("user_id", userIds);
 
             setMembers(
               groupMembers.map((m) => ({
                 user_id: m.user_id,
-                display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || null,
+                display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || null
               }))
             );
           }
@@ -163,16 +163,16 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   const getMyStatus = (slotId: string): AvailStatus => {
     if (!user) return null;
     const entry = availability.find((a) => a.time_slot_id === slotId && a.user_id === user.id);
-    return (entry?.status as AvailStatus) || null;
+    return entry?.status as AvailStatus || null;
   };
 
   const getSlotRespondents = (slotId: string) => {
-    return availability
-      .filter((a) => a.time_slot_id === slotId && a.status !== "불가")
-      .map((a) => {
-        const profile = members.find((m) => m.user_id === a.user_id);
-        return { ...a, displayName: profile?.display_name || "이름 없음" };
-      });
+    return availability.
+    filter((a) => a.time_slot_id === slotId && a.status !== "불가").
+    map((a) => {
+      const profile = members.find((m) => m.user_id === a.user_id);
+      return { ...a, displayName: profile?.display_name || "이름 없음" };
+    });
   };
 
   const cycleStatus = (current: AvailStatus): AvailStatus => {
@@ -220,14 +220,14 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
         if (existing) {
           await supabase.from("availability").update({ status: nextStatus }).eq("id", existing.id);
           setAvailability((prev) =>
-            prev.map((a) => (a.id === existing.id ? { ...a, status: nextStatus } : a))
+          prev.map((a) => a.id === existing.id ? { ...a, status: nextStatus } : a)
           );
         } else {
-          const { data, error } = await supabase
-            .from("availability")
-            .insert({ time_slot_id: slotId, user_id: user.id, status: nextStatus })
-            .select()
-            .single();
+          const { data, error } = await supabase.
+          from("availability").
+          insert({ time_slot_id: slotId, user_id: user.id, status: nextStatus }).
+          select().
+          single();
 
           if (error) throw error;
           if (data) setAvailability((prev) => [...prev, data]);
@@ -266,44 +266,44 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       <div
         key={slot.id}
         className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 overflow-hidden ${
-          myStatus && statusColors[myStatus]
-            ? statusColors[myStatus]
-            : "bg-muted/50 border-transparent"
-        } ${saving === slot.id ? "opacity-50" : ""}`}
-        onClick={() => handleToggle(slot.id)}
-      >
-        {myStatus && (
-          <div className="mb-1">
+        myStatus && statusColors[myStatus] ?
+        statusColors[myStatus] :
+        "bg-muted/50 border-transparent"} ${
+        saving === slot.id ? "opacity-50" : ""}`}
+        onClick={() => handleToggle(slot.id)}>
+        
+        {myStatus &&
+        <div className="mb-1">
             <span className="text-[10px] sm:text-xs font-semibold">{statusLabels[myStatus]}</span>
           </div>
-        )}
-        {isAdmin && respondents.length > 0 && (
-          <div className="flex flex-wrap gap-0.5 mt-1">
-            {respondents.map((r) => (
-              <span
-                key={r.user_id}
-                className={`inline-block px-1 py-0 rounded text-[9px] sm:text-xs leading-4 font-medium ${
-                  r.status === "선호"
-                    ? "bg-yellow-500/20 text-yellow-700"
-                    : "text-foreground/80"
-                }`}
-              >
+        }
+        {isAdmin && respondents.length > 0 &&
+        <div className="flex flex-wrap gap-0.5 mt-1">
+            {respondents.map((r) =>
+          <span
+            key={r.user_id}
+            className={`inline-block px-1 py-0 rounded text-[9px] sm:text-xs leading-4 font-medium ${
+            r.status === "선호" ?
+            "bg-yellow-500/20 text-yellow-700" :
+            "text-foreground/80"}`
+            }>
+            
                 {r.displayName}
               </span>
-            ))}
+          )}
           </div>
-        )}
-        {!myStatus && !isAdmin && (
-          <span className="text-muted-foreground/40 text-[10px] sm:text-xs">클릭하여 선택</span>
-        )}
-      </div>
-    );
+        }
+        {!myStatus && !isAdmin &&
+        <span className="text-muted-foreground/40 text-[10px] sm:text-xs">클릭하여 선택</span>
+        }
+      </div>);
+
   };
 
   // Week navigation label
-  const weekLabel = currentWeekDates.length > 0
-    ? `${formatDate(currentWeekDates[0])} ~ ${formatDate(currentWeekDates[currentWeekDates.length - 1])}`
-    : "";
+  const weekLabel = currentWeekDates.length > 0 ?
+  `${formatDate(currentWeekDates[0])} ~ ${formatDate(currentWeekDates[currentWeekDates.length - 1])}` :
+  "";
 
   return (
     <Card className="overflow-x-auto border">
@@ -312,112 +312,112 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 text-xs">
           <span className="text-muted-foreground">클릭하여 선택:</span>
           <span className="px-2 py-0.5 rounded border bg-primary/15 border-primary/30 text-primary">가능</span>
-          {usePreference && (
-            <span className="px-2 py-0.5 rounded border bg-yellow-500/15 border-yellow-500/30 text-yellow-700">선호</span>
-          )}
-          {useUnavailable && (
-            <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
-          )}
+          {usePreference &&
+          <span className="px-2 py-0.5 rounded border bg-yellow-500/15 border-yellow-500/30 text-yellow-700">선호</span>
+          }
+          {useUnavailable &&
+          <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
+          }
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
         </div>
 
         {/* Week navigation */}
-        {weeks.length > 1 && (
-          <div className="flex items-center justify-between mb-3">
+        {weeks.length > 1 &&
+        <div className="flex items-center justify-between mb-3">
             <Button
-              size="sm"
-              variant="ghost"
-              className="h-7 px-2"
-              disabled={weekIdx === 0}
-              onClick={() => setWeekIdx((i) => Math.max(0, i - 1))}
-            >
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2"
+            disabled={weekIdx === 0}
+            onClick={() => setWeekIdx((i) => Math.max(0, i - 1))}>
+            
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-xs sm:text-sm font-semibold text-foreground">
+            <span className="text-xs font-semibold text-foreground sm:text-base">
               {weekLabel}
               <span className="text-muted-foreground font-normal ml-2 text-[11px] sm:text-xs">
                 ({weekIdx + 1}/{weeks.length})
               </span>
             </span>
             <Button
-              size="sm"
-              variant="ghost"
-              className="h-7 px-2"
-              disabled={weekIdx >= weeks.length - 1}
-              onClick={() => setWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}
-            >
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2"
+            disabled={weekIdx >= weeks.length - 1}
+            onClick={() => setWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
+            
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-        )}
+        }
 
-        {isDateOnly ? (
-          <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(120px, 1fr))` }}>
+        {isDateOnly ?
+        <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(120px, 1fr))` }}>
             {currentWeekDates.map((date) => {
-              const dateSlots = slots.filter((s) => s.date === date);
-              if (dateSlots.length === 0) return null;
-              return (
-                <div key={date} className="text-center">
+            const dateSlots = slots.filter((s) => s.date === date);
+            if (dateSlots.length === 0) return null;
+            return (
+              <div key={date} className="text-center">
                   <div className="text-xs font-semibold text-foreground py-2">{formatDate(date)}</div>
                   {dateSlots.map((slot) => renderSlotCell(slot))}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div
-            className="grid gap-1 pl-3"
-            style={{ gridTemplateColumns: `80px repeat(${currentWeekDates.length}, minmax(100px, 0.9fr))` }}
-          >
+                </div>);
+
+          })}
+          </div> :
+
+        <div
+          className="grid gap-1 pl-3"
+          style={{ gridTemplateColumns: `80px repeat(${currentWeekDates.length}, minmax(100px, 0.9fr))` }}>
+          
             {/* Header */}
             <div />
-            {currentWeekDates.map((d) => (
-              <div key={d} className="text-center text-sm sm:text-base font-semibold text-foreground py-2 px-1">
+            {currentWeekDates.map((d) =>
+          <div key={d} className="text-center text-sm sm:text-base font-semibold text-foreground py-2 px-1">
                 {formatDate(d)}
               </div>
-            ))}
+          )}
 
             {/* Time rows */}
             {(() => {
-              // Get all unique time ranges across ALL slots (not just current week) for consistency
-              const allTimes = [...new Set(slots.map((s) => `${s.start_time}|${s.end_time}`))].sort();
-              return allTimes.map((timeKey) => {
-                const [start, end] = timeKey.split("|");
-                // Check if any slot in this week has this time
-                const hasAnyInWeek = currentWeekDates.some((date) =>
-                  slots.some((s) => s.date === date && s.start_time === start && s.end_time === end)
-                );
-                if (!hasAnyInWeek) return null;
+            // Get all unique time ranges across ALL slots (not just current week) for consistency
+            const allTimes = [...new Set(slots.map((s) => `${s.start_time}|${s.end_time}`))].sort();
+            return allTimes.map((timeKey) => {
+              const [start, end] = timeKey.split("|");
+              // Check if any slot in this week has this time
+              const hasAnyInWeek = currentWeekDates.some((date) =>
+              slots.some((s) => s.date === date && s.start_time === start && s.end_time === end)
+              );
+              if (!hasAnyInWeek) return null;
 
-                return (
-                  <div key={timeKey} className="contents">
+              return (
+                <div key={timeKey} className="contents">
                     <div className="text-[11px] sm:text-sm text-muted-foreground flex items-start justify-end pr-2 sm:pr-3 pt-2 font-medium whitespace-nowrap">
                       {formatTime(start)}-{formatTime(end)}
                     </div>
                     {currentWeekDates.map((date) => {
-                      const slot = slots.find(
-                        (s) => s.date === date && s.start_time === start && s.end_time === end
-                      );
+                    const slot = slots.find(
+                      (s) => s.date === date && s.start_time === start && s.end_time === end
+                    );
 
-                      if (!slot) {
-                        return (
-                          <div key={`${date}-${timeKey}`} className="rounded-lg min-h-[56px] bg-muted/10 border border-dashed border-muted-foreground/10 flex items-center justify-center">
+                    if (!slot) {
+                      return (
+                        <div key={`${date}-${timeKey}`} className="rounded-lg min-h-[56px] bg-muted/10 border border-dashed border-muted-foreground/10 flex items-center justify-center">
                             <span className="text-muted-foreground/30 text-[10px]">슬롯 없음</span>
-                          </div>
-                        );
-                      }
+                          </div>);
 
-                      return renderSlotCell(slot);
-                    })}
-                  </div>
-                );
-              });
-            })()}
+                    }
+
+                    return renderSlotCell(slot);
+                  })}
+                  </div>);
+
+            });
+          })()}
           </div>
-        )}
+        }
       </div>
-    </Card>
-  );
+    </Card>);
+
 };
 
 export default AvailabilityGrid;

@@ -21,22 +21,22 @@ import {
   Minus,
   Settings2,
   MapPin,
-  MessageSquare,
-} from "lucide-react";
+  MessageSquare } from
+"lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  PopoverTrigger } from
+"@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  SelectValue } from
+"@/components/ui/select";
 import {
   autoAssign,
   computeStats,
@@ -45,8 +45,8 @@ import {
   type MemberInfo,
   type Assignment,
   type AssignOptions,
-  type ExternalConflict,
-} from "@/lib/autoAssign";
+  type ExternalConflict } from
+"@/lib/autoAssign";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
@@ -54,7 +54,7 @@ interface AssignmentEditorProps {
   members: MemberInfo[];
   projectId: string;
   groupId: string;
-  projectTags?: { id: string; name: string }[];
+  projectTags?: {id: string;name: string;}[];
   usePreference?: boolean;
   useUnavailable?: boolean;
   onSaved: () => void;
@@ -71,7 +71,7 @@ const AssignmentEditor = ({
   projectTags = [],
   usePreference = false,
   useUnavailable = false,
-  onSaved,
+  onSaved
 }: AssignmentEditorProps) => {
   const [step, setStep] = useState<WizardStep>("configure");
   const [assignments, setAssignments] = useState<Assignment[]>([]);
@@ -80,7 +80,7 @@ const AssignmentEditor = ({
   const [pendingSelections, setPendingSelections] = useState<Set<string>>(new Set());
   const [slotTags, setSlotTags] = useState<Map<string, string>>(() => {
     const m = new Map<string, string>();
-    slots.forEach((s) => { if ((s as any).tag) m.set(s.id, (s as any).tag); });
+    slots.forEach((s) => {if ((s as any).tag) m.set(s.id, (s as any).tag);});
     return m;
   });
 
@@ -101,7 +101,7 @@ const AssignmentEditor = ({
   const [slotMemos, setSlotMemos] = useState<Map<string, string>>(new Map());
   const [memoInput, setMemoInput] = useState("");
   const [memoScope, setMemoScope] = useState<"global" | "slot">("slot");
-  const [editingMemo, setEditingMemo] = useState<{ slotId: string; userId: string } | null>(null);
+  const [editingMemo, setEditingMemo] = useState<{slotId: string;userId: string;} | null>(null);
 
   const getMemo = (slotId: string, userId: string): string => {
     const slotKey = `${slotId}|${userId}`;
@@ -114,8 +114,8 @@ const AssignmentEditor = ({
     if (memoScope === "global") {
       setGlobalMemos((prev) => {
         const next = new Map(prev);
-        if (memoInput.trim()) next.set(userId, memoInput.trim());
-        else next.delete(userId);
+        if (memoInput.trim()) next.set(userId, memoInput.trim());else
+        next.delete(userId);
         return next;
       });
       // Clear any slot-specific memos for this user when setting global
@@ -130,8 +130,8 @@ const AssignmentEditor = ({
       setSlotMemos((prev) => {
         const next = new Map(prev);
         const key = `${slotId}|${userId}`;
-        if (memoInput.trim()) next.set(key, memoInput.trim());
-        else next.delete(key);
+        if (memoInput.trim()) next.set(key, memoInput.trim());else
+        next.delete(key);
         return next;
       });
     }
@@ -151,12 +151,12 @@ const AssignmentEditor = ({
   useEffect(() => {
     const fetchConflicts = async () => {
       // Get all other projects in same group
-      const { data: otherProjects } = await supabase
-        .from("projects")
-        .select("id, name")
-        .eq("group_id", groupId)
-        .neq("id", projectId)
-        .eq("status", "배정 완료");
+      const { data: otherProjects } = await supabase.
+      from("projects").
+      select("id, name").
+      eq("group_id", groupId).
+      neq("id", projectId).
+      eq("status", "배정 완료");
 
       if (!otherProjects || otherProjects.length === 0) {
         setConflicts([]);
@@ -167,10 +167,10 @@ const AssignmentEditor = ({
       const projectNameMap = new Map(otherProjects.map((p) => [p.id, p.name]));
 
       // Get time slots for those projects
-      const { data: otherSlots } = await supabase
-        .from("time_slots")
-        .select("id, project_id, date, start_time, end_time")
-        .in("project_id", otherProjectIds);
+      const { data: otherSlots } = await supabase.
+      from("time_slots").
+      select("id, project_id, date, start_time, end_time").
+      in("project_id", otherProjectIds);
 
       if (!otherSlots || otherSlots.length === 0) {
         setConflicts([]);
@@ -181,10 +181,10 @@ const AssignmentEditor = ({
       const slotMap = new Map(otherSlots.map((s) => [s.id, s]));
 
       // Get assignments for those slots
-      const { data: otherAssignments } = await supabase
-        .from("assignments")
-        .select("user_id, time_slot_id")
-        .in("time_slot_id", slotIds);
+      const { data: otherAssignments } = await supabase.
+      from("assignments").
+      select("user_id, time_slot_id").
+      in("time_slot_id", slotIds);
 
       const externalConflicts: ExternalConflict[] = (otherAssignments || []).map((a) => {
         const slot = slotMap.get(a.time_slot_id)!;
@@ -193,7 +193,7 @@ const AssignmentEditor = ({
           date: slot.date,
           start_time: slot.start_time,
           end_time: slot.end_time,
-          project_name: projectNameMap.get(slot.project_id) || "",
+          project_name: projectNameMap.get(slot.project_id) || ""
         };
       });
 
@@ -231,8 +231,8 @@ const AssignmentEditor = ({
   const toggleExclude = (userId: string) => {
     setExcludedMembers((prev) => {
       const next = new Set(prev);
-      if (next.has(userId)) next.delete(userId);
-      else next.add(userId);
+      if (next.has(userId)) next.delete(userId);else
+      next.add(userId);
       return next;
     });
   };
@@ -267,7 +267,7 @@ const AssignmentEditor = ({
       conflicts,
       usePreference,
       useUnavailable,
-      allowUnresponded: useUnavailable && allowUnresponded,
+      allowUnresponded: useUnavailable && allowUnresponded
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
@@ -282,22 +282,22 @@ const AssignmentEditor = ({
 
   const removeAssignment = (slotId: string, userId: string) => {
     setAssignments((prev) =>
-      prev.filter((a) => !(a.time_slot_id === slotId && a.user_id === userId))
+    prev.filter((a) => !(a.time_slot_id === slotId && a.user_id === userId))
     );
   };
 
   const addAssignment = (slotId: string, userId: string) => {
     setAssignments((prev) => [
-      ...prev,
-      { time_slot_id: slotId, user_id: userId, reason: "수동 배정" },
-    ]);
+    ...prev,
+    { time_slot_id: slotId, user_id: userId, reason: "수동 배정" }]
+    );
   };
 
   const addMultipleAssignments = (slotId: string, userIds: string[]) => {
     setAssignments((prev) => [
-      ...prev,
-      ...userIds.map((uid) => ({ time_slot_id: slotId, user_id: uid, reason: "수동 배정" })),
-    ]);
+    ...prev,
+    ...userIds.map((uid) => ({ time_slot_id: slotId, user_id: uid, reason: "수동 배정" }))]
+    );
     setAddingSlot(null);
     setPendingSelections(new Set());
   };
@@ -305,8 +305,8 @@ const AssignmentEditor = ({
   const togglePendingSelection = (userId: string) => {
     setPendingSelections((prev) => {
       const next = new Set(prev);
-      if (next.has(userId)) next.delete(userId);
-      else next.add(userId);
+      if (next.has(userId)) next.delete(userId);else
+      next.add(userId);
       return next;
     });
   };
@@ -317,26 +317,26 @@ const AssignmentEditor = ({
   };
 
   const getSlotAssignments = (slotId: string) =>
-    assignments.filter((a) => a.time_slot_id === slotId);
+  assignments.filter((a) => a.time_slot_id === slotId);
 
   const getUnassignedForSlot = (slotId: string) => {
     const assigned = new Set(getSlotAssignments(slotId).map((a) => a.user_id));
-    
+
     // Members who marked available for this slot
     const availableSet = new Set(
-      availability
-        .filter((a) => a.time_slot_id === slotId && a.status !== "불가")
-        .map((a) => a.user_id)
+      availability.
+      filter((a) => a.time_slot_id === slotId && a.status !== "불가").
+      map((a) => a.user_id)
     );
 
-    return activeMembers
-      .filter((m) => !assigned.has(m.user_id))
-      .map((m) => ({
-        user_id: m.user_id,
-        display_name: m.display_name,
-        isAvailable: availableSet.has(m.user_id),
-      }))
-      .sort((a, b) => (a.isAvailable === b.isAvailable ? 0 : a.isAvailable ? -1 : 1));
+    return activeMembers.
+    filter((m) => !assigned.has(m.user_id)).
+    map((m) => ({
+      user_id: m.user_id,
+      display_name: m.display_name,
+      isAvailable: availableSet.has(m.user_id)
+    })).
+    sort((a, b) => a.isAvailable === b.isAvailable ? 0 : a.isAvailable ? -1 : 1);
   };
 
   const handleSave = async () => {
@@ -352,7 +352,7 @@ const AssignmentEditor = ({
           time_slot_id: a.time_slot_id,
           user_id: a.user_id,
           reason: memo || a.reason,
-          assigned_by: "auto",
+          assigned_by: "auto"
         };
       });
 
@@ -365,10 +365,10 @@ const AssignmentEditor = ({
         await supabase.from("time_slots").update({ required_members: req, tag }).eq("id", slotId);
       }
 
-      await supabase
-        .from("projects")
-        .update({ status: "배정 완료" })
-        .eq("id", projectId);
+      await supabase.
+      from("projects").
+      update({ status: "배정 완료" }).
+      eq("id", projectId);
 
       toast({ title: "배정 저장 완료", description: `${assignments.length}건이 저장되었습니다` });
       onSaved();
@@ -394,49 +394,49 @@ const AssignmentEditor = ({
 
   // Step indicator
   const stepLabels = [
-    { key: "configure", label: "설정" },
-    { key: "preview", label: "미리보기" },
-    { key: "edit", label: "수정" },
-  ];
+  { key: "configure", label: "설정" },
+  { key: "preview", label: "미리보기" },
+  { key: "edit", label: "수정" }];
+
 
   return (
     <Card className="border p-4">
       {/* Header with step indicator */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <h3 className="font-semibold text-foreground text-sm flex items-center gap-2 shrink-0">
+        <h3 className="font-semibold text-foreground flex items-center gap-2 shrink-0 text-base">
           <Wand2 className="h-4 w-4 text-primary" /> 배정 마법사
         </h3>
         <div className="flex items-center gap-1 text-[10px] sm:text-xs">
-          {stepLabels.map((s, i) => (
-            <span key={s.key} className="flex items-center gap-0.5 sm:gap-1">
+          {stepLabels.map((s, i) =>
+          <span key={s.key} className="flex items-center gap-0.5 sm:gap-1">
               <span
-                className={`px-1.5 sm:px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
-                  step === s.key
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                }`}
-              >
+              className={`px-1.5 sm:px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
+              step === s.key ?
+              "bg-primary text-primary-foreground" :
+              "bg-muted text-muted-foreground"}`
+              }>
+              
                 {i + 1}. {s.label}
               </span>
-              {i < stepLabels.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
-              )}
+              {i < stepLabels.length - 1 &&
+            <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
+            }
             </span>
-          ))}
+          )}
         </div>
       </div>
 
       {/* ====== STEP 1: CONFIGURE ====== */}
-      {step === "configure" && (
-        <div className="space-y-5">
+      {step === "configure" &&
+      <div className="space-y-5">
           {/* Option: consecutive prevention */}
           <div className="flex items-start gap-3">
             <Switch
-              id="prevent-consecutive"
-              checked={preventConsecutive}
-              onCheckedChange={setPreventConsecutive}
-              className="mt-0.5 shrink-0"
-            />
+            id="prevent-consecutive"
+            checked={preventConsecutive}
+            onCheckedChange={setPreventConsecutive}
+            className="mt-0.5 shrink-0" />
+          
             <div>
               <Label htmlFor="prevent-consecutive" className="text-sm cursor-pointer">
                 연속 슬롯 배정 방지
@@ -448,14 +448,14 @@ const AssignmentEditor = ({
           </div>
 
           {/* Allow unresponded assignment (only when useUnavailable is on) */}
-          {useUnavailable && (
-            <div className="flex items-start gap-3">
+          {useUnavailable &&
+        <div className="flex items-start gap-3">
               <Switch
-                id="allow-unresponded"
-                checked={allowUnresponded}
-                onCheckedChange={setAllowUnresponded}
-                className="mt-0.5 shrink-0"
-              />
+            id="allow-unresponded"
+            checked={allowUnresponded}
+            onCheckedChange={setAllowUnresponded}
+            className="mt-0.5 shrink-0" />
+          
               <div>
                 <Label htmlFor="allow-unresponded" className="text-sm cursor-pointer">
                   미응답 슬롯에도 배정
@@ -465,7 +465,7 @@ const AssignmentEditor = ({
                 </p>
               </div>
             </div>
-          )}
+        }
 
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -476,32 +476,32 @@ const AssignmentEditor = ({
                 <span className="text-[11px] sm:text-xs text-muted-foreground whitespace-nowrap">일괄</span>
                 <div className="flex items-center border border-border rounded-md overflow-hidden">
                   <button
-                    onClick={() => setBulkReq((v) => Math.max(0, v - 1))}
-                    className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-                  >
+                  onClick={() => setBulkReq((v) => Math.max(0, v - 1))}
+                  className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
+                  
                     <Minus className="h-3 w-3" />
                   </button>
                   <span className="h-7 w-8 flex items-center justify-center text-xs font-semibold text-foreground border-x border-border">
                     {bulkReq}
                   </span>
                   <button
-                    onClick={() => setBulkReq((v) => v + 1)}
-                    className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-                  >
+                  onClick={() => setBulkReq((v) => v + 1)}
+                  className="h-7 px-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
+                  
                     <Plus className="h-3 w-3" />
                   </button>
                 </div>
                 <button
-                  onClick={() => {
-                    setSlotRequirements((prev) => {
-                      const next = new Map(prev);
-                      slots.forEach((s) => next.set(s.id, bulkReq));
-                      return next;
-                    });
-                    toast({ title: `전체 슬롯 ${bulkReq}명으로 설정` });
-                  }}
-                  className="h-7 px-2.5 text-[11px] sm:text-xs font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors whitespace-nowrap"
-                >
+                onClick={() => {
+                  setSlotRequirements((prev) => {
+                    const next = new Map(prev);
+                    slots.forEach((s) => next.set(s.id, bulkReq));
+                    return next;
+                  });
+                  toast({ title: `전체 슬롯 ${bulkReq}명으로 설정` });
+                }}
+                className="h-7 px-2.5 text-[11px] sm:text-xs font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors whitespace-nowrap">
+                
                   적용
                 </button>
               </div>
@@ -522,87 +522,87 @@ const AssignmentEditor = ({
               </div>
               <div className="space-y-1">
                 {allTimes.map((timeKey) => {
-                  const [start, end] = timeKey.split("|");
-                  const date = dates[slotDateIdx];
-                  const slot = slots.find((s) => s.date === date && s.start_time === start && s.end_time === end);
-                  if (!slot) return null;
-                  const req = slotRequirements.get(slot.id) ?? 1;
-                  const noResponse = slotsWithNoResponse.has(slot.id);
-                  return (
-                    <div key={timeKey} className={`flex items-center justify-between rounded-lg border px-3 h-9 ${noResponse ? "bg-transparent border-dashed border-muted-foreground/50" : "bg-secondary/50 border-border/50"}`}>
+                const [start, end] = timeKey.split("|");
+                const date = dates[slotDateIdx];
+                const slot = slots.find((s) => s.date === date && s.start_time === start && s.end_time === end);
+                if (!slot) return null;
+                const req = slotRequirements.get(slot.id) ?? 1;
+                const noResponse = slotsWithNoResponse.has(slot.id);
+                return (
+                  <div key={timeKey} className={`flex items-center justify-between rounded-lg border px-3 h-9 ${noResponse ? "bg-transparent border-dashed border-muted-foreground/50" : "bg-secondary/50 border-border/50"}`}>
                       <span className="text-xs text-muted-foreground font-medium">{formatTime(start)}-{formatTime(end)}</span>
                       <div className="flex items-center gap-2">
                         <button onClick={() => updateRequired(slot.id, -1)} className="text-muted-foreground hover:text-foreground p-1"><Minus className="h-3.5 w-3.5" /></button>
                         <span className="text-sm font-semibold text-foreground w-4 text-center">{req}</span>
                         <button onClick={() => updateRequired(slot.id, 1)} className="text-muted-foreground hover:text-foreground p-1"><Plus className="h-3.5 w-3.5" /></button>
                       </div>
-                    </div>
-                  );
-                })}
+                    </div>);
+
+              })}
               </div>
             </div>
 
             {/* Desktop: grid view */}
             <div className="hidden sm:block overflow-x-auto">
               <div
-                className="grid gap-1"
-                style={{
-                  gridTemplateColumns: `100px repeat(${dates.length}, minmax(64px, 1fr))`,
-                }}
-              >
+              className="grid gap-1"
+              style={{
+                gridTemplateColumns: `100px repeat(${dates.length}, minmax(64px, 1fr))`
+              }}>
+              
                 <div />
-                {dates.map((d) => (
-                  <div key={d} className="text-center text-[10px] sm:text-xs font-semibold text-foreground py-1">
+                {dates.map((d) =>
+              <div key={d} className="text-center text-[10px] sm:text-xs font-semibold text-foreground py-1">
                     {formatDate(d)}
                   </div>
-                ))}
+              )}
                 {allTimes.map((timeKey) => {
-                  const [start, end] = timeKey.split("|");
-                  return (
-                    <div key={timeKey} className="contents">
+                const [start, end] = timeKey.split("|");
+                return (
+                  <div key={timeKey} className="contents">
                       <div className="text-[11px] sm:text-sm text-muted-foreground flex items-center justify-end pr-2 font-medium whitespace-nowrap">
                         {formatTime(start)}-{formatTime(end)}
                       </div>
                       {dates.map((date) => {
-                        const slot = slots.find(
-                          (s) => s.date === date && s.start_time === start && s.end_time === end
-                        );
-                        if (!slot)
-                          return <div key={`${date}-${timeKey}`} className="rounded bg-muted/20 h-8" />;
+                      const slot = slots.find(
+                        (s) => s.date === date && s.start_time === start && s.end_time === end
+                      );
+                      if (!slot)
+                      return <div key={`${date}-${timeKey}`} className="rounded bg-muted/20 h-8" />;
 
-                        const req = slotRequirements.get(slot.id) ?? 1;
-                        const noResponse = slotsWithNoResponse.has(slot.id);
-                        return (
-                          <div
-                            key={slot.id}
-                            className={`flex items-center justify-center gap-1 rounded-lg border h-8 ${
-                              noResponse
-                                ? "bg-transparent border-dashed border-muted-foreground/50"
-                                : "bg-secondary/50 border-border/50"
-                            }`}
-                            title={noResponse ? "응답 없음" : undefined}
-                          >
+                      const req = slotRequirements.get(slot.id) ?? 1;
+                      const noResponse = slotsWithNoResponse.has(slot.id);
+                      return (
+                        <div
+                          key={slot.id}
+                          className={`flex items-center justify-center gap-1 rounded-lg border h-8 ${
+                          noResponse ?
+                          "bg-transparent border-dashed border-muted-foreground/50" :
+                          "bg-secondary/50 border-border/50"}`
+                          }
+                          title={noResponse ? "응답 없음" : undefined}>
+                          
                             <button
-                              onClick={() => updateRequired(slot.id, -1)}
-                              className="text-muted-foreground hover:text-foreground p-0.5"
-                            >
+                            onClick={() => updateRequired(slot.id, -1)}
+                            className="text-muted-foreground hover:text-foreground p-0.5">
+                            
                               <Minus className="h-3 w-3" />
                             </button>
                             <span className="text-xs font-semibold text-foreground w-4 text-center">
                               {req}
                             </span>
                             <button
-                              onClick={() => updateRequired(slot.id, 1)}
-                              className="text-muted-foreground hover:text-foreground p-0.5"
-                            >
+                            onClick={() => updateRequired(slot.id, 1)}
+                            className="text-muted-foreground hover:text-foreground p-0.5">
+                            
                               <Plus className="h-3 w-3" />
                             </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })}
+                          </div>);
+
+                    })}
+                    </div>);
+
+              })}
               </div>
             </div>
           </div>
@@ -617,33 +617,33 @@ const AssignmentEditor = ({
             </p>
             <div className="flex flex-wrap gap-2">
               {members.map((m) => {
-                const excluded = excludedMembers.has(m.user_id);
-                return (
-                  <button
-                    key={m.user_id}
-                    onClick={() => toggleExclude(m.user_id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
-                      excluded
-                        ? "bg-muted/50 text-muted-foreground border-border line-through opacity-50"
-                        : "bg-secondary text-secondary-foreground border-transparent"
-                    }`}
-                  >
+              const excluded = excludedMembers.has(m.user_id);
+              return (
+                <button
+                  key={m.user_id}
+                  onClick={() => toggleExclude(m.user_id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
+                  excluded ?
+                  "bg-muted/50 text-muted-foreground border-border line-through opacity-50" :
+                  "bg-secondary text-secondary-foreground border-transparent"}`
+                  }>
+                  
                     {m.display_name}
-                  </button>
-                );
-              })}
+                  </button>);
+
+            })}
             </div>
           </div>
 
           {/* Cross-project conflict info */}
-          {conflicts.length > 0 && (
-            <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
+          {conflicts.length > 0 &&
+        <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
               <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
                 ⚠ 다른 프로젝트에서 {conflicts.length}건의 기존 배정이 감지되었습니다.
                 자동 배정 시 시간이 겹치는 멤버는 자동으로 제외됩니다.
               </p>
             </div>
-          )}
+        }
 
           {/* Run button */}
           <div className="flex justify-end pt-2">
@@ -653,14 +653,14 @@ const AssignmentEditor = ({
             </Button>
           </div>
         </div>
-      )}
+      }
 
       {/* ====== STEP 2: PREVIEW ====== */}
-      {step === "preview" && (
-        <div className="space-y-4">
+      {step === "preview" &&
+      <div className="space-y-4">
           {/* Fairness dashboard */}
-          {fairnessInfo && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {fairnessInfo &&
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div className="rounded-lg bg-secondary/50 border border-border/50 p-2.5 text-center">
                 <p className="text-lg font-bold text-foreground">{assignments.length}</p>
                 <p className="text-[10px] sm:text-xs text-muted-foreground">총 배정</p>
@@ -680,46 +680,46 @@ const AssignmentEditor = ({
                 <p className="text-[10px] sm:text-xs text-muted-foreground">참여 인원</p>
               </div>
             </div>
-          )}
+        }
 
           {/* Per-member stats */}
           <div className="flex flex-wrap gap-2">
-            {stats.map((s) => (
-              <div
-                key={s.user_id}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
-                  s.count > 0
-                    ? "bg-secondary text-secondary-foreground"
-                    : "bg-transparent text-muted-foreground border border-dashed border-muted-foreground/40"
-                }`}
-              >
+            {stats.map((s) =>
+          <div
+            key={s.user_id}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
+            s.count > 0 ?
+            "bg-secondary text-secondary-foreground" :
+            "bg-transparent text-muted-foreground border border-dashed border-muted-foreground/40"}`
+            }>
+            
                 <span className="font-medium">{s.display_name}</span>
                 <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
                   {s.count}회
                 </Badge>
               </div>
-            ))}
+          )}
           </div>
 
           {/* Unassigned members */}
           {(() => {
-            const unassigned = stats.filter((s) => s.count === 0);
-            if (unassigned.length === 0) return null;
-            return (
-              <div className="rounded-lg bg-transparent border border-dashed border-muted-foreground/40 p-3">
+          const unassigned = stats.filter((s) => s.count === 0);
+          if (unassigned.length === 0) return null;
+          return (
+            <div className="rounded-lg bg-transparent border border-dashed border-muted-foreground/40 p-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1.5">
                   미배정 멤버 ({unassigned.length}명)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {unassigned.map((s) => (
-                    <span key={s.user_id} className="text-xs text-foreground/50">
+                  {unassigned.map((s) =>
+                <span key={s.user_id} className="text-xs text-foreground/50">
                       {s.display_name}
                     </span>
-                  ))}
+                )}
                 </div>
-              </div>
-            );
-          })()}
+              </div>);
+
+        })()}
 
           {/* Grid preview */}
           {renderGrid(false)}
@@ -742,11 +742,11 @@ const AssignmentEditor = ({
             </div>
           </div>
         </div>
-      )}
+      }
 
       {/* ====== STEP 3: EDIT ====== */}
-      {step === "edit" && (
-        <div className="space-y-4">
+      {step === "edit" &&
+      <div className="space-y-4">
           <p className="text-xs text-muted-foreground">
             이름의 ✕ 버튼으로 제거하거나, + 추가 버튼으로 멤버를 수동 배정하세요.
           </p>
@@ -755,42 +755,42 @@ const AssignmentEditor = ({
 
           {/* Stats */}
           <div className="flex flex-wrap gap-2">
-            {stats.map((s) => (
-              <div
-                key={s.user_id}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
-                  s.count > 0
-                    ? "bg-secondary text-secondary-foreground"
-                    : "bg-transparent text-muted-foreground border border-dashed border-muted-foreground/40"
-                }`}
-              >
+            {stats.map((s) =>
+          <div
+            key={s.user_id}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
+            s.count > 0 ?
+            "bg-secondary text-secondary-foreground" :
+            "bg-transparent text-muted-foreground border border-dashed border-muted-foreground/40"}`
+            }>
+            
                 <span className="font-medium">{s.display_name}</span>
                 <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
                   {s.count}회
                 </Badge>
               </div>
-            ))}
+          )}
           </div>
 
           {/* Unassigned members warning */}
           {(() => {
-            const unassigned = stats.filter((s) => s.count === 0);
-            if (unassigned.length === 0) return null;
-            return (
-              <div className="rounded-lg bg-transparent border border-dashed border-muted-foreground/40 p-3">
+          const unassigned = stats.filter((s) => s.count === 0);
+          if (unassigned.length === 0) return null;
+          return (
+            <div className="rounded-lg bg-transparent border border-dashed border-muted-foreground/40 p-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1.5">
                   미배정 멤버 ({unassigned.length}명)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {unassigned.map((s) => (
-                    <span key={s.user_id} className="text-xs text-foreground/50">
+                  {unassigned.map((s) =>
+                <span key={s.user_id} className="text-xs text-foreground/50">
                       {s.display_name}
                     </span>
-                  ))}
+                )}
                 </div>
-              </div>
-            );
-          })()}
+              </div>);
+
+        })()}
 
           <div className="flex justify-between pt-2">
             <Button variant="ghost" className="gap-1 text-xs" onClick={() => setStep("preview")}>
@@ -806,9 +806,9 @@ const AssignmentEditor = ({
             </div>
           </div>
         </div>
-      )}
-    </Card>
-  );
+      }
+    </Card>);
+
 
 
   // Shared cell renderer for a single slot
@@ -821,35 +821,35 @@ const AssignmentEditor = ({
       const cellKey = `${date}-${timeKey}`;
       return (
         <div key={cellKey} className="rounded-lg p-2 min-h-[56px] text-xs border bg-muted/20 border-dashed border-muted-foreground/20">
-          {addingSlot === cellKey ? (
-            <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
+          {addingSlot === cellKey ?
+          <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
               {activeMembers.map((m) => {
-                const selected = pendingSelections.has(m.user_id);
-                return (
-                  <button key={m.user_id} onClick={() => togglePendingSelection(m.user_id)}
-                    className={`px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
+              const selected = pendingSelections.has(m.user_id);
+              return (
+                <button key={m.user_id} onClick={() => togglePendingSelection(m.user_id)}
+                className={`px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
                     {selected ? "✓ " : "+ "}{m.display_name}
-                  </button>
-                );
-              })}
+                  </button>);
+
+            })}
               <div className="w-full flex gap-1 mt-1">
-                {pendingSelections.size > 0 && (
-                  <button onClick={async () => {
-                    const { data: newSlot, error } = await supabase.from("time_slots").insert({ project_id: projectId, date, start_time: start, end_time: end, required_members: slotRequirements.values().next().value || 1 }).select().single();
-                    if (error || !newSlot) { toast({ title: "슬롯 생성 오류", description: error?.message, variant: "destructive" }); return; }
-                    onSaved();
-                  }} className="px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
-                )}
+                {pendingSelections.size > 0 &&
+              <button onClick={async () => {
+                const { data: newSlot, error } = await supabase.from("time_slots").insert({ project_id: projectId, date, start_time: start, end_time: end, required_members: slotRequirements.values().next().value || 1 }).select().single();
+                if (error || !newSlot) {toast({ title: "슬롯 생성 오류", description: error?.message, variant: "destructive" });return;}
+                onSaved();
+              }} className="px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
+              }
                 <button onClick={() => setAddingSlot(null)} className="text-[10px] sm:text-xs text-muted-foreground hover:text-foreground">취소</button>
               </div>
-            </div>
-          ) : (
-            <button onClick={() => openAddMenu(cellKey)} className="mt-1 text-[10px] sm:text-xs text-muted-foreground hover:text-primary flex items-center gap-0.5">
+            </div> :
+
+          <button onClick={() => openAddMenu(cellKey)} className="mt-1 text-[10px] sm:text-xs text-muted-foreground hover:text-primary flex items-center gap-0.5">
               <Plus className="h-3 w-3" /> 추가
             </button>
-          )}
-        </div>
-      );
+          }
+        </div>);
+
     }
 
     const assigned = getSlotAssignments(slot.id);
@@ -860,44 +860,44 @@ const AssignmentEditor = ({
       <div key={slot.id} className={`rounded-lg p-2 min-h-[56px] text-xs border transition-all ${assigned.length > 0 ? isFull ? "bg-primary/10 border-primary/30" : "bg-slot-conflict/10 border-slot-conflict/30" : "bg-muted/30 border-transparent"}`}>
         <div className="flex items-center justify-between gap-1 mb-1 min-w-0">
           <span className="text-[9px] text-muted-foreground whitespace-nowrap shrink-0">{assigned.length}/{req}명</span>
-          {slotTags.get(slot.id) && !editable && (
-            <span className="text-[9px] font-medium text-primary flex items-center gap-0.5 max-w-[100px] truncate" title={slotTags.get(slot.id)}>
+          {slotTags.get(slot.id) && !editable &&
+          <span className="text-[9px] font-medium text-primary flex items-center gap-0.5 max-w-[100px] truncate" title={slotTags.get(slot.id)}>
               <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{slotTags.get(slot.id)}</span>
             </span>
-          )}
+          }
         </div>
-        {editable && (
-          <div className="mb-1">
-            {projectTags.length > 0 ? (
-              <Select value={slotTags.get(slot.id) || "__none__"} onValueChange={(v) => { setSlotTags((prev) => { const next = new Map(prev); if (v === "__none__") next.delete(slot.id); else next.set(slot.id, v); return next; }); }}>
+        {editable &&
+        <div className="mb-1">
+            {projectTags.length > 0 ?
+          <Select value={slotTags.get(slot.id) || "__none__"} onValueChange={(v) => {setSlotTags((prev) => {const next = new Map(prev);if (v === "__none__") next.delete(slot.id);else next.set(slot.id, v);return next;});}}>
                 <SelectTrigger className="h-6 text-[10px] w-full"><SelectValue placeholder="장소 태그" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">태그 없음</SelectItem>
-                  {projectTags.map((t) => (<SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>))}
+                  {projectTags.map((t) => <SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>)}
                 </SelectContent>
-              </Select>
-            ) : (
-              <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => { const val = e.target.value; setSlotTags((prev) => { const next = new Map(prev); if (val) next.set(slot.id, val); else next.delete(slot.id); return next; }); }} className="h-6 text-[10px]" />
-            )}
+              </Select> :
+
+          <Input placeholder="장소 태그" value={slotTags.get(slot.id) || ""} onChange={(e) => {const val = e.target.value;setSlotTags((prev) => {const next = new Map(prev);if (val) next.set(slot.id, val);else next.delete(slot.id);return next;});}} className="h-6 text-[10px]" />
+          }
           </div>
-        )}
+        }
         <div className="flex flex-wrap gap-1">
           {assigned.map((a) => {
             const name = members.find((m) => m.user_id === a.user_id)?.display_name || "?";
             const memo = getMemo(slot.id, a.user_id);
             const isEditingThis = editingMemo?.slotId === slot.id && editingMemo?.userId === a.user_id;
             return (
-              <Popover key={a.user_id} open={isEditingThis} onOpenChange={(open) => { if (!open) setEditingMemo(null); }}>
+              <Popover key={a.user_id} open={isEditingThis} onOpenChange={(open) => {if (!open) setEditingMemo(null);}}>
                 <PopoverTrigger asChild>
                   <span
                     className={`inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold ${editable ? "cursor-pointer hover:bg-primary/80" : ""}`}
                     title={memo || a.reason}
-                    onClick={(e) => { if (editable) { e.stopPropagation(); openMemoEditor(slot.id, a.user_id); } }}
-                  >
+                    onClick={(e) => {if (editable) {e.stopPropagation();openMemoEditor(slot.id, a.user_id);}}}>
+                    
                     {memo && <MessageSquare className="h-2.5 w-2.5 shrink-0 opacity-70" />}
                     {name}
                     {memo && <span className="opacity-80 text-[9px] max-w-[60px] truncate">({memo})</span>}
-                    {editable && (<button onClick={(e) => { e.stopPropagation(); removeAssignment(slot.id, a.user_id); }} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>)}
+                    {editable && <button onClick={(e) => {e.stopPropagation();removeAssignment(slot.id, a.user_id);}} className="ml-0.5 opacity-60 hover:opacity-100"><X className="h-3 w-3" /></button>}
                   </span>
                 </PopoverTrigger>
                 <PopoverContent className="w-64 p-3" align="start" onClick={(e) => e.stopPropagation()}>
@@ -907,72 +907,72 @@ const AssignmentEditor = ({
                       value={memoInput}
                       onChange={(e) => setMemoInput(e.target.value)}
                       placeholder="메모 입력 (예: 장비 담당, 조기 퇴근)"
-                      className="text-xs min-h-[60px]"
-                    />
+                      className="text-xs min-h-[60px]" />
+                    
                     <div className="flex gap-2">
                       <button
                         onClick={() => setMemoScope("slot")}
-                        className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "slot" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}
-                      >
+                        className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "slot" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}>
+                        
                         이 슬롯만
                       </button>
                       <button
                         onClick={() => setMemoScope("global")}
-                        className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "global" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}
-                      >
+                        className={`flex-1 text-[10px] py-1.5 rounded border transition-colors ${memoScope === "global" ? "border-primary bg-primary/10 text-primary font-medium" : "border-border text-muted-foreground"}`}>
+                        
                         {name} 전체 적용
                       </button>
                     </div>
                     <div className="flex justify-end gap-1.5">
-                      {memoInput && (
-                        <button onClick={() => { setMemoInput(""); }} className="text-[10px] text-muted-foreground hover:text-foreground px-2 py-1">
+                      {memoInput &&
+                      <button onClick={() => {setMemoInput("");}} className="text-[10px] text-muted-foreground hover:text-foreground px-2 py-1">
                           지우기
                         </button>
-                      )}
+                      }
                       <button onClick={saveMemo} className="text-[10px] px-3 py-1 rounded bg-primary text-primary-foreground font-medium">
                         확인
                       </button>
                     </div>
                   </div>
                 </PopoverContent>
-              </Popover>
-            );
+              </Popover>);
+
           })}
         </div>
-        {editable && (
-          <>
-            {addingSlot === slot.id ? (
-              <div className="mt-1.5 flex flex-wrap gap-1 max-h-32 overflow-y-auto">
-                {getUnassignedForSlot(slot.id).length > 0 ? (
-                  getUnassignedForSlot(slot.id).map((u) => {
-                    const selected = pendingSelections.has(u.user_id);
-                    return (
-                      <button key={u.user_id} onClick={() => togglePendingSelection(u.user_id)}
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : u.isAvailable ? "bg-secondary text-secondary-foreground border-transparent hover:ring-1 hover:ring-primary/30" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
+        {editable &&
+        <>
+            {addingSlot === slot.id ?
+          <div className="mt-1.5 flex flex-wrap gap-1 max-h-32 overflow-y-auto">
+                {getUnassignedForSlot(slot.id).length > 0 ?
+            getUnassignedForSlot(slot.id).map((u) => {
+              const selected = pendingSelections.has(u.user_id);
+              return (
+                <button key={u.user_id} onClick={() => togglePendingSelection(u.user_id)}
+                className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : u.isAvailable ? "bg-secondary text-secondary-foreground border-transparent hover:ring-1 hover:ring-primary/30" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
                         {selected ? "✓ " : "+ "}{u.display_name}
-                      </button>
-                    );
-                  })
-                ) : (<span className="text-[10px] text-muted-foreground">없음</span>)}
+                      </button>);
+
+            }) :
+            <span className="text-[10px] text-muted-foreground">없음</span>}
                 <div className="w-full flex gap-1 mt-1">
-                  {pendingSelections.size > 0 && (
-                    <button onClick={() => addMultipleAssignments(slot.id, [...pendingSelections])} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
-                  )}
+                  {pendingSelections.size > 0 &&
+              <button onClick={() => addMultipleAssignments(slot.id, [...pendingSelections])} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
+              }
                   <button onClick={() => setAddingSlot(null)} className="text-[10px] text-muted-foreground hover:text-foreground">취소</button>
                 </div>
-              </div>
-            ) : (
-              <button onClick={() => openAddMenu(slot.id)} className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+              </div> :
+
+          <button onClick={() => openAddMenu(slot.id)} className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
                 <Plus className="h-3 w-3" /> 추가
               </button>
-            )}
+          }
           </>
-        )}
-        {assigned.length === 0 && !editable && (
-          <span className="text-[10px] text-muted-foreground/50">배정 없음</span>
-        )}
-      </div>
-    );
+        }
+        {assigned.length === 0 && !editable &&
+        <span className="text-[10px] text-muted-foreground/50">배정 없음</span>
+        }
+      </div>);
+
   }
 
   // Shared grid renderer
@@ -1004,8 +1004,8 @@ const AssignmentEditor = ({
                     {formatTime(start)}-{formatTime(end)}
                   </div>
                   {renderSlotCell(slot, date, timeKey, editable)}
-                </div>
-              );
+                </div>);
+
             })}
           </div>
         </div>
@@ -1014,9 +1014,9 @@ const AssignmentEditor = ({
         <div className="hidden sm:block overflow-x-auto">
           <div className="grid gap-1" style={{ gridTemplateColumns: `72px repeat(${dates.length}, minmax(110px, 1fr))` }}>
             <div />
-            {dates.map((d) => (
-              <div key={d} className="text-center text-xs font-semibold text-foreground py-2">{formatDate(d)}</div>
-            ))}
+            {dates.map((d) =>
+            <div key={d} className="text-center text-xs font-semibold text-foreground py-2">{formatDate(d)}</div>
+            )}
             {allTimes.map((timeKey) => {
               const [start, end] = timeKey.split("|");
               return (
@@ -1028,13 +1028,13 @@ const AssignmentEditor = ({
                     const slot = slots.find((s) => s.date === date && s.start_time === start && s.end_time === end);
                     return renderSlotCell(slot, date, timeKey, editable);
                   })}
-                </div>
-              );
+                </div>);
+
             })}
           </div>
         </div>
-      </>
-    );
+      </>);
+
   }
 };
 
