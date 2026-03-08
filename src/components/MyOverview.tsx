@@ -341,8 +341,14 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                 {dayItems.map((item) =>
                 <div
                   key={item.id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (item.projectId && onSelectProject) {
+                      onSelectProject(item.projectId);
+                    }
+                  }}
                   className={cn(
-                    "mb-1.5 rounded-md px-1.5 py-1",
+                    "mb-1.5 rounded-md px-1.5 py-1 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity",
                     item.type === "assignment" ?
                     "bg-primary/15 border border-primary/20" :
                     "bg-muted/30"
@@ -350,7 +356,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                   
                     <div
                     className={cn(
-                      "text-xs font-bold",
+                      "text-xs font-bold overflow-hidden whitespace-nowrap",
                       item.type === "assignment" ? "text-primary" : "text-foreground/80"
                     )}>
                     
@@ -365,13 +371,13 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                       {formatTime(item.startTime)}-{formatTime(item.endTime)}
                     </div>
                     {item.sub &&
-                  <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium">
+                  <div className="text-[10px] text-foreground/60 flex items-center gap-0.5 font-medium overflow-hidden whitespace-nowrap">
                         <Pin className="h-2.5 w-2.5 shrink-0" />
                         <span>{item.sub}</span>
                       </div>
                   }
                     {item.memo &&
-                  <div className="text-[10px] text-foreground/70 font-semibold">{item.memo}</div>
+                  <div className="text-[10px] text-foreground/70 font-semibold overflow-hidden whitespace-nowrap">{item.memo}</div>
                   }
                   </div>
                 )}
