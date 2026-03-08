@@ -46,6 +46,16 @@ export interface ExternalConflict {
   project_name?: string;
 }
 
+export type PriorityFactor = "fairness" | "scarcity" | "preference";
+
+export const PRIORITY_FACTOR_LABELS: Record<PriorityFactor, string> = {
+  fairness: "공정성 (배정 횟수 균등)",
+  scarcity: "희소성 (가용 슬롯 적은 사람 우선)",
+  preference: "선호도 (선호 > 가능)",
+};
+
+export const DEFAULT_PRIORITIES: PriorityFactor[] = ["fairness", "scarcity", "preference"];
+
 export interface AssignOptions {
   preventConsecutive: boolean;
   excludedMembers: Set<string>;
@@ -57,6 +67,7 @@ export interface AssignOptions {
   allowUnresponded?: boolean; // when true + useUnavailable, unresponded members can be assigned
   maxPerDay?: number; // max assignments per person per day
   clusterMaxGap?: number; // max allowed gap (in slots) between assigned slots for same person on same day
+  priorities?: PriorityFactor[]; // custom priority ordering
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
@@ -265,31 +276,25 @@ export function autoAssign(
       });
     }
 
-    // Sort candidates based on whether preference mode is active
+    // Sort candidates based on priority ordering
+    const priorities = options.priorities || 
+      (options.usePreference ? ["fairness", "scarcity", "preference"] : ["scarcity", "fairness"]);
+    
     const sorted = [...validCandidates].sort((a, b) => {
-      if (options.usePreference) {
-        // When preference enabled:
-        // 1. Fairness first (fewer assignments = higher priority → everyone gets in)
-        const fairnessDiff = (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
-        if (fairnessDiff !== 0) return fairnessDiff;
-
-        // 2. Person scarcity (fewer available slots = higher priority)
-        const scarcityDiff =
-          (personAvailCount[a.user_id] || 0) - (personAvailCount[b.user_id] || 0);
-        if (scarcityDiff !== 0) return scarcityDiff;
-
-        // 3. Preference last (선호 > 가능)
-        const prefDiff =
-          (STATUS_PRIORITY[b.status] || 0) - (STATUS_PRIORITY[a.status] || 0);
-        if (prefDiff !== 0) return prefDiff;
-      } else {
-        // Legacy: scarcity → fairness
-        const scarcityDiff =
-          (personAvailCount[a.user_id] || 0) - (personAvailCount[b.user_id] || 0);
-        if (scarcityDiff !== 0) return scarcityDiff;
-
-        const fairnessDiff = (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
-        if (fairnessDiff !== 0) return fairnessDiff;
+      for (const factor of priorities) {
+        let diff = 0;
+        switch (factor) {
+          case "fairness":
+            diff = (assignmentCounts[a.user_id] || 0) - (assignmentCounts[b.user_id] || 0);
+            break;
+          case "scarcity":
+            diff = (personAvailCount[a.user_id] || 0) - (personAvailCount[b.user_id] || 0);
+            break;
+          case "preference":
+            diff = (STATUS_PRIORITY[b.status] || 0) - (STATUS_PRIORITY[a.status] || 0);
+            break;
+        }
+        if (diff !== 0) return diff;
       }
 
       // Random tie-break when shuffle is enabled

@@ -22,7 +22,11 @@ import {
   Settings2,
   MapPin,
   MessageSquare,
-  Info } from
+  Info,
+  GripVertical,
+  ChevronDown,
+  Bookmark,
+  Trash2 } from
 "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -52,8 +56,17 @@ import {
   type MemberInfo,
   type Assignment,
   type AssignOptions,
-  type ExternalConflict } from
+  type ExternalConflict,
+  type PriorityFactor,
+  PRIORITY_FACTOR_LABELS,
+  DEFAULT_PRIORITIES } from
 "@/lib/autoAssign";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
@@ -82,6 +95,7 @@ const AssignmentEditor = ({
   onTagsChanged,
   onSaved
 }: AssignmentEditorProps) => {
+  const { user } = useAuth();
   const [step, setStep] = useState<WizardStep>("configure");
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [saving, setSaving] = useState(false);
@@ -111,6 +125,70 @@ const AssignmentEditor = ({
   const [bulkReq, setBulkReq] = useState(1);
   const [allowUnresponded, setAllowUnresponded] = useState(false);
   const [gridDateIdx, setGridDateIdx] = useState(0);
+  // Priority ordering
+  const [priorities, setPriorities] = useState<PriorityFactor[]>(DEFAULT_PRIORITIES);
+  const [presets, setPresets] = useState<{id: string; name: string; priorities: PriorityFactor[]}[]>([]);
+  const [presetName, setPresetName] = useState("");
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
+
+  // Load presets on mount
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("assignment_presets" as any)
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true })
+      .then(({ data }) => {
+        if (data) {
+          setPresets(data.map((d: any) => ({ id: d.id, name: d.name, priorities: d.priorities as PriorityFactor[] })));
+        }
+      });
+  }, [user]);
+
+  const savePreset = async () => {
+    if (!user || !presetName.trim()) return;
+    const { data, error } = await supabase
+      .from("assignment_presets" as any)
+      .upsert({ user_id: user.id, name: presetName.trim(), priorities, updated_at: new Date().toISOString() } as any, { onConflict: "user_id,name" })
+      .select()
+      .single();
+    if (error) {
+      toast({ title: "저장 오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    if (data) {
+      const d = data as any;
+      setPresets((prev) => {
+        const exists = prev.find((p) => p.id === d.id);
+        if (exists) return prev.map((p) => p.id === d.id ? { id: d.id, name: d.name, priorities: d.priorities } : p);
+        return [...prev, { id: d.id, name: d.name, priorities: d.priorities }];
+      });
+    }
+    setPresetName("");
+    toast({ title: "프리셋 저장 완료" });
+  };
+
+  const loadPreset = (preset: {priorities: PriorityFactor[]}) => {
+    setPriorities([...preset.priorities]);
+    toast({ title: "프리셋 적용됨" });
+  };
+
+  const deletePreset = async (id: string) => {
+    await supabase.from("assignment_presets" as any).delete().eq("id", id);
+    setPresets((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const movePriority = (fromIdx: number, toIdx: number) => {
+    setPriorities((prev) => {
+      const next = [...prev];
+      const [item] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, item);
+      return next;
+    });
+  };
+
   // Memo state: global per member and per slot+member
   const [globalMemos, setGlobalMemos] = useState<Map<string, string>>(new Map());
   const [slotMemos, setSlotMemos] = useState<Map<string, string>>(new Map());
@@ -283,7 +361,8 @@ const AssignmentEditor = ({
       useUnavailable,
       allowUnresponded: useUnavailable && allowUnresponded,
       maxPerDay: maxPerDayEnabled ? maxPerDay : undefined,
-      clusterMaxGap: clusterEnabled ? clusterMaxGap : undefined
+      clusterMaxGap: clusterEnabled ? clusterMaxGap : undefined,
+      priorities
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
@@ -796,7 +875,87 @@ const AssignmentEditor = ({
             </div>
           </div>
 
-          {/* Cross-project conflict info */}
+          {/* Advanced: Priority ordering */}
+          <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
+            <CollapsibleTrigger asChild>
+              <button className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full">
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${advancedOpen ? "rotate-0" : "-rotate-90"}`} />
+                <Settings2 className="h-3.5 w-3.5" />
+                고급: 알고리즘 우선순위 설정
+              </button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-3 space-y-3">
+              <p className="text-[11px] text-muted-foreground">
+                순서를 드래그하여 배정 알고리즘의 우선순위를 조정하세요. 위에 있을수록 먼저 고려됩니다.
+              </p>
+              <div className="space-y-1">
+                {priorities.map((factor, idx) => (
+                  <div
+                    key={factor}
+                    draggable
+                    onDragStart={() => setDraggingIdx(idx)}
+                    onDragOver={(e) => { e.preventDefault(); }}
+                    onDrop={() => {
+                      if (draggingIdx !== null && draggingIdx !== idx) {
+                        movePriority(draggingIdx, idx);
+                      }
+                      setDraggingIdx(null);
+                    }}
+                    onDragEnd={() => setDraggingIdx(null)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-grab active:cursor-grabbing transition-colors ${
+                      draggingIdx === idx
+                        ? "border-primary bg-primary/10"
+                        : "border-border bg-secondary/50 hover:bg-secondary"
+                    }`}
+                  >
+                    <GripVertical className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span className="text-xs font-semibold text-primary w-5">{idx + 1}</span>
+                    <span className="text-xs text-foreground">{PRIORITY_FACTOR_LABELS[factor]}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Preset save/load */}
+              <div className="border-t border-border pt-3 space-y-2">
+                <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
+                  <Bookmark className="h-3 w-3" /> 프리셋 저장 & 불러오기
+                </p>
+                {presets.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {presets.map((preset) => (
+                      <div key={preset.id} className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/50 pl-2 pr-1 py-1">
+                        <button
+                          onClick={() => loadPreset(preset)}
+                          className="text-[11px] text-foreground hover:text-primary transition-colors font-medium"
+                        >
+                          {preset.name}
+                        </button>
+                        <button
+                          onClick={() => deletePreset(preset.id)}
+                          className="text-muted-foreground/50 hover:text-destructive transition-colors p-0.5"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="프리셋 이름"
+                    value={presetName}
+                    onChange={(e) => setPresetName(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && savePreset()}
+                    className="h-8 text-xs flex-1"
+                  />
+                  <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={savePreset} disabled={!presetName.trim()}>
+                    <Save className="h-3 w-3" /> 저장
+                  </Button>
+                </div>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
           {conflicts.length > 0 &&
         <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
               <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
