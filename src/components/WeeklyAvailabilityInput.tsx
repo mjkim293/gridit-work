@@ -380,6 +380,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
       }
       toast({ title: "불가능한 일정이 저장되었습니다" });
       fetchData();
+      onSaved?.();
     } catch (e: any) {
       toast({ title: "저장 오류", description: e.message, variant: "destructive" });
     } finally {

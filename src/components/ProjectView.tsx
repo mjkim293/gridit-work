@@ -462,7 +462,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           {project.survey_type === "long_term" ? (
             <div className="mb-8 space-y-6">
               {/* Member input */}
-              <WeeklyAvailabilityInput projectId={project.id} />
+              <WeeklyAvailabilityInput projectId={project.id} onSaved={() => setRefreshKey((k) => k + 1)} />
 
               {/* Admin query view */}
               {isAdmin && (
@@ -470,6 +470,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   projectId={project.id}
                   groupId={project.group_id}
                   isAdmin={isAdmin}
+                  key={refreshKey}
                 />
               )}
             </div>
