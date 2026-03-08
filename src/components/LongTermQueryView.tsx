@@ -667,7 +667,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         isAdmin && "cursor-pointer hover:bg-primary/20 transition-colors"
                       )}>
                       
-                      <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+                      <Check className="h-4 w-4 text-primary shrink-0" />
                       <span className="font-medium text-foreground whitespace-nowrap shrink-0">{r.display_name}</span>
                       {cnt > 0 &&
                       <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
