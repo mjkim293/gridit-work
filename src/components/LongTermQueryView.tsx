@@ -126,25 +126,47 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       const dateStr = format(date, "yyyy-MM-dd");
 
       return members.map((m) => {
-        // Check if blocked on this date
-        const isBlocked = blockedData.some(
-          (b) => b.user_id === m.user_id && isDateInRange(dateStr, b.start_date, b.end_date)
-        );
-        if (isBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
+        const dow = toDayOfWeek(date);
+        const dateStr = format(date, "yyyy-MM-dd");
 
         // Get weekly chunks for this day
         const chunks = weeklyData.filter((w) => w.user_id === m.user_id && w.day_of_week === dow);
-        if (chunks.length === 0) return { ...m, available: false, reason: "설정 없음", chunks: [] };
+        if (chunks.length === 0) return { ...m, available: false, reason: "설정 없음", chunks: [] as WeeklyRow[] };
 
-        // If time specified, check if it falls within any chunk
+        // Check blocked dates for this user on this date
+        const blockedEntries = blockedData.filter(
+          (b) => b.user_id === m.user_id && isDateInRange(dateStr, b.start_date, b.end_date)
+        );
+
+        // If any blocked entry is all-day (no time specified), fully blocked
+        const isFullDayBlocked = blockedEntries.some((b) => !b.start_time);
+        if (isFullDayBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
+
+        // If time specified in query, check against both weekly chunks and time-based blocks
         if (time) {
           const queryMin = timeToMinutes(time);
+
+          // Check if query time falls in a time-based block
+          const isTimeBlocked = blockedEntries.some((b) => {
+            if (!b.start_time || !b.end_time) return false;
+            const bs = timeToMinutes(b.start_time);
+            const be = timeToMinutes(b.end_time);
+            return queryMin >= bs && queryMin < be;
+          });
+          if (isTimeBlocked) return { ...m, available: false, reason: "불가 시간", chunks };
+
           const inRange = chunks.some((c) => {
             const s = timeToMinutes(c.start_time);
             const e = timeToMinutes(c.end_time);
             return queryMin >= s && queryMin < e;
           });
           return { ...m, available: inRange, reason: inRange ? "가능" : "시간 불일치", chunks };
+        }
+
+        // No specific time query: filter out blocked time ranges from available chunks
+        if (blockedEntries.length > 0 && blockedEntries.every((b) => b.start_time)) {
+          // Has time-specific blocks but not fully blocked — still partially available
+          return { ...m, available: true, reason: "일부 불가", chunks };
         }
 
         return { ...m, available: true, reason: "가능", chunks };
