@@ -66,6 +66,130 @@ interface AllGroupMember {
   role: string;
 }
 
+const hasMeetingDates = (p: ProjectData) =>
+  (p.meeting_date_start && p.meeting_date_end) || (p.meeting_dates && p.meeting_dates.length > 0);
+
+/* ---------- Sub-component: dual-mode date picker ---------- */
+const MeetingDateSetup = ({ project, setProject, startPopoverOpen, setStartPopoverOpen, endPopoverOpen, setEndPopoverOpen }: {
+  project: ProjectData;
+  setProject: (p: ProjectData) => void;
+  startPopoverOpen: boolean;
+  setStartPopoverOpen: (v: boolean) => void;
+  endPopoverOpen: boolean;
+  setEndPopoverOpen: (v: boolean) => void;
+}) => {
+  const [mode, setMode] = useState<"range" | "individual">("range");
+  const [pickedDates, setPickedDates] = useState<Date[]>([]);
+  const [calOpen, setCalOpen] = useState(false);
+
+  const toggleDate = (date: Date) => {
+    const key = format(date, "yyyy-MM-dd");
+    setPickedDates(prev => {
+      const exists = prev.find(d => format(d, "yyyy-MM-dd") === key);
+      return exists ? prev.filter(d => format(d, "yyyy-MM-dd") !== key) : [...prev, date];
+    });
+  };
+
+  const saveIndividualDates = async () => {
+    if (pickedDates.length === 0) return;
+    const sorted = pickedDates.map(d => format(d, "yyyy-MM-dd")).sort();
+    const { error } = await supabase.from("projects").update({ meeting_dates: sorted, meeting_date_start: sorted[0], meeting_date_end: sorted[sorted.length - 1] } as any).eq("id", project.id);
+    if (!error) {
+      setProject({ ...project, meeting_dates: sorted, meeting_date_start: sorted[0], meeting_date_end: sorted[sorted.length - 1] });
+    }
+  };
+
+  return (
+    <Card className="p-4 border">
+      <h4 className="text-sm font-semibold text-foreground mb-3">후보 날짜 설정</h4>
+      <div className="flex items-center gap-1.5 mb-3">
+        <button onClick={() => setMode("range")} className={cn("text-xs font-medium px-2.5 py-1 rounded-full border transition-colors", mode === "range" ? "bg-primary text-primary-foreground border-primary" : "bg-secondary text-foreground border-border")}>기간 선택</button>
+        <button onClick={() => setMode("individual")} className={cn("text-xs font-medium px-2.5 py-1 rounded-full border transition-colors", mode === "individual" ? "bg-primary text-primary-foreground border-primary" : "bg-secondary text-foreground border-border")}>날짜 개별 선택</button>
+      </div>
+
+      {mode === "range" ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Popover open={startPopoverOpen} onOpenChange={setStartPopoverOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1.5 min-w-[130px] justify-start", !project.meeting_date_start && "text-muted-foreground")}>
+                <CalendarDays className="h-3.5 w-3.5" />
+                {project.meeting_date_start ? format(parseISO(project.meeting_date_start), "M월 d일 (EEE)", { locale: ko }) : "시작일 선택"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar mode="single" selected={project.meeting_date_start ? parseISO(project.meeting_date_start) : undefined}
+                onSelect={(date) => {
+                  if (!date) return;
+                  const val = format(date, "yyyy-MM-dd");
+                  supabase.from("projects").update({ meeting_date_start: val, meeting_dates: null } as any).eq("id", project.id).then(() => {
+                    setProject({ ...project, meeting_date_start: val, meeting_dates: null });
+                  });
+                  setStartPopoverOpen(false);
+                }}
+                className={cn("p-3 pointer-events-auto")} />
+            </PopoverContent>
+          </Popover>
+          <span className="text-xs text-muted-foreground">~</span>
+          <Popover open={endPopoverOpen} onOpenChange={setEndPopoverOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className={cn("h-9 text-xs gap-1.5 min-w-[130px] justify-start", !project.meeting_date_end && "text-muted-foreground")}>
+                <CalendarDays className="h-3.5 w-3.5" />
+                {project.meeting_date_end ? format(parseISO(project.meeting_date_end), "M월 d일 (EEE)", { locale: ko }) : "종료일 선택"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar mode="single" selected={project.meeting_date_end ? parseISO(project.meeting_date_end) : undefined}
+                onSelect={(date) => {
+                  if (!date) return;
+                  const val = format(date, "yyyy-MM-dd");
+                  supabase.from("projects").update({ meeting_date_end: val, meeting_dates: null } as any).eq("id", project.id).then(() => {
+                    setProject({ ...project, meeting_date_end: val, meeting_dates: null });
+                  });
+                  setEndPopoverOpen(false);
+                }}
+                disabled={(date) => project.meeting_date_start ? date < parseISO(project.meeting_date_start) : false}
+                className={cn("p-3 pointer-events-auto")} />
+            </PopoverContent>
+          </Popover>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <Popover open={calOpen} onOpenChange={setCalOpen}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className="h-9 text-xs gap-1.5">
+                <CalendarDays className="h-3.5 w-3.5" />
+                캘린더에서 날짜 선택
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="multiple"
+                selected={pickedDates}
+                onSelect={(dates) => { if (dates) setPickedDates(dates); }}
+                className={cn("p-3 pointer-events-auto")} />
+            </PopoverContent>
+          </Popover>
+          {pickedDates.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-1.5">
+                {pickedDates.sort((a, b) => a.getTime() - b.getTime()).map(d => (
+                  <span key={format(d, "yyyy-MM-dd")} className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    {format(d, "M/d (EEE)", { locale: ko })}
+                    <button onClick={() => toggleDate(d)} className="hover:text-destructive"><X className="h-3 w-3" /></button>
+                  </span>
+                ))}
+              </div>
+              <Button size="sm" className="text-xs" onClick={saveIndividualDates}>
+                {pickedDates.length}일 확정
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+};
+
 const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const { user } = useAuth();
   const [project, setProject] = useState<ProjectData | null>(null);
