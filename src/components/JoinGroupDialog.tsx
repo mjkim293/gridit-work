@@ -16,25 +16,26 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState<"code" | "name">("code");
+  const [groupInfo, setGroupInfo] = useState<{ id: string; name: string } | null>(null);
 
-  const handleJoin = async () => {
+  const handleFindGroup = async () => {
     if (!code.trim() || !user) return;
     setLoading(true);
     try {
-      // Find group by invite code
-      const { data: group, error: findError } = await supabase
+      const { data: group, error } = await supabase
         .from("groups")
         .select("id, name")
         .eq("invite_code", code.trim())
         .single();
 
-      if (findError || !group) {
+      if (error || !group) {
         toast({ title: "그룹을 찾을 수 없습니다", description: "초대 코드를 다시 확인해주세요.", variant: "destructive" });
         return;
       }
 
-      // Check if already a member
       const { data: existing } = await supabase
         .from("group_members")
         .select("id")
@@ -48,14 +49,39 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
         return;
       }
 
+      setGroupInfo(group);
+      // Pre-fill with current profile name
+      const currentName = user.user_metadata?.full_name || user.user_metadata?.name || user.email || "";
+      setDisplayName(currentName);
+      setStep("name");
+    } catch (e: any) {
+      toast({ title: "오류", description: e.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleJoin = async () => {
+    if (!groupInfo || !user || !displayName.trim()) return;
+    setLoading(true);
+    try {
+      // Update profile display name
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ display_name: displayName.trim() })
+        .eq("user_id", user.id);
+
+      if (profileError) throw profileError;
+
+      // Join group
       const { error: joinError } = await supabase
         .from("group_members")
-        .insert({ group_id: group.id, user_id: user.id, role: "member" });
+        .insert({ group_id: groupInfo.id, user_id: user.id, role: "member" });
 
       if (joinError) throw joinError;
 
-      toast({ title: `'${group.name}' 그룹에 참여했습니다` });
-      setCode("");
+      toast({ title: `'${groupInfo.name}' 그룹에 참여했습니다` });
+      resetState();
       setOpen(false);
       onJoined();
     } catch (e: any) {
@@ -65,8 +91,15 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
     }
   };
 
+  const resetState = () => {
+    setCode("");
+    setDisplayName("");
+    setStep("code");
+    setGroupInfo(null);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetState(); }}>
       <DialogTrigger asChild>
         <Button size="sm" variant="ghost" className="gap-1.5">
           <UserPlus className="h-4 w-4" /> 참여하기
@@ -74,23 +107,49 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>초대 코드로 참여</DialogTitle>
+          <DialogTitle>{step === "code" ? "초대 코드로 참여" : "이름 설정"}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor="invite-code">초대 코드</Label>
-            <Input
-              id="invite-code"
-              placeholder="8자리 초대 코드 입력"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleJoin()}
-            />
+        {step === "code" ? (
+          <div className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <Label htmlFor="invite-code">초대 코드</Label>
+              <Input
+                id="invite-code"
+                placeholder="8자리 초대 코드 입력"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleFindGroup()}
+              />
+            </div>
+            <Button onClick={handleFindGroup} disabled={loading || !code.trim()} className="w-full">
+              {loading ? "확인 중..." : "다음"}
+            </Button>
           </div>
-          <Button onClick={handleJoin} disabled={loading || !code.trim()} className="w-full">
-            {loading ? "참여 중..." : "그룹 참여"}
-          </Button>
-        </div>
+        ) : (
+          <div className="space-y-4 pt-2">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">{groupInfo?.name}</span> 그룹에 참여합니다. 다른 구성원에게 보일 이름을 설정하세요.
+            </p>
+            <div className="space-y-2">
+              <Label htmlFor="display-name">표시 이름</Label>
+              <Input
+                id="display-name"
+                placeholder="예: 김민지"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleJoin()}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setStep("code")} className="flex-1">
+                이전
+              </Button>
+              <Button onClick={handleJoin} disabled={loading || !displayName.trim()} className="flex-1">
+                {loading ? "참여 중..." : "참여하기"}
+              </Button>
+            </div>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
