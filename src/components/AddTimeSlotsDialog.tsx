@@ -68,9 +68,18 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
   const updateTimeRange = (dateKey: string, rangeId: string, field: "start" | "end", value: string) => {
     setDateSlots((prev) => {
       const next = new Map(prev);
-      const list = (next.get(dateKey) || []).map((r) =>
+      let list = (next.get(dateKey) || []).map((r) =>
         r.id === rangeId ? { ...r, [field]: value } : r
       );
+      // Auto-sort by start time when both start values are complete (HH:MM)
+      const timeRegex = /^\d{2}:\d{2}$/;
+      if (list.every((r) => !r.start || timeRegex.test(r.start))) {
+        list = list.sort((a, b) => {
+          if (!a.start) return 1;
+          if (!b.start) return -1;
+          return a.start.localeCompare(b.start);
+        });
+      }
       next.set(dateKey, list);
       return next;
     });
@@ -236,59 +245,54 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                   const ranges = dateSlots.get(dateKey) || [];
                   return (
                     <div key={dateKey} className="p-3 rounded-lg border bg-card">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-semibold text-foreground">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <span className="text-sm font-semibold text-foreground whitespace-nowrap">
                           {formatDateLabel(dateKey)}
                         </span>
-                        <div className="flex items-center gap-1">
-                          {/* Apply to all button */}
-                          {ranges.length > 0 && selectedDates.length > 1 && (
-                            <>
-                              <button
-                                onClick={() => applyToAll(dateKey)}
-                                className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border hover:border-primary/30 transition-colors"
-                                title="이 시간을 모든 날짜에 적용"
-                              >
-                                <Copy className="h-3 w-3" /> 전체 적용
-                              </button>
-                              <button
-                                 onClick={() => {
-                                   if (applySource === dateKey) {
-                                     cancelApply();
-                                   } else {
-                                     setApplySource(dateKey);
-                                     setApplyTargets(new Set());
-                                   }
-                                 }}
-                                 className={cn(
-                                   "text-[10px] flex items-center gap-0.5 px-1.5 py-0.5 rounded border transition-colors",
-                                   applySource === dateKey
-                                     ? "text-primary border-primary/30 bg-primary/5"
-                                     : "text-muted-foreground hover:text-primary border-border hover:border-primary/30"
-                                 )}
-                                 title="특정 날짜에 적용"
-                               >
-                                 <Check className="h-3 w-3" /> 선택 적용
-                               </button>
-                             </>
-                           )}
-                           <button onClick={() => removeDate(dateKey)} className="text-muted-foreground hover:text-destructive ml-1">
-                             <X className="h-4 w-4" />
-                           </button>
-                         </div>
-
-                         {/* Confirm bar when this is the source */}
-                         {applySource === dateKey && applyTargets.size > 0 && (
-                           <div className="flex items-center gap-2 mt-1">
-                             <Button size="sm" variant="outline" className="h-7 text-xs flex-1" onClick={confirmApply}>
-                               {applyTargets.size}개 날짜에 적용
-                             </Button>
-                             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={cancelApply}>
-                               취소
-                             </Button>
-                           </div>
-                         )}
-                       </div>
+                        {ranges.length > 0 && selectedDates.length > 1 && (
+                          <>
+                            <button
+                              onClick={() => applyToAll(dateKey)}
+                              className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5 px-1.5 py-0.5 rounded border border-border hover:border-primary/30 transition-colors whitespace-nowrap"
+                              title="이 시간을 모든 날짜에 적용"
+                            >
+                              <Copy className="h-3 w-3" /> 전체
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (applySource === dateKey) {
+                                  cancelApply();
+                                } else {
+                                  setApplySource(dateKey);
+                                  setApplyTargets(new Set());
+                                }
+                              }}
+                              className={cn(
+                                "text-[10px] flex items-center gap-0.5 px-1.5 py-0.5 rounded border transition-colors whitespace-nowrap",
+                                applySource === dateKey
+                                  ? "text-primary border-primary/30 bg-primary/5"
+                                  : "text-muted-foreground hover:text-primary border-border hover:border-primary/30"
+                              )}
+                              title="특정 날짜에 적용"
+                            >
+                              <Check className="h-3 w-3" /> 선택
+                            </button>
+                          </>
+                        )}
+                        <button onClick={() => removeDate(dateKey)} className="text-muted-foreground hover:text-destructive ml-auto shrink-0">
+                          <X className="h-4 w-4" />
+                        </button>
+                        {applySource === dateKey && applyTargets.size > 0 && (
+                          <>
+                            <Button size="sm" variant="outline" className="h-6 text-[10px] px-2" onClick={confirmApply}>
+                              {applyTargets.size}개 날짜에 적용
+                            </Button>
+                            <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={cancelApply}>
+                              취소
+                            </Button>
+                          </>
+                        )}
+                      </div>
 
                        {/* Apply target toggle */}
                        {applySource && applySource !== dateKey && (
