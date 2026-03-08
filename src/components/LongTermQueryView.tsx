@@ -505,7 +505,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         <div className="flex gap-3 mt-2 pt-2 border-t border-border/30">
           <div className="flex items-center gap-1">
             <div className="w-3 h-2.5 rounded-sm bg-primary/60" />
-            <span className="text-[10px] text-muted-foreground">가능</span>
+            <span className="text-xs text-muted-foreground">가능</span>
           </div>
           <div className="flex items-center gap-1">
             <div className="w-3 h-2.5 rounded-sm bg-destructive/40" />
