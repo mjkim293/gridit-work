@@ -99,6 +99,59 @@ const MyScheduleView = ({ projectId, showAllAssignments }: MyScheduleViewProps) 
   };
   const formatTime = (t: string) => t.slice(0, 5);
 
+  // Google Calendar URL builder
+  const buildGoogleCalUrl = (date: string, startTime: string, endTime: string, title?: string) => {
+    const dateClean = date.replace(/-/g, "");
+    const startClean = startTime.slice(0, 5).replace(":", "");
+    const endClean = endTime.slice(0, 5).replace(":", "");
+    const dtStart = `${dateClean}T${startClean}00`;
+    const dtEnd = `${dateClean}T${endClean}00`;
+    const text = encodeURIComponent(title || "배정 일정");
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dtStart}/${dtEnd}&ctz=Asia/Seoul`;
+  };
+
+  // ICS file generator
+  const generateICS = (entries: { date: string; startTime: string; endTime: string }[]) => {
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Schedule//KO",
+      "CALSCALE:GREGORIAN",
+    ];
+    for (const e of entries) {
+      const dateClean = e.date.replace(/-/g, "");
+      const startClean = e.startTime.slice(0, 5).replace(":", "");
+      const endClean = e.endTime.slice(0, 5).replace(":", "");
+      lines.push(
+        "BEGIN:VEVENT",
+        `DTSTART;TZID=Asia/Seoul:${dateClean}T${startClean}00`,
+        `DTEND;TZID=Asia/Seoul:${dateClean}T${endClean}00`,
+        `SUMMARY:배정 일정`,
+        `UID:${e.date}-${startClean}-${Math.random().toString(36).slice(2)}@schedule`,
+        "END:VEVENT"
+      );
+    }
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n");
+  };
+
+  const downloadICS = () => {
+    const entries: { date: string; startTime: string; endTime: string }[] = [];
+    myAssignmentsByDate.forEach((items, date) => {
+      for (const item of items) {
+        entries.push({ date, startTime: item.slot.start_time, endTime: item.slot.end_time });
+      }
+    });
+    const ics = generateICS(entries);
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "schedule.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // My assignments by date
   const myAssignmentsByDate = useMemo(() => {
     if (!user) return new Map<string, { slot: SlotRow; reason: string | null }[]>();
