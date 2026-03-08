@@ -27,6 +27,7 @@ interface ProjectData {
   group_id: string;
   use_preference: boolean;
   show_all_assignments: boolean;
+  share_code: string | null;
 }
 
 interface MemberProfile {
