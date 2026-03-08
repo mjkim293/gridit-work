@@ -55,7 +55,8 @@ const CreateProjectDialog = ({ groupId, onCreated }: CreateProjectDialogProps) =
       toast({ title: "프로젝트가 생성되었습니다" });
       setName("");
       setDescription("");
-      setDeadline("");
+      setDeadlineDate(undefined);
+      setDeadlineTime("23:59");
       setSurveyType("time");
       setOpen(false);
       onCreated();
