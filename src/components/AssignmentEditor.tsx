@@ -283,6 +283,38 @@ const AssignmentEditor = ({
     setStep("configure");
   };
 
+  const addTag = async () => {
+    if (!newTagName.trim()) return;
+    const { data, error } = await supabase
+      .from("project_tags")
+      .insert({ project_id: projectId, name: newTagName.trim() } as any)
+      .select()
+      .single();
+    if (error) {
+      toast({ title: "오류", description: error.message, variant: "destructive" });
+      return;
+    }
+    if (data) setProjectTags((prev) => [...prev, data as any]);
+    setNewTagName("");
+    onTagsChanged?.();
+  };
+
+  const removeTag = async (tagId: string) => {
+    const tag = projectTags.find((t) => t.id === tagId);
+    if (tag) {
+      await supabase.from("time_slots").update({ tag: null }).eq("project_id", projectId).eq("tag", tag.name);
+      // Also clear from local slotTags
+      setSlotTags((prev) => {
+        const next = new Map(prev);
+        for (const [k, v] of next) { if (v === tag.name) next.delete(k); }
+        return next;
+      });
+    }
+    await supabase.from("project_tags").delete().eq("id", tagId);
+    setProjectTags((prev) => prev.filter((t) => t.id !== tagId));
+    onTagsChanged?.();
+  };
+
   const removeAssignment = (slotId: string, userId: string) => {
     setAssignments((prev) =>
     prev.filter((a) => !(a.time_slot_id === slotId && a.user_id === userId))
