@@ -331,15 +331,15 @@ const AssignmentEditor = ({
   return (
     <Card className="border p-4">
       {/* Header with step indicator */}
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h3 className="font-semibold text-foreground text-sm flex items-center gap-2 shrink-0">
           <Wand2 className="h-4 w-4 text-primary" /> 배정 마법사
         </h3>
-        <div className="flex items-center gap-1 text-xs">
+        <div className="flex items-center gap-1 text-[10px] sm:text-xs">
           {stepLabels.map((s, i) => (
-            <span key={s.key} className="flex items-center gap-1">
+            <span key={s.key} className="flex items-center gap-0.5 sm:gap-1">
               <span
-                className={`px-2 py-0.5 rounded-full font-medium ${
+                className={`px-1.5 sm:px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
                   step === s.key
                     ? "bg-primary text-primary-foreground"
                     : "bg-muted text-muted-foreground"
@@ -348,7 +348,7 @@ const AssignmentEditor = ({
                 {i + 1}. {s.label}
               </span>
               {i < stepLabels.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
               )}
             </span>
           ))}
@@ -359,18 +359,21 @@ const AssignmentEditor = ({
       {step === "configure" && (
         <div className="space-y-5">
           {/* Option: consecutive prevention */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-start gap-3">
             <Switch
               id="prevent-consecutive"
               checked={preventConsecutive}
               onCheckedChange={setPreventConsecutive}
+              className="mt-0.5 shrink-0"
             />
-            <Label htmlFor="prevent-consecutive" className="text-sm cursor-pointer">
-              연속 슬롯 배정 방지
-            </Label>
-            <span className="text-xs text-muted-foreground">
-              같은 사람이 연속된 시간대에 배정되지 않도록 합니다
-            </span>
+            <div>
+              <Label htmlFor="prevent-consecutive" className="text-sm cursor-pointer">
+                연속 슬롯 배정 방지
+              </Label>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                같은 사람이 연속된 시간대에 배정되지 않도록 합니다
+              </p>
+            </div>
           </div>
 
           {/* Slot required members */}
