@@ -83,6 +83,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
     setLocation("");
     setMemo("");
     setCategory("");
+    setShowCategoryInput(false);
     setRecurrence("none");
     setRecurrenceEndDate("");
   };
