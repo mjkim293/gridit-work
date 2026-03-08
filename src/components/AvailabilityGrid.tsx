@@ -308,9 +308,6 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
                           <span className="text-muted-foreground/40 text-[10px]">클릭하여 선택</span>
                         )}
 
-                        {!myStatus && isAdmin && respondents.length === 0 && (
-                          <span className="text-muted-foreground/40 text-[10px]">응답 없음</span>
-                        )}
                       </div>
                     );
                   })}
