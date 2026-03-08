@@ -833,9 +833,10 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       <div className="flex flex-wrap gap-0.5">
                         {slotAssigns.map((a) => {
                           const isMe = user && a.user_id === user.id;
+                          const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
                           return (
-                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`}>
-                              {getName(a.user_id)}
+                            <span key={a.id} className={`px-1 py-0 rounded text-[8px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                              {getName(a.user_id)}{reasonText && <span className="hidden sm:inline opacity-80">({reasonText})</span>}
                             </span>
                           );
                         })}
