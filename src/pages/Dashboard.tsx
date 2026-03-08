@@ -14,6 +14,7 @@ import CreateProjectDialog from "@/components/CreateProjectDialog";
 import ProjectView from "@/components/ProjectView";
 import ManageMembersDialog from "@/components/ManageMembersDialog";
 import GroupCalendarView from "@/components/GroupCalendarView";
+import AddGroupEventDialog from "@/components/AddGroupEventDialog";
 
 interface Project {
   id: string;
