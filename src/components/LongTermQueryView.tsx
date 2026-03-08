@@ -662,27 +662,23 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                         }
                       }}
                       className={cn(
-                        "flex items-center justify-between px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
+                        "flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs bg-primary/10 border border-primary/20 w-full text-left",
                         isAdmin && "cursor-pointer hover:bg-primary/20 transition-colors"
                       )}
                     >
-                      <div className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 text-primary" />
-                        <span className="font-medium text-foreground">{r.display_name}</span>
-                        {cnt > 0 && (
-                          <span className="text-[10px] text-muted-foreground">이번달 {cnt}회</span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {r.chunks.length > 0 && (
-                          <span className="text-[10px] text-muted-foreground">
-                            {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
-                          </span>
-                        )}
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary">
-                          {r.reason}
+                      <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+                      <span className="font-medium text-foreground whitespace-nowrap shrink-0">{r.display_name}</span>
+                      {cnt > 0 && (
+                        <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">이번달 {cnt}회</span>
+                      )}
+                      {r.chunks.length > 0 && (
+                        <span className="text-[10px] text-muted-foreground flex-1 min-w-0">
+                          {r.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                         </span>
-                      </div>
+                      )}
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary whitespace-nowrap shrink-0">
+                        {r.reason}
+                      </span>
                     </button>
                     );
                   })}
@@ -691,29 +687,17 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   )}
                 </div>
 
-                {/* Unavailable members - compact collapsed */}
+                {/* Unavailable members - horizontal inline */}
                 {unavailable.length > 0 && (
-                  <details className="group">
-                    <summary className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1.5 select-none py-1">
+                  <div className="flex flex-wrap items-start gap-x-1 gap-y-0.5 text-[11px] text-muted-foreground">
+                    <span className="flex items-center gap-1 font-medium shrink-0">
                       <X className="h-3 w-3" />
-                      <span>불가 {unavailable.length}명</span>
-                      <span className="text-[10px] text-muted-foreground/60 ml-1">
-                        ({unavailable.map((r) => r.display_name).join(", ")})
-                      </span>
-                    </summary>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {unavailable.map((r) => (
-                        <span
-                          key={r.user_id}
-                          className="inline-flex items-center gap-1 text-[10px] text-muted-foreground px-2 py-1 rounded-md bg-muted/40 border border-border/30"
-                        >
-                          <X className="h-2.5 w-2.5" />
-                          {r.display_name}
-                          <span className="text-muted-foreground/60">({r.reason})</span>
-                        </span>
-                      ))}
-                    </div>
-                  </details>
+                      불가 {unavailable.length}명
+                    </span>
+                    <span className="text-[10px] text-muted-foreground/70">
+                      {unavailable.map((r) => `${r.display_name}(${r.reason})`).join(", ")}
+                    </span>
+                  </div>
                 )}
 
                 <p className="text-[10px] text-muted-foreground">
