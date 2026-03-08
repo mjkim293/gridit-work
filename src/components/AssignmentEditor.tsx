@@ -408,13 +408,13 @@ const AssignmentEditor = ({
             const unassigned = stats.filter((s) => s.count === 0);
             if (unassigned.length === 0) return null;
             return (
-              <div className="rounded-lg bg-transparent border border-dashed border-border p-3">
+              <div className="rounded-lg bg-transparent border border-dashed border-muted-foreground/40 p-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1.5">
                   미배정 멤버 ({unassigned.length}명)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {unassigned.map((s) => (
-                    <span key={s.user_id} className="text-xs text-foreground/60">
+                    <span key={s.user_id} className="text-xs text-foreground/50">
                       {s.display_name}
                     </span>
                   ))}
