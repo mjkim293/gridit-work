@@ -352,7 +352,7 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded, onSelectProject }: 
                   
                     <div
                     className={cn(
-                      "text-[11px] sm:text-sm font-medium",
+                      "text-[11px] sm:text-xs font-medium",
                       item.type === "assignment" ? "text-primary/80" : "text-muted-foreground"
                     )}>
                     
