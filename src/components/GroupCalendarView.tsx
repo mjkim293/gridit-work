@@ -134,7 +134,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
         // Always fetch group events
         const { data: eventsData } = await supabase
           .from("group_events")
-          .select("id, title, date, start_time, end_time, location, memo")
+          .select("id, title, date, start_time, end_time, location, memo, category")
           .eq("group_id", groupId)
           .order("date")
           .order("start_time");
