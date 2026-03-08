@@ -118,6 +118,12 @@ const MyOverview = ({ groupIds, groupNames }: { groupIds: string[]; groupNames: 
     return Array.from({ length: 7 }, (_, i) => format(addDays(monday, i), "yyyy-MM-dd"));
   }, [weekOffset]);
 
+  const monthDays = useMemo(() => {
+    const ms = startOfMonth(currentMonth);
+    const calStart = startOfWeek(ms, { weekStartsOn: 1 });
+    return Array.from({ length: 42 }, (_, i) => addDays(calStart, i));
+  }, [currentMonth]);
+
   const todayStr = format(startOfToday(), "yyyy-MM-dd");
   const formatTime = (t: string) => t.slice(0, 5);
   const formatDateShort = (d: string) => {
