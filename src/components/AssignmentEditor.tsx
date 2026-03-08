@@ -692,32 +692,47 @@ const AssignmentEditor = ({
                           {addingSlot === slot.id ? (
                             <div className="mt-1.5 flex flex-wrap gap-1 max-h-32 overflow-y-auto">
                               {getUnassignedForSlot(slot.id).length > 0 ? (
-                                getUnassignedForSlot(slot.id).map((u) => (
-                                  <button
-                                    key={u.user_id}
-                                    onClick={() => addAssignment(slot.id, u.user_id)}
-                                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors hover:ring-1 hover:ring-primary/30 ${
-                                      u.isAvailable
-                                        ? "bg-secondary text-secondary-foreground border-transparent"
-                                        : "bg-muted/50 text-muted-foreground border-dashed border-border"
-                                    }`}
-                                  >
-                                    + {u.display_name}
-                                  </button>
-                                ))
+                                getUnassignedForSlot(slot.id).map((u) => {
+                                  const selected = pendingSelections.has(u.user_id);
+                                  return (
+                                    <button
+                                      key={u.user_id}
+                                      onClick={() => togglePendingSelection(u.user_id)}
+                                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${
+                                        selected
+                                          ? "bg-primary text-primary-foreground border-primary"
+                                          : u.isAvailable
+                                            ? "bg-secondary text-secondary-foreground border-transparent hover:ring-1 hover:ring-primary/30"
+                                            : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"
+                                      }`}
+                                    >
+                                      {selected ? "✓ " : "+ "}{u.display_name}
+                                    </button>
+                                  );
+                                })
                               ) : (
                                 <span className="text-[10px] text-muted-foreground">없음</span>
                               )}
-                              <button
-                                onClick={() => setAddingSlot(null)}
-                                className="text-[10px] text-muted-foreground hover:text-foreground"
-                              >
-                                취소
-                              </button>
+                              <div className="w-full flex gap-1 mt-1">
+                                {pendingSelections.size > 0 && (
+                                  <button
+                                    onClick={() => addMultipleAssignments(slot.id, [...pendingSelections])}
+                                    className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground"
+                                  >
+                                    완료 ({pendingSelections.size}명)
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => setAddingSlot(null)}
+                                  className="text-[10px] text-muted-foreground hover:text-foreground"
+                                >
+                                  취소
+                                </button>
+                              </div>
                             </div>
                           ) : (
                             <button
-                              onClick={() => setAddingSlot(slot.id)}
+                              onClick={() => openAddMenu(slot.id)}
                               className="mt-1 text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5"
                             >
                               <Plus className="h-3 w-3" /> 추가
