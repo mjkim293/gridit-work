@@ -203,6 +203,7 @@ const AssignmentEditor = ({
       slotRequirements,
       shuffle,
       conflicts,
+      usePreference,
     };
     const result = autoAssign(slots, availability, members, options);
     setAssignments(result);
