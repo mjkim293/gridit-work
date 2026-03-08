@@ -465,14 +465,12 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
             <Plus className="h-3 w-3" /> 불가 날짜 추가
           </Button>
         )}
+        <div className="flex justify-end mt-4">
+          <Button onClick={handleSaveBlocked} disabled={savingBlocked} size="sm" className="gap-1.5 text-xs">
+            <Save className="h-3.5 w-3.5" /> {savingBlocked ? "저장 중..." : "저장하기"}
+          </Button>
+        </div>
       </Card>
-
-      {/* Sticky save button */}
-      <div className="sticky bottom-0 z-10 pt-3 pb-2 -mx-4 px-4 bg-gradient-to-t from-background via-background to-transparent">
-        <Button onClick={handleSave} disabled={saving} className="w-full gap-1.5 h-10 text-sm font-medium shadow-md">
-          <Save className="h-4 w-4" /> {saving ? "저장 중..." : "저장하기"}
-        </Button>
-      </div>
     </div>
   );
 };
