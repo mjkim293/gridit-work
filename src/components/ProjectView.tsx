@@ -277,11 +277,13 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 >
                   <Settings2 className="h-4 w-4" /> <span className="hidden sm:inline">설정</span>
                 </Button>
-                <AddTimeSlotsDialog
-                  projectId={project.id}
-                  surveyType={(project as any).survey_type || "time"}
-                  onCreated={() => setRefreshKey((k) => k + 1)}
-                />
+                {project.survey_type !== "long_term" && (
+                  <AddTimeSlotsDialog
+                    projectId={project.id}
+                    surveyType={(project as any).survey_type || "time"}
+                    onCreated={() => setRefreshKey((k) => k + 1)}
+                  />
+                )}
               </>
             )}
             {/* Share link button - visible to everyone */}
