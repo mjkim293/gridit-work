@@ -252,12 +252,12 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
           <CalendarPlus className="h-4 w-4" /> {isDateOnly ? "날짜 슬롯 추가" : "시간 슬롯 추가"}
         </Button>
       </DialogTrigger>
-      <DialogContent className={cn("max-h-[90vh] overflow-y-auto mx-2 sm:mx-auto", isDateOnly ? "max-w-md" : "max-w-2xl")}>
+       <DialogContent className={cn("max-h-[90vh] flex flex-col mx-2 sm:mx-auto", isDateOnly ? "max-w-md" : "max-w-2xl")}>
         <DialogHeader>
           <DialogTitle>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</DialogTitle>
         </DialogHeader>
 
-        {isDateOnly ? (
+        <div className="flex-1 overflow-y-auto">{isDateOnly ? (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">날짜를 클릭하세요 (복수 선택)</p>
             <Calendar
