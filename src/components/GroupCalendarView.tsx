@@ -24,8 +24,8 @@ const PROJECT_COLORS = [
   { key: "blue", label: "파랑", bg: "bg-blue-500/15", border: "border-blue-500/30", text: "text-blue-600", dot: "bg-blue-500" },
   { key: "violet", label: "보라", bg: "bg-violet-500/15", border: "border-violet-500/30", text: "text-violet-600", dot: "bg-violet-500" },
   // Mono
-  { key: "gray", label: "연모노", bg: "bg-gray-300/20", border: "border-gray-300/40", text: "text-gray-500", dot: "bg-gray-400" },
   { key: "slate", label: "모노", bg: "bg-slate-500/15", border: "border-slate-500/30", text: "text-slate-600", dot: "bg-slate-500" },
+  { key: "gray", label: "연모노", bg: "bg-gray-300/20", border: "border-gray-300/40", text: "text-gray-500", dot: "bg-gray-400" },
 ];
 
 // Default style for group events (can be overridden by user color choice)
@@ -499,7 +499,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                         <div
                           className={`mb-1 rounded px-1 py-0.5 cursor-pointer ${color.bg} border ${isMySlot ? color.border : "border-transparent"}`}
                         >
-                          <div className={`hidden sm:block text-[11px] font-medium ${color.text} truncate`}>
+                          <div className={`${isCapturing ? "block" : "hidden sm:block"} text-[11px] font-medium ${color.text} truncate`}>
                             {formatTime(slot.startTime)}-{formatTime(slot.endTime)}
                           </div>
                           <div className="flex flex-wrap gap-0.5 mt-0.5">
@@ -513,15 +513,13 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                                 <span
                                   key={`${slot.slotId}-${a.userId}`}
                                   className={`px-0.5 sm:px-1 py-0.5 rounded text-[7px] sm:text-[10px] font-semibold truncate max-w-full ${
-                                    isCapturing
-                                      ? "text-foreground"
-                                      : isMe
+                                    isMe
                                       ? `${color.dot} text-white`
                                       : `${color.bg} ${color.text}`
                                   }`}
                                   title={inlineNote || undefined}
                                 >
-                                  {nameText}{inlineNote && <span className="opacity-80 hidden sm:inline"> ({inlineNote})</span>}
+                                  {nameText}{inlineNote && <span className={`opacity-80 ${isCapturing ? "inline" : "hidden sm:inline"}`}> ({inlineNote})</span>}
                                 </span>
                               );
                             })}
