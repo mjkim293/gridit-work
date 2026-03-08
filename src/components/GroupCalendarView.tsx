@@ -385,7 +385,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                               className={`px-1 py-0.5 rounded text-[8px] font-semibold ${
                                 isMe
                                   ? `${color.dot} text-white`
-                                  : "bg-secondary text-secondary-foreground"
+                                  : `${color.bg} ${color.text}`
                               }`}
                             >
                               {profiles.get(a.userId) || "이름 없음"}
