@@ -228,12 +228,12 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetState(); }}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-1.5">
-          <CalendarPlus className="h-4 w-4" /> 시간 슬롯 추가
+          <CalendarPlus className="h-4 w-4" /> {isDateOnly ? "날짜 슬롯 추가" : "시간 슬롯 추가"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto mx-2 sm:mx-auto">
+      <DialogContent className={cn("max-h-[90vh] overflow-y-auto mx-2 sm:mx-auto", isDateOnly ? "max-w-md" : "max-w-2xl")}>
         <DialogHeader>
-          <DialogTitle>시간 슬롯 등록</DialogTitle>
+          <DialogTitle>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</DialogTitle>
         </DialogHeader>
 
         <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 sm:gap-6">
