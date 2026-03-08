@@ -284,8 +284,8 @@ const AddTimeSlotsDialog = ({ projectId, onCreated }: AddTimeSlotsDialogProps) =
                         </button>
                         {applySource === dateKey && applyTargets.size > 0 && (
                           <>
-                            <Button size="sm" variant="outline" className="h-6 text-[10px] px-2" onClick={confirmApply}>
-                              {applyTargets.size}개 날짜에 적용
+                            <Button size="sm" className="h-6 text-[10px] px-3 bg-teal-500 hover:bg-teal-600 text-white border-0" onClick={confirmApply}>
+                              {applyTargets.size}개 날짜에 적용하기
                             </Button>
                             <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={cancelApply}>
                               취소
