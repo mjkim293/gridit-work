@@ -928,8 +928,8 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                       const isMe = user && a.user_id === user.id;
                       const reasonText = getUserMemo(a.reason);
                       return (
-                        <span key={a.id} className={`px-1 py-0.5 rounded text-[9px] font-semibold ${isCapturing ? "text-foreground" : isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
-                          {getName(a.user_id)}{reasonText && <span className="opacity-80">({reasonText})</span>}
+                        <span key={a.id} className={isCapturing ? "text-[10px] font-medium text-foreground" : `px-1 py-0.5 rounded text-[9px] font-semibold ${isMe ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"}`} title={reasonText || undefined}>
+                          {getName(a.user_id)}{reasonText && <span className={isCapturing ? "" : "opacity-80"}>({reasonText})</span>}
                         </span>
                       );
                     })}
