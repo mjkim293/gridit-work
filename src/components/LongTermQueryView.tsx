@@ -431,77 +431,78 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             </select>
           </div>
         </div>
-        <div className="overflow-x-auto -mx-4 px-4">
-          <div className="min-w-[480px]">
+        <div className="overflow-x-auto -mx-4 px-4 pb-1">
+          <div style={{ minWidth: `${Math.max(320, (hours.length) * 32 + 60)}px` }}>
             <div className="flex">
-          <div className="w-[52px] sm:w-[72px] shrink-0" />
-          <div className="flex-1 relative h-5 mr-3">
-            {hours.map((h) => {
+              <div className="w-[44px] sm:w-[72px] shrink-0" />
+              <div className="flex-1 relative h-5 mr-1 sm:mr-3">
+                {hours.map((h, idx) => {
                   const left = (h - axisStart) / totalSpan * 100;
+                  const hourVal = Math.floor(h / 60);
+                  // On mobile, show every 2nd label if many hours
+                  const showLabel = hours.length <= 12 || idx % 2 === 0;
+                  if (!showLabel) return null;
                   return (
                     <span
                       key={h}
-                      className="absolute text-xs text-muted-foreground -translate-x-1/2 whitespace-nowrap"
+                      className="absolute text-[9px] sm:text-xs text-muted-foreground -translate-x-1/2 whitespace-nowrap"
                       style={{ left: `${left}%` }}>
-                      
-                  {Math.floor(h / 60)}시
-                </span>);
-
+                      {hourVal}
+                    </span>
+                  );
                 })}
-          </div>
-        </div>
-        <div className="space-y-1">
-          {memberBars.map((m) =>
-              <div key={m.user_id} className="flex items-center">
-              <div className="w-[52px] sm:w-[72px] shrink-0 text-xs sm:text-sm font-medium text-foreground truncate pr-1 sm:pr-2">
-                {m.display_name}
-              </div>
-              <div className="flex-1 relative h-6 bg-muted/20 rounded">
-                {hours.map((h) => {
-                    const left = (h - axisStart) / totalSpan * 100;
-                    return (
-                      <div
-                        key={h}
-                        className="absolute top-0 bottom-0 border-l border-border/30"
-                        style={{ left: `${left}%` }} />);
-
-
-                  })}
-                {m.bars.map((bar: any, i: number) => {
-                    const left = (bar.start - axisStart) / totalSpan * 100;
-                    const width = (bar.end - bar.start) / totalSpan * 100;
-                    return (
-                      <div
-                        key={i}
-                        className={cn(
-                          "absolute top-1 bottom-1 rounded-sm overflow-hidden flex items-center",
-                          bar.type === "available" ?
-                          "bg-primary/60" :
-                          bar.type === "assigned" ?
-                          "bg-amber-400/60" :
-                          "bg-destructive/40"
-                        )}
-                        style={{ left: `${left}%`, width: `${width}%` }}
-                        title={
-                        bar.type === "available" ?
-                        `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
-                        bar.type === "assigned" ?
-                        `${bar.project_name || '다른 배정'} ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
-                        `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
-                        }>
-                        
-                      {bar.type === "assigned" && bar.project_name &&
-                        <span className="text-[11px] leading-none text-amber-900 font-medium px-0.5 truncate">
-                          {bar.project_name}
-                        </span>
-                        }
-                    </div>);
-
-                  })}
               </div>
             </div>
+            <div className="space-y-0.5 sm:space-y-1">
+              {memberBars.map((m) =>
+                <div key={m.user_id} className="flex items-center">
+                  <div className="w-[44px] sm:w-[72px] shrink-0 text-[10px] sm:text-sm font-medium text-foreground truncate pr-1 sm:pr-2">
+                    {m.display_name}
+                  </div>
+                  <div className="flex-1 relative h-5 sm:h-6 bg-muted/20 rounded mr-1 sm:mr-3">
+                    {hours.map((h) => {
+                      const left = (h - axisStart) / totalSpan * 100;
+                      return (
+                        <div
+                          key={h}
+                          className="absolute top-0 bottom-0 border-l border-border/30"
+                          style={{ left: `${left}%` }} />
+                      );
+                    })}
+                    {m.bars.map((bar: any, i: number) => {
+                      const left = (bar.start - axisStart) / totalSpan * 100;
+                      const width = (bar.end - bar.start) / totalSpan * 100;
+                      return (
+                        <div
+                          key={i}
+                          className={cn(
+                            "absolute top-0.5 bottom-0.5 sm:top-1 sm:bottom-1 rounded-sm overflow-hidden flex items-center",
+                            bar.type === "available" ?
+                            "bg-primary/60" :
+                            bar.type === "assigned" ?
+                            "bg-amber-400/60" :
+                            "bg-destructive/40"
+                          )}
+                          style={{ left: `${left}%`, width: `${width}%` }}
+                          title={
+                            bar.type === "available" ?
+                            `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
+                            bar.type === "assigned" ?
+                            `${bar.project_name || '다른 배정'} ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
+                            `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
+                          }>
+                          {bar.type === "assigned" && bar.project_name &&
+                            <span className="text-[9px] sm:text-[11px] leading-none text-amber-900 font-medium px-0.5 truncate">
+                              {bar.project_name}
+                            </span>
+                          }
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
-        </div>
+            </div>
           </div>
         </div>
         <div className="flex gap-3 mt-2 pt-2 border-t border-border/30">
