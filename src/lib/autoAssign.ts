@@ -46,6 +46,16 @@ export interface ExternalConflict {
   project_name?: string;
 }
 
+export type PriorityFactor = "fairness" | "scarcity" | "preference";
+
+export const PRIORITY_FACTOR_LABELS: Record<PriorityFactor, string> = {
+  fairness: "공정성 (배정 횟수 균등)",
+  scarcity: "희소성 (가용 슬롯 적은 사람 우선)",
+  preference: "선호도 (선호 > 가능)",
+};
+
+export const DEFAULT_PRIORITIES: PriorityFactor[] = ["fairness", "scarcity", "preference"];
+
 export interface AssignOptions {
   preventConsecutive: boolean;
   excludedMembers: Set<string>;
@@ -57,6 +67,7 @@ export interface AssignOptions {
   allowUnresponded?: boolean; // when true + useUnavailable, unresponded members can be assigned
   maxPerDay?: number; // max assignments per person per day
   clusterMaxGap?: number; // max allowed gap (in slots) between assigned slots for same person on same day
+  priorities?: PriorityFactor[]; // custom priority ordering
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
