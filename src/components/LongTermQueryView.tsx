@@ -718,7 +718,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
             
                 <h4 className="font-semibold text-foreground text-base">배정 현황</h4>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-muted-foreground">{currentProjectAssignments.length}건</span>
+                  <span className="text-muted-foreground text-sm">{currentProjectAssignments.length}건</span>
                   <ChevronRight className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", showAssignmentCal && "rotate-90")} />
                 </div>
               </button>
@@ -849,7 +849,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <span className="text-[11px] sm:text-xs text-muted-foreground min-w-[80px] sm:min-w-[100px] text-center">
+                  <span className="text-[11px] min-w-[80px] sm:min-w-[100px] text-center sm:text-sm text-secondary-foreground">
                     {weeks[currentWeekIdx] && format(weeks[currentWeekIdx][0], "M/d", { locale: ko })} - {weeks[currentWeekIdx] && format(weeks[currentWeekIdx][6], "M/d", { locale: ko })}
                   </span>
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
