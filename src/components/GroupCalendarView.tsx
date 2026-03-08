@@ -511,7 +511,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
                             {slotAssigns.map((a) => {
                               const isMe = user && a.userId === user.id;
                               const nameText = profiles.get(a.userId) || "이름 없음";
-                              const reasonText = a.reason && a.reason !== "수동 배정" && a.reason !== "자동 배정" ? a.reason : null;
+                              const reasonText = getUserMemo(a.reason);
                               return (
                                 <span
                                   key={`${slot.slotId}-${a.userId}`}
