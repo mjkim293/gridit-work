@@ -87,7 +87,7 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
   };
 
   const handleSubmit = async () => {
-    if (!user || !title.trim() || !date || !startTime || !endTime) {
+    if (!user || !title.trim() || !date || !startTime) {
       toast({ title: "필수 항목을 입력해 주세요", variant: "destructive" });
       return;
     }
