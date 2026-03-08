@@ -386,6 +386,7 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
         if (error) throw error;
       }
       toast({ title: "불가능한 일정이 저장되었습니다" });
+      setIsEditingBlocked(false);
       fetchData();
       onSaved?.();
     } catch (e: any) {
