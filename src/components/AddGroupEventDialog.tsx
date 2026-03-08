@@ -221,8 +221,9 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
                 type="text"
                 inputMode="numeric"
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={(e) => setStartTime(formatTimeInput(e.target.value))}
                 placeholder="14:00"
+                maxLength={5}
                 className="h-9 text-sm mt-1"
               />
             </div>
@@ -232,8 +233,9 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
                 type="text"
                 inputMode="numeric"
                 value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
+                onChange={(e) => setEndTime(formatTimeInput(e.target.value))}
                 placeholder="15:00"
+                maxLength={5}
                 className="h-9 text-sm mt-1"
               />
             </div>
