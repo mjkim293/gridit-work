@@ -5,11 +5,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
-import { CalendarPlus } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { CalendarPlus, CalendarIcon } from "lucide-react";
 import { addDays, addWeeks, format, parseISO } from "date-fns";
+import { ko } from "date-fns/locale";
+
+// Generate time options every 30 minutes
+const TIME_OPTIONS: string[] = [];
+for (let h = 0; h < 24; h++) {
+  for (const m of [0, 30]) {
+    TIME_OPTIONS.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+  }
+}
+
+const formatDateDisplay = (d: string) => {
+  try {
+    return format(parseISO(d), "M월 d일 (EEE)", { locale: ko });
+  } catch {
+    return d;
+  }
+};
+
+const formatDateValue = (d: Date) => format(d, "yyyy-MM-dd");
 
 interface AddGroupEventDialogProps {
   groupId: string;
@@ -218,21 +240,10 @@ const AddGroupEventDialog = ({ groupId, onCreated }: AddGroupEventDialogProps) =
               </Select>
             </div>
           </div>
-            </div>
-            <div>
-              <Label className="text-xs">종료 시간 *</Label>
-              <Input
-                type="time"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                className="h-9 text-sm mt-1"
-              />
-            </div>
-          </div>
           <div>
             <Label className="text-xs">장소</Label>
             <Input
-              placeholder="예: 301호"
+              placeholder="장소 입력"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               className="h-9 text-sm mt-1"
