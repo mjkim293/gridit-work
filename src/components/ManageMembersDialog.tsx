@@ -35,7 +35,7 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
     try {
       const { data: gm } = await supabase
         .from("group_members")
-        .select("id, user_id, role")
+        .select("id, user_id, role, display_name")
         .eq("group_id", groupId);
 
       if (gm && gm.length > 0) {
@@ -50,7 +50,7 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
             ...m,
             role: m.role as "admin" | "member",
             display_name:
-              profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
+              m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || "이름 없음",
           }))
         );
       }
