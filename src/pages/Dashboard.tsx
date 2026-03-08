@@ -55,14 +55,21 @@ const Dashboard = () => {
   const [nameInput, setNameInput] = useState("");
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
-    const { error } = await supabase.
-    from("projects").
-    update({ hidden: !currentHidden }).
-    eq("id", projectId);
+    const { error } = await supabase.from("projects").update({ hidden: !currentHidden }).eq("id", projectId);
     if (error) {
       toast({ title: "오류", description: error.message, variant: "destructive" });
     } else {
       toast({ title: currentHidden ? "프로젝트가 표시됩니다" : "프로젝트가 숨겨졌습니다" });
+      fetchData();
+    }
+  };
+
+  const deleteProject = async (projectId: string, projectName: string) => {
+    const { error } = await supabase.from("projects").delete().eq("id", projectId);
+    if (error) {
+      toast({ title: "삭제 실패", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: `"${projectName}" 프로젝트가 삭제되었습니다` });
       fetchData();
     }
   };
