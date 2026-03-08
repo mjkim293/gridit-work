@@ -162,7 +162,7 @@ const MeetingResultView = ({ projectId, groupId }: MeetingResultViewProps) => {
                       {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
                     </span>
                     {slot.tag && (
-                      <span className="text-[10px] text-primary font-medium">{slot.tag}</span>
+                      <span className="text-[10px] sm:text-xs text-primary font-medium">{slot.tag}</span>
                     )}
                   </div>
                 </div>
