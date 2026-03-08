@@ -552,7 +552,7 @@ const AssignmentEditor = ({
               >
                 <div />
                 {dates.map((d) => (
-                  <div key={d} className="text-center text-[11px] sm:text-sm font-semibold text-foreground py-1">
+                  <div key={d} className="text-center text-[10px] sm:text-xs font-semibold text-foreground py-1">
                     {formatDate(d)}
                   </div>
                 ))}
