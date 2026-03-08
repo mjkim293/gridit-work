@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -127,7 +128,6 @@ const Dashboard = () => {
 
   const leaveGroup = async (groupId: string, groupName: string, role: "admin" | "member", memberCount: number) => {
     if (role === "admin" && memberCount > 1) {
-      // Check if this user is the only admin
       const { data: admins } = await supabase
         .from("group_members")
         .select("id")
@@ -142,7 +142,6 @@ const Dashboard = () => {
         return;
       }
     }
-    if (!confirm(`정말 "${groupName}" 그룹에서 탈퇴하시겠습니까?`)) return;
     try {
       const { error } = await supabase
         .from("group_members")
@@ -254,16 +253,36 @@ const Dashboard = () => {
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
                       <AddGroupEventDialog groupId={group.id} onCreated={() => setCalendarRefreshKey((k) => k + 1)} />
                       <ManageGroupEventsDialog groupId={group.id} isAdmin={group.myRole === "admin"} onUpdated={() => setCalendarRefreshKey((k) => k + 1)} />
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="gap-1 text-xs text-destructive hover:text-destructive px-2"
-                        onClick={() => leaveGroup(group.id, group.name, group.myRole, group.memberCount)}
-                        title="그룹 탈퇴"
-                      >
-                        <DoorOpen className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">탈퇴</span>
-                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="gap-1 text-xs text-destructive hover:text-destructive px-2"
+                            title="그룹 탈퇴"
+                          >
+                            <DoorOpen className="h-3.5 w-3.5" />
+                            <span className="hidden sm:inline">탈퇴</span>
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>그룹 탈퇴</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              정말 "{group.name}" 그룹에서 탈퇴하시겠습니까? 탈퇴 후에는 다시 초대 코드로 참여해야 합니다.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>취소</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              onClick={() => leaveGroup(group.id, group.name, group.myRole, group.memberCount)}
+                            >
+                              탈퇴
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </div>
 
