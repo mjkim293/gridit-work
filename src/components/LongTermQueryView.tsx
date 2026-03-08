@@ -536,13 +536,13 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 {/* Time axis header */}
                 <div className="flex">
                   <div className="w-[72px] shrink-0" />
-                  <div className="flex-1 relative h-5">
+                  <div className="flex-1 relative h-5 mr-3">
                     {hours.map((h) => {
                       const left = ((h - axisStart) / totalSpan) * 100;
                       return (
                         <span
                           key={h}
-                          className="absolute text-[10px] text-muted-foreground -translate-x-1/2"
+                          className="absolute text-[10px] text-muted-foreground -translate-x-1/2 whitespace-nowrap"
                           style={{ left: `${left}%` }}
                         >
                           {Math.floor(h / 60)}시
