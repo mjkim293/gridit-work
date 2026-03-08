@@ -37,6 +37,10 @@ const MyOverview = ({ groupIds, groupNames, onScheduleAdded }: { groupIds: strin
   const [loading, setLoading] = useState(true);
   const [weekOffset, setWeekOffset] = useState(0);
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
+  const switchCalMode = (mode: "weekly" | "monthly") => {
+    setCalMode(mode);
+    setShowList(mode === "weekly");
+  };
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [showList, setShowList] = useState(true);
   const [scheduleDialogDate, setScheduleDialogDate] = useState<string | null>(null);
