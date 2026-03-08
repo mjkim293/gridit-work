@@ -11,6 +11,8 @@ interface AvailabilityGridProps {
   usePreference: boolean;
   isAdmin: boolean;
   surveyType?: "time" | "date";
+  responseDeadline?: string | null;
+  allowLateResponse?: boolean;
   onDataLoaded?: (slots: TimeSlot[], availability: AvailabilityEntry[], members: MemberProfile[]) => void;
 }
 
