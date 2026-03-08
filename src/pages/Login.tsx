@@ -13,7 +13,10 @@ const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [signingIn, setSigningIn] = useState(false);
-  const redirectTo = searchParams.get("redirect") || "/dashboard";
+  const pendingInvite = localStorage.getItem("pending_invite_code");
+  const redirectTo = pendingInvite
+    ? `/invite/${pendingInvite}`
+    : searchParams.get("redirect") || "/dashboard";
 
   useEffect(() => {
     if (!loading && user) {

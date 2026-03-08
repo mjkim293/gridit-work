@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -119,10 +119,11 @@ const Dashboard = () => {
     fetchData();
   }, [fetchData]);
 
-  const copyInviteCode = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const copyInviteLink = (code: string) => {
+    const link = `${window.location.origin}/invite/${code}`;
+    navigator.clipboard.writeText(link);
     setCopiedCode(code);
-    toast({ title: "초대 코드가 복사되었습니다" });
+    toast({ title: "초대 링크가 복사되었습니다" });
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
@@ -228,19 +229,19 @@ const Dashboard = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 ml-auto">
-                      {group.invite_code && (
+                     {group.invite_code && (
                         <Button
                           size="sm"
                           variant="ghost"
                           className="gap-1 text-xs text-muted-foreground px-2"
-                          onClick={() => copyInviteCode(group.invite_code!)}
+                          onClick={() => copyInviteLink(group.invite_code!)}
                         >
                           {copiedCode === group.invite_code ? (
                             <Check className="h-3 w-3" />
                           ) : (
-                            <Copy className="h-3 w-3" />
+                            <Link2 className="h-3 w-3" />
                           )}
-                          <span className="hidden sm:inline">{group.invite_code}</span>
+                          <span className="hidden sm:inline">초대 링크</span>
                         </Button>
                       )}
                       {group.myRole === "admin" && (
