@@ -58,8 +58,9 @@ export interface AssignOptions {
 }
 
 const STATUS_PRIORITY: Record<string, number> = {
-  "선호": 2,
-  "가능": 1,
+  "선호": 3,
+  "가능": 2,
+  "미응답": 1,
 };
 
 /**
