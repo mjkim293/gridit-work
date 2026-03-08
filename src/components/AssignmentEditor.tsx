@@ -801,7 +801,7 @@ const AssignmentEditor = ({
               <Button variant="outline" className="gap-1 text-xs" onClick={() => handleRun(true)}>
                 <RotateCcw className="h-3.5 w-3.5" /> 셔플
               </Button>
-              <Button variant="outline" className="gap-1 text-xs" onClick={() => setStep("edit")}>
+              <Button className="gap-1 text-xs font-semibold shadow-sm" variant="secondary" onClick={() => setStep("edit")}>
                 수정하기 <ChevronRight className="h-4 w-4" />
               </Button>
               <Button className="gap-1 text-xs" onClick={handleSave} disabled={saving}>
