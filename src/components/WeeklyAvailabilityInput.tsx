@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Trash2, CalendarIcon, Save, Ban } from "lucide-react";
+import { Plus, Trash2, CalendarIcon, Save, Ban, Copy } from "lucide-react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,8 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
   const [newBlockedStart, setNewBlockedStart] = useState<Date | undefined>();
   const [newBlockedEnd, setNewBlockedEnd] = useState<Date | undefined>();
   const [newBlockedMemo, setNewBlockedMemo] = useState("");
+  const [copySource, setCopySource] = useState<number | null>(null);
+  const [copyTargets, setCopyTargets] = useState<number[]>([]);
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -116,6 +119,37 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
       ...prev,
       [day]: prev[day].map((c, i) => (i === idx ? { ...c, [field]: value } : c)),
     }));
+  };
+
+  const startCopy = (day: number) => {
+    if (weekly[day].length === 0) return;
+    setCopySource(day);
+    setCopyTargets([]);
+  };
+
+  const toggleCopyTarget = (day: number) => {
+    setCopyTargets((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    );
+  };
+
+  const applyCopy = () => {
+    if (copySource === null) return;
+    const sourceChunks = weekly[copySource].map((c) => ({
+      start_time: c.start_time,
+      end_time: c.end_time,
+      memo: c.memo,
+    }));
+    setWeekly((prev) => {
+      const next = { ...prev };
+      copyTargets.forEach((day) => {
+        next[day] = [...sourceChunks];
+      });
+      return next;
+    });
+    toast({ title: `${copyTargets.length}개 요일에 복사 완료` });
+    setCopySource(null);
+    setCopyTargets([]);
   };
 
   const addBlockedDate = () => {
@@ -194,12 +228,52 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
         <p className="text-xs text-muted-foreground mb-4">
           요일별로 가능한 시간대를 추가하세요. 하루에 여러 구간을 설정할 수 있습니다.
         </p>
+
+        {/* Copy mode banner */}
+        {copySource !== null && (
+          <div className="mb-3 p-2.5 rounded-lg border border-primary/30 bg-primary/5 space-y-2">
+            <p className="text-xs font-medium text-foreground">
+              <Copy className="h-3 w-3 inline mr-1" />
+              <strong>{DAY_LABELS[copySource]}</strong>요일의 시간을 복사할 요일을 선택하세요:
+            </p>
+            <div className="flex gap-2 flex-wrap">
+              {DAY_LABELS.map((label, day) => {
+                if (day === copySource) return null;
+                const selected = copyTargets.includes(day);
+                return (
+                  <button
+                    key={day}
+                    onClick={() => toggleCopyTarget(day)}
+                    className={cn(
+                      "text-xs font-medium w-7 h-7 rounded-full border transition-colors",
+                      selected
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-secondary text-foreground border-border hover:border-primary/50"
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" className="text-xs h-7" onClick={applyCopy} disabled={copyTargets.length === 0}>
+                {copyTargets.length > 0 ? `${copyTargets.length}개 요일에 적용` : "요일 선택"}
+              </Button>
+              <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => { setCopySource(null); setCopyTargets([]); }}>
+                취소
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="space-y-3">
           {DAY_LABELS.map((label, day) => (
             <div key={day} className="flex gap-2">
               <div className="w-8 shrink-0 flex items-start justify-center pt-2">
                 <span className={cn(
                   "text-xs font-bold w-7 h-7 flex items-center justify-center rounded-full",
+                  copySource === day ? "bg-primary text-primary-foreground" :
                   day >= 5 ? "text-muted-foreground bg-muted/50" : "text-foreground bg-secondary"
                 )}>
                   {label}
@@ -241,9 +315,16 @@ const WeeklyAvailabilityInput = ({ projectId }: WeeklyAvailabilityInputProps) =>
                         </Button>
                       </div>
                     ))}
-                    <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] gap-0.5" onClick={() => addChunk(day)}>
-                      <Plus className="h-3 w-3" /> 구간 추가
-                    </Button>
+                    <div className="flex gap-1">
+                      <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] gap-0.5" onClick={() => addChunk(day)}>
+                        <Plus className="h-3 w-3" /> 구간 추가
+                      </Button>
+                      {copySource === null && (
+                        <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px] gap-0.5 text-muted-foreground" onClick={() => startCopy(day)}>
+                          <Copy className="h-3 w-3" /> 다른 요일에 복사
+                        </Button>
+                      )}
+                    </div>
                   </>
                 )}
               </div>
