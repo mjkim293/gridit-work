@@ -216,6 +216,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 />
               </>
             )}
+            {/* Share link button - visible to everyone */}
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1 text-xs px-2 sm:px-3"
+              onClick={copyShareLink}
+            >
+              {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{copiedLink ? "복사됨" : "링크 복사"}</span>
+            </Button>
           </div>
         </div>
       </header>
