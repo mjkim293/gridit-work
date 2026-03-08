@@ -288,11 +288,11 @@ const AvailabilityGrid = ({ projectId, usePreference, isAdmin, onDataLoaded }: A
 
                         {/* Show respondents for admin */}
                         {isAdmin && respondents.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1">
+                          <div className="flex flex-wrap gap-0.5 mt-1">
                             {respondents.map((r) => (
                               <span
                                 key={r.user_id}
-                                className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                                className={`inline-block px-1 py-0 rounded text-[9px] leading-4 font-medium ${
                                   r.status === "선호"
                                     ? "bg-yellow-500/20 text-yellow-700"
                                     : "bg-secondary text-secondary-foreground"
