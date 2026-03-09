@@ -526,16 +526,15 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   // Render calendar date cell
   const renderDateCell = (date: Date, isCompact = false) => {
     const results = getAvailableMembers(date);
-    const availCount = results.filter((r) => r.available).length;
+    const availableMembers = results.filter((r) => r.available);
+    const availCount = availableMembers.length;
     const dateStr = format(date, "d");
     const isSelected = calDate && format(calDate, "yyyy-MM-dd") === format(date, "yyyy-MM-dd");
 
-    return (
+    const cellContent = (
       <button
-        key={format(date, "yyyy-MM-dd")}
         onClick={() => setCalDate(date)}
-        className={cn("p-1 sm:p-1.5 border text-xs transition-all text-left rounded-none bg-primary-foreground border-card",
-
+        className={cn("p-1 sm:p-1.5 border text-xs transition-all text-left rounded-none bg-primary-foreground border-card w-full",
         isCompact ? "min-h-[40px] sm:min-h-[52px]" : "min-h-[52px] sm:min-h-[70px]",
         isSelected ?
         "border-primary bg-primary/10" :
@@ -543,15 +542,48 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         "border-border/30 bg-primary/5 hover:bg-primary/10" :
         "border-transparent bg-muted/20 hover:bg-muted/30"
         )}>
-        
         <div className="text-[10px] sm:text-sm font-semibold mb-0.5">{dateStr}</div>
         <div className={cn("text-xs sm:text-sm font-medium", 
           availCount > 0 ? "text-primary" : "text-muted-foreground/50"
         )}>
           {availCount}명
         </div>
-      </button>);
+      </button>
+    );
 
+    if (availCount === 0) {
+      return <div key={format(date, "yyyy-MM-dd")}>{cellContent}</div>;
+    }
+
+    return (
+      <HoverCard key={format(date, "yyyy-MM-dd")} openDelay={200} closeDelay={100}>
+        <HoverCardTrigger asChild>
+          {cellContent}
+        </HoverCardTrigger>
+        <HoverCardContent className="w-56 p-3" align="center" side="top">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-foreground border-b border-border pb-1.5">
+              {format(date, "M월 d일 (EEE)", { locale: ko })}
+            </p>
+            <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
+              {availableMembers.map((m) => (
+                <div key={m.user_id} className="flex items-start gap-2">
+                  <span className="text-xs font-medium text-foreground min-w-[48px] truncate">{m.display_name}</span>
+                  <div className="flex flex-wrap gap-1 flex-1">
+                    {m.chunks.map((c, idx) => (
+                      <span key={idx} className="inline-flex items-center gap-0.5 text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                        <Clock className="h-2.5 w-2.5" />
+                        {c.start_time.slice(0, 5)}-{c.end_time.slice(0, 5)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </HoverCardContent>
+      </HoverCard>
+    );
   };
 
   return (
