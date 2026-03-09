@@ -488,7 +488,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   if (error) {toast({ title: "오류", description: error.message, variant: "destructive" });return;}
                   setProject({ ...project, non_respondent_admin_only: newVal });
                 }} className="mt-0.5 shrink-0 data-[state=checked]:bg-destructive" />
-                  <Label htmlFor="non-respondent-admin-only" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap font-semibold text-destructive">관리자 전용</Label>
+                  <Label htmlFor="non-respondent-admin-only" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">관리자 전용</Label>
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
                     {project.non_respondent_admin_only ? "관리자만 볼 수 있음" : "모든 구성원이 볼 수 있음"}
                   </span>
