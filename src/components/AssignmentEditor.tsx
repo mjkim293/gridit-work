@@ -919,7 +919,7 @@ const AssignmentEditor = ({
           {/* Location tag management */}
           <div className="rounded-xl border border-border/60 bg-card p-3">
             <h4 className="font-semibold mb-2 flex items-center gap-1.5 text-sm text-secondary-foreground">
-              <MapPin className="h-3.5 w-3.5 text-primary" /> 장소 태그 관리
+              <MapPin className="h-3.5 w-3.5 text-primary" /> 태그 관리
             </h4>
             <div className="flex flex-wrap items-center gap-1.5">
               {projectTags.map((tag) =>
