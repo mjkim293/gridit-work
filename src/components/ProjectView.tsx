@@ -481,7 +481,6 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               <h4 className="text-sm font-semibold text-foreground mb-3">프로젝트 설정</h4>
               <div className="space-y-2.5">
                 {/* Row template: Switch + Label (shrink-0) + Description */}
-                {project.show_non_respondents &&
                 <div className="flex items-start gap-2">
                     <Switch id="non-respondent-admin-only" checked={project.non_respondent_admin_only} onCheckedChange={async () => {
                   const newVal = !project.non_respondent_admin_only;
@@ -494,7 +493,6 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                       {project.non_respondent_admin_only ? "관리자만 볼 수 있음" : "모든 구성원이 볼 수 있음"}
                     </span>
                   </div>
-                }
                 <div className="flex items-start gap-2">
                   <Switch id="use-preference" checked={project.use_preference} onCheckedChange={togglePreference} className="mt-0.5 shrink-0" />
                   <Label htmlFor="use-preference" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">'선호' 옵션</Label>
