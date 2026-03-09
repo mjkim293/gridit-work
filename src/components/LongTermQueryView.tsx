@@ -534,7 +534,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       <button
         key={format(date, "yyyy-MM-dd")}
         onClick={() => setCalDate(date)}
-        className={cn("p-1 sm:p-1.5 border text-xs transition-all text-left rounded-none bg-primary-foreground",
+        className={cn("p-1 sm:p-1.5 border text-xs transition-all text-left rounded-none bg-primary-foreground border-card",
 
         isCompact ? "min-h-[40px] sm:min-h-[52px]" : "min-h-[52px] sm:min-h-[70px]",
         isSelected ?
