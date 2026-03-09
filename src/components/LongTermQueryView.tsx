@@ -432,7 +432,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           </div>
         </div>
         <div className="overflow-x-auto -mx-4 px-4 pb-1">
-          <div style={{ minWidth: `${Math.max(320, (hours.length) * 32 + 60)}px` }}>
+          <div style={{ minWidth: `${Math.max(320, hours.length * 32 + 60)}px` }}>
             <div className="flex">
               <div className="w-[44px] sm:w-[72px] shrink-0" />
               <div className="flex-1 relative h-5 mr-1 sm:mr-3">
@@ -448,57 +448,57 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                       className="absolute text-[9px] sm:text-xs text-muted-foreground -translate-x-1/2 whitespace-nowrap"
                       style={{ left: `${left}%` }}>
                       {hourVal}
-                    </span>
-                  );
+                    </span>);
+
                 })}
               </div>
             </div>
             <div className="space-y-0.5 sm:space-y-1">
               {memberBars.map((m) =>
-                <div key={m.user_id} className="flex items-center">
+              <div key={m.user_id} className="flex items-center">
                   <div className="w-[44px] sm:w-[72px] shrink-0 text-[10px] sm:text-sm font-medium text-foreground truncate pr-1 sm:pr-2">
                     {m.display_name}
                   </div>
                   <div className="flex-1 relative h-5 sm:h-6 bg-muted/20 rounded mr-1 sm:mr-3">
                     {hours.map((h) => {
-                      const left = (h - axisStart) / totalSpan * 100;
-                      return (
-                        <div
-                          key={h}
-                          className="absolute top-0 bottom-0 border-l border-border/30"
-                          style={{ left: `${left}%` }} />
-                      );
-                    })}
+                    const left = (h - axisStart) / totalSpan * 100;
+                    return (
+                      <div
+                        key={h}
+                        className="absolute top-0 bottom-0 border-l border-border/30"
+                        style={{ left: `${left}%` }} />);
+
+                  })}
                     {m.bars.map((bar: any, i: number) => {
-                      const left = (bar.start - axisStart) / totalSpan * 100;
-                      const width = (bar.end - bar.start) / totalSpan * 100;
-                      return (
-                        <div
-                          key={i}
-                          className={cn(
-                            "absolute top-0.5 bottom-0.5 sm:top-1 sm:bottom-1 rounded-sm overflow-hidden flex items-center",
-                            bar.type === "available" ?
-                            "bg-primary/60" :
-                            bar.type === "assigned" ?
-                            "bg-amber-400/60" :
-                            "bg-destructive/40"
-                          )}
-                          style={{ left: `${left}%`, width: `${width}%` }}
-                          title={
-                            bar.type === "available" ?
-                            `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
-                            bar.type === "assigned" ?
-                            `${bar.project_name || '다른 배정'} ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
-                            `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
-                          }>
+                    const left = (bar.start - axisStart) / totalSpan * 100;
+                    const width = (bar.end - bar.start) / totalSpan * 100;
+                    return (
+                      <div
+                        key={i}
+                        className={cn(
+                          "absolute top-0.5 bottom-0.5 sm:top-1 sm:bottom-1 rounded-sm overflow-hidden flex items-center",
+                          bar.type === "available" ?
+                          "bg-primary/60" :
+                          bar.type === "assigned" ?
+                          "bg-amber-400/60" :
+                          "bg-destructive/40"
+                        )}
+                        style={{ left: `${left}%`, width: `${width}%` }}
+                        title={
+                        bar.type === "available" ?
+                        `가능 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
+                        bar.type === "assigned" ?
+                        `${bar.project_name || '다른 배정'} ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}` :
+                        `불가 ${Math.floor(bar.start / 60)}:${String(bar.start % 60).padStart(2, "0")}~${Math.floor(bar.end / 60)}:${String(bar.end % 60).padStart(2, "0")}`
+                        }>
                           {bar.type === "assigned" && bar.project_name &&
-                            <span className="text-[9px] sm:text-[11px] leading-none text-amber-900 font-medium px-0.5 truncate">
+                        <span className="text-[9px] sm:text-[11px] leading-none text-amber-900 font-medium px-0.5 truncate">
                               {bar.project_name}
                             </span>
-                          }
-                        </div>
-                      );
-                    })}
+                        }
+                        </div>);
+
+                  })}
                   </div>
                 </div>
               )}
@@ -861,7 +861,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <span className="text-xs text-muted-foreground min-w-[80px] text-center">
+                  <span className="min-w-[80px] text-center text-sm text-secondary-foreground">
                     {format(currentMonth, "yyyy년 M월", { locale: ko })}
                   </span>
                   <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setCurrentMonth((m) => addMonths(m, 1))}>
