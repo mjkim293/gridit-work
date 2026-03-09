@@ -345,7 +345,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
     const dow = toDayOfWeek(selectedDate);
     const allChunks = weeklyData.filter((w) => w.day_of_week === dow);
     if (allChunks.length === 0) return (
-      <div className="mt-3 pt-3 border-t">
+      <div className="mt-6 pt-3 border-t">
         <p className="text-xs text-muted-foreground text-center py-4">이 요일에 가용 시간을 설정한 멤버가 없습니다.</p>
       </div>);
 
