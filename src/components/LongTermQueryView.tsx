@@ -439,8 +439,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                 {hours.map((h, idx) => {
                   const left = (h - axisStart) / totalSpan * 100;
                   const hourVal = Math.floor(h / 60);
-                  // On mobile, show every 2nd label if many hours
-                  const showLabel = hours.length <= 12 || idx % 2 === 0;
+                  const showLabel = true;
                   if (!showLabel) return null;
                   return (
                     <span
