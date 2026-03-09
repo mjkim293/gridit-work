@@ -1068,7 +1068,7 @@ const AssignmentEditor = ({
         <div className="mb-1">
             {projectTags.length > 0 ?
           <Select value={slotTags.get(slot.id) || "__none__"} onValueChange={(v) => {setSlotTags((prev) => {const next = new Map(prev);if (v === "__none__") next.delete(slot.id);else next.set(slot.id, v);return next;});}}>
-                <SelectTrigger className="h-6 text-[10px] w-full"><SelectValue placeholder="장소 태그" /></SelectTrigger>
+                <SelectTrigger className="h-5 text-[9px] w-full"><SelectValue placeholder="장소 태그" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">태그 없음</SelectItem>
                   {projectTags.map((t) => <SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>)}
