@@ -13,6 +13,7 @@ import { format, parseISO, getDay, startOfWeek, addDays, addMonths, startOfMonth
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import AssignTaskDialog from "@/components/AssignTaskDialog";
+import LongTermAssignmentWizard from "@/components/LongTermAssignmentWizard";
 
 interface LongTermQueryViewProps {
   projectId: string;
@@ -929,6 +930,20 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
 
           {/* Timeline for selected date */}
           {calDate && renderTimeline(calDate)}
+
+          {/* Assignment Wizard - right after timeline */}
+          {calDate && (
+            <LongTermAssignmentWizard
+              selectedDate={calDate}
+              projectId={projectId}
+              members={members}
+              weeklyData={weeklyData}
+              blockedData={blockedData}
+              currentProjectAssignments={currentProjectAssignments}
+              assignedSlots={assignedSlots}
+              onRefresh={fetchData}
+            />
+          )}
         </Card>
 
         {/* Assign task dialog */}
