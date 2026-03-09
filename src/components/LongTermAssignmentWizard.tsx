@@ -367,7 +367,7 @@ const LongTermAssignmentWizard = ({
           </p>
           <div className="flex flex-wrap gap-1.5">
             {unavailableMembers.map((m) => (
-              <span key={m.user_id} className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+              <span key={m.user_id} className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
                 {m.display_name} <span className="text-muted-foreground/60">({m.reason})</span>
               </span>
             ))}
