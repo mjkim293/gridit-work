@@ -344,7 +344,9 @@ const Dashboard = () => {
       <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
         <div className="container mx-auto flex items-center justify-between h-14 px-4 sm:px-6">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 text-foreground">
-            <img src={griditLogo} alt="Gridit" className="w-7 h-7 rounded-md" />
+            <div className="w-7 h-7 rounded-md overflow-hidden shrink-0 flex items-center justify-center">
+              <img src={griditLogo} alt="Gridit" className="w-full h-full object-cover scale-[1.25]" />
+            </div>
             <span className="font-extrabold tracking-tight text-lg">Gridit</span>
           </button>
           <div className="flex items-center gap-2 sm:gap-3">
