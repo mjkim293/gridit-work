@@ -398,7 +398,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             if (dateSlots.length === 0) return null;
             return (
               <div key={date} className="text-center">
-                  <div className="text-xs font-semibold text-foreground py-2">{formatDate(date)}</div>
+                  <div className="text-sm font-semibold text-foreground py-2">{formatDate(date)}</div>
                   {dateSlots.map((slot) => renderSlotCell(slot))}
                 </div>);
 
