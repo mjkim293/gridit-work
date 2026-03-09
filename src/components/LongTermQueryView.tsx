@@ -13,6 +13,7 @@ import { format, parseISO, getDay, startOfWeek, addDays, addMonths, startOfMonth
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import AssignTaskDialog from "@/components/AssignTaskDialog";
+import LongTermAssignmentWizard from "@/components/LongTermAssignmentWizard";
 
 interface LongTermQueryViewProps {
   projectId: string;
