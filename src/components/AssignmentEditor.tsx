@@ -765,7 +765,7 @@ const AssignmentEditor = ({
               })}
               </div>
             </div>
-            <p className="text-xs text-muted-foreground mt-1.5 flex items-center justify-end gap-2">
+            <p className="text-xs text-muted-foreground mt-4 flex items-center justify-end gap-2">
               <span className="inline-block w-5 h-4 rounded border border-dashed border-muted-foreground/50 shrink-0" />
               아무도 일정을 기입하지 않은 슬롯입니다
             </p>
