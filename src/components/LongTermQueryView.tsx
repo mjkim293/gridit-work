@@ -560,25 +560,19 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         <HoverCardTrigger asChild>
           {cellContent}
         </HoverCardTrigger>
-        <HoverCardContent className="w-72 p-4" align="center" side="top">
-          <div className="space-y-2.5">
+        <HoverCardContent className="w-auto min-w-[120px] p-3" align="center" side="top">
+          <div className="space-y-2">
             <p className="text-sm font-semibold text-foreground border-b border-border pb-2">
               {format(date, "M월 d일 (EEE)", { locale: ko })}
             </p>
-            <div className="space-y-3 max-h-[240px] overflow-y-auto">
-              {availableMembers.map((m) => (
-                <div key={m.user_id} className="space-y-1">
-                  <span className="text-sm font-semibold text-foreground">{m.display_name}</span>
-                  <div className="flex flex-col gap-1 ml-1">
-                    {m.chunks.map((c, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1.5 text-xs text-primary font-medium">
-                        <Clock className="h-3.5 w-3.5 text-primary/60" />
-                        {c.start_time.slice(0, 5)}-{c.end_time.slice(0, 5)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            <div className="flex flex-wrap gap-1.5">
+              {[...availableMembers]
+                .sort((a, b) => (a.display_name || "").localeCompare(b.display_name || "", "ko"))
+                .map((m) => (
+                  <span key={m.user_id} className="text-sm text-primary font-medium">
+                    {m.display_name}
+                  </span>
+                ))}
             </div>
           </div>
         </HoverCardContent>
