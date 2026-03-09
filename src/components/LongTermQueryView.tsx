@@ -534,19 +534,19 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       <button
         key={format(date, "yyyy-MM-dd")}
         onClick={() => setCalDate(date)}
-        className={cn(
-          "rounded-lg p-1 sm:p-1.5 border text-xs transition-all text-left",
-          isCompact ? "min-h-[40px] sm:min-h-[52px]" : "min-h-[52px] sm:min-h-[70px]",
-          isSelected ?
-          "border-primary bg-primary/10" :
-          availCount > 0 ?
-          "border-border/30 bg-primary/5 hover:bg-primary/10" :
-          "border-transparent bg-muted/20 hover:bg-muted/30"
+        className={cn("p-1 sm:p-1.5 border text-xs transition-all text-left rounded-none bg-primary-foreground",
+
+        isCompact ? "min-h-[40px] sm:min-h-[52px]" : "min-h-[52px] sm:min-h-[70px]",
+        isSelected ?
+        "border-primary bg-primary/10" :
+        availCount > 0 ?
+        "border-border/30 bg-primary/5 hover:bg-primary/10" :
+        "border-transparent bg-muted/20 hover:bg-muted/30"
         )}>
         
         <div className="text-[10px] sm:text-sm font-semibold mb-0.5">{dateStr}</div>
         {availCount > 0 &&
-        <div className="text-xs sm:text-sm text-primary font-medium">{availCount}명</div>
+        <div className="text-xs sm:text-sm text-primary font-medium bg-accent border-slate-50">{availCount}명</div>
         }
       </button>);
 
