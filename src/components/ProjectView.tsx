@@ -480,6 +480,19 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
           <Card className="p-4 border mb-6">
               <h4 className="text-sm font-semibold text-foreground mb-3">프로젝트 설정</h4>
               <div className="space-y-2.5">
+                {/* 관리자 전용 - 맨 위, 빨간 스위치 */}
+                <div className="flex items-start gap-2">
+                  <Switch id="non-respondent-admin-only" checked={project.non_respondent_admin_only} onCheckedChange={async () => {
+                  const newVal = !project.non_respondent_admin_only;
+                  const { error } = await supabase.from("projects").update({ non_respondent_admin_only: newVal } as any).eq("id", project.id);
+                  if (error) {toast({ title: "오류", description: error.message, variant: "destructive" });return;}
+                  setProject({ ...project, non_respondent_admin_only: newVal });
+                }} className="mt-0.5 shrink-0 data-[state=checked]:bg-destructive" />
+                  <Label htmlFor="non-respondent-admin-only" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap font-semibold text-destructive">관리자 전용</Label>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
+                    {project.non_respondent_admin_only ? "관리자만 볼 수 있음" : "모든 구성원이 볼 수 있음"}
+                  </span>
+                </div>
                 {/* Row template: Switch + Label (shrink-0) + Description */}
                 <div className="flex items-start gap-2">
                   <Switch id="use-preference" checked={project.use_preference} onCheckedChange={togglePreference} className="mt-0.5 shrink-0" />
@@ -520,20 +533,6 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   <Label htmlFor="show-non-respondents" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">미응답자 표시</Label>
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
                 </div>
-                {project.show_non_respondents &&
-              <div className="flex items-start gap-2 pl-8">
-                    <Switch id="non-respondent-admin-only" checked={project.non_respondent_admin_only} onCheckedChange={async () => {
-                  const newVal = !project.non_respondent_admin_only;
-                  const { error } = await supabase.from("projects").update({ non_respondent_admin_only: newVal } as any).eq("id", project.id);
-                  if (error) {toast({ title: "오류", description: error.message, variant: "destructive" });return;}
-                  setProject({ ...project, non_respondent_admin_only: newVal });
-                }} className="mt-0.5 shrink-0" />
-                    <Label htmlFor="non-respondent-admin-only" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">관리자 전용</Label>
-                    <span className="text-[11px] sm:text-xs text-muted-foreground truncate">
-                      {project.non_respondent_admin_only ? "관리자만 볼 수 있음" : "모든 구성원이 볼 수 있음"}
-                    </span>
-                  </div>
-              }
 
               </div>
             </Card>
