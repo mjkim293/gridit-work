@@ -406,7 +406,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
     return (
       <div className="mt-3 pt-3 border-t">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
-          <p className="font-medium text-foreground text-lg">
+          <p className="font-medium text-foreground text-base">
             {format(selectedDate, "M월 d일 (EEE)", { locale: ko })} 타임라인
           </p>
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
