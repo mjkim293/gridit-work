@@ -271,7 +271,9 @@ const Index = () => {
       {/* Footer */}
       <footer className="py-8 px-6 border-t">
         <div className="container mx-auto flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <img src={griditLogo} alt="Gridit" className="w-4 h-4 rounded" />
+          <div className="w-4 h-4 rounded overflow-hidden shrink-0 flex items-center justify-center">
+            <img src={griditLogo} alt="Gridit" className="w-full h-full object-cover scale-[1.25]" />
+          </div>
           <span>© 2026 Gridit. 팀 스케줄링을 더 쉽게.</span>
         </div>
       </footer>
