@@ -596,20 +596,14 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               {/* Member input */}
               <WeeklyAvailabilityInput projectId={project.id} onSaved={() => setRefreshKey((k) => k + 1)} />
 
-              {/* Admin views */}
+              {/* Admin query view */}
               {isAdmin &&
-            <>
-                <LongTermAssignmentWizard
-                  projectId={project.id}
-                  groupId={project.group_id}
-                  key={`wizard-${refreshKey}`} />
-                
-                <LongTermQueryView
-                  projectId={project.id}
-                  groupId={project.group_id}
-                  isAdmin={isAdmin}
-                  key={refreshKey} />
-              </>
+            <LongTermQueryView
+              projectId={project.id}
+              groupId={project.group_id}
+              isAdmin={isAdmin}
+              key={refreshKey} />
+
             }
             </div> :
           project.survey_type === "meeting" ? (
