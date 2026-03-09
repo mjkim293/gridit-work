@@ -560,19 +560,19 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         <HoverCardTrigger asChild>
           {cellContent}
         </HoverCardTrigger>
-        <HoverCardContent className="w-56 p-3" align="center" side="top">
+        <HoverCardContent className="w-64 p-3" align="center" side="top">
           <div className="space-y-2">
             <p className="text-xs font-semibold text-foreground border-b border-border pb-1.5">
               {format(date, "M월 d일 (EEE)", { locale: ko })}
             </p>
-            <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
+            <div className="space-y-2.5 max-h-[220px] overflow-y-auto">
               {availableMembers.map((m) => (
-                <div key={m.user_id} className="flex items-start gap-2">
-                  <span className="text-xs font-medium text-foreground min-w-[48px] truncate">{m.display_name}</span>
-                  <div className="flex flex-wrap gap-1 flex-1">
+                <div key={m.user_id} className="space-y-1">
+                  <span className="text-xs font-semibold text-foreground">{m.display_name}</span>
+                  <div className="flex flex-col gap-1 ml-1">
                     {m.chunks.map((c, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-0.5 text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded">
-                        <Clock className="h-2.5 w-2.5" />
+                      <span key={idx} className="inline-flex items-center gap-1.5 text-[10px] text-primary font-medium">
+                        <Clock className="h-3 w-3 text-primary/60" />
                         {c.start_time.slice(0, 5)}-{c.end_time.slice(0, 5)}
                       </span>
                     ))}
