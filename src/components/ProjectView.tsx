@@ -28,7 +28,6 @@ import MeetingFreeInputGrid from "./MeetingFreeInputGrid";
 import MeetingOverlapWizard from "./MeetingOverlapWizard";
 import NonRespondentSection from "./NonRespondentSection";
 import MemberAvailabilitySheet from "./MemberAvailabilitySheet";
-import LongTermAssignmentWizard from "./LongTermAssignmentWizard";
 
 interface ProjectViewProps {
   projectId: string;
