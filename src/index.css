@@ -109,7 +109,7 @@
   /* 데스크탑(1024px 이상)에서 전체 UI를 80%로 축소 */
   @media (min-width: 1024px) {
     html {
-      font-size: 85%;
+      font-size: 90%;
     }
   }
 }
