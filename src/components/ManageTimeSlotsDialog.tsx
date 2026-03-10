@@ -239,7 +239,7 @@ const ManageTimeSlotsDialog = ({ projectId, surveyType = "time", onUpdated }: Ma
                 <Button
                   size="sm"
                   variant="outline"
-                  className="text-xs text-destructive border-destructive/30 hover:bg-destructive/10 w-full"
+                  className="text-xs text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive w-full"
                   onClick={() => setDeleteConfirm("__all__")}
                   disabled={loading}>
                   전체 슬롯 삭제 ({slots.length}개)
