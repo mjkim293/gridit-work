@@ -110,6 +110,27 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     [projects]
   );
 
+  // Auto-assign stable colors to projects that don't have one yet
+  useEffect(() => {
+    const usedColors = new Set(Object.values(colorChoices));
+    const updates: Record<string, string> = {};
+
+    assignedProjects.forEach((p) => {
+      if (!colorChoices[p.id]) {
+        const available = PROJECT_COLORS.find((c) => !usedColors.has(c.key));
+        const color = available ? available.key : PROJECT_COLORS[Math.abs(p.id.charCodeAt(0)) % PROJECT_COLORS.length].key;
+        updates[p.id] = color;
+        usedColors.add(color);
+      }
+    });
+
+    if (Object.keys(updates).length > 0) {
+      const next = { ...colorChoices, ...updates };
+      setColorChoices(next);
+      saveColorChoices(groupId, next);
+    }
+  }, [assignedProjects, groupId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const getColor = useCallback(
     (projectId: string, index: number): ColorEntry => {
       const chosen = colorChoices[projectId];
