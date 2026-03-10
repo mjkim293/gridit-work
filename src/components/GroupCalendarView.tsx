@@ -103,6 +103,28 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
+
+  // Auto-assign stable colors to projects/event categories that don't have one yet
+  useEffect(() => {
+    const usedColors = new Set(Object.values(colorChoices));
+    const updates: Record<string, string> = {};
+
+    // Assign colors to projects without a saved choice
+    assignedProjects.forEach((p) => {
+      if (!colorChoices[p.id]) {
+        const available = PROJECT_COLORS.find((c) => !usedColors.has(c.key));
+        const color = available ? available.key : PROJECT_COLORS[Math.abs(p.id.charCodeAt(0)) % PROJECT_COLORS.length].key;
+        updates[p.id] = color;
+        usedColors.add(color);
+      }
+    });
+
+    if (Object.keys(updates).length > 0) {
+      const next = { ...colorChoices, ...updates };
+      setColorChoices(next);
+      saveColorChoices(groupId, next);
+    }
+  }, [assignedProjects, groupId]); // eslint-disable-line react-hooks/exhaustive-deps
   const gridRef = useRef<HTMLDivElement>(null);
 
   const assignedProjects = useMemo(
