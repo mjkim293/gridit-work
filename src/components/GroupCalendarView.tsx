@@ -103,13 +103,18 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
+  const gridRef = useRef<HTMLDivElement>(null);
 
-  // Auto-assign stable colors to projects/event categories that don't have one yet
+  const assignedProjects = useMemo(
+    () => projects.filter((p) => p.status === "배정 완료" || p.survey_type === "long_term"),
+    [projects]
+  );
+
+  // Auto-assign stable colors to projects that don't have one yet
   useEffect(() => {
     const usedColors = new Set(Object.values(colorChoices));
     const updates: Record<string, string> = {};
 
-    // Assign colors to projects without a saved choice
     assignedProjects.forEach((p) => {
       if (!colorChoices[p.id]) {
         const available = PROJECT_COLORS.find((c) => !usedColors.has(c.key));
@@ -125,12 +130,6 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       saveColorChoices(groupId, next);
     }
   }, [assignedProjects, groupId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const gridRef = useRef<HTMLDivElement>(null);
-
-  const assignedProjects = useMemo(
-    () => projects.filter((p) => p.status === "배정 완료" || p.survey_type === "long_term"),
-    [projects]
-  );
 
   const getColor = useCallback(
     (projectId: string, index: number): ColorEntry => {
