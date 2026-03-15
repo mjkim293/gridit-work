@@ -1,0 +1,1 @@
+ALTER TABLE public.project_members ADD COLUMN display_name text DEFAULT NULL;
