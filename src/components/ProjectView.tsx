@@ -213,6 +213,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [endPopoverOpen, setEndPopoverOpen] = useState(false);
   const [allGroupMembers, setAllGroupMembers] = useState<AllGroupMember[]>([]);
   const [pendingModeSwitch, setPendingModeSwitch] = useState<"vote" | "free" | null>(null);
+  const [editingMyName, setEditingMyName] = useState(false);
+  const [myProjectName, setMyProjectName] = useState("");
 
   const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
     setGridSlots(slots);
