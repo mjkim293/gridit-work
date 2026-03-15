@@ -438,7 +438,17 @@ const Dashboard = () => {
                     <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end">
                      {group.invite_code &&
                   <>
-                    <span className="text-[10px] sm:text-xs text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded select-all">{group.invite_code}</span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="gap-1 text-xs text-muted-foreground px-2"
+                      onClick={() => copyInviteCode(group.invite_code!)}>
+                      {copiedCode === "code-" + group.invite_code ?
+                        <Check className="h-3 w-3" /> :
+                        <Copy className="h-3 w-3" />
+                      }
+                      <span className="font-mono">{group.invite_code}</span>
+                    </Button>
                     <Button
                       size="sm"
                       variant="ghost"
