@@ -300,6 +300,13 @@ const Dashboard = () => {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
+  const copyInviteCode = (code: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedCode("code-" + code);
+    toast({ title: "초대 코드가 복사되었습니다", description: code });
+    setTimeout(() => setCopiedCode(null), 2000);
+  };
+
   const leaveGroup = async (groupId: string, groupName: string, role: "admin" | "member", memberCount: number) => {
     if (role === "admin" && memberCount > 1) {
       const { data: admins } = await supabase.
