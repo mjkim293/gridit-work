@@ -43,9 +43,9 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
       // Get project members
       const { data: pm } = await supabase.
       from("project_members").
-      select("user_id").
+      select("user_id, display_name").
       eq("project_id", projectId);
-      const memberIds = (pm || []).map((m) => m.user_id);
+      const memberIds = (pm || []).map((m: any) => m.user_id);
 
       if (memberIds.length === 0) {
         setLoading(false);
@@ -63,13 +63,17 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
       select("user_id, display_name").
       in("user_id", memberIds);
 
-      const profiles: MemberProfile[] = memberIds.map((uid) => ({
-        user_id: uid,
-        display_name:
-        gmData?.find((g) => g.user_id === uid)?.display_name ||
-        profData?.find((p) => p.user_id === uid)?.display_name ||
-        "이름 없음"
-      }));
+      const profiles: MemberProfile[] = memberIds.map((uid) => {
+        const pmName = (pm as any[] || []).find((p: any) => p.user_id === uid)?.display_name;
+        return {
+          user_id: uid,
+          display_name:
+          pmName ||
+          gmData?.find((g) => g.user_id === uid)?.display_name ||
+          profData?.find((p) => p.user_id === uid)?.display_name ||
+          "이름 없음"
+        };
+      });
       setMembers(profiles);
 
       // Get availability

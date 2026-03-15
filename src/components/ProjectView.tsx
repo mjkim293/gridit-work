@@ -263,15 +263,19 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
         }));
         setAllGroupMembers(allGM);
 
-        // Fetch project members
+        // Fetch project members (with display_name)
         const { data: projMembers } = await supabase.
         from("project_members").
-        select("user_id").
+        select("user_id, display_name").
         eq("project_id", proj.id);
 
         if (projMembers && projMembers.length > 0) {
-          const projMemberIds = projMembers.map((pm) => pm.user_id);
-          setMembers(allGM.filter((m) => projMemberIds.includes(m.user_id)));
+          const projMemberIds = projMembers.map((pm: any) => pm.user_id);
+          // Project-level display_name > group-level > profile-level
+          setMembers(allGM.filter((m) => projMemberIds.includes(m.user_id)).map((m) => {
+            const pmName = (projMembers as any[]).find((pm: any) => pm.user_id === m.user_id)?.display_name;
+            return pmName ? { ...m, display_name: pmName } : m;
+          }));
         } else {
           // Fallback: if no project_members rows, show all group members (backward compat)
           setMembers(allGM);

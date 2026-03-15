@@ -119,10 +119,11 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [waRes, bdRes, gmRes] = await Promise.all([
+      const [waRes, bdRes, gmRes, pmRes] = await Promise.all([
       supabase.from("weekly_availability").select("user_id, day_of_week, start_time, end_time, memo").eq("project_id", projectId),
       supabase.from("blocked_dates").select("user_id, start_date, end_date, start_time, end_time, memo").eq("project_id", projectId),
-      supabase.from("group_members").select("user_id, display_name").eq("group_id", groupId)]
+      supabase.from("group_members").select("user_id, display_name").eq("group_id", groupId),
+      supabase.from("project_members").select("user_id, display_name").eq("project_id", projectId)]
       );
 
       setWeeklyData((waRes.data || []).map((r: any) => ({
@@ -140,10 +141,13 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
       const { data: profiles } = await supabase.from("profiles").select("user_id, display_name").in("user_id", userIds);
 
       setMembers(
-        (gmRes.data || []).map((m: any) => ({
-          user_id: m.user_id,
-          display_name: m.display_name || profiles?.find((p: any) => p.user_id === m.user_id)?.display_name || "이름 없음"
-        }))
+        (gmRes.data || []).map((m: any) => {
+          const pmName = (pmRes.data || []).find((pm: any) => pm.user_id === m.user_id)?.display_name;
+          return {
+            user_id: m.user_id,
+            display_name: pmName || m.display_name || profiles?.find((p: any) => p.user_id === m.user_id)?.display_name || "이름 없음"
+          };
+        })
       );
 
       // Fetch assignments from other projects

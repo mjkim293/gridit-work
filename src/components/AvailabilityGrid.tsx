@@ -90,10 +90,12 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
         single();
 
         if (project) {
-          const { data: groupMembers } = await supabase.
-          from("group_members").
-          select("user_id, display_name").
-          eq("group_id", project.group_id);
+          const [gmRes, pmRes] = await Promise.all([
+            supabase.from("group_members").select("user_id, display_name").eq("group_id", project.group_id),
+            supabase.from("project_members").select("user_id, display_name").eq("project_id", projectId)
+          ]);
+          const groupMembers = gmRes.data;
+          const projMembers = pmRes.data;
 
           if (groupMembers) {
             const userIds = groupMembers.map((m) => m.user_id);
@@ -103,10 +105,13 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             in("user_id", userIds);
 
             setMembers(
-              groupMembers.map((m) => ({
-                user_id: m.user_id,
-                display_name: m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || null
-              }))
+              groupMembers.map((m) => {
+                const pmName = (projMembers as any[] || []).find((pm: any) => pm.user_id === m.user_id)?.display_name;
+                return {
+                  user_id: m.user_id,
+                  display_name: pmName || m.display_name || profiles?.find((p) => p.user_id === m.user_id)?.display_name || null
+                };
+              })
             );
           }
         }
