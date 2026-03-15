@@ -430,19 +430,20 @@ const Dashboard = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end">
                      {group.invite_code &&
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="gap-1 text-xs text-muted-foreground px-2"
-                    onClick={() => copyInviteLink(group.invite_code!)}>
-                    
-                          {copiedCode === group.invite_code ?
-                    <Check className="h-3 w-3" /> :
-
-                    <Link2 className="h-3 w-3" />
-                    }
-                          <span className="hidden sm:inline">초대 링크</span>
-                        </Button>
+                  <>
+                    <span className="text-[10px] sm:text-xs text-muted-foreground font-mono bg-muted px-1.5 py-0.5 rounded select-all">{group.invite_code}</span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="gap-1 text-xs text-muted-foreground px-2"
+                      onClick={() => copyInviteLink(group.invite_code!)}>
+                      {copiedCode === group.invite_code ?
+                        <Check className="h-3 w-3" /> :
+                        <Link2 className="h-3 w-3" />
+                      }
+                      <span className="hidden sm:inline">초대 링크</span>
+                    </Button>
+                  </>
                   }
                       {group.myRole === "admin" &&
                   <ManageMembersDialog
