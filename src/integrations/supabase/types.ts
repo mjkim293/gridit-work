@@ -347,18 +347,21 @@ export type Database = {
       project_members: {
         Row: {
           added_at: string
+          display_name: string | null
           id: string
           project_id: string
           user_id: string
         }
         Insert: {
           added_at?: string
+          display_name?: string | null
           id?: string
           project_id: string
           user_id: string
         }
         Update: {
           added_at?: string
+          display_name?: string | null
           id?: string
           project_id?: string
           user_id?: string

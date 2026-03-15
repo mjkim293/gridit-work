@@ -81,9 +81,9 @@ const MeetingResultView = ({
 
         const { data: pmData } = await supabase.
         from("project_members").
-        select("user_id").
+        select("user_id, display_name").
         eq("project_id", projectId);
-        const memberIds = (pmData || []).map((m) => m.user_id);
+        const memberIds = (pmData || []).map((m: any) => m.user_id);
         const totalMembers = memberIds.length;
 
         const { data: gmData } = await supabase.
@@ -98,6 +98,8 @@ const MeetingResultView = ({
         const nameMap = new Map<string, string>();
         (profileData || []).forEach((p) => nameMap.set(p.user_id, p.display_name || "이름 없음"));
         (gmData || []).forEach((g) => {if (g.display_name) nameMap.set(g.user_id, g.display_name);});
+        // Project-level display_name takes highest priority
+        (pmData || []).forEach((pm: any) => {if (pm.display_name) nameMap.set(pm.user_id, pm.display_name);});
 
         const slotResults: SlotResult[] = slots.map((slot) => {
           const slotAvail = (avail || []).filter(
