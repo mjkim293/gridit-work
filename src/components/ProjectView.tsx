@@ -878,18 +878,28 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </h3>
             <div className="flex flex-wrap gap-2">
               {members.map((m) => {
+                const isMe = m.user_id === user?.id;
                 const isClickable = isAdmin && project.survey_type === "long_term";
                 return (
                   <button
                     key={m.user_id}
-                    disabled={!isClickable}
-                    onClick={() => isClickable && setSelectedMember({ user_id: m.user_id, display_name: m.display_name })}
+                    disabled={!isClickable && !isMe}
+                    onClick={() => {
+                      if (isMe) {
+                        setMyProjectName(m.display_name || "");
+                        setEditingMyName(true);
+                      } else if (isClickable) {
+                        setSelectedMember({ user_id: m.user_id, display_name: m.display_name });
+                      }
+                    }}
                     className={cn(
                       "px-3 py-1.5 text-xs font-medium rounded-full bg-secondary text-secondary-foreground flex items-center gap-1.5 transition-colors",
-                      isClickable && "hover:bg-primary/10 hover:text-primary cursor-pointer"
+                      (isClickable || isMe) && "hover:bg-primary/10 hover:text-primary cursor-pointer",
+                      isMe && "ring-1 ring-primary/30"
                     )}>
                     
                     {m.display_name}
+                    {isMe && <Pencil className="h-2.5 w-2.5 opacity-50" />}
                     {m.role === "admin" &&
                     <span className="text-[10px] text-primary">관리자</span>
                     }
@@ -897,6 +907,50 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
 
               })}
             </div>
+
+            {/* Edit my project display name */}
+            {editingMyName && (
+              <Card className="mt-3 p-4 border">
+                <h4 className="text-sm font-semibold text-foreground mb-2">이 프로젝트에서 사용할 이름</h4>
+                <p className="text-xs text-muted-foreground mb-3">
+                  이 프로젝트에서만 적용되는 표시 이름을 설정합니다. 비워두면 그룹 이름이 사용됩니다.
+                </p>
+                <div className="flex gap-2">
+                  <Input
+                    value={myProjectName}
+                    onChange={(e) => setMyProjectName(e.target.value)}
+                    placeholder="프로젝트 표시 이름"
+                    className="text-sm"
+                    onKeyDown={(e) => e.key === "Enter" && (async () => {
+                      const nameVal = myProjectName.trim() || null;
+                      await supabase
+                        .from("project_members")
+                        .update({ display_name: nameVal } as any)
+                        .eq("project_id", project.id)
+                        .eq("user_id", user!.id);
+                      setEditingMyName(false);
+                      setRefreshKey((k) => k + 1);
+                      toast({ title: nameVal ? "프로젝트 이름이 변경되었습니다" : "그룹 이름으로 초기화되었습니다" });
+                    })()}
+                  />
+                  <Button
+                    size="sm"
+                    onClick={async () => {
+                      const nameVal = myProjectName.trim() || null;
+                      await supabase
+                        .from("project_members")
+                        .update({ display_name: nameVal } as any)
+                        .eq("project_id", project.id)
+                        .eq("user_id", user!.id);
+                      setEditingMyName(false);
+                      setRefreshKey((k) => k + 1);
+                      toast({ title: nameVal ? "프로젝트 이름이 변경되었습니다" : "그룹 이름으로 초기화되었습니다" });
+                    }}
+                  >저장</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setEditingMyName(false)}>취소</Button>
+                </div>
+              </Card>
+            )}
 
             {/* Admin member management */}
             {isAdmin && showMemberManage && project &&
