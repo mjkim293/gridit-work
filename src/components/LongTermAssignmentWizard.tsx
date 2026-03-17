@@ -260,7 +260,7 @@ const LongTermAssignmentWizard = ({
       <RadioGroup
         value={sortCriteria}
         onValueChange={(v) => setSortCriteria(v as SortCriteria)}
-        className="grid grid-cols-2 gap-2"
+        className="grid grid-cols-2 gap-3"
       >
         <div className="flex items-start space-x-2">
           <RadioGroupItem value="weekly" id="weekly" className="mt-1" />
