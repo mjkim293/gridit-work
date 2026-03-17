@@ -293,13 +293,13 @@ const LongTermAssignmentWizard = ({
       </RadioGroup>
 
       {/* Recommendation info */}
-      <div className="text-sm text-muted-foreground pt-2">
+      <div className="text-sm text-muted-foreground pt-1">
         <span className="font-medium text-primary">{getCriteriaLabel()}</span> 순으로 추천합니다.
       </div>
 
       {/* Available members sorted */}
       {sortedMembers.length > 0 ? (
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground mb-2">
             가능한 멤버 ({sortedMembers.length}명)
           </p>
