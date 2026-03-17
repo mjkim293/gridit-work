@@ -250,7 +250,7 @@ const LongTermAssignmentWizard = ({
   };
 
   return (
-    <div className="space-y-3 pt-3 border-t border-border/30">
+    <div className="space-y-5 pt-4 border-t border-border/30">
       <div className="flex items-center gap-2">
         <Wand2 className="h-4 w-4 text-primary" />
         <h4 className="font-semibold text-foreground text-sm">배정 마법사</h4>
@@ -260,7 +260,7 @@ const LongTermAssignmentWizard = ({
       <RadioGroup
         value={sortCriteria}
         onValueChange={(v) => setSortCriteria(v as SortCriteria)}
-        className="grid grid-cols-2 gap-2"
+        className="grid grid-cols-2 gap-3"
       >
         <div className="flex items-start space-x-2">
           <RadioGroupItem value="weekly" id="weekly" className="mt-1" />
@@ -293,13 +293,13 @@ const LongTermAssignmentWizard = ({
       </RadioGroup>
 
       {/* Recommendation info */}
-      <div className="text-sm text-muted-foreground pt-2">
+      <div className="text-sm text-muted-foreground pt-1">
         <span className="font-medium text-primary">{getCriteriaLabel()}</span> 순으로 추천합니다.
       </div>
 
       {/* Available members sorted */}
       {sortedMembers.length > 0 ? (
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground mb-2">
             가능한 멤버 ({sortedMembers.length}명)
           </p>
@@ -360,7 +360,7 @@ const LongTermAssignmentWizard = ({
 
       {/* Unavailable members */}
       {unavailableMembers.length > 0 && (
-        <div className="pt-2">
+        <div className="pt-3">
           <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
             <X className="h-3.5 w-3.5" />
             불가 ({unavailableMembers.length}명)
