@@ -250,7 +250,7 @@ const LongTermAssignmentWizard = ({
   };
 
   return (
-    <div className="space-y-5 pt-4 border-t border-border/30">
+    <div className="space-y-6 pt-5 border-t border-border/30">
       <div className="flex items-center gap-2">
         <Wand2 className="h-4 w-4 text-primary" />
         <h4 className="font-semibold text-foreground text-sm">배정 마법사</h4>
@@ -260,7 +260,7 @@ const LongTermAssignmentWizard = ({
       <RadioGroup
         value={sortCriteria}
         onValueChange={(v) => setSortCriteria(v as SortCriteria)}
-        className="grid grid-cols-2 gap-3"
+        className="grid grid-cols-2 gap-x-4 gap-y-4"
       >
         <div className="flex items-start space-x-2">
           <RadioGroupItem value="weekly" id="weekly" className="mt-1" />
@@ -293,14 +293,14 @@ const LongTermAssignmentWizard = ({
       </RadioGroup>
 
       {/* Recommendation info */}
-      <div className="text-sm text-muted-foreground pt-1">
+      <div className="text-sm text-muted-foreground">
         <span className="font-medium text-primary">{getCriteriaLabel()}</span> 순으로 추천합니다.
       </div>
 
       {/* Available members sorted */}
       {sortedMembers.length > 0 ? (
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-muted-foreground mb-2">
+        <div className="space-y-2.5">
+          <p className="text-xs font-medium text-muted-foreground">
             가능한 멤버 ({sortedMembers.length}명)
           </p>
           {sortedMembers.map((m, idx) => {
@@ -317,7 +317,7 @@ const LongTermAssignmentWizard = ({
                   setAssignDialogOpen(true);
                 }}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all text-left",
+                  "w-full flex items-center gap-3 px-4 py-3.5 rounded-lg border transition-all text-left",
                   idx === 0 ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-border hover:border-primary/30 hover:bg-muted/30"
                 )}
               >
@@ -325,7 +325,7 @@ const LongTermAssignmentWizard = ({
                   {idx + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <span className="font-medium text-foreground">{m.display_name}</span>
                     <span className={cn("text-xs px-1.5 py-0.5 rounded",
                       statValue === 0 ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
@@ -338,7 +338,7 @@ const LongTermAssignmentWizard = ({
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                  <div className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {m.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                   </div>
@@ -360,12 +360,12 @@ const LongTermAssignmentWizard = ({
 
       {/* Unavailable members */}
       {unavailableMembers.length > 0 && (
-        <div className="pt-3">
-          <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
+        <div className="pt-2">
+          <p className="text-xs font-medium text-muted-foreground mb-3 flex items-center gap-1">
             <X className="h-3.5 w-3.5" />
             불가 ({unavailableMembers.length}명)
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {unavailableMembers.map((m) => (
               <span key={m.user_id} className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
                 {m.display_name} <span className="text-muted-foreground/60">({m.reason})</span>
