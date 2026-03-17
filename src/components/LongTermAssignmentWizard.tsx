@@ -338,7 +338,7 @@ const LongTermAssignmentWizard = ({
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                  <div className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {m.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                   </div>
