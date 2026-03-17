@@ -325,7 +325,7 @@ const LongTermAssignmentWizard = ({
                   {idx + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <span className="font-medium text-foreground">{m.display_name}</span>
                     <span className={cn("text-xs px-1.5 py-0.5 rounded",
                       statValue === 0 ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
