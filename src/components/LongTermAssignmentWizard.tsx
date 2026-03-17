@@ -293,7 +293,7 @@ const LongTermAssignmentWizard = ({
       </RadioGroup>
 
       {/* Recommendation info */}
-      <div className="text-sm text-muted-foreground pt-1">
+      <div className="text-sm text-muted-foreground">
         <span className="font-medium text-primary">{getCriteriaLabel()}</span> 순으로 추천합니다.
       </div>
 
