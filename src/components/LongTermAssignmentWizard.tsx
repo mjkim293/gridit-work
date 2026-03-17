@@ -299,8 +299,8 @@ const LongTermAssignmentWizard = ({
 
       {/* Available members sorted */}
       {sortedMembers.length > 0 ? (
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-muted-foreground mb-2">
+        <div className="space-y-2.5">
+          <p className="text-xs font-medium text-muted-foreground">
             가능한 멤버 ({sortedMembers.length}명)
           </p>
           {sortedMembers.map((m, idx) => {
