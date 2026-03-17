@@ -250,7 +250,7 @@ const LongTermAssignmentWizard = ({
   };
 
   return (
-    <div className="space-y-5 pt-4 border-t border-border/30">
+    <div className="space-y-6 pt-5 border-t border-border/30">
       <div className="flex items-center gap-2">
         <Wand2 className="h-4 w-4 text-primary" />
         <h4 className="font-semibold text-foreground text-sm">배정 마법사</h4>
