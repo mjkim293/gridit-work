@@ -464,11 +464,16 @@ const Dashboard = () => {
                   </>
                   }
                       {group.myRole === "admin" &&
-                  <ManageMembersDialog
-                    groupId={group.id}
-                    groupName={group.name}
-                    onUpdated={fetchData} />
-
+                  <>
+                    <JoinRequestsDialog
+                      groupId={group.id}
+                      groupName={group.name}
+                      onUpdated={fetchData} />
+                    <ManageMembersDialog
+                      groupId={group.id}
+                      groupName={group.name}
+                      onUpdated={fetchData} />
+                  </>
                   }
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
                       <AddGroupEventDialog groupId={group.id} onCreated={() => setCalendarRefreshKey((k) => k + 1)} />
