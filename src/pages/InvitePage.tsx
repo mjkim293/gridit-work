@@ -13,7 +13,7 @@ const InvitePage = () => {
   const { code } = useParams<{ code: string }>();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const [status, setStatus] = useState<"loading" | "joining" | "not_found" | "already_member">("loading");
+  const [status, setStatus] = useState<"loading" | "joining" | "not_found" | "already_member" | "requested" | "already_requested">("loading");
   const [groupName, setGroupName] = useState("");
 
   useEffect(() => {
@@ -58,6 +58,20 @@ const InvitePage = () => {
         return;
       }
 
+      // Check if already has a pending request
+      const { data: existingRequest } = await supabase
+        .from("group_join_requests")
+        .select("id, status")
+        .eq("group_id", group.id)
+        .eq("user_id", user.id)
+        .eq("status", "pending")
+        .maybeSingle();
+
+      if (existingRequest) {
+        setStatus("already_requested");
+        return;
+      }
+
       setStatus("joining");
 
       // Get profile name as default group display name
@@ -67,22 +81,24 @@ const InvitePage = () => {
         .eq("user_id", user.id)
         .single();
 
-      const { error } = await supabase.from("group_members").insert({
+      const displayName = profile?.display_name || user.user_metadata?.full_name || user.email;
+
+      // Create a join request instead of directly joining
+      const { error } = await supabase.from("group_join_requests").insert({
         group_id: group.id,
         user_id: user.id,
-        role: "member",
-        display_name: profile?.display_name || user.user_metadata?.full_name || user.email,
-      } as any);
+        display_name: displayName,
+        status: "pending",
+      });
 
       if (error) {
-        toast({ title: "그룹 참여 실패", description: error.message, variant: "destructive" });
+        toast({ title: "가입 요청 실패", description: error.message, variant: "destructive" });
         navigate("/dashboard", { replace: true });
         return;
       }
 
       localStorage.removeItem(PENDING_INVITE_KEY);
-      toast({ title: `${group.name} 그룹에 참여했습니다!` });
-      navigate("/dashboard", { replace: true });
+      setStatus("requested");
     };
 
     joinGroup();
