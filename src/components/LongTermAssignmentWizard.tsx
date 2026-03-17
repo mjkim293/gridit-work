@@ -360,7 +360,7 @@ const LongTermAssignmentWizard = ({
 
       {/* Unavailable members */}
       {unavailableMembers.length > 0 && (
-        <div className="pt-2">
+        <div className="pt-3">
           <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
             <X className="h-3.5 w-3.5" />
             불가 ({unavailableMembers.length}명)
