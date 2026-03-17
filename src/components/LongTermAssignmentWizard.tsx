@@ -83,13 +83,13 @@ const LongTermAssignmentWizard = ({
   onRefresh
 }: LongTermAssignmentWizardProps) => {
   const [sortCriteria, setSortCriteria] = useState<SortCriteria>("monthly");
-  
+
   // Assign dialog
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<{
     userId: string;
     name: string;
-    chunks: { start_time: string; end_time: string }[];
+    chunks: {start_time: string;end_time: string;}[];
   } | null>(null);
 
   // Get the current week range
@@ -97,39 +97,39 @@ const LongTermAssignmentWizard = ({
   const weekEnd = endOfWeek(selectedDate, { weekStartsOn: 1 });
   const weekStartStr = format(weekStart, "yyyy-MM-dd");
   const weekEndStr = format(weekEnd, "yyyy-MM-dd");
-  
+
   // Get the current month
   const monthStr = format(selectedDate, "yyyy-MM");
 
   // Calculate assignment counts
   const assignmentStats = useMemo(() => {
-    const stats = new Map<string, { weekly: number; monthly: number; total: number; lastDate: string | null }>();
-    
+    const stats = new Map<string, {weekly: number;monthly: number;total: number;lastDate: string | null;}>();
+
     members.forEach((m) => {
       stats.set(m.user_id, { weekly: 0, monthly: 0, total: 0, lastDate: null });
     });
-    
+
     currentProjectAssignments.forEach((a) => {
       const stat = stats.get(a.user_id);
       if (!stat) return;
-      
+
       stat.total += 1;
-      
+
       if (a.date.startsWith(monthStr)) {
         stat.monthly += 1;
       }
-      
+
       if (a.date >= weekStartStr && a.date <= weekEndStr) {
         stat.weekly += 1;
       }
-      
+
       if (!stat.lastDate || a.date > stat.lastDate) {
         stat.lastDate = a.date;
       }
-      
+
       stats.set(a.user_id, stat);
     });
-    
+
     return stats;
   }, [currentProjectAssignments, members, monthStr, weekStartStr, weekEndStr]);
 
@@ -149,9 +149,9 @@ const LongTermAssignmentWizard = ({
       if (isFullDayBlocked) return { ...m, available: false, reason: "불가 기간", chunks: [] as WeeklyRow[] };
 
       const userAssignments = [
-        ...assignedSlots.filter((a) => a.user_id === m.user_id && a.date === dateStr),
-        ...currentProjectAssignments.filter((a) => a.user_id === m.user_id && a.date === dateStr).map((a) => ({ ...a }))
-      ];
+      ...assignedSlots.filter((a) => a.user_id === m.user_id && a.date === dateStr),
+      ...currentProjectAssignments.filter((a) => a.user_id === m.user_id && a.date === dateStr).map((a) => ({ ...a }))];
+
 
       if (userAssignments.length > 0) {
         const hasOpenChunk = chunks.some((c) => {
@@ -178,13 +178,13 @@ const LongTermAssignmentWizard = ({
   // Sort members based on criteria
   const sortedMembers = useMemo(() => {
     const available = getAvailableMembers.filter((r) => r.available);
-    
+
     return available.sort((a, b) => {
       const statA = assignmentStats.get(a.user_id);
       const statB = assignmentStats.get(b.user_id);
-      
+
       if (!statA || !statB) return 0;
-      
+
       switch (sortCriteria) {
         case "weekly":
           if (statA.weekly !== statB.weekly) return statA.weekly - statB.weekly;
@@ -204,7 +204,7 @@ const LongTermAssignmentWizard = ({
           }
           break;
       }
-      
+
       return (a.display_name || "").localeCompare(b.display_name || "", "ko");
     });
   }, [getAvailableMembers, assignmentStats, sortCriteria]);
@@ -215,37 +215,37 @@ const LongTermAssignmentWizard = ({
 
   const getCriteriaLabel = () => {
     switch (sortCriteria) {
-      case "weekly": return "이번주 배정 횟수";
-      case "monthly": return "이번달 배정 횟수";
-      case "total": return "전체 배정 횟수";
-      case "last_assigned": return "마지막 배정일";
+      case "weekly":return "이번주 배정 횟수";
+      case "monthly":return "이번달 배정 횟수";
+      case "total":return "전체 배정 횟수";
+      case "last_assigned":return "마지막 배정일";
     }
   };
 
   const getStatDisplay = (userId: string) => {
     const stat = assignmentStats.get(userId);
     if (!stat) return "";
-    
+
     switch (sortCriteria) {
-      case "weekly": return `이번주 ${stat.weekly}회`;
-      case "monthly": return `이번달 ${stat.monthly}회`;
-      case "total": return `전체 ${stat.total}회`;
-      case "last_assigned": 
-        return stat.lastDate 
-          ? format(parseISO(stat.lastDate), "M/d", { locale: ko }) 
-          : "배정 없음";
+      case "weekly":return `이번주 ${stat.weekly}회`;
+      case "monthly":return `이번달 ${stat.monthly}회`;
+      case "total":return `전체 ${stat.total}회`;
+      case "last_assigned":
+        return stat.lastDate ?
+        format(parseISO(stat.lastDate), "M/d", { locale: ko }) :
+        "배정 없음";
     }
   };
 
   const getStatValue = (userId: string) => {
     const stat = assignmentStats.get(userId);
     if (!stat) return 0;
-    
+
     switch (sortCriteria) {
-      case "weekly": return stat.weekly;
-      case "monthly": return stat.monthly;
-      case "total": return stat.total;
-      case "last_assigned": return stat.lastDate ? 1 : 0;
+      case "weekly":return stat.weekly;
+      case "monthly":return stat.monthly;
+      case "total":return stat.total;
+      case "last_assigned":return stat.lastDate ? 1 : 0;
     }
   };
 
@@ -253,15 +253,15 @@ const LongTermAssignmentWizard = ({
     <div className="space-y-6 pt-5 border-t border-border/30">
       <div className="flex items-center gap-2">
         <Wand2 className="h-4 w-4 text-primary" />
-        <h4 className="font-semibold text-foreground text-sm">배정 마법사</h4>
+        <h4 className="font-semibold text-foreground text-base">배정 마법사</h4>
       </div>
 
       {/* Sort criteria radio options */}
       <RadioGroup
         value={sortCriteria}
         onValueChange={(v) => setSortCriteria(v as SortCriteria)}
-        className="grid grid-cols-2 gap-x-4 gap-y-4"
-      >
+        className="grid grid-cols-2 gap-x-4 gap-y-4">
+        
         <div className="flex items-start space-x-2">
           <RadioGroupItem value="weekly" id="weekly" className="mt-1" />
           <Label htmlFor="weekly" className="cursor-pointer">
@@ -298,29 +298,29 @@ const LongTermAssignmentWizard = ({
       </div>
 
       {/* Available members sorted */}
-      {sortedMembers.length > 0 ? (
-        <div className="space-y-2.5">
-          <p className="text-xs font-medium text-muted-foreground">
+      {sortedMembers.length > 0 ?
+      <div className="space-y-2.5">
+          <p className="font-medium text-muted-foreground text-sm">
             가능한 멤버 ({sortedMembers.length}명)
           </p>
           {sortedMembers.map((m, idx) => {
-            const statValue = getStatValue(m.user_id);
-            return (
-              <button
-                key={m.user_id}
-                onClick={() => {
-                  setAssignTarget({
-                    userId: m.user_id,
-                    name: m.display_name,
-                    chunks: m.chunks.map((c) => ({ start_time: c.start_time, end_time: c.end_time }))
-                  });
-                  setAssignDialogOpen(true);
-                }}
-                className={cn(
-                  "w-full flex items-center gap-3 px-4 py-3.5 rounded-lg border transition-all text-left",
-                  idx === 0 ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-border hover:border-primary/30 hover:bg-muted/30"
-                )}
-              >
+          const statValue = getStatValue(m.user_id);
+          return (
+            <button
+              key={m.user_id}
+              onClick={() => {
+                setAssignTarget({
+                  userId: m.user_id,
+                  name: m.display_name,
+                  chunks: m.chunks.map((c) => ({ start_time: c.start_time, end_time: c.end_time }))
+                });
+                setAssignDialogOpen(true);
+              }}
+              className={cn(
+                "w-full flex items-center gap-3 px-4 py-3.5 rounded-lg border transition-all text-left",
+                idx === 0 ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-border hover:border-primary/30 hover:bg-muted/30"
+              )}>
+              
                 <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold">
                   {idx + 1}
                 </div>
@@ -328,68 +328,68 @@ const LongTermAssignmentWizard = ({
                   <div className="flex items-center gap-2.5">
                     <span className="font-medium text-foreground">{m.display_name}</span>
                     <span className={cn("text-xs px-1.5 py-0.5 rounded",
-                      statValue === 0 ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
-                    )}>
+                  statValue === 0 ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+                  )}>
                       {getStatDisplay(m.user_id)}
                     </span>
-                    {idx === 0 && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-medium">
+                    {idx === 0 &&
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-medium">
                         추천
                       </span>
-                    )}
+                  }
                   </div>
                   <div className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {m.chunks.map((c) => `${c.start_time}~${c.end_time}`).join(", ")}
                   </div>
                 </div>
-                {m.reason !== "가능" && (
-                  <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">
+                {m.reason !== "가능" &&
+              <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">
                     {m.reason}
                   </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="py-4 text-center text-muted-foreground text-sm">
+              }
+              </button>);
+
+        })}
+        </div> :
+
+      <div className="py-4 text-center text-muted-foreground text-sm">
           해당 날짜에 가능한 멤버가 없습니다
         </div>
-      )}
+      }
 
       {/* Unavailable members */}
-      {unavailableMembers.length > 0 && (
-        <div className="pt-2">
+      {unavailableMembers.length > 0 &&
+      <div className="pt-2">
           <p className="text-xs font-medium text-muted-foreground mb-3 flex items-center gap-1">
             <X className="h-3.5 w-3.5" />
             불가 ({unavailableMembers.length}명)
           </p>
           <div className="flex flex-wrap gap-2">
-            {unavailableMembers.map((m) => (
-              <span key={m.user_id} className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
+            {unavailableMembers.map((m) =>
+          <span key={m.user_id} className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
                 {m.display_name} <span className="text-muted-foreground/60">({m.reason})</span>
               </span>
-            ))}
+          )}
           </div>
         </div>
-      )}
+      }
 
       {/* Assign dialog */}
-      {assignTarget && (
-        <AssignTaskDialog
-          open={assignDialogOpen}
-          onOpenChange={setAssignDialogOpen}
-          projectId={projectId}
-          targetUserId={assignTarget.userId}
-          targetUserName={assignTarget.name}
-          date={selectedDate}
-          availableChunks={assignTarget.chunks}
-          onAssigned={onRefresh}
-        />
-      )}
-    </div>
-  );
+      {assignTarget &&
+      <AssignTaskDialog
+        open={assignDialogOpen}
+        onOpenChange={setAssignDialogOpen}
+        projectId={projectId}
+        targetUserId={assignTarget.userId}
+        targetUserName={assignTarget.name}
+        date={selectedDate}
+        availableChunks={assignTarget.chunks}
+        onAssigned={onRefresh} />
+
+      }
+    </div>);
+
 };
 
 export default LongTermAssignmentWizard;
