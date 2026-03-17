@@ -317,7 +317,7 @@ const LongTermAssignmentWizard = ({
                   setAssignDialogOpen(true);
                 }}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all text-left",
+                  "w-full flex items-center gap-3 px-4 py-3.5 rounded-lg border transition-all text-left",
                   idx === 0 ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-border hover:border-primary/30 hover:bg-muted/30"
                 )}
               >
