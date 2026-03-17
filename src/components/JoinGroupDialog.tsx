@@ -63,20 +63,41 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
     if (!groupInfo || !user || !displayName.trim()) return;
     setLoading(true);
     try {
+      // Check if already has a pending request
+      const { data: existingRequest } = await supabase
+        .from("group_join_requests")
+        .select("id, status")
+        .eq("group_id", groupInfo.id)
+        .eq("user_id", user.id)
+        .eq("status", "pending")
+        .maybeSingle();
+
+      if (existingRequest) {
+        toast({ title: "이미 가입 요청을 보냈습니다", description: "관리자의 승인을 기다려주세요." });
+        resetState();
+        setOpen(false);
+        return;
+      }
+
       // Update profile display name as fallback
       await supabase
         .from("profiles")
         .update({ display_name: displayName.trim() })
         .eq("user_id", user.id);
 
-      // Join group with group-specific display name
+      // Create join request instead of directly joining
       const { error: joinError } = await supabase
-        .from("group_members")
-        .insert({ group_id: groupInfo.id, user_id: user.id, role: "member", display_name: displayName.trim() });
+        .from("group_join_requests")
+        .insert({
+          group_id: groupInfo.id,
+          user_id: user.id,
+          display_name: displayName.trim(),
+          status: "pending",
+        });
 
       if (joinError) throw joinError;
 
-      toast({ title: `'${groupInfo.name}' 그룹에 참여했습니다` });
+      toast({ title: `'${groupInfo.name}' 그룹에 가입 요청을 보냈습니다`, description: "관리자가 승인하면 참여됩니다." });
       resetState();
       setOpen(false);
       onJoined();

@@ -120,6 +120,24 @@ const InvitePage = () => {
             <h2 className="font-semibold text-foreground mb-1">이미 참여 중입니다</h2>
             <p className="text-sm text-muted-foreground">{groupName} 그룹의 멤버입니다. 대시보드로 이동합니다.</p>
           </>
+        ) : status === "requested" ? (
+          <>
+            <Users className="h-8 w-8 text-primary mx-auto mb-4" />
+            <h2 className="font-semibold text-foreground mb-1">가입 요청 완료</h2>
+            <p className="text-sm text-muted-foreground mb-4">{groupName} 그룹 관리자의 승인을 기다리고 있습니다.</p>
+            <Button onClick={() => navigate("/dashboard")} variant="outline" size="sm">
+              대시보드로 이동
+            </Button>
+          </>
+        ) : status === "already_requested" ? (
+          <>
+            <Users className="h-8 w-8 text-muted-foreground/60 mx-auto mb-4" />
+            <h2 className="font-semibold text-foreground mb-1">이미 요청 중입니다</h2>
+            <p className="text-sm text-muted-foreground mb-4">{groupName} 그룹에 이미 가입 요청을 보냈습니다. 관리자의 승인을 기다려주세요.</p>
+            <Button onClick={() => navigate("/dashboard")} variant="outline" size="sm">
+              대시보드로 이동
+            </Button>
+          </>
         ) : (
           <>
             <Users className="h-8 w-8 text-muted-foreground/40 mx-auto mb-4" />
