@@ -360,12 +360,12 @@ const LongTermAssignmentWizard = ({
 
       {/* Unavailable members */}
       {unavailableMembers.length > 0 && (
-        <div className="pt-3">
-          <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
+        <div className="pt-2">
+          <p className="text-xs font-medium text-muted-foreground mb-3 flex items-center gap-1">
             <X className="h-3.5 w-3.5" />
             불가 ({unavailableMembers.length}명)
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {unavailableMembers.map((m) => (
               <span key={m.user_id} className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
                 {m.display_name} <span className="text-muted-foreground/60">({m.reason})</span>
