@@ -311,7 +311,7 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const hasAnyContent = groupEvents.length > 0 || assignments.length > 0;
   if (!hasAnyContent) return null;
 
-  const weekDates = weeks[currentWeekIdx] || weeks[0];
+  const activeDates = calMode === "weekly" ? weekDates : monthDays;
   const activeDates = calMode === "weekly" ? weekDates : monthDays;
 
   return (
