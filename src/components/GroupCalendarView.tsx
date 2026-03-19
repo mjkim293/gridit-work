@@ -91,6 +91,10 @@ function saveColorChoices(groupId: string, choices: Record<string, string>) {
   } catch {}
 }
 
+function getCurrentWeekStart() {
+  return startOfWeek(startOfToday(), { weekStartsOn: 1 });
+}
+
 const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<SlotWithProject[]>([]);
@@ -99,14 +103,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [validTags, setValidTags] = useState<Map<string, Set<string>>>(new Map());
   const [groupEvents, setGroupEvents] = useState<GroupEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const [weekStart, setWeekStart] = useState<Date>(() => {
-    const today = startOfToday();
-    const dow = today.getDay();
-    const mondayOffset = dow === 0 ? -6 : 1 - dow;
-    return addDays(today, mondayOffset);
-  });
+  const [weekStart, setWeekStart] = useState<Date>(() => getCurrentWeekStart());
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [currentMonth, setCurrentMonth] = useState<Date>(() => startOfToday());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
   const gridRef = useRef<HTMLDivElement>(null);
 
