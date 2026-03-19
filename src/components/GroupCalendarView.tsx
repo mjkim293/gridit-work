@@ -338,25 +338,25 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       {/* Navigation */}
       {calMode === "weekly" ?
       <div className="flex items-center justify-between mb-3">
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(ws, -7))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(startOfWeek(ws, { weekStartsOn: 1 }), -7))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="font-semibold text-foreground text-base">
             {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
           </span>
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(ws, 7))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(startOfWeek(ws, { weekStartsOn: 1 }), 7))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div> :
 
       <div className="flex items-center justify-between mb-3">
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(startOfMonth(m), -1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="text-xs sm:text-sm font-semibold text-foreground">
             {format(currentMonth, "yyyy년 M월", { locale: ko })}
           </span>
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, 1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(startOfMonth(m), 1))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
