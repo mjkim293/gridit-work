@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2 } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2 } from "lucide-react";
 import griditLogo from "@/assets/gridit-logo.png";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -17,8 +18,7 @@ import CreateProjectDialog from "@/components/CreateProjectDialog";
 import ProjectView from "@/components/ProjectView";
 import ManageMembersDialog from "@/components/ManageMembersDialog";
 import GroupCalendarView from "@/components/GroupCalendarView";
-import AddGroupEventDialog from "@/components/AddGroupEventDialog";
-import ManageGroupEventsDialog from "@/components/ManageGroupEventsDialog";
+import GroupEventsDialog from "@/components/GroupEventsDialog";
 import MyOverview from "@/components/MyOverview";
 import JoinRequestsDialog from "@/components/JoinRequestsDialog";
 
@@ -438,30 +438,39 @@ const Dashboard = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end">
                      {group.invite_code &&
-                  <>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="gap-1 text-xs text-muted-foreground px-2"
-                      onClick={() => copyInviteCode(group.invite_code!)}>
-                      {copiedCode === "code-" + group.invite_code ?
-                        <Check className="h-3 w-3" /> :
-                        <Copy className="h-3 w-3" />
-                      }
-                      <span className="font-mono">{group.invite_code}</span>
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="gap-1 text-xs text-muted-foreground px-2"
-                      onClick={() => copyInviteLink(group.invite_code!)}>
-                      {copiedCode === group.invite_code ?
-                        <Check className="h-3 w-3" /> :
-                        <Link2 className="h-3 w-3" />
-                      }
-                      <span className="hidden sm:inline">초대 링크</span>
-                    </Button>
-                  </>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button size="sm" variant="ghost" className="gap-1 text-xs text-muted-foreground px-2">
+                        <Share2 className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">초대</span>
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-2 space-y-1.5" align="start">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="w-full justify-start gap-2 text-xs h-8"
+                        onClick={() => copyInviteCode(group.invite_code!)}>
+                        {copiedCode === "code-" + group.invite_code ?
+                          <Check className="h-3 w-3 text-primary" /> :
+                          <Copy className="h-3 w-3" />
+                        }
+                        <span>코드 복사</span>
+                        <span className="font-mono text-muted-foreground ml-auto">{group.invite_code}</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="w-full justify-start gap-2 text-xs h-8"
+                        onClick={() => copyInviteLink(group.invite_code!)}>
+                        {copiedCode === group.invite_code ?
+                          <Check className="h-3 w-3 text-primary" /> :
+                          <Link2 className="h-3 w-3" />
+                        }
+                        <span>링크 복사</span>
+                      </Button>
+                    </PopoverContent>
+                  </Popover>
                   }
                       {group.myRole === "admin" &&
                   <>
@@ -476,8 +485,7 @@ const Dashboard = () => {
                   </>
                   }
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
-                      <AddGroupEventDialog groupId={group.id} onCreated={() => setCalendarRefreshKey((k) => k + 1)} />
-                      <ManageGroupEventsDialog groupId={group.id} isAdmin={group.myRole === "admin"} onUpdated={() => setCalendarRefreshKey((k) => k + 1)} />
+                      <GroupEventsDialog groupId={group.id} isAdmin={group.myRole === "admin"} onUpdated={() => setCalendarRefreshKey((k) => k + 1)} />
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button
