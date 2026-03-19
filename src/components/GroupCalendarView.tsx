@@ -312,7 +312,6 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   if (!hasAnyContent) return null;
 
   const activeDates = calMode === "weekly" ? weekDates : monthDays;
-  const activeDates = calMode === "weekly" ? weekDates : monthDays;
 
   return (
     <Card className="p-4 border mb-6">
