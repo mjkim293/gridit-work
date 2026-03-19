@@ -339,13 +339,13 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       {/* Navigation */}
       {calMode === "weekly" ?
       <div className="flex items-center justify-between mb-3">
-          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(ws, -7))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="font-semibold text-foreground text-base">
             {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
           </span>
-          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(ws, 7))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div> :
