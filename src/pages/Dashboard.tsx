@@ -18,8 +18,7 @@ import CreateProjectDialog from "@/components/CreateProjectDialog";
 import ProjectView from "@/components/ProjectView";
 import ManageMembersDialog from "@/components/ManageMembersDialog";
 import GroupCalendarView from "@/components/GroupCalendarView";
-import AddGroupEventDialog from "@/components/AddGroupEventDialog";
-import ManageGroupEventsDialog from "@/components/ManageGroupEventsDialog";
+import GroupEventsDialog from "@/components/GroupEventsDialog";
 import MyOverview from "@/components/MyOverview";
 import JoinRequestsDialog from "@/components/JoinRequestsDialog";
 
