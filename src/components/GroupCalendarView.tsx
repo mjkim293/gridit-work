@@ -286,27 +286,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     return [...new Set([...slotDates, ...eventDates])].sort();
   }, [slots, groupEvents]);
 
-  const weeks = useMemo(() => {
-    if (allDates.length === 0) return [];
-    const firstDate = parseISO(allDates[0]);
-    const lastDate = parseISO(allDates[allDates.length - 1]);
-    const dayOfWeek = firstDate.getDay();
-    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const startMonday = new Date(firstDate);
-    startMonday.setDate(startMonday.getDate() + mondayOffset);
-    const result: string[][] = [];
-    let current = new Date(startMonday);
-    while (current <= lastDate) {
-      const week: string[] = [];
-      for (let i = 0; i < 7; i++) {
-        week.push(format(current, "yyyy-MM-dd"));
-        current = new Date(current);
-        current.setDate(current.getDate() + 1);
-      }
-      result.push(week);
-    }
-    return result;
-  }, [allDates]);
+  const weekDates = useMemo(() => {
+    return Array.from({ length: 7 }, (_, i) => format(addDays(weekStart, i), "yyyy-MM-dd"));
+  }, [weekStart]);
 
   const formatDateShort = (d: string) => {
     try {
