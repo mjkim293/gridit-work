@@ -99,7 +99,12 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [validTags, setValidTags] = useState<Map<string, Set<string>>>(new Map());
   const [groupEvents, setGroupEvents] = useState<GroupEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
+  const [weekStart, setWeekStart] = useState<Date>(() => {
+    const today = startOfToday();
+    const dow = today.getDay();
+    const mondayOffset = dow === 0 ? -6 : 1 - dow;
+    return addDays(today, mondayOffset);
+  });
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
@@ -281,27 +286,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
     return [...new Set([...slotDates, ...eventDates])].sort();
   }, [slots, groupEvents]);
 
-  const weeks = useMemo(() => {
-    if (allDates.length === 0) return [];
-    const firstDate = parseISO(allDates[0]);
-    const lastDate = parseISO(allDates[allDates.length - 1]);
-    const dayOfWeek = firstDate.getDay();
-    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const startMonday = new Date(firstDate);
-    startMonday.setDate(startMonday.getDate() + mondayOffset);
-    const result: string[][] = [];
-    let current = new Date(startMonday);
-    while (current <= lastDate) {
-      const week: string[] = [];
-      for (let i = 0; i < 7; i++) {
-        week.push(format(current, "yyyy-MM-dd"));
-        current = new Date(current);
-        current.setDate(current.getDate() + 1);
-      }
-      result.push(week);
-    }
-    return result;
-  }, [allDates]);
+  const weekDates = useMemo(() => {
+    return Array.from({ length: 7 }, (_, i) => format(addDays(weekStart, i), "yyyy-MM-dd"));
+  }, [weekStart]);
 
   const formatDateShort = (d: string) => {
     try {
@@ -324,7 +311,6 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const hasAnyContent = groupEvents.length > 0 || assignments.length > 0;
   if (!hasAnyContent) return null;
 
-  const weekDates = weeks[currentWeekIdx] || weeks[0];
   const activeDates = calMode === "weekly" ? weekDates : monthDays;
 
   return (
@@ -353,13 +339,13 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       {/* Navigation */}
       {calMode === "weekly" ?
       <div className="flex items-center justify-between mb-3">
-          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx === 0} onClick={() => setCurrentWeekIdx((i) => Math.max(0, i - 1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(ws, -7))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="font-semibold text-foreground text-base">
             {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
           </span>
-          <Button size="sm" variant="ghost" className="h-7 px-2" disabled={currentWeekIdx >= weeks.length - 1} onClick={() => setCurrentWeekIdx((i) => Math.min(weeks.length - 1, i + 1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(ws, 7))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div> :
