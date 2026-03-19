@@ -91,6 +91,10 @@ function saveColorChoices(groupId: string, choices: Record<string, string>) {
   } catch {}
 }
 
+function getCurrentWeekStart() {
+  return startOfWeek(startOfToday(), { weekStartsOn: 1 });
+}
+
 const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const { user } = useAuth();
   const [slots, setSlots] = useState<SlotWithProject[]>([]);
@@ -99,14 +103,9 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
   const [validTags, setValidTags] = useState<Map<string, Set<string>>>(new Map());
   const [groupEvents, setGroupEvents] = useState<GroupEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const [weekStart, setWeekStart] = useState<Date>(() => {
-    const today = startOfToday();
-    const dow = today.getDay();
-    const mondayOffset = dow === 0 ? -6 : 1 - dow;
-    return addDays(today, mondayOffset);
-  });
+  const [weekStart, setWeekStart] = useState<Date>(() => getCurrentWeekStart());
   const [calMode, setCalMode] = useState<"weekly" | "monthly">("weekly");
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [currentMonth, setCurrentMonth] = useState<Date>(() => startOfToday());
   const [colorChoices, setColorChoices] = useState<Record<string, string>>(() => loadColorChoices(groupId));
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -339,25 +338,25 @@ const GroupCalendarView = ({ groupId, projects }: GroupCalendarViewProps) => {
       {/* Navigation */}
       {calMode === "weekly" ?
       <div className="flex items-center justify-between mb-3">
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(ws, -7))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(startOfWeek(ws, { weekStartsOn: 1 }), -7))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="font-semibold text-foreground text-base">
             {formatDateShort(weekDates[0])} ~ {formatDateShort(weekDates[6])}
           </span>
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(ws, 7))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setWeekStart((ws) => addDays(startOfWeek(ws, { weekStartsOn: 1 }), 7))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div> :
 
       <div className="flex items-center justify-between mb-3">
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, -1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(startOfMonth(m), -1))}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="text-xs sm:text-sm font-semibold text-foreground">
             {format(currentMonth, "yyyy년 M월", { locale: ko })}
           </span>
-          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(m, 1))}>
+          <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setCurrentMonth((m) => addMonths(startOfMonth(m), 1))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
