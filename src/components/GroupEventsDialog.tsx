@@ -161,9 +161,11 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
   };
 
   const saveEdit = async () => {
-    if (!editingId || !editForm.title.trim()) return;
+    if (!editingId || !editForm.title.trim() || !editForm.date) return;
     const { error } = await supabase.from("group_events").update({
-      title: editForm.title.trim(), location: editForm.location.trim() || null,
+      title: editForm.title.trim(), date: editForm.date,
+      start_time: editForm.startTime || "00:00", end_time: editForm.endTime || editForm.startTime || "00:00",
+      location: editForm.location.trim() || null,
       memo: editForm.memo.trim() || null, category: editForm.category.trim() || "그룹 일정",
     }).eq("id", editingId);
     if (error) { toast({ title: "수정 실패", description: error.message, variant: "destructive" }); }
