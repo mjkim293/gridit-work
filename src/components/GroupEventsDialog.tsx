@@ -288,7 +288,7 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">시작 시간 *</Label>
+                <Label className="text-xs">시작 시간</Label>
                 <Input type="text" inputMode="numeric" value={startTime} onChange={(e) => setStartTime(formatTimeInput(e.target.value))} placeholder="14:00" maxLength={5} className="h-9 text-sm mt-1" />
               </div>
               <div>
