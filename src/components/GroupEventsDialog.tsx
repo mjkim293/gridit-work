@@ -77,7 +77,7 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
   const [events, setEvents] = useState<GroupEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState({ title: "", location: "", memo: "", category: "" });
+  const [editForm, setEditForm] = useState({ title: "", date: "", startTime: "", endTime: "", location: "", memo: "", category: "" });
 
   useEffect(() => {
     if (!open) return;
