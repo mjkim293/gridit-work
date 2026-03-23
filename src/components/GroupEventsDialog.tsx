@@ -122,8 +122,8 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
   };
 
   const handleSubmit = async () => {
-    if (!user || !title.trim() || !date || !startTime) {
-      toast({ title: "필수 항목을 입력해 주세요", variant: "destructive" });
+    if (!user || !title.trim() || !date) {
+      toast({ title: "제목과 날짜를 입력해 주세요", variant: "destructive" });
       return;
     }
     setSaving(true);
