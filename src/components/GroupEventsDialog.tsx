@@ -339,6 +339,29 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
                                 </div>
                               </div>
                               <div>
+                                <Label className="text-[10px]">날짜</Label>
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                    <Button variant="outline" className={cn("w-full h-8 text-xs mt-0.5 justify-start text-left font-normal", !editForm.date && "text-muted-foreground")}>
+                                      <CalendarIcon className="mr-2 h-3 w-3" />{editForm.date ? formatDateDisplay(editForm.date) : "날짜 선택"}
+                                    </Button>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar mode="single" selected={editForm.date ? parseISO(editForm.date) : undefined} onSelect={(d) => d && setEditForm({ ...editForm, date: formatDateValue(d) })} initialFocus className={cn("p-3 pointer-events-auto")} />
+                                  </PopoverContent>
+                                </Popover>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                  <Label className="text-[10px]">시작 시간</Label>
+                                  <Input type="text" inputMode="numeric" value={editForm.startTime} onChange={(e) => setEditForm({ ...editForm, startTime: formatTimeInput(e.target.value) })} placeholder="14:00" maxLength={5} className="h-8 text-xs mt-0.5" />
+                                </div>
+                                <div>
+                                  <Label className="text-[10px]">종료 시간</Label>
+                                  <Input type="text" inputMode="numeric" value={editForm.endTime} onChange={(e) => setEditForm({ ...editForm, endTime: formatTimeInput(e.target.value) })} placeholder="15:00" maxLength={5} className="h-8 text-xs mt-0.5" />
+                                </div>
+                              </div>
+                              <div>
                                 <Label className="text-[10px]">장소</Label>
                                 <Input value={editForm.location} onChange={(e) => setEditForm({ ...editForm, location: e.target.value })} className="h-8 text-xs mt-0.5" />
                               </div>
