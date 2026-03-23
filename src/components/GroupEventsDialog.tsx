@@ -77,7 +77,7 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
   const [events, setEvents] = useState<GroupEvent[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState({ title: "", location: "", memo: "", category: "" });
+  const [editForm, setEditForm] = useState({ title: "", date: "", startTime: "", endTime: "", location: "", memo: "", category: "" });
 
   useEffect(() => {
     if (!open) return;
@@ -122,8 +122,8 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
   };
 
   const handleSubmit = async () => {
-    if (!user || !title.trim() || !date || !startTime) {
-      toast({ title: "필수 항목을 입력해 주세요", variant: "destructive" });
+    if (!user || !title.trim() || !date) {
+      toast({ title: "제목과 날짜를 입력해 주세요", variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -131,7 +131,7 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
       const dates = generateDates();
       const rows = dates.map((d) => ({
         group_id: groupId, created_by: user.id, title: title.trim(), date: d,
-        start_time: startTime, end_time: endTime || startTime,
+        start_time: startTime || "00:00", end_time: endTime || startTime || "00:00",
         location: location.trim() || null, memo: memo.trim() || null,
         category: category.trim() || "그룹 일정", recurrence,
         recurrence_end_date: recurrence !== "none" && recurrenceEndDate ? recurrenceEndDate : null,
@@ -153,13 +153,19 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
 
   const startEdit = (evt: GroupEvent) => {
     setEditingId(evt.id);
-    setEditForm({ title: evt.title, location: evt.location || "", memo: evt.memo || "", category: evt.category || "" });
+    setEditForm({
+      title: evt.title, date: evt.date,
+      startTime: formatTime(evt.start_time), endTime: formatTime(evt.end_time),
+      location: evt.location || "", memo: evt.memo || "", category: evt.category || "",
+    });
   };
 
   const saveEdit = async () => {
-    if (!editingId || !editForm.title.trim()) return;
+    if (!editingId || !editForm.title.trim() || !editForm.date) return;
     const { error } = await supabase.from("group_events").update({
-      title: editForm.title.trim(), location: editForm.location.trim() || null,
+      title: editForm.title.trim(), date: editForm.date,
+      start_time: editForm.startTime || "00:00", end_time: editForm.endTime || editForm.startTime || "00:00",
+      location: editForm.location.trim() || null,
       memo: editForm.memo.trim() || null, category: editForm.category.trim() || "그룹 일정",
     }).eq("id", editingId);
     if (error) { toast({ title: "수정 실패", description: error.message, variant: "destructive" }); }
@@ -282,7 +288,7 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs">시작 시간 *</Label>
+                <Label className="text-xs">시작 시간</Label>
                 <Input type="text" inputMode="numeric" value={startTime} onChange={(e) => setStartTime(formatTimeInput(e.target.value))} placeholder="14:00" maxLength={5} className="h-9 text-sm mt-1" />
               </div>
               <div>
@@ -330,6 +336,29 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
                                 <div>
                                   <Label className="text-[10px]">범주</Label>
                                   <Input value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} className="h-8 text-xs mt-0.5" placeholder="그룹 일정" />
+                                </div>
+                              </div>
+                              <div>
+                                <Label className="text-[10px]">날짜</Label>
+                                <Popover>
+                                  <PopoverTrigger asChild>
+                                    <Button variant="outline" className={cn("w-full h-8 text-xs mt-0.5 justify-start text-left font-normal", !editForm.date && "text-muted-foreground")}>
+                                      <CalendarIcon className="mr-2 h-3 w-3" />{editForm.date ? formatDateDisplay(editForm.date) : "날짜 선택"}
+                                    </Button>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar mode="single" selected={editForm.date ? parseISO(editForm.date) : undefined} onSelect={(d) => d && setEditForm({ ...editForm, date: formatDateValue(d) })} initialFocus className={cn("p-3 pointer-events-auto")} />
+                                  </PopoverContent>
+                                </Popover>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                  <Label className="text-[10px]">시작 시간</Label>
+                                  <Input type="text" inputMode="numeric" value={editForm.startTime} onChange={(e) => setEditForm({ ...editForm, startTime: formatTimeInput(e.target.value) })} placeholder="14:00" maxLength={5} className="h-8 text-xs mt-0.5" />
+                                </div>
+                                <div>
+                                  <Label className="text-[10px]">종료 시간</Label>
+                                  <Input type="text" inputMode="numeric" value={editForm.endTime} onChange={(e) => setEditForm({ ...editForm, endTime: formatTimeInput(e.target.value) })} placeholder="15:00" maxLength={5} className="h-8 text-xs mt-0.5" />
                                 </div>
                               </div>
                               <div>
