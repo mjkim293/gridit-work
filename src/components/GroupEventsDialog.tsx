@@ -153,7 +153,11 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
 
   const startEdit = (evt: GroupEvent) => {
     setEditingId(evt.id);
-    setEditForm({ title: evt.title, location: evt.location || "", memo: evt.memo || "", category: evt.category || "" });
+    setEditForm({
+      title: evt.title, date: evt.date,
+      startTime: formatTime(evt.start_time), endTime: formatTime(evt.end_time),
+      location: evt.location || "", memo: evt.memo || "", category: evt.category || "",
+    });
   };
 
   const saveEdit = async () => {
