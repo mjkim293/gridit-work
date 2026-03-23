@@ -131,7 +131,7 @@ const GroupEventsDialog = ({ groupId, isAdmin, onUpdated }: GroupEventsDialogPro
       const dates = generateDates();
       const rows = dates.map((d) => ({
         group_id: groupId, created_by: user.id, title: title.trim(), date: d,
-        start_time: startTime, end_time: endTime || startTime,
+        start_time: startTime || "00:00", end_time: endTime || startTime || "00:00",
         location: location.trim() || null, memo: memo.trim() || null,
         category: category.trim() || "그룹 일정", recurrence,
         recurrence_end_date: recurrence !== "none" && recurrenceEndDate ? recurrenceEndDate : null,
