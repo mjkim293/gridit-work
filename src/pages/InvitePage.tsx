@@ -58,18 +58,24 @@ const InvitePage = () => {
         return;
       }
 
-      // Check if already has a pending request
+      // Check if already has a request
       const { data: existingRequest } = await supabase
         .from("group_join_requests")
         .select("id, status")
         .eq("group_id", group.id)
         .eq("user_id", user.id)
-        .eq("status", "pending")
         .maybeSingle();
 
       if (existingRequest) {
-        setStatus("already_requested");
-        return;
+        if (existingRequest.status === "pending") {
+          setStatus("already_requested");
+          return;
+        }
+        // Delete old non-pending request so we can create a new one
+        await supabase
+          .from("group_join_requests")
+          .delete()
+          .eq("id", existingRequest.id);
       }
 
       setStatus("joining");

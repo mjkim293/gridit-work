@@ -69,14 +69,20 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
         .select("id, status")
         .eq("group_id", groupInfo.id)
         .eq("user_id", user.id)
-        .eq("status", "pending")
         .maybeSingle();
 
       if (existingRequest) {
-        toast({ title: "이미 가입 요청을 보냈습니다", description: "관리자의 승인을 기다려주세요." });
-        resetState();
-        setOpen(false);
-        return;
+        if (existingRequest.status === "pending") {
+          toast({ title: "이미 가입 요청을 보냈습니다", description: "관리자의 승인을 기다려주세요." });
+          resetState();
+          setOpen(false);
+          return;
+        }
+        // Delete old non-pending request so we can create a new one
+        await supabase
+          .from("group_join_requests")
+          .delete()
+          .eq("id", existingRequest.id);
       }
 
       // Update profile display name as fallback
