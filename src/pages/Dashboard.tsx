@@ -96,15 +96,28 @@ const Dashboard = () => {
   const saveProfileName = async () => {
     const trimmed = nameInput.trim();
     if (!trimmed || !user) return;
-    const { error } = await supabase.
-    from("profiles").
-    update({ display_name: trimmed }).
-    eq("user_id", user.id);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ display_name: trimmed })
+      .eq("user_id", user.id);
     if (error) {
       toast({ title: "이름 변경 실패", description: error.message, variant: "destructive" });
     } else {
+      // Propagate name change to all group_members and project_members
+      await Promise.all([
+        supabase
+          .from("group_members")
+          .update({ display_name: trimmed })
+          .eq("user_id", user.id),
+        supabase
+          .from("project_members")
+          .update({ display_name: trimmed })
+          .eq("user_id", user.id),
+      ]);
       setProfileName(trimmed);
       toast({ title: "이름이 변경되었습니다" });
+      // Refresh data to reflect changes
+      fetchData();
     }
     setEditingName(false);
   };
