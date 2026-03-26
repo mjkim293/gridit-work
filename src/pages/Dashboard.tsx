@@ -55,6 +55,8 @@ const Dashboard = () => {
   const [profileName, setProfileName] = useState("");
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState("");
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
+  const [projectNameInput, setProjectNameInput] = useState("");
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
     const { error } = await supabase.from("projects").update({ hidden: !currentHidden }).eq("id", projectId);
@@ -64,6 +66,19 @@ const Dashboard = () => {
       toast({ title: currentHidden ? "프로젝트가 표시됩니다" : "프로젝트가 숨겨졌습니다" });
       fetchData();
     }
+  };
+
+  const saveProjectName = async (projectId: string) => {
+    const trimmed = projectNameInput.trim();
+    if (!trimmed) { setEditingProjectId(null); return; }
+    const { error } = await supabase.from("projects").update({ name: trimmed }).eq("id", projectId);
+    if (error) {
+      toast({ title: "이름 변경 실패", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "프로젝트 이름이 변경되었습니다" });
+      fetchData();
+    }
+    setEditingProjectId(null);
   };
 
   const deleteProject = async (projectId: string, projectName: string) => {
@@ -571,7 +586,30 @@ const Dashboard = () => {
                                       </div>
                                       <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-1.5">
-                                          <h3 className="font-medium text-foreground truncate text-base">{project.name}</h3>
+                                          {editingProjectId === project.id ? (
+                                            <form onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); saveProjectName(project.id); }} onClick={(e) => e.stopPropagation()} className="flex-1 min-w-0">
+                                              <input
+                                                autoFocus
+                                                value={projectNameInput}
+                                                onChange={(e) => setProjectNameInput(e.target.value)}
+                                                onBlur={() => saveProjectName(project.id)}
+                                                onKeyDown={(e) => { if (e.key === "Escape") setEditingProjectId(null); }}
+                                                className="h-7 w-full rounded-md border border-input bg-background px-2 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary"
+                                              />
+                                            </form>
+                                          ) : (
+                                            <h3 className="font-medium text-foreground truncate text-base flex items-center gap-1">
+                                              {project.name}
+                                              {group.myRole === "admin" && (
+                                                <button
+                                                  onClick={(e) => { e.stopPropagation(); setEditingProjectId(project.id); setProjectNameInput(project.name); }}
+                                                  className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                                  title="이름 수정">
+                                                  <Pencil className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                                                </button>
+                                              )}
+                                            </h3>
+                                          )}
                                           {project.survey_type === "long_term" &&
                                   <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium shrink-0">장기</span>
                                   }
