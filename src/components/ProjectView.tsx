@@ -215,6 +215,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [pendingModeSwitch, setPendingModeSwitch] = useState<"vote" | "free" | null>(null);
   const [editingMyName, setEditingMyName] = useState(false);
   const [myProjectName, setMyProjectName] = useState("");
+  const [editingProjectName, setEditingProjectName] = useState(false);
+  const [projectNameInput, setProjectNameInput] = useState("");
 
   const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
     setGridSlots(slots);
@@ -426,7 +428,57 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               <ArrowLeft className="h-5 w-5" />
             </button>
             <FolderOpen className="text-primary shrink-0 hidden sm:block w-[17px] h-[17px]" />
-            <span className="font-bold text-foreground text-sm truncate min-w-0 flex-1 sm:text-lg">{project.name}</span>
+            {editingProjectName ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const trimmed = projectNameInput.trim();
+                  if (!trimmed || !project) return;
+                  const { error } = await supabase.from("projects").update({ name: trimmed }).eq("id", project.id);
+                  if (error) {
+                    toast({ title: "이름 변경 실패", description: error.message, variant: "destructive" });
+                  } else {
+                    setProject({ ...project, name: trimmed });
+                    toast({ title: "프로젝트 이름이 변경되었습니다" });
+                  }
+                  setEditingProjectName(false);
+                }}
+                className="flex items-center gap-1 min-w-0 flex-1"
+              >
+                <Input
+                  autoFocus
+                  value={projectNameInput}
+                  onChange={(e) => setProjectNameInput(e.target.value)}
+                  onBlur={async () => {
+                    const trimmed = projectNameInput.trim();
+                    if (!trimmed || !project) { setEditingProjectName(false); return; }
+                    const { error } = await supabase.from("projects").update({ name: trimmed }).eq("id", project.id);
+                    if (error) {
+                      toast({ title: "이름 변경 실패", description: error.message, variant: "destructive" });
+                    } else {
+                      setProject({ ...project, name: trimmed });
+                      toast({ title: "프로젝트 이름이 변경되었습니다" });
+                    }
+                    setEditingProjectName(false);
+                  }}
+                  className="h-7 sm:h-8 text-sm sm:text-lg font-bold px-2"
+                />
+              </form>
+            ) : (
+              <span
+                className={cn("font-bold text-foreground text-sm truncate min-w-0 flex-1 sm:text-lg", isAdmin && "cursor-pointer hover:text-primary transition-colors")}
+                onClick={() => {
+                  if (isAdmin && project) {
+                    setProjectNameInput(project.name);
+                    setEditingProjectName(true);
+                  }
+                }}
+                title={isAdmin ? "클릭하여 이름 수정" : undefined}
+              >
+                {project.name}
+                {isAdmin && <Pencil className="inline h-3 w-3 ml-1.5 opacity-40" />}
+              </span>
+            )}
             <span
               className={`text-[10px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full font-medium whitespace-nowrap shrink-0 ${
               project.status === "수집 중" ?
