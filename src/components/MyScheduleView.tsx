@@ -23,6 +23,7 @@ interface AssignmentRow {
   user_id: string;
   time_slot_id: string;
   reason: string | null;
+  self_registered?: boolean;
 }
 
 interface SlotRow {
