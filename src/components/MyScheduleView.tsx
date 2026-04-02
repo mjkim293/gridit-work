@@ -506,13 +506,21 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                               <span className="text-sm font-semibold text-foreground">
                                 {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                               </span>
-                              <a
-                              href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
-                              
-                                <CalendarIcon className="h-3.5 w-3.5" />
+                              <div className="flex items-center gap-1">
+                                {entry.selfRegistered && (
+                                  <button
+                                    onClick={() => deleteAssignment(entry.assignmentId, entry.slot.id, true)}
+                                    className="text-muted-foreground hover:text-destructive transition-colors p-0.5"
+                                    title="일정 삭제">
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                                <a
+                                href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+                                  <CalendarIcon className="h-3.5 w-3.5" />
                               </a>
                             </div>
                             {entry.slot.tag && validTags.has(entry.slot.tag) &&
