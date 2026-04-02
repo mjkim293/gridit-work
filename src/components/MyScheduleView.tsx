@@ -671,14 +671,23 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                                 {entry.slot.tag}
                               </span>
                         }
-                            <a
-                          href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ml-auto shrink-0 text-muted-foreground hover:text-primary">
-                          
-                              <CalendarIcon className="h-3.5 w-3.5" />
-                            </a>
+                            <div className="ml-auto flex items-center gap-1 shrink-0">
+                              {entry.selfRegistered && (
+                                <button
+                                  onClick={() => deleteAssignment(entry.assignmentId, entry.slot.id, true)}
+                                  className="text-muted-foreground hover:text-destructive transition-colors p-0.5"
+                                  title="일정 삭제">
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                              <a
+                                href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-muted-foreground hover:text-primary">
+                                <CalendarIcon className="h-3.5 w-3.5" />
+                              </a>
+                            </div>
                           </div>
                           {getUserMemo(entry.reason) &&
                       <span className="text-[10px] text-foreground/70 font-medium">{getUserMemo(entry.reason)}</span>
