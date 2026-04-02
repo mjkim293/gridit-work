@@ -412,7 +412,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       const weekDates = myWeeks[weekIdx] || myWeeks[2];
 
       // Collect entries for the week
-      const weekEntries: {date: Date;dateStr: string;entries: {slot: SlotRow;reason: string | null;}[];}[] = [];
+      const weekEntries: {date: Date;dateStr: string;entries: {slot: SlotRow;reason: string | null;assignmentId: string;selfRegistered: boolean;}[];}[] = [];
       for (const date of weekDates) {
         const dateStr = format(date, "yyyy-MM-dd");
         const entries = myAssignmentsByDate.get(dateStr) || [];
