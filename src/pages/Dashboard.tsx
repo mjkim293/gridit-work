@@ -82,12 +82,42 @@ const Dashboard = () => {
   };
 
   const deleteProject = async (projectId: string, projectName: string) => {
-    const { error } = await supabase.from("projects").delete().eq("id", projectId);
-    if (error) {
-      toast({ title: "삭제 실패", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: `"${projectName}" 프로젝트가 삭제되었습니다` });
-      fetchData();
+    // First delete all related data to avoid FK issues
+    try {
+      // Delete assignments via time_slots
+      const { data: slotIds } = await supabase
+        .from("time_slots")
+        .select("id")
+        .eq("project_id", projectId);
+      
+      if (slotIds && slotIds.length > 0) {
+        const ids = slotIds.map(s => s.id);
+        await supabase.from("assignments").delete().in("time_slot_id", ids);
+        await supabase.from("availability").delete().in("time_slot_id", ids);
+      }
+      
+      // Delete other related data
+      await Promise.all([
+        supabase.from("time_slots").delete().eq("project_id", projectId),
+        supabase.from("project_members").delete().eq("project_id", projectId),
+        supabase.from("project_tags").delete().eq("project_id", projectId),
+        supabase.from("meeting_availability").delete().eq("project_id", projectId),
+        supabase.from("weekly_availability").delete().eq("project_id", projectId),
+        supabase.from("blocked_dates").delete().eq("project_id", projectId),
+      ]);
+      
+      // Finally delete the project
+      const { error } = await supabase.from("projects").delete().eq("id", projectId);
+      if (error) {
+        toast({ title: "삭제 실패", description: error.message, variant: "destructive" });
+      } else {
+        toast({ title: `"${projectName}" 프로젝트가 삭제되었습니다` });
+        if (selectedProject === projectId) setSelectedProject(null);
+        setCalendarRefreshKey((k) => k + 1);
+        fetchData();
+      }
+    } catch (err: any) {
+      toast({ title: "삭제 실패", description: err.message || "알 수 없는 오류", variant: "destructive" });
     }
   };
 
@@ -444,6 +474,7 @@ const Dashboard = () => {
 
           <div className="space-y-8">
               <MyOverview
+              key={`overview-${calendarRefreshKey}`}
               groupIds={groups.map((g) => g.id)}
               groupNames={Object.fromEntries(groups.map((g) => [g.id, g.name]))}
               onScheduleAdded={() => setCalendarRefreshKey((k) => k + 1)}

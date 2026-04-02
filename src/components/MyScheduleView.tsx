@@ -7,8 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, Trash2 } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
+import { toast } from "@/hooks/use-toast";
 import AddPersonalScheduleDialog from "./AddPersonalScheduleDialog";
 
 
@@ -23,6 +24,7 @@ interface AssignmentRow {
   user_id: string;
   time_slot_id: string;
   reason: string | null;
+  self_registered?: boolean;
 }
 
 interface SlotRow {
@@ -101,7 +103,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
           const { data: assignData } = await supabase.
           from("assignments").
-          select("id, user_id, time_slot_id, reason").
+          select("id, user_id, time_slot_id, reason, self_registered").
           in("time_slot_id", slotIds);
 
           setAssignments(assignData || []);
@@ -222,18 +224,36 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
   // My assignments by date
   const myAssignmentsByDate = useMemo(() => {
-    if (!user) return new Map<string, {slot: SlotRow;reason: string | null;}[]>();
-    const map = new Map<string, {slot: SlotRow;reason: string | null;}[]>();
+    if (!user) return new Map<string, {slot: SlotRow;reason: string | null;assignmentId: string;selfRegistered: boolean;}[]>();
+    const map = new Map<string, {slot: SlotRow;reason: string | null;assignmentId: string;selfRegistered: boolean;}[]>();
     const myAssigns = assignments.filter((a) => a.user_id === user.id);
     for (const a of myAssigns) {
       const slot = slots.find((s) => s.id === a.time_slot_id);
       if (!slot) continue;
       const list = map.get(slot.date) || [];
-      list.push({ slot, reason: a.reason });
+      list.push({ slot, reason: a.reason, assignmentId: a.id, selfRegistered: !!a.self_registered });
       map.set(slot.date, list);
     }
     return map;
   }, [assignments, slots, user]);
+
+  const deleteAssignment = async (assignmentId: string, slotId: string, isSelfRegistered: boolean) => {
+    try {
+      const { error: aErr } = await supabase.from("assignments").delete().eq("id", assignmentId);
+      if (aErr) throw aErr;
+      // If self-registered, also delete the time slot (it was created by this user)
+      if (isSelfRegistered) {
+        await supabase.from("time_slots").delete().eq("id", slotId);
+      }
+      setAssignments((prev) => prev.filter((a) => a.id !== assignmentId));
+      if (isSelfRegistered) {
+        setSlots((prev) => prev.filter((s) => s.id !== slotId));
+      }
+      toast({ title: "일정이 삭제되었습니다" });
+    } catch (e: any) {
+      toast({ title: "삭제 실패", description: e.message, variant: "destructive" });
+    }
+  };
 
   // Grid data
   const dates = useMemo(() => [...new Set(slots.map((s) => s.date))].sort(), [slots]);
@@ -392,7 +412,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
       const weekDates = myWeeks[weekIdx] || myWeeks[2];
 
       // Collect entries for the week
-      const weekEntries: {date: Date;dateStr: string;entries: {slot: SlotRow;reason: string | null;}[];}[] = [];
+      const weekEntries: {date: Date;dateStr: string;entries: {slot: SlotRow;reason: string | null;assignmentId: string;selfRegistered: boolean;}[];}[] = [];
       for (const date of weekDates) {
         const dateStr = format(date, "yyyy-MM-dd");
         const entries = myAssignmentsByDate.get(dateStr) || [];
@@ -486,14 +506,23 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                               <span className="text-sm font-semibold text-foreground">
                                 {formatTime(entry.slot.start_time)} - {formatTime(entry.slot.end_time)}
                               </span>
-                              <a
-                              href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
-                              
-                                <CalendarIcon className="h-3.5 w-3.5" />
-                              </a>
+                              <div className="flex items-center gap-1">
+                                {entry.selfRegistered && (
+                                  <button
+                                    onClick={() => deleteAssignment(entry.assignmentId, entry.slot.id, true)}
+                                    className="text-muted-foreground hover:text-destructive transition-colors p-0.5"
+                                    title="일정 삭제">
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                                <a
+                                  href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+                                  <CalendarIcon className="h-3.5 w-3.5" />
+                                </a>
+                              </div>
                             </div>
                             {entry.slot.tag && validTags.has(entry.slot.tag) &&
                           <div className="text-xs font-semibold text-primary mt-1">
@@ -642,14 +671,23 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                                 {entry.slot.tag}
                               </span>
                         }
-                            <a
-                          href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ml-auto shrink-0 text-muted-foreground hover:text-primary">
-                          
-                              <CalendarIcon className="h-3.5 w-3.5" />
-                            </a>
+                            <div className="ml-auto flex items-center gap-1 shrink-0">
+                              {entry.selfRegistered && (
+                                <button
+                                  onClick={() => deleteAssignment(entry.assignmentId, entry.slot.id, true)}
+                                  className="text-muted-foreground hover:text-destructive transition-colors p-0.5"
+                                  title="일정 삭제">
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                              <a
+                                href={buildGoogleCalUrl(expandedDate, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-muted-foreground hover:text-primary">
+                                <CalendarIcon className="h-3.5 w-3.5" />
+                              </a>
+                            </div>
                           </div>
                           {getUserMemo(entry.reason) &&
                       <span className="text-[10px] text-foreground/70 font-medium">{getUserMemo(entry.reason)}</span>
