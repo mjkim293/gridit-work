@@ -223,18 +223,36 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
   // My assignments by date
   const myAssignmentsByDate = useMemo(() => {
-    if (!user) return new Map<string, {slot: SlotRow;reason: string | null;}[]>();
-    const map = new Map<string, {slot: SlotRow;reason: string | null;}[]>();
+    if (!user) return new Map<string, {slot: SlotRow;reason: string | null;assignmentId: string;selfRegistered: boolean;}[]>();
+    const map = new Map<string, {slot: SlotRow;reason: string | null;assignmentId: string;selfRegistered: boolean;}[]>();
     const myAssigns = assignments.filter((a) => a.user_id === user.id);
     for (const a of myAssigns) {
       const slot = slots.find((s) => s.id === a.time_slot_id);
       if (!slot) continue;
       const list = map.get(slot.date) || [];
-      list.push({ slot, reason: a.reason });
+      list.push({ slot, reason: a.reason, assignmentId: a.id, selfRegistered: !!a.self_registered });
       map.set(slot.date, list);
     }
     return map;
   }, [assignments, slots, user]);
+
+  const deleteAssignment = async (assignmentId: string, slotId: string, isSelfRegistered: boolean) => {
+    try {
+      const { error: aErr } = await supabase.from("assignments").delete().eq("id", assignmentId);
+      if (aErr) throw aErr;
+      // If self-registered, also delete the time slot (it was created by this user)
+      if (isSelfRegistered) {
+        await supabase.from("time_slots").delete().eq("id", slotId);
+      }
+      setAssignments((prev) => prev.filter((a) => a.id !== assignmentId));
+      if (isSelfRegistered) {
+        setSlots((prev) => prev.filter((s) => s.id !== slotId));
+      }
+      toast({ title: "일정이 삭제되었습니다" });
+    } catch (e: any) {
+      toast({ title: "삭제 실패", description: e.message, variant: "destructive" });
+    }
+  };
 
   // Grid data
   const dates = useMemo(() => [...new Set(slots.map((s) => s.date))].sort(), [slots]);
