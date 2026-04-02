@@ -474,6 +474,7 @@ const Dashboard = () => {
 
           <div className="space-y-8">
               <MyOverview
+              key={`overview-${calendarRefreshKey}`}
               groupIds={groups.map((g) => g.id)}
               groupNames={Object.fromEntries(groups.map((g) => [g.id, g.name]))}
               onScheduleAdded={() => setCalendarRefreshKey((k) => k + 1)}
