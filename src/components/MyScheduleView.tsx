@@ -102,7 +102,7 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
 
           const { data: assignData } = await supabase.
           from("assignments").
-          select("id, user_id, time_slot_id, reason").
+          select("id, user_id, time_slot_id, reason, self_registered").
           in("time_slot_id", slotIds);
 
           setAssignments(assignData || []);
