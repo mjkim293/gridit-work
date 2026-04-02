@@ -516,12 +516,13 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                                   </button>
                                 )}
                                 <a
-                                href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
+                                  href={buildGoogleCalUrl(dateStr, entry.slot.start_time, entry.slot.end_time, entry.slot.tag ? `${projectName || "배정 일정"} - ${entry.slot.tag}` : undefined)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[10px] text-muted-foreground hover:text-primary flex items-center gap-0.5">
                                   <CalendarIcon className="h-3.5 w-3.5" />
-                              </a>
+                                </a>
+                              </div>
                             </div>
                             {entry.slot.tag && validTags.has(entry.slot.tag) &&
                           <div className="text-xs font-semibold text-primary mt-1">
