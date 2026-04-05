@@ -76,6 +76,8 @@ interface CurrentProjectAssignment {
   start_time: string;
   end_time: string;
   tag: string | null;
+  time_slot_id: string;
+  assignment_id: string;
 }
 
 const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
