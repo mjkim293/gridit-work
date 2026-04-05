@@ -824,13 +824,13 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               </div>
                             </PopoverTrigger>
                             {dayAssignments.length > 0 &&
-                        <PopoverContent className="w-64 p-3" side="right" align="start">
+                        <PopoverContent className="w-72 p-3" side="right" align="start">
                                 <div className="space-y-2">
                                   <div className="text-xs font-semibold text-foreground border-b border-border pb-1.5">
                                     {format(date, "M월 d일 (EEE)", { locale: ko })} 배정 내역
                                   </div>
                                   {dayAssignments.map((a, idx) =>
-                            <div key={idx} className="flex items-start gap-2 text-xs">
+                            <div key={idx} className="flex items-start gap-2 text-xs group">
                                       <div className="flex-1 space-y-0.5">
                                         <div className="font-medium text-foreground">{getName(a.user_id)}</div>
                                         <div className="text-muted-foreground">
@@ -840,6 +840,46 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                                       {a.tag &&
                               <span className="text-[10px] bg-primary/10 text-primary rounded px-1.5 py-0.5 shrink-0">{a.tag}</span>
                               }
+                                      {isAdmin && (
+                                        <div className="flex items-center gap-1 shrink-0">
+                                          <button
+                                            onClick={async (e) => {
+                                              e.stopPropagation();
+                                              // Edit: open assign dialog with pre-filled data
+                                              const member = members.find(m => m.user_id === a.user_id);
+                                              const memberChunks = weeklyData
+                                                .filter(w => w.user_id === a.user_id && w.day_of_week === toDayOfWeek(date))
+                                                .map(c => ({ start_time: c.start_time, end_time: c.end_time }));
+                                              // Delete old assignment first, then open dialog to create new
+                                              await supabase.from("assignments").delete().eq("id", a.assignment_id);
+                                              await supabase.from("time_slots").delete().eq("id", a.time_slot_id);
+                                              fetchData();
+                                              setAssignTarget({
+                                                userId: a.user_id,
+                                                name: member?.display_name || getName(a.user_id),
+                                                chunks: memberChunks.length > 0 ? memberChunks : [{ start_time: a.start_time, end_time: a.end_time }]
+                                              });
+                                              setAssignDialogOpen(true);
+                                            }}
+                                            className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                                            title="수정">
+                                            <Pencil className="h-3 w-3" />
+                                          </button>
+                                          <button
+                                            onClick={async (e) => {
+                                              e.stopPropagation();
+                                              if (!confirm(`${getName(a.user_id)}의 배정을 삭제하시겠습니까?`)) return;
+                                              await supabase.from("assignments").delete().eq("id", a.assignment_id);
+                                              await supabase.from("time_slots").delete().eq("id", a.time_slot_id);
+                                              fetchData();
+                                              toast({ title: "배정이 삭제되었습니다" });
+                                            }}
+                                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                                            title="삭제">
+                                            <Trash2 className="h-3 w-3" />
+                                          </button>
+                                        </div>
+                                      )}
                                     </div>
                             )}
                                 </div>
