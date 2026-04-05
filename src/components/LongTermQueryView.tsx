@@ -118,6 +118,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   // Assign dialog state
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<{userId: string;name: string;chunks: {start_time: string;end_time: string;}[];} | null>(null);
+  const [assignDate, setAssignDate] = useState<Date | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
