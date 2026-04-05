@@ -203,7 +203,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         const mySlotIds = mySlots.map((s: any) => s.id);
         const { data: myAssigns } = await supabase.
         from("assignments").
-        select("user_id, time_slot_id").
+        select("id, user_id, time_slot_id").
         in("time_slot_id", mySlotIds);
 
         const mySlotMap = new Map(mySlots.map((s: any) => [s.id, s]));
@@ -215,7 +215,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               date: slot?.date || "",
               start_time: slot?.start_time?.slice(0, 5) || "",
               end_time: slot?.end_time?.slice(0, 5) || "",
-              tag: slot?.tag || null
+              tag: slot?.tag || null,
+              time_slot_id: a.time_slot_id,
+              assignment_id: a.id
             };
           })
         );
