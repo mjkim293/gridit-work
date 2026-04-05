@@ -856,6 +856,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                                               await supabase.from("assignments").delete().eq("id", a.assignment_id);
                                               await supabase.from("time_slots").delete().eq("id", a.time_slot_id);
                                               fetchData();
+                                              setAssignDate(date);
                                               setAssignTarget({
                                                 userId: a.user_id,
                                                 name: member?.display_name || getName(a.user_id),
