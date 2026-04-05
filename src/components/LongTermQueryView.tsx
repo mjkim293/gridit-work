@@ -997,14 +997,14 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         </Card>
 
         {/* Assign task dialog */}
-        {assignTarget && searchDate &&
+        {assignTarget && (searchDate || assignDate) &&
       <AssignTaskDialog
         open={assignDialogOpen}
-        onOpenChange={setAssignDialogOpen}
+        onOpenChange={(open) => { setAssignDialogOpen(open); if (!open) setAssignDate(null); }}
         projectId={projectId}
         targetUserId={assignTarget.userId}
         targetUserName={assignTarget.name}
-        date={searchDate}
+        date={(assignDate || searchDate)!}
         availableChunks={assignTarget.chunks}
         onAssigned={fetchData} />
 
