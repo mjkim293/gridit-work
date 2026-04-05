@@ -358,18 +358,30 @@ const LongTermAssignmentWizard = ({
         </div>
       }
 
-      {/* Unavailable members */}
+      {/* Unavailable members - clickable for assignment */}
       {unavailableMembers.length > 0 &&
       <div className="pt-2">
           <p className="text-xs font-medium text-muted-foreground mb-3 flex items-center gap-1">
             <X className="h-3.5 w-3.5" />
-            불가 ({unavailableMembers.length}명)
+            불가 ({unavailableMembers.length}명) — 클릭하여 배정 가능
           </p>
           <div className="flex flex-wrap gap-2">
             {unavailableMembers.map((m) =>
-          <span key={m.user_id} className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
+          <button
+            key={m.user_id}
+            onClick={() => {
+              setAssignTarget({
+                userId: m.user_id,
+                name: m.display_name,
+                chunks: m.chunks.length > 0
+                  ? m.chunks.map((c) => ({ start_time: c.start_time, end_time: c.end_time }))
+                  : [{ start_time: "09:00", end_time: "18:00" }]
+              });
+              setAssignDialogOpen(true);
+            }}
+            className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded hover:bg-muted hover:text-foreground transition-colors cursor-pointer">
                 {m.display_name} <span className="text-muted-foreground/60">({m.reason})</span>
-              </span>
+              </button>
           )}
           </div>
         </div>

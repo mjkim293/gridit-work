@@ -8,7 +8,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Search, CalendarDays, Table2, CalendarIcon, Check, X, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { Search, CalendarDays, Table2, CalendarIcon, Check, X, ChevronLeft, ChevronRight, Clock, Trash2, Pencil } from "lucide-react";
 import { format, parseISO, getDay, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isBefore, isAfter, isEqual, isSameMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,8 @@ interface CurrentProjectAssignment {
   start_time: string;
   end_time: string;
   tag: string | null;
+  time_slot_id: string;
+  assignment_id: string;
 }
 
 const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewProps) => {
@@ -115,6 +118,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   // Assign dialog state
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<{userId: string;name: string;chunks: {start_time: string;end_time: string;}[];} | null>(null);
+  const [assignDate, setAssignDate] = useState<Date | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -201,7 +205,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         const mySlotIds = mySlots.map((s: any) => s.id);
         const { data: myAssigns } = await supabase.
         from("assignments").
-        select("user_id, time_slot_id").
+        select("id, user_id, time_slot_id").
         in("time_slot_id", mySlotIds);
 
         const mySlotMap = new Map(mySlots.map((s: any) => [s.id, s]));
@@ -213,7 +217,9 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
               date: slot?.date || "",
               start_time: slot?.start_time?.slice(0, 5) || "",
               end_time: slot?.end_time?.slice(0, 5) || "",
-              tag: slot?.tag || null
+              tag: slot?.tag || null,
+              time_slot_id: a.time_slot_id,
+              assignment_id: a.id
             };
           })
         );
@@ -820,13 +826,13 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                               </div>
                             </PopoverTrigger>
                             {dayAssignments.length > 0 &&
-                        <PopoverContent className="w-64 p-3" side="right" align="start">
+                        <PopoverContent className="w-72 p-3" side="right" align="start">
                                 <div className="space-y-2">
                                   <div className="text-xs font-semibold text-foreground border-b border-border pb-1.5">
                                     {format(date, "M월 d일 (EEE)", { locale: ko })} 배정 내역
                                   </div>
                                   {dayAssignments.map((a, idx) =>
-                            <div key={idx} className="flex items-start gap-2 text-xs">
+                            <div key={idx} className="flex items-start gap-2 text-xs group">
                                       <div className="flex-1 space-y-0.5">
                                         <div className="font-medium text-foreground">{getName(a.user_id)}</div>
                                         <div className="text-muted-foreground">
@@ -836,6 +842,47 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                                       {a.tag &&
                               <span className="text-[10px] bg-primary/10 text-primary rounded px-1.5 py-0.5 shrink-0">{a.tag}</span>
                               }
+                                      {isAdmin && (
+                                        <div className="flex items-center gap-1 shrink-0">
+                                          <button
+                                            onClick={async (e) => {
+                                              e.stopPropagation();
+                                              // Edit: open assign dialog with pre-filled data
+                                              const member = members.find(m => m.user_id === a.user_id);
+                                              const memberChunks = weeklyData
+                                                .filter(w => w.user_id === a.user_id && w.day_of_week === toDayOfWeek(date))
+                                                .map(c => ({ start_time: c.start_time, end_time: c.end_time }));
+                                              // Delete old assignment first, then open dialog to create new
+                                              await supabase.from("assignments").delete().eq("id", a.assignment_id);
+                                              await supabase.from("time_slots").delete().eq("id", a.time_slot_id);
+                                              fetchData();
+                                              setAssignDate(date);
+                                              setAssignTarget({
+                                                userId: a.user_id,
+                                                name: member?.display_name || getName(a.user_id),
+                                                chunks: memberChunks.length > 0 ? memberChunks : [{ start_time: a.start_time, end_time: a.end_time }]
+                                              });
+                                              setAssignDialogOpen(true);
+                                            }}
+                                            className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                                            title="수정">
+                                            <Pencil className="h-3 w-3" />
+                                          </button>
+                                          <button
+                                            onClick={async (e) => {
+                                              e.stopPropagation();
+                                              if (!confirm(`${getName(a.user_id)}의 배정을 삭제하시겠습니까?`)) return;
+                                              await supabase.from("assignments").delete().eq("id", a.assignment_id);
+                                              await supabase.from("time_slots").delete().eq("id", a.time_slot_id);
+                                              fetchData();
+                                              toast({ title: "배정이 삭제되었습니다" });
+                                            }}
+                                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                                            title="삭제">
+                                            <Trash2 className="h-3 w-3" />
+                                          </button>
+                                        </div>
+                                      )}
                                     </div>
                             )}
                                 </div>
@@ -951,14 +998,14 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         </Card>
 
         {/* Assign task dialog */}
-        {assignTarget && searchDate &&
+        {assignTarget && (searchDate || assignDate) &&
       <AssignTaskDialog
         open={assignDialogOpen}
-        onOpenChange={setAssignDialogOpen}
+        onOpenChange={(open) => { setAssignDialogOpen(open); if (!open) setAssignDate(null); }}
         projectId={projectId}
         targetUserId={assignTarget.userId}
         targetUserName={assignTarget.name}
-        date={searchDate}
+        date={(assignDate || searchDate)!}
         availableChunks={assignTarget.chunks}
         onAssigned={fetchData} />
 
