@@ -461,9 +461,14 @@ const WeeklyAvailabilityInput = ({ projectId, onSaved }: WeeklyAvailabilityInput
 
         <div className="text-center py-6">
               <p className="text-xs text-muted-foreground mb-3">아직 가용 시간이 설정되지 않았습니다.</p>
-              <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => setIsEditing(true)}>
-                <Pencil className="h-3 w-3" /> 가용 시간 설정하기
-              </Button>
+              <div className="flex flex-col items-center gap-2">
+                <Button size="sm" variant="outline" className="text-xs gap-1" onClick={() => setIsEditing(true)}>
+                  <Pencil className="h-3 w-3" /> 가용 시간 설정하기
+                </Button>
+                <Button size="sm" variant="ghost" className="text-xs text-muted-foreground" onClick={handleSaveWeekly} disabled={savingWeekly}>
+                  {savingWeekly ? "저장 중..." : "가용 시간 없이 응답 완료"}
+                </Button>
+              </div>
             </div>) : (
 
 
