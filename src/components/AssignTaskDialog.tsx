@@ -19,6 +19,8 @@ interface AssignTaskDialogProps {
   date: Date;
   availableChunks: { start_time: string; end_time: string }[];
   onAssigned?: () => void;
+  /** When editing, pass the old assignment/slot IDs to delete only after successful save */
+  replacingIds?: { assignmentId: string; timeSlotId: string } | null;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
@@ -33,6 +35,7 @@ const AssignTaskDialog = ({
   date,
   availableChunks,
   onAssigned,
+  replacingIds,
 }: AssignTaskDialogProps) => {
   const { user } = useAuth();
   const [startHour, setStartHour] = useState(availableChunks[0]?.start_time?.slice(0, 2) || "09");
@@ -81,6 +84,12 @@ const AssignTaskDialog = ({
         });
 
       if (assignErr) throw assignErr;
+
+      // If replacing an existing assignment, delete the old one now
+      if (replacingIds) {
+        await supabase.from("assignments").delete().eq("id", replacingIds.assignmentId);
+        await supabase.from("time_slots").delete().eq("id", replacingIds.timeSlotId);
+      }
 
       toast({ title: "배정 완료", description: `${targetUserName}에게 ${startTime}~${endTime} 배정되었습니다.` });
       onOpenChange(false);

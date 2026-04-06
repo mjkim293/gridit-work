@@ -119,6 +119,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<{userId: string;name: string;chunks: {start_time: string;end_time: string;}[];} | null>(null);
   const [assignDate, setAssignDate] = useState<Date | null>(null);
+  const [replacingIds, setReplacingIds] = useState<{ assignmentId: string; timeSlotId: string } | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -845,17 +846,13 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
                                       {isAdmin && (
                                         <div className="flex items-center gap-1 shrink-0">
                                           <button
-                                            onClick={async (e) => {
+                                            onClick={(e) => {
                                               e.stopPropagation();
-                                              // Edit: open assign dialog with pre-filled data
                                               const member = members.find(m => m.user_id === a.user_id);
                                               const memberChunks = weeklyData
                                                 .filter(w => w.user_id === a.user_id && w.day_of_week === toDayOfWeek(date))
                                                 .map(c => ({ start_time: c.start_time, end_time: c.end_time }));
-                                              // Delete old assignment first, then open dialog to create new
-                                              await supabase.from("assignments").delete().eq("id", a.assignment_id);
-                                              await supabase.from("time_slots").delete().eq("id", a.time_slot_id);
-                                              fetchData();
+                                              setReplacingIds({ assignmentId: a.assignment_id, timeSlotId: a.time_slot_id });
                                               setAssignDate(date);
                                               setAssignTarget({
                                                 userId: a.user_id,
@@ -1001,13 +998,14 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
         {assignTarget && (searchDate || assignDate) &&
       <AssignTaskDialog
         open={assignDialogOpen}
-        onOpenChange={(open) => { setAssignDialogOpen(open); if (!open) setAssignDate(null); }}
+        onOpenChange={(open) => { setAssignDialogOpen(open); if (!open) { setAssignDate(null); setReplacingIds(null); } }}
         projectId={projectId}
         targetUserId={assignTarget.userId}
         targetUserName={assignTarget.name}
         date={(assignDate || searchDate)!}
         availableChunks={assignTarget.chunks}
-        onAssigned={fetchData} />
+        onAssigned={fetchData}
+        replacingIds={replacingIds} />
 
       }
     </div>);
