@@ -904,7 +904,18 @@ const AssignmentEditor = ({
           })()}
 
           {/* Grid preview */}
-          {renderGrid(false)}
+          <div ref={gridRef}>
+            {renderGrid(false)}
+          </div>
+
+          {/* Export buttons */}
+          <div className="flex justify-end">
+            <AssignmentExportButtons
+              projectName={projectName}
+              slotAssignments={exportSlotAssignments}
+              captureRef={gridRef}
+            />
+          </div>
 
           {/* Nav buttons */}
           <div className="flex justify-between pt-2">
