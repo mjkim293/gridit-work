@@ -35,6 +35,7 @@ const AssignTaskDialog = ({
   date,
   availableChunks,
   onAssigned,
+  replacingIds,
 }: AssignTaskDialogProps) => {
   const { user } = useAuth();
   const [startHour, setStartHour] = useState(availableChunks[0]?.start_time?.slice(0, 2) || "09");
