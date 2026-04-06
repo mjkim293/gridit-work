@@ -977,7 +977,18 @@ const AssignmentEditor = ({
             </div>
           </div>
 
-          {renderGrid(true)}
+          <div ref={step === "edit" ? gridRef : undefined}>
+            {renderGrid(true)}
+          </div>
+
+          {/* Export buttons */}
+          <div className="flex justify-end">
+            <AssignmentExportButtons
+              projectName={projectName}
+              slotAssignments={exportSlotAssignments}
+              captureRef={gridRef}
+            />
+          </div>
 
           {/* Stats */}
           <div className="flex flex-wrap gap-2">
