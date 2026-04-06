@@ -62,6 +62,7 @@ interface AssignmentEditorProps {
   availability: AvailEntry[];
   members: MemberInfo[];
   projectId: string;
+  projectName?: string;
   groupId: string;
   projectTags?: {id: string;name: string;}[];
   onTagsChanged?: () => void;
