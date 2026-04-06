@@ -19,6 +19,8 @@ interface AssignTaskDialogProps {
   date: Date;
   availableChunks: { start_time: string; end_time: string }[];
   onAssigned?: () => void;
+  /** When editing, pass the old assignment/slot IDs to delete only after successful save */
+  replacingIds?: { assignmentId: string; timeSlotId: string } | null;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
