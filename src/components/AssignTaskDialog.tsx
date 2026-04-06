@@ -85,6 +85,12 @@ const AssignTaskDialog = ({
 
       if (assignErr) throw assignErr;
 
+      // If replacing an existing assignment, delete the old one now
+      if (replacingIds) {
+        await supabase.from("assignments").delete().eq("id", replacingIds.assignmentId);
+        await supabase.from("time_slots").delete().eq("id", replacingIds.timeSlotId);
+      }
+
       toast({ title: "배정 완료", description: `${targetUserName}에게 ${startTime}~${endTime} 배정되었습니다.` });
       onOpenChange(false);
       onAssigned?.();
