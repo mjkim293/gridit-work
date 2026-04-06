@@ -78,6 +78,7 @@ const AssignmentEditor = ({
   availability,
   members,
   projectId,
+  projectName = "프로젝트",
   groupId,
   projectTags: initialProjectTags = [],
   usePreference = false,
