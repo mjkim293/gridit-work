@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -55,12 +55,14 @@ import {
   type ExternalConflict } from
 "@/lib/autoAssign";
 import { useAuth } from "@/contexts/AuthContext";
+import AssignmentExportButtons from "./AssignmentExportButtons";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
   availability: AvailEntry[];
   members: MemberInfo[];
   projectId: string;
+  projectName?: string;
   groupId: string;
   projectTags?: {id: string;name: string;}[];
   onTagsChanged?: () => void;
@@ -76,6 +78,7 @@ const AssignmentEditor = ({
   availability,
   members,
   projectId,
+  projectName = "프로젝트",
   groupId,
   projectTags: initialProjectTags = [],
   usePreference = false,
@@ -84,6 +87,7 @@ const AssignmentEditor = ({
   onSaved
 }: AssignmentEditorProps) => {
   const { user } = useAuth();
+  const gridRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<WizardStep>("configure");
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [saving, setSaving] = useState(false);
@@ -454,6 +458,22 @@ const AssignmentEditor = ({
     const variance = counts.reduce((s, c) => s + (c - avg) ** 2, 0) / counts.length;
     return { min, max, avg: avg.toFixed(1), stdDev: Math.sqrt(variance).toFixed(1), diff: max - min };
   }, [stats]);
+
+  const exportSlotAssignments = useMemo(() => {
+    return slots.map((slot) => {
+      const assigned = assignments.filter((a) => a.time_slot_id === slot.id);
+      return {
+        date: slot.date,
+        startTime: slot.start_time,
+        endTime: slot.end_time,
+        tag: slotTags.get(slot.id) || (slot as any).tag || null,
+        members: assigned.map((a) => ({
+          name: members.find((m) => m.user_id === a.user_id)?.display_name || "?",
+          memo: getMemo(slot.id, a.user_id),
+        })),
+      };
+    }).filter((s) => s.members.length > 0);
+  }, [slots, assignments, members, slotTags, slotMemos, globalMemos]);
 
   // ============ RENDER ============
 
@@ -884,7 +904,18 @@ const AssignmentEditor = ({
           })()}
 
           {/* Grid preview */}
-          {renderGrid(false)}
+          <div ref={gridRef}>
+            {renderGrid(false)}
+          </div>
+
+          {/* Export buttons */}
+          <div className="flex justify-end">
+            <AssignmentExportButtons
+              projectName={projectName}
+              slotAssignments={exportSlotAssignments}
+              captureRef={gridRef}
+            />
+          </div>
 
           {/* Nav buttons */}
           <div className="flex justify-between pt-2">
@@ -946,7 +977,18 @@ const AssignmentEditor = ({
             </div>
           </div>
 
-          {renderGrid(true)}
+          <div ref={step === "edit" ? gridRef : undefined}>
+            {renderGrid(true)}
+          </div>
+
+          {/* Export buttons */}
+          <div className="flex justify-end">
+            <AssignmentExportButtons
+              projectName={projectName}
+              slotAssignments={exportSlotAssignments}
+              captureRef={gridRef}
+            />
+          </div>
 
           {/* Stats */}
           <div className="flex flex-wrap gap-2">

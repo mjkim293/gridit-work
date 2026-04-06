@@ -7,10 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, Trash2 } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, Trash2, Copy, Camera, Check } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import AddPersonalScheduleDialog from "./AddPersonalScheduleDialog";
+import html2canvas from "html2canvas";
 
 
 interface MyScheduleViewProps {
@@ -1019,6 +1020,69 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             </div>
             <div ref={allGridRef}>
               {renderAllScheduleGrid()}
+            </div>
+            {/* Export buttons */}
+            <div className="flex justify-end gap-1.5 mt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1 text-xs h-8"
+                onClick={async () => {
+                  // Generate text summary
+                  let text = `📋 ${projectName || "프로젝트"} 전체 배정 결과\n\n`;
+                  const sortedDates = [...new Set(slots.map(s => s.date))].sort();
+                  for (const date of sortedDates) {
+                    const daySlots = slots.filter(s => s.date === date);
+                    const dayAssigns = daySlots.flatMap(s => assignments.filter(a => a.time_slot_id === s.id));
+                    if (dayAssigns.length === 0) continue;
+                    text += `📅 ${formatDateLong(date)}\n`;
+                    for (const slot of daySlots) {
+                      const slotAssigns = assignments.filter(a => a.time_slot_id === slot.id);
+                      if (slotAssigns.length === 0) continue;
+                      const tagStr = slot.tag && validTags.has(slot.tag) ? ` [${slot.tag}]` : "";
+                      const memberStr = slotAssigns.map(a => {
+                        const name = getName(a.user_id);
+                        const memo = getUserMemo(a.reason);
+                        return memo ? `${name}(${memo})` : name;
+                      }).join(", ");
+                      text += `  ${formatTime(slot.start_time)}-${formatTime(slot.end_time)}${tagStr}: ${memberStr}\n`;
+                    }
+                    text += "\n";
+                  }
+                  try {
+                    await navigator.clipboard.writeText(text.trim());
+                    toast({ title: "클립보드에 복사되었습니다" });
+                  } catch {
+                    toast({ title: "복사 실패", variant: "destructive" });
+                  }
+                }}
+              >
+                <Copy className="h-3.5 w-3.5" /> 텍스트 복사
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1 text-xs h-8"
+                onClick={async () => {
+                  if (!allGridRef.current) return;
+                  try {
+                    const canvas = await html2canvas(allGridRef.current, {
+                      backgroundColor: "#ffffff",
+                      scale: 2,
+                      useCORS: true,
+                    });
+                    const link = document.createElement("a");
+                    link.download = `${projectName || "프로젝트"}_전체배정.png`;
+                    link.href = canvas.toDataURL("image/png");
+                    link.click();
+                    toast({ title: "이미지가 저장되었습니다" });
+                  } catch {
+                    toast({ title: "이미지 저장 실패", variant: "destructive" });
+                  }
+                }}
+              >
+                <Camera className="h-3.5 w-3.5" /> 이미지 저장
+              </Button>
             </div>
           </Card>
         </TabsContent>

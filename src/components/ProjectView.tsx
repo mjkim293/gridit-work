@@ -862,6 +862,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   availability={gridAvailability}
                   members={gridMembers}
                   projectId={project.id}
+                  projectName={project.name}
                   groupId={project.group_id}
                   projectTags={projectTags}
                   usePreference={project.use_preference}
