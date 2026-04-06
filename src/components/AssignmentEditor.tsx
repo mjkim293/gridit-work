@@ -85,6 +85,7 @@ const AssignmentEditor = ({
   onSaved
 }: AssignmentEditorProps) => {
   const { user } = useAuth();
+  const gridRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<WizardStep>("configure");
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [saving, setSaving] = useState(false);
