@@ -55,6 +55,7 @@ import {
   type ExternalConflict } from
 "@/lib/autoAssign";
 import { useAuth } from "@/contexts/AuthContext";
+import AssignmentExportButtons from "./AssignmentExportButtons";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
