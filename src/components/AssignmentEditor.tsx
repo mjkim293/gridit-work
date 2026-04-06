@@ -459,6 +459,22 @@ const AssignmentEditor = ({
     return { min, max, avg: avg.toFixed(1), stdDev: Math.sqrt(variance).toFixed(1), diff: max - min };
   }, [stats]);
 
+  const exportSlotAssignments = useMemo(() => {
+    return slots.map((slot) => {
+      const assigned = assignments.filter((a) => a.time_slot_id === slot.id);
+      return {
+        date: slot.date,
+        startTime: slot.start_time,
+        endTime: slot.end_time,
+        tag: slotTags.get(slot.id) || (slot as any).tag || null,
+        members: assigned.map((a) => ({
+          name: members.find((m) => m.user_id === a.user_id)?.display_name || "?",
+          memo: getMemo(slot.id, a.user_id),
+        })),
+      };
+    }).filter((s) => s.members.length > 0);
+  }, [slots, assignments, members, slotTags, slotMemos, globalMemos]);
+
   // ============ RENDER ============
 
   // Step indicator
