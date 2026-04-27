@@ -28,6 +28,8 @@ import MeetingFreeInputGrid from "./MeetingFreeInputGrid";
 import MeetingOverlapWizard from "./MeetingOverlapWizard";
 import NonRespondentSection from "./NonRespondentSection";
 import MemberAvailabilitySheet from "./MemberAvailabilitySheet";
+import RotateCodeButton from "./RotateCodeButton";
+import AssignmentAuditDialog from "./AssignmentAuditDialog";
 
 interface ProjectViewProps {
   projectId: string;
