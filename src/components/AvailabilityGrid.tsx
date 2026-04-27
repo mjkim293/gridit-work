@@ -138,8 +138,49 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     fetchData();
   }, [projectId]);
 
-  // All unique sorted dates that have slots
-  const allDates = useMemo(() => {
+  // Fetch this user's confirmed assignments in OTHER projects within the date range of this project
+  useEffect(() => {
+    if (!user || slots.length === 0) {
+      setExternalConflicts([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const dates = [...new Set(slots.map((s) => s.date))].sort();
+      const minDate = dates[0];
+      const maxDate = dates[dates.length - 1];
+
+      // Get user's assignments in time range, excluding this project
+      const { data: rows } = await supabase
+        .from("assignments")
+        .select("time_slot_id, time_slots!inner(date, start_time, end_time, project_id, projects!inner(id, name, status))")
+        .eq("user_id", user.id);
+
+      if (cancelled || !rows) return;
+
+      const conflicts = (rows as any[])
+        .map((r) => {
+          const ts = r.time_slots;
+          if (!ts) return null;
+          const proj = ts.projects;
+          if (!proj || proj.id === projectId) return null;
+          if (proj.status !== "배정 완료") return null;
+          if (ts.date < minDate || ts.date > maxDate) return null;
+          return {
+            date: ts.date as string,
+            start_time: ts.start_time as string,
+            end_time: ts.end_time as string,
+            project_name: proj.name as string,
+          };
+        })
+        .filter((x): x is { date: string; start_time: string; end_time: string; project_name: string } => !!x);
+
+      setExternalConflicts(conflicts);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, slots, projectId]);
     const dateSet = new Set(slots.map((s) => s.date));
     return [...dateSet].sort();
   }, [slots]);
