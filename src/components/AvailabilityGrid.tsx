@@ -6,8 +6,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { format, parseISO, addDays } from "date-fns";
 import { ko } from "date-fns/locale";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface AvailabilityGridProps {
   projectId: string;
@@ -62,6 +63,10 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [weekIdx, setWeekIdx] = useState(0);
+  // External assignments from OTHER projects, used to display conflict overlay
+  const [externalConflicts, setExternalConflicts] = useState<
+    { date: string; start_time: string; end_time: string; project_name: string }[]
+  >([]);
 
   const fetchData = async () => {
     try {
@@ -132,6 +137,50 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   useEffect(() => {
     fetchData();
   }, [projectId]);
+
+  // Fetch this user's confirmed assignments in OTHER projects within the date range of this project
+  useEffect(() => {
+    if (!user || slots.length === 0) {
+      setExternalConflicts([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const dates = [...new Set(slots.map((s) => s.date))].sort();
+      const minDate = dates[0];
+      const maxDate = dates[dates.length - 1];
+
+      // Get user's assignments in time range, excluding this project
+      const { data: rows } = await supabase
+        .from("assignments")
+        .select("time_slot_id, time_slots!inner(date, start_time, end_time, project_id, projects!inner(id, name, status))")
+        .eq("user_id", user.id);
+
+      if (cancelled || !rows) return;
+
+      const conflicts = (rows as any[])
+        .map((r) => {
+          const ts = r.time_slots;
+          if (!ts) return null;
+          const proj = ts.projects;
+          if (!proj || proj.id === projectId) return null;
+          if (proj.status !== "배정 완료") return null;
+          if (ts.date < minDate || ts.date > maxDate) return null;
+          return {
+            date: ts.date as string,
+            start_time: ts.start_time as string,
+            end_time: ts.end_time as string,
+            project_name: proj.name as string,
+          };
+        })
+        .filter((x): x is { date: string; start_time: string; end_time: string; project_name: string } => !!x);
+
+      setExternalConflicts(conflicts);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, slots, projectId]);
 
   // All unique sorted dates that have slots
   const allDates = useMemo(() => {
@@ -264,45 +313,95 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   const formatTime = (t: string) => t.slice(0, 5);
   const isDateOnly = surveyType === "date";
 
+  const timeToMin = (t: string) => {
+    const [h, m] = t.slice(0, 5).split(":").map(Number);
+    return h * 60 + m;
+  };
+
+  const getSlotConflicts = (slot: TimeSlot) => {
+    const sStart = timeToMin(slot.start_time);
+    const sEnd = timeToMin(slot.end_time);
+    return externalConflicts.filter((c) => {
+      if (c.date !== slot.date) return false;
+      const cStart = timeToMin(c.start_time);
+      const cEnd = timeToMin(c.end_time);
+      return cStart < sEnd && cEnd > sStart;
+    });
+  };
+
   const renderSlotCell = (slot: TimeSlot) => {
     const myStatus = getMyStatus(slot.id);
     const respondents = getSlotRespondents(slot.id);
-    return (
+    const conflicts = getSlotConflicts(slot);
+    const hasConflict = conflicts.length > 0;
+
+    const cell = (
       <div
         key={slot.id}
-        className={`rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 overflow-hidden ${
-        myStatus && statusColors[myStatus] ?
-        statusColors[myStatus] :
-        "bg-muted/50 border-transparent"} ${
-        saving === slot.id ? "opacity-50" : ""}`}
-        onClick={() => handleToggle(slot.id)}>
-        
-        {myStatus &&
-        <div className="mb-1">
+        className={cn(
+          "relative rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 overflow-hidden",
+          myStatus && statusColors[myStatus]
+            ? statusColors[myStatus]
+            : "bg-muted/50 border-transparent",
+          hasConflict && !myStatus && "bg-muted-foreground/15 border-muted-foreground/30",
+          saving === slot.id && "opacity-50"
+        )}
+        onClick={() => handleToggle(slot.id)}
+      >
+        {hasConflict && (
+          <div className="absolute top-1 right-1 z-10">
+            <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+          </div>
+        )}
+        {myStatus && (
+          <div className="mb-1">
             <span className="text-[10px] sm:text-xs font-semibold">{statusLabels[myStatus]}</span>
           </div>
-        }
-        {isAdmin && respondents.length > 0 &&
-        <div className="flex flex-wrap gap-0.5 mt-1">
-            {respondents.map((r) =>
-          <span
-            key={r.user_id}
-            className={`inline-block px-1 py-0 rounded text-[9px] sm:text-xs leading-4 font-medium ${
-            r.status === "선호" ?
-            "bg-yellow-500/20 text-yellow-700" :
-            "text-foreground/80"}`
-            }>
-            
+        )}
+        {hasConflict && !myStatus && (
+          <div className="text-[9px] sm:text-[10px] font-medium text-muted-foreground line-clamp-2">
+            다른 배정: {conflicts.map((c) => c.project_name).join(", ")}
+          </div>
+        )}
+        {isAdmin && respondents.length > 0 && (
+          <div className="flex flex-wrap gap-0.5 mt-1">
+            {respondents.map((r) => (
+              <span
+                key={r.user_id}
+                className={`inline-block px-1 py-0 rounded text-[9px] sm:text-xs leading-4 font-medium ${
+                  r.status === "선호" ? "bg-yellow-500/20 text-yellow-700" : "text-foreground/80"
+                }`}
+              >
                 {r.displayName}
               </span>
-          )}
+            ))}
           </div>
-        }
-        {!myStatus && !isAdmin &&
-        <span className="text-muted-foreground/40 text-[10px] sm:text-xs">클릭하여 선택</span>
-        }
-      </div>);
+        )}
+        {!myStatus && !isAdmin && !hasConflict && (
+          <span className="text-muted-foreground/40 text-[10px] sm:text-xs">클릭하여 선택</span>
+        )}
+      </div>
+    );
 
+    if (!hasConflict) return cell;
+
+    return (
+      <TooltipProvider key={slot.id} delayDuration={200}>
+        <Tooltip>
+          <TooltipTrigger asChild>{cell}</TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs">
+            <p className="text-xs font-semibold mb-1">다른 프로젝트 배정과 겹침</p>
+            <ul className="text-[11px] space-y-0.5">
+              {conflicts.map((c, i) => (
+                <li key={i} className="text-muted-foreground">
+                  · {c.project_name} ({c.start_time.slice(0, 5)}–{c.end_time.slice(0, 5)})
+                </li>
+              ))}
+            </ul>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
   };
 
   // Week navigation label
@@ -324,6 +423,11 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
           }
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
+          {externalConflicts.length > 0 && (
+            <span className="px-2 py-0.5 rounded border bg-muted-foreground/15 border-muted-foreground/30 text-muted-foreground inline-flex items-center gap-1">
+              <AlertTriangle className="h-3 w-3 text-amber-600" /> 다른 배정 있음
+            </span>
+          )}
           <div className="ml-auto flex items-center gap-1.5">
             {isAdmin && availability.length > 0 && (
               <button
