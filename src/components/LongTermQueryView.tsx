@@ -980,7 +980,7 @@ const LongTermQueryView = ({ projectId, groupId, isAdmin }: LongTermQueryViewPro
           {calDate && renderTimeline(calDate)}
 
           {/* Assignment Wizard - right after timeline */}
-          {calDate && (
+          {calDate && isAdmin && (
             <LongTermAssignmentWizard
               selectedDate={calDate}
               projectId={projectId}
