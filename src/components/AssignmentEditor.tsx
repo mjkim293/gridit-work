@@ -56,6 +56,7 @@ import {
 "@/lib/autoAssign";
 import { useAuth } from "@/contexts/AuthContext";
 import AssignmentExportButtons from "./AssignmentExportButtons";
+import MemberAvailabilityPopover from "./MemberAvailabilityPopover";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
