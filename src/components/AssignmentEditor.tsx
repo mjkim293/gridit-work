@@ -56,6 +56,7 @@ import {
 "@/lib/autoAssign";
 import { useAuth } from "@/contexts/AuthContext";
 import AssignmentExportButtons from "./AssignmentExportButtons";
+import MemberAvailabilityPopover from "./MemberAvailabilityPopover";
 
 interface AssignmentEditorProps {
   slots: SlotInfo[];
@@ -867,19 +868,24 @@ const AssignmentEditor = ({
           {/* Per-member stats */}
           <div className="flex flex-wrap gap-2">
             {stats.map((s) =>
-            <div
+            <MemberAvailabilityPopover
               key={s.user_id}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
+              userId={s.user_id}
+              displayName={s.display_name}
+              slots={slots}
+              availability={availability}
+              usePreference={usePreference}
+              useUnavailable={useUnavailable}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer hover:ring-1 hover:ring-primary/40 transition-shadow ${
               s.count > 0 ?
               "bg-secondary text-secondary-foreground" :
               "bg-transparent text-muted-foreground border border-dashed border-muted-foreground/40"}`
               }>
-            
-                <span className="font-medium">{s.display_name}</span>
-                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
-                  {s.count}회
-                </Badge>
-              </div>
+              <span className="font-medium">{s.display_name}</span>
+              <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
+                {s.count}회
+              </Badge>
+            </MemberAvailabilityPopover>
             )}
           </div>
 
@@ -894,9 +900,16 @@ const AssignmentEditor = ({
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {unassigned.map((s) =>
-                  <span key={s.user_id} className="text-xs text-foreground/50">
-                      {s.display_name}
-                    </span>
+                  <MemberAvailabilityPopover
+                    key={s.user_id}
+                    userId={s.user_id}
+                    displayName={s.display_name}
+                    slots={slots}
+                    availability={availability}
+                    usePreference={usePreference}
+                    useUnavailable={useUnavailable}
+                    className="text-xs text-foreground/50 underline-offset-2 hover:underline hover:text-foreground cursor-pointer"
+                  />
                   )}
                 </div>
               </div>);
@@ -993,19 +1006,24 @@ const AssignmentEditor = ({
           {/* Stats */}
           <div className="flex flex-wrap gap-2">
             {stats.map((s) =>
-            <div
+            <MemberAvailabilityPopover
               key={s.user_id}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs ${
+              userId={s.user_id}
+              displayName={s.display_name}
+              slots={slots}
+              availability={availability}
+              usePreference={usePreference}
+              useUnavailable={useUnavailable}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer hover:ring-1 hover:ring-primary/40 transition-shadow ${
               s.count > 0 ?
               "bg-secondary text-secondary-foreground" :
               "bg-transparent text-muted-foreground border border-dashed border-muted-foreground/40"}`
               }>
-            
-                <span className="font-medium">{s.display_name}</span>
-                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
-                  {s.count}회
-                </Badge>
-              </div>
+              <span className="font-medium">{s.display_name}</span>
+              <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
+                {s.count}회
+              </Badge>
+            </MemberAvailabilityPopover>
             )}
           </div>
 
@@ -1020,9 +1038,16 @@ const AssignmentEditor = ({
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {unassigned.map((s) =>
-                  <span key={s.user_id} className="text-xs text-foreground/50">
-                      {s.display_name}
-                    </span>
+                  <MemberAvailabilityPopover
+                    key={s.user_id}
+                    userId={s.user_id}
+                    displayName={s.display_name}
+                    slots={slots}
+                    availability={availability}
+                    usePreference={usePreference}
+                    useUnavailable={useUnavailable}
+                    className="text-xs text-foreground/50 underline-offset-2 hover:underline hover:text-foreground cursor-pointer"
+                  />
                   )}
                 </div>
               </div>);
