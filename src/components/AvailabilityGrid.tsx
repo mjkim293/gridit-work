@@ -423,6 +423,11 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           <span className="px-2 py-0.5 rounded border bg-destructive/10 border-destructive/30 text-destructive">불가</span>
           }
           <span className="px-2 py-0.5 rounded border bg-muted text-muted-foreground">미응답</span>
+          {externalConflicts.length > 0 && (
+            <span className="px-2 py-0.5 rounded border bg-muted-foreground/15 border-muted-foreground/30 text-muted-foreground inline-flex items-center gap-1">
+              <AlertTriangle className="h-3 w-3 text-amber-600" /> 다른 배정 있음
+            </span>
+          )}
           <div className="ml-auto flex items-center gap-1.5">
             {isAdmin && availability.length > 0 && (
               <button
