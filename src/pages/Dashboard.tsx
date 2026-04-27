@@ -529,6 +529,17 @@ const Dashboard = () => {
                         }
                         <span>링크 복사</span>
                       </Button>
+                      {group.myRole === "admin" && (
+                        <RotateCodeButton
+                          kind="group"
+                          targetId={group.id}
+                          targetName={group.name}
+                          variant="ghost"
+                          className="w-full justify-start gap-2 text-xs h-8 text-muted-foreground hover:text-destructive"
+                          label="코드 재발급"
+                          onRotated={() => fetchData()}
+                        />
+                      )}
                     </PopoverContent>
                   </Popover>
                   }
