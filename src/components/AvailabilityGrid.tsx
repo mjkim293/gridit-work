@@ -181,6 +181,9 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       cancelled = true;
     };
   }, [user, slots, projectId]);
+
+  // All unique sorted dates that have slots
+  const allDates = useMemo(() => {
     const dateSet = new Set(slots.map((s) => s.date));
     return [...dateSet].sort();
   }, [slots]);
