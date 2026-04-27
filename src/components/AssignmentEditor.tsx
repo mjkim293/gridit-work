@@ -900,9 +900,16 @@ const AssignmentEditor = ({
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {unassigned.map((s) =>
-                  <span key={s.user_id} className="text-xs text-foreground/50">
-                      {s.display_name}
-                    </span>
+                  <MemberAvailabilityPopover
+                    key={s.user_id}
+                    userId={s.user_id}
+                    displayName={s.display_name}
+                    slots={slots}
+                    availability={availability}
+                    usePreference={usePreference}
+                    useUnavailable={useUnavailable}
+                    className="text-xs text-foreground/50 underline-offset-2 hover:underline hover:text-foreground cursor-pointer"
+                  />
                   )}
                 </div>
               </div>);
@@ -1031,9 +1038,16 @@ const AssignmentEditor = ({
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {unassigned.map((s) =>
-                  <span key={s.user_id} className="text-xs text-foreground/50">
-                      {s.display_name}
-                    </span>
+                  <MemberAvailabilityPopover
+                    key={s.user_id}
+                    userId={s.user_id}
+                    displayName={s.display_name}
+                    slots={slots}
+                    availability={availability}
+                    usePreference={usePreference}
+                    useUnavailable={useUnavailable}
+                    className="text-xs text-foreground/50 underline-offset-2 hover:underline hover:text-foreground cursor-pointer"
+                  />
                   )}
                 </div>
               </div>);
