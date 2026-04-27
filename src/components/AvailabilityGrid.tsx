@@ -63,6 +63,10 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [weekIdx, setWeekIdx] = useState(0);
+  // External assignments from OTHER projects, used to display conflict overlay
+  const [externalConflicts, setExternalConflicts] = useState<
+    { date: string; start_time: string; end_time: string; project_name: string }[]
+  >([]);
 
   const fetchData = async () => {
     try {
