@@ -21,6 +21,7 @@ import GroupCalendarView from "@/components/GroupCalendarView";
 import GroupEventsDialog from "@/components/GroupEventsDialog";
 import MyOverview from "@/components/MyOverview";
 import JoinRequestsDialog from "@/components/JoinRequestsDialog";
+import RotateCodeButton from "@/components/RotateCodeButton";
 
 interface Project {
   id: string;
