@@ -822,10 +822,12 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   onSaved={() => setRefreshKey((k) => k + 1)} />
                 
 
+                      {isAdmin && (
                       <MeetingOverlapWizard
                   key={`overlap-${refreshKey}`}
                   projectId={project.id}
                   groupId={project.group_id} />
+                      )}
                 
                     </> :
 
