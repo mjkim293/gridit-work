@@ -28,6 +28,8 @@ import MeetingFreeInputGrid from "./MeetingFreeInputGrid";
 import MeetingOverlapWizard from "./MeetingOverlapWizard";
 import NonRespondentSection from "./NonRespondentSection";
 import MemberAvailabilitySheet from "./MemberAvailabilitySheet";
+import RotateCodeButton from "./RotateCodeButton";
+import AssignmentAuditDialog from "./AssignmentAuditDialog";
 
 interface ProjectViewProps {
   projectId: string;
@@ -589,6 +591,22 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                 }} className="mt-0.5 shrink-0" />
                   <Label htmlFor="show-non-respondents" className="text-[13px] cursor-pointer shrink-0 whitespace-nowrap">미응답자 표시</Label>
                   <span className="text-[11px] sm:text-xs text-muted-foreground truncate">미응답자 목록을 표시합니다</span>
+                </div>
+                {/* Admin tools: rotate share code, view audit log */}
+                <div className="pt-3 mt-3 border-t border-border/40 flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] text-muted-foreground mr-1">관리자 도구</span>
+                  <AssignmentAuditDialog projectId={project.id} />
+                  {project.share_code && (
+                    <RotateCodeButton
+                      kind="project"
+                      targetId={project.id}
+                      targetName={project.name}
+                      variant="outline"
+                      className="gap-1 text-xs h-7 sm:h-8 text-muted-foreground hover:text-destructive"
+                      label="공유 코드 재발급"
+                      onRotated={(newCode) => setProject({ ...project, share_code: newCode })}
+                    />
+                  )}
                 </div>
               </div>
             </Card>

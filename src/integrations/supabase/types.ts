@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      assignment_audit: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          assignment_id: string | null
+          created_at: string
+          id: string
+          new_data: Json | null
+          old_data: Json | null
+          project_id: string
+          target_user_id: string
+          time_slot_id: string
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          assignment_id?: string | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          project_id: string
+          target_user_id: string
+          time_slot_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          assignment_id?: string | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          project_id?: string
+          target_user_id?: string
+          time_slot_id?: string
+        }
+        Relationships: []
+      }
       assignment_presets: {
         Row: {
           created_at: string
@@ -695,6 +734,11 @@ export type Database = {
         Returns: boolean
       }
       join_project_by_share_code: { Args: { _code: string }; Returns: string }
+      rotate_group_invite_code: { Args: { _group_id: string }; Returns: string }
+      rotate_project_share_code: {
+        Args: { _project_id: string }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "member"
