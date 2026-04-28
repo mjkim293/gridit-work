@@ -56,6 +56,20 @@ const MemberAvailabilityPopover = ({
     return list;
   }, [availability, userId, slotMap]);
 
+  const groupedByDate = useMemo(() => {
+    const groups: { date: string; items: { slot: SlotInfo; status: string }[] }[] = [];
+    const map = new Map<string, { slot: SlotInfo; status: string }[]>();
+    userSlots.forEach((entry) => {
+      const arr = map.get(entry.slot.date) ?? [];
+      arr.push(entry);
+      map.set(entry.slot.date, arr);
+    });
+    Array.from(map.keys())
+      .sort((a, b) => a.localeCompare(b))
+      .forEach((date) => groups.push({ date, items: map.get(date)! }));
+    return groups;
+  }, [userSlots]);
+
   const totalCount = userSlots.length;
   const preferCount = userSlots.filter((x) => x.status === "선호").length;
 
@@ -92,31 +106,40 @@ const MemberAvailabilityPopover = ({
           </div>
         </div>
         <div className="max-h-72 overflow-y-auto">
-          {userSlots.length === 0 ? (
+          {groupedByDate.length === 0 ? (
             <div className="px-3 py-6 text-center text-xs text-muted-foreground">
               신청한 일정이 없습니다
             </div>
           ) : (
             <ul className="divide-y divide-border/40">
-              {userSlots.map(({ slot, status }) => (
-                <li
-                  key={slot.id}
-                  className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
-                >
-                  <div className="flex items-center gap-1.5 min-w-0">
+              {groupedByDate.map(({ date, items }) => (
+                <li key={date} className="px-3 py-2">
+                  <div className="flex items-center gap-1.5 mb-1.5">
                     <CalendarCheck className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <span className="font-medium text-foreground truncate">
-                      {format(parseISO(slot.date), "M/d (E)", { locale: ko })}
+                    <span className="text-xs font-semibold text-foreground">
+                      {format(parseISO(date), "M/d (E)", { locale: ko })}
                     </span>
-                    <span className="text-muted-foreground">
-                      {slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)}
+                    <span className="text-[10px] text-muted-foreground">
+                      · {items.length}건
                     </span>
                   </div>
-                  {usePreference && status === "선호" && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary font-medium shrink-0">
-                      선호
-                    </span>
-                  )}
+                  <ul className="pl-5 space-y-1">
+                    {items.map(({ slot, status }) => (
+                      <li
+                        key={slot.id}
+                        className="flex items-center justify-between gap-2 text-xs"
+                      >
+                        <span className="text-muted-foreground">
+                          {slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)}
+                        </span>
+                        {usePreference && status === "선호" && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary font-medium shrink-0">
+                            선호
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
