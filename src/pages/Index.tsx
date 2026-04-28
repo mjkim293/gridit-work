@@ -276,6 +276,9 @@ const Index = () => {
           </div>
           <span>© 2026 Gridit. 팀 스케줄링을 더 쉽게.</span>
         </div>
+        <div className="max-w-4xl mx-auto text-center text-xs text-muted-foreground mt-2">
+          contact: <a href="mailto:minji.k@ewha.ac.kr" className="hover:text-primary transition-colors">minji.k@ewha.ac.kr</a>
+        </div>
       </footer>
     </div>
   );
