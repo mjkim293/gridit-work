@@ -131,6 +131,7 @@ const AssignmentEditor = ({
   const [memoInput, setMemoInput] = useState("");
   const [memoScope, setMemoScope] = useState<"global" | "slot">("slot");
   const [editingMemo, setEditingMemo] = useState<{slotId: string;userId: string;} | null>(null);
+  const [showLocationTags, setShowLocationTags] = useState(false);
 
   const getMemo = (slotId: string, userId: string): string => {
     const slotKey = `${slotId}|${userId}`;
