@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, Copy, Check } from "lucide-react";
+import { Copy, Check } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
-import html2canvas from "html2canvas";
 
 interface SlotAssignment {
   date: string;
@@ -17,25 +16,12 @@ interface SlotAssignment {
 interface AssignmentExportButtonsProps {
   projectName: string;
   slotAssignments: SlotAssignment[];
-  /** Ref to the grid container element to capture as image */
-  captureRef: React.RefObject<HTMLDivElement>;
+  /** Kept for backward compatibility; no longer used. */
+  captureRef?: React.RefObject<HTMLDivElement>;
 }
 
 const formatTime = (t: string) => t.slice(0, 5);
 
-/**
- * Build a clean, emoji-free text summary suitable for messengers.
- * Layout:
- *   [프로젝트명] 배정 결과
- *   ────────────────
- *
- *   ▣ 11월 4일 (월)
- *     09:00 – 10:00  ·  강의실 A
- *       홍길동, 김철수(조기퇴근)
- *
- *     14:00 – 16:00
- *       이영희
- */
 const buildText = (projectName: string, slotAssignments: SlotAssignment[]) => {
   const grouped = new Map<string, SlotAssignment[]>();
   for (const sa of slotAssignments) {
@@ -80,7 +66,6 @@ const buildText = (projectName: string, slotAssignments: SlotAssignment[]) => {
     }
   }
 
-  // Footer
   const total = slotAssignments.reduce((sum, s) => sum + s.members.length, 0);
   const slotCount = slotAssignments.length;
   lines.push("─".repeat(Math.min(Math.max(title.length, 16), 40)));
@@ -92,10 +77,8 @@ const buildText = (projectName: string, slotAssignments: SlotAssignment[]) => {
 const AssignmentExportButtons = ({
   projectName,
   slotAssignments,
-  captureRef,
 }: AssignmentExportButtonsProps) => {
   const [copiedText, setCopiedText] = useState(false);
-  const [downloading, setDownloading] = useState(false);
 
   const handleCopyText = async () => {
     const text = buildText(projectName, slotAssignments);
@@ -109,32 +92,6 @@ const AssignmentExportButtons = ({
     }
   };
 
-  const renderCanvas = async () => {
-    if (!captureRef.current) return null;
-    return html2canvas(captureRef.current, {
-      backgroundColor: "#ffffff",
-      scale: 2,
-      useCORS: true,
-    });
-  };
-
-  const handleDownloadImage = async () => {
-    setDownloading(true);
-    try {
-      const canvas = await renderCanvas();
-      if (!canvas) return;
-      const link = document.createElement("a");
-      link.download = `${projectName}_배정결과.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-      toast({ title: "이미지가 저장되었습니다" });
-    } catch {
-      toast({ title: "이미지 저장 실패", variant: "destructive" });
-    } finally {
-      setDownloading(false);
-    }
-  };
-
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <Button
@@ -145,16 +102,6 @@ const AssignmentExportButtons = ({
       >
         {copiedText ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
         {copiedText ? "복사됨" : "텍스트 복사"}
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        className="gap-1 text-xs h-8"
-        onClick={handleDownloadImage}
-        disabled={downloading}
-      >
-        <Camera className="h-3.5 w-3.5" />
-        {downloading ? "저장 중..." : "이미지 저장"}
       </Button>
     </div>
   );
