@@ -1183,7 +1183,7 @@ const AssignmentEditor = ({
                 <PopoverTrigger asChild>
                   <span
                     className={`inline-flex flex-col px-2 py-1 rounded-md bg-card text-foreground border border-border/70 text-[11px] font-medium max-w-full overflow-hidden shadow-sm ${editable ? "cursor-pointer hover:border-border hover:shadow transition-all" : ""}`}
-                    title={memo || a.reason}
+                    title={memo || undefined}
                     onClick={(e) => {if (editable) {e.stopPropagation();openMemoEditor(slot.id, a.user_id);}}}>
                     <span className="inline-flex items-center gap-0.5 overflow-hidden">
                       <span className="truncate">{name}</span>
@@ -1273,7 +1273,7 @@ const AssignmentEditor = ({
                   {unavailable.length > 0 &&
                   <div>
                       <p className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground/70 mb-1">
-                        해당시간 미신청 ({unavailable.length})
+                        해당 시간 미신청 ({unavailable.length})
                       </p>
                       <div className="flex flex-wrap gap-1">{unavailable.map(renderBtn)}</div>
                     </div>
