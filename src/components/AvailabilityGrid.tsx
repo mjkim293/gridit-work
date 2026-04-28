@@ -404,10 +404,23 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     );
   };
 
-  // Week navigation label
-  const weekLabel = currentWeekDates.length > 0 ?
-  `${formatDate(currentWeekDates[0])} ~ ${formatDate(currentWeekDates[currentWeekDates.length - 1])}` :
-  "";
+  // Week navigation label: "5월 첫째주 (5/4~5/10)"
+  const weekLabel = useMemo(() => {
+    if (currentWeekDates.length === 0) return "";
+    // Find Monday of the week from the first available date
+    const firstDate = parseISO(currentWeekDates[0]);
+    const dayOfWeek = firstDate.getDay();
+    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = addDays(firstDate, mondayOffset);
+    const sunday = addDays(monday, 6);
+    const month = monday.getMonth() + 1;
+    // Determine which week of the month (based on Monday's date)
+    const weekOfMonth = Math.ceil((monday.getDate() + 6) / 7);
+    const ordinals = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째"];
+    const ordinal = ordinals[Math.min(weekOfMonth - 1, ordinals.length - 1)];
+    const range = `${monday.getMonth() + 1}/${monday.getDate()}~${sunday.getMonth() + 1}/${sunday.getDate()}`;
+    return `${month}월 ${ordinal}주 (${range})`;
+  }, [currentWeekDates]);
 
   return (
     <Card className="overflow-x-auto border">
@@ -515,15 +528,18 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           </div> :
 
         <div
-          className="grid gap-1 pl-3 mx-auto"
+          className="grid gap-1 pl-3 mx-auto w-full"
           style={{
             gridTemplateColumns: currentWeekDates.length >= 4
-              ? `80px repeat(${currentWeekDates.length}, minmax(100px, 0.9fr))`
+              ? `80px repeat(${currentWeekDates.length}, minmax(100px, 1fr))`
+              : `80px repeat(${currentWeekDates.length}, minmax(0, 1fr))`,
+            maxWidth: currentWeekDates.length >= 4
+              ? undefined
               : currentWeekDates.length === 1
-                ? `80px minmax(280px, 480px)`
-                : `80px repeat(${currentWeekDates.length}, minmax(180px, 320px))`,
-            width: currentWeekDates.length >= 4 ? undefined : "fit-content",
-            maxWidth: "100%",
+                ? "560px"
+                : currentWeekDates.length === 2
+                  ? "760px"
+                  : "960px",
           }}>
           
             {/* Header */}
