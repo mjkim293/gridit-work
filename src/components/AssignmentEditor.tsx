@@ -1273,7 +1273,7 @@ const AssignmentEditor = ({
                   {unavailable.length > 0 &&
                   <div>
                       <p className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground/70 mb-1">
-                        응답 없음/불가 ({unavailable.length})
+                        해당시간 미신청 ({unavailable.length})
                       </p>
                       <div className="flex flex-wrap gap-1">{unavailable.map(renderBtn)}</div>
                     </div>
