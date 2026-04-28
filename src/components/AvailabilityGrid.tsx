@@ -516,7 +516,14 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
 
         <div
           className="grid gap-1 pl-3"
-          style={{ gridTemplateColumns: `80px repeat(${currentWeekDates.length}, minmax(100px, 0.9fr))` }}>
+          style={{
+            gridTemplateColumns: currentWeekDates.length >= 4
+              ? `80px repeat(${currentWeekDates.length}, minmax(100px, 0.9fr))`
+              : `80px repeat(${currentWeekDates.length}, minmax(160px, 220px))`,
+            justifyContent: currentWeekDates.length >= 4 ? undefined : "start",
+            width: currentWeekDates.length >= 4 ? undefined : "fit-content",
+            maxWidth: "100%",
+          }}>
           
             {/* Header */}
             <div />
