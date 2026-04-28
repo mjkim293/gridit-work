@@ -420,23 +420,6 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     );
   };
 
-  // Week navigation label: "5월 첫째주 (5/4~5/10)"
-  const weekLabel = useMemo(() => {
-    if (currentWeekDates.length === 0) return "";
-    // Find Monday of the week from the first available date
-    const firstDate = parseISO(currentWeekDates[0]);
-    const dayOfWeek = firstDate.getDay();
-    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const monday = addDays(firstDate, mondayOffset);
-    const sunday = addDays(monday, 6);
-    const month = monday.getMonth() + 1;
-    // Determine which week of the month (based on Monday's date)
-    const weekOfMonth = Math.ceil((monday.getDate() + 6) / 7);
-    const ordinals = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째"];
-    const ordinal = ordinals[Math.min(weekOfMonth - 1, ordinals.length - 1)];
-    const range = `${monday.getMonth() + 1}/${monday.getDate()}~${sunday.getMonth() + 1}/${sunday.getDate()}`;
-    return `${month}월 ${ordinal}주 (${range})`;
-  }, [currentWeekDates]);
 
   return (
     <Card className="overflow-x-auto border">
