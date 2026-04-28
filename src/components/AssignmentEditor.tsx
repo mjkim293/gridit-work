@@ -131,6 +131,7 @@ const AssignmentEditor = ({
   const [memoInput, setMemoInput] = useState("");
   const [memoScope, setMemoScope] = useState<"global" | "slot">("slot");
   const [editingMemo, setEditingMemo] = useState<{slotId: string;userId: string;} | null>(null);
+  const [showLocationTags, setShowLocationTags] = useState(false);
 
   const getMemo = (slotId: string, userId: string): string => {
     const slotKey = `${slotId}|${userId}`;
@@ -916,6 +917,18 @@ const AssignmentEditor = ({
 
           })()}
 
+          {/* Location tag toggle */}
+          <div className="flex items-center justify-end gap-2">
+            <label htmlFor="show-location-tags-preview" className="text-xs text-muted-foreground cursor-pointer">
+              장소 태그 표시
+            </label>
+            <Switch
+              id="show-location-tags-preview"
+              checked={showLocationTags}
+              onCheckedChange={setShowLocationTags}
+            />
+          </div>
+
           {/* Grid preview */}
           <div ref={gridRef}>
             {renderGrid(false)}
@@ -960,35 +973,49 @@ const AssignmentEditor = ({
             이름의 ✕ 버튼으로 제거하거나, + 추가 버튼으로 멤버를 수동 배정하세요.
           </p>
 
+          {/* Location tag toggle */}
+          <div className="flex items-center justify-end gap-2">
+            <label htmlFor="show-location-tags-edit" className="text-xs text-muted-foreground cursor-pointer">
+              장소 태그 표시
+            </label>
+            <Switch
+              id="show-location-tags-edit"
+              checked={showLocationTags}
+              onCheckedChange={setShowLocationTags}
+            />
+          </div>
+
           {/* Location tag management */}
-          <div className="rounded-xl border border-border/60 bg-card p-3">
-            <h4 className="font-semibold mb-2 flex items-center gap-1.5 text-sm text-secondary-foreground">
-              <MapPin className="h-3.5 w-3.5 text-primary" /> 태그 관리
-            </h4>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {projectTags.map((tag) =>
-              <span
-                key={tag.id}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent text-accent-foreground text-xs font-medium">
-                  {tag.name}
-                  <button onClick={() => removeTag(tag.id)} className="opacity-60 hover:opacity-100">
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              <div className="flex gap-1.5">
-                <Input
-                  placeholder="새 태그"
-                  value={newTagName}
-                  onChange={(e) => setNewTagName(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && addTag()}
-                  className="h-7 text-xs w-24" />
-                <Button size="sm" variant="outline" className="h-7 text-xs gap-1 px-2" onClick={addTag} disabled={!newTagName.trim()}>
-                  <Plus className="h-3 w-3" /> 추가
-                </Button>
+          {showLocationTags && (
+            <div className="rounded-xl border border-border/60 bg-card p-3">
+              <h4 className="font-semibold mb-2 flex items-center gap-1.5 text-sm text-secondary-foreground">
+                <MapPin className="h-3.5 w-3.5 text-primary" /> 태그 관리
+              </h4>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {projectTags.map((tag) =>
+                <span
+                  key={tag.id}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent text-accent-foreground text-xs font-medium">
+                    {tag.name}
+                    <button onClick={() => removeTag(tag.id)} className="opacity-60 hover:opacity-100">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+                <div className="flex gap-1.5">
+                  <Input
+                    placeholder="새 태그"
+                    value={newTagName}
+                    onChange={(e) => setNewTagName(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && addTag()}
+                    className="h-7 text-xs w-24" />
+                  <Button size="sm" variant="outline" className="h-7 text-xs gap-1 px-2" onClick={addTag} disabled={!newTagName.trim()}>
+                    <Plus className="h-3 w-3" /> 추가
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           <div ref={step === "edit" ? gridRef : undefined}>
             {renderGrid(true)}
@@ -1125,13 +1152,13 @@ const AssignmentEditor = ({
       <div key={slot.id} className={`rounded-lg p-2 min-h-[56px] text-xs border transition-all ${assigned.length > 0 ? isFull ? "bg-primary/10 border-primary/30" : "bg-slot-conflict/10 border-slot-conflict/30" : "bg-muted/30 border-transparent"}`}>
         <div className="flex items-center justify-between gap-1 mb-1 min-w-0">
           <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap shrink-0">{assigned.length}/{req}명</span>
-          {slotTags.get(slot.id) && !editable &&
+          {slotTags.get(slot.id) && !editable && showLocationTags &&
           <span className="text-[9px] font-medium text-primary flex items-center gap-0.5 max-w-[100px] truncate" title={slotTags.get(slot.id)}>
               <MapPin className="h-2.5 w-2.5 shrink-0" /><span className="truncate">{slotTags.get(slot.id)}</span>
             </span>
           }
         </div>
-        {editable &&
+        {editable && showLocationTags &&
         <div className="mb-1">
             {projectTags.length > 0 ?
           <Select value={slotTags.get(slot.id) || "__none__"} onValueChange={(v) => {setSlotTags((prev) => {const next = new Map(prev);if (v === "__none__") next.delete(slot.id);else next.set(slot.id, v);return next;});}}>
@@ -1155,7 +1182,7 @@ const AssignmentEditor = ({
               <Popover key={a.user_id} open={isEditingThis} onOpenChange={(open) => {if (!open) setEditingMemo(null);}}>
                 <PopoverTrigger asChild>
                   <span
-                    className={`inline-flex flex-col px-2 py-1 rounded-md bg-card text-foreground border border-border text-[11px] font-medium max-w-full overflow-hidden ${editable ? "cursor-pointer hover:bg-muted/50 hover:border-primary/30" : ""}`}
+                    className={`inline-flex flex-col pl-2 pr-2 py-1 rounded-md bg-card text-foreground border border-border/70 border-l-[3px] border-l-primary/60 text-[11px] font-medium max-w-full overflow-hidden shadow-sm ${editable ? "cursor-pointer hover:border-l-primary hover:shadow transition-all" : ""}`}
                     title={memo || a.reason}
                     onClick={(e) => {if (editable) {e.stopPropagation();openMemoEditor(slot.id, a.user_id);}}}>
                     <span className="inline-flex items-center gap-0.5 overflow-hidden">
