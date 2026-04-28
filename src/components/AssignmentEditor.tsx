@@ -917,6 +917,18 @@ const AssignmentEditor = ({
 
           })()}
 
+          {/* Location tag toggle */}
+          <div className="flex items-center justify-end gap-2">
+            <label htmlFor="show-location-tags-preview" className="text-xs text-muted-foreground cursor-pointer">
+              장소 태그 표시
+            </label>
+            <Switch
+              id="show-location-tags-preview"
+              checked={showLocationTags}
+              onCheckedChange={setShowLocationTags}
+            />
+          </div>
+
           {/* Grid preview */}
           <div ref={gridRef}>
             {renderGrid(false)}
