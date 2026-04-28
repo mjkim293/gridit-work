@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, Copy, Check, ImageIcon } from "lucide-react";
+import { Camera, Copy, Check } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
@@ -95,7 +95,6 @@ const AssignmentExportButtons = ({
   captureRef,
 }: AssignmentExportButtonsProps) => {
   const [copiedText, setCopiedText] = useState(false);
-  const [copiedImage, setCopiedImage] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
   const handleCopyText = async () => {
@@ -117,30 +116,6 @@ const AssignmentExportButtons = ({
       scale: 2,
       useCORS: true,
     });
-  };
-
-  const handleCopyImage = async () => {
-    try {
-      const canvas = await renderCanvas();
-      if (!canvas) return;
-      const blob: Blob | null = await new Promise((res) => canvas.toBlob(res, "image/png"));
-      if (!blob) throw new Error("canvas blob failed");
-      // Try Clipboard API (Chromium/Safari secure context)
-      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        setCopiedImage(true);
-        toast({ title: "이미지가 복사되었습니다", description: "메신저에 바로 붙여넣을 수 있습니다." });
-        setTimeout(() => setCopiedImage(false), 2000);
-      } else {
-        throw new Error("clipboard image not supported");
-      }
-    } catch (e: any) {
-      toast({
-        title: "이미지 복사를 지원하지 않는 브라우저입니다",
-        description: "대신 '이미지 저장'을 사용해주세요.",
-        variant: "destructive",
-      });
-    }
   };
 
   const handleDownloadImage = async () => {
@@ -170,15 +145,6 @@ const AssignmentExportButtons = ({
       >
         {copiedText ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
         {copiedText ? "복사됨" : "텍스트 복사"}
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        className="gap-1 text-xs h-8"
-        onClick={handleCopyImage}
-      >
-        {copiedImage ? <Check className="h-3.5 w-3.5" /> : <ImageIcon className="h-3.5 w-3.5" />}
-        {copiedImage ? "복사됨" : "이미지 복사"}
       </Button>
       <Button
         variant="outline"
