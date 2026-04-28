@@ -6,7 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, Clock3 } from "lucide-react";
 import type { SlotInfo, AvailEntry } from "@/lib/autoAssign";
 
 interface MemberAvailabilityPopoverProps {
@@ -88,16 +88,17 @@ const MemberAvailabilityPopover = ({
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-72 p-0"
+        className="w-[20rem] p-0 rounded-lg border-border shadow-elevated"
         align="start"
+        sideOffset={8}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-3 py-2.5 border-b border-border/60 bg-muted/30">
+        <div className="px-4 py-3 border-b border-border bg-muted/25">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-foreground truncate">
               {displayName}
             </span>
-            <span className="text-xs text-muted-foreground shrink-0">
+            <span className="text-xs text-muted-foreground shrink-0 whitespace-nowrap">
               총 <span className="font-semibold text-primary">{totalCount}</span>회 신청
               {usePreference && preferCount > 0 && (
                 <span className="ml-1 text-primary/70">(선호 {preferCount})</span>
@@ -105,35 +106,36 @@ const MemberAvailabilityPopover = ({
             </span>
           </div>
         </div>
-        <div className="max-h-72 overflow-y-auto">
+        <div className="max-h-[26rem] overflow-y-auto px-3 py-3">
           {groupedByDate.length === 0 ? (
-            <div className="px-3 py-6 text-center text-xs text-muted-foreground">
+            <div className="px-3 py-8 text-center text-xs text-muted-foreground">
               신청한 일정이 없습니다
             </div>
           ) : (
-            <ul className="divide-y divide-border/40">
+            <ul className="space-y-3">
               {groupedByDate.map(({ date, items }) => (
-                <li key={date} className="px-3 py-2">
-                  <div className="flex items-center gap-1.5 mb-1.5">
+                <li key={date} className="rounded-lg border border-border bg-card px-3 py-3 shadow-sm">
+                  <div className="flex items-center gap-1.5 mb-2">
                     <CalendarCheck className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <span className="text-xs font-semibold text-foreground">
+                    <span className="text-sm font-semibold text-foreground">
                       {format(parseISO(date), "M/d (E)", { locale: ko })}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground">
                       · {items.length}건
                     </span>
                   </div>
-                  <ul className="pl-5 space-y-1">
+                  <ul className="flex flex-wrap gap-2">
                     {items.map(({ slot, status }) => (
                       <li
                         key={slot.id}
-                        className="flex items-center justify-between gap-2 text-xs"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-muted/65 px-2.5 py-1.5 text-xs text-foreground"
                       >
-                        <span className="text-muted-foreground">
+                        <Clock3 className="h-3 w-3 text-muted-foreground shrink-0" />
+                        <span className="font-medium text-foreground/90">
                           {slot.start_time.slice(0, 5)}–{slot.end_time.slice(0, 5)}
                         </span>
                         {usePreference && status === "선호" && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/15 text-primary font-medium shrink-0">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-primary/12 text-primary font-medium shrink-0 border border-primary/15">
                             선호
                           </span>
                         )}
