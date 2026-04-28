@@ -107,14 +107,20 @@ Deno.serve(async (req) => {
     }
   }
 
-  const html = buildHtml({
-    title,
-    description,
-    url: spaUrl,
-    image,
-    // Humans get redirected straight to the SPA; bots see the static HTML.
-    redirect: isBot ? undefined : spaUrl,
-  });
+  // Real users → instant 302 redirect to the SPA (no flash of raw HTML).
+  // Bots → static HTML with project-specific OpenGraph tags for previews.
+  if (!isBot) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        ...corsHeaders,
+        location: spaUrl,
+        "cache-control": "no-store",
+      },
+    });
+  }
+
+  const html = buildHtml({ title, description, url: spaUrl, image });
 
   return new Response(html, {
     status: 200,
