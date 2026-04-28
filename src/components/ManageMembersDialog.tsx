@@ -252,7 +252,8 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
                   </div>
                 </div>
               );
-            })}
+            });
+            })()}
           </div>
         )}
       </DialogContent>
