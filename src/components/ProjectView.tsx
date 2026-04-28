@@ -397,11 +397,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
 
   const copyShareLink = () => {
     if (!project?.share_code) return;
-    // Use the edge function URL so messengers (KakaoTalk, etc.) fetch
-    // a project-specific OpenGraph preview. Real users get redirected
-    // to /p/<code> automatically.
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-    const url = `${supabaseUrl}/functions/v1/share-preview/${project.share_code}`;
+    const url = `${window.location.origin}/p/${project.share_code}`;
     navigator.clipboard.writeText(url);
     setCopiedLink(true);
     toast({ title: "공유 링크가 복사되었습니다" });
