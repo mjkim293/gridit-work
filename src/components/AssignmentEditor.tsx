@@ -876,13 +876,13 @@ const AssignmentEditor = ({
               availability={availability}
               usePreference={usePreference}
               useUnavailable={useUnavailable}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer hover:ring-1 hover:ring-primary/40 transition-shadow ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs border transition-colors ${
               s.count > 0 ?
-              "bg-secondary text-secondary-foreground" :
-              "bg-transparent text-muted-foreground border border-dashed border-muted-foreground/40"}`
+              "bg-card text-foreground border-border shadow-sm hover:bg-accent/35 hover:border-primary/20" :
+              "bg-background text-muted-foreground border-dashed border-border hover:bg-muted/30"}`
               }>
               <span className="font-medium">{s.display_name}</span>
-              <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
+              <Badge variant="outline" className="rounded-md border-border bg-muted/70 text-[10px] sm:text-xs px-1.5 py-0 text-foreground/85">
                 {s.count}회
               </Badge>
             </MemberAvailabilityPopover>
@@ -1014,13 +1014,13 @@ const AssignmentEditor = ({
               availability={availability}
               usePreference={usePreference}
               useUnavailable={useUnavailable}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer hover:ring-1 hover:ring-primary/40 transition-shadow ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs border transition-colors ${
               s.count > 0 ?
-              "bg-secondary text-secondary-foreground" :
-              "bg-transparent text-muted-foreground border border-dashed border-muted-foreground/40"}`
+              "bg-card text-foreground border-border shadow-sm hover:bg-accent/35 hover:border-primary/20" :
+              "bg-background text-muted-foreground border-dashed border-border hover:bg-muted/30"}`
               }>
               <span className="font-medium">{s.display_name}</span>
-              <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 py-0">
+              <Badge variant="outline" className="rounded-md border-border bg-muted/70 text-[10px] sm:text-xs px-1.5 py-0 text-foreground/85">
                 {s.count}회
               </Badge>
             </MemberAvailabilityPopover>
