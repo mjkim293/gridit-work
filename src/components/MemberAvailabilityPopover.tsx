@@ -56,6 +56,20 @@ const MemberAvailabilityPopover = ({
     return list;
   }, [availability, userId, slotMap]);
 
+  const groupedByDate = useMemo(() => {
+    const groups: { date: string; items: { slot: SlotInfo; status: string }[] }[] = [];
+    const map = new Map<string, { slot: SlotInfo; status: string }[]>();
+    userSlots.forEach((entry) => {
+      const arr = map.get(entry.slot.date) ?? [];
+      arr.push(entry);
+      map.set(entry.slot.date, arr);
+    });
+    Array.from(map.keys())
+      .sort((a, b) => a.localeCompare(b))
+      .forEach((date) => groups.push({ date, items: map.get(date)! }));
+    return groups;
+  }, [userSlots]);
+
   const totalCount = userSlots.length;
   const preferCount = userSlots.filter((x) => x.status === "선호").length;
 
