@@ -1182,7 +1182,7 @@ const AssignmentEditor = ({
               <Popover key={a.user_id} open={isEditingThis} onOpenChange={(open) => {if (!open) setEditingMemo(null);}}>
                 <PopoverTrigger asChild>
                   <span
-                    className={`inline-flex flex-col pl-2 pr-2 py-1 rounded-md bg-card text-foreground border border-border/70 border-l-[3px] border-l-primary/60 text-[11px] font-medium max-w-full overflow-hidden shadow-sm ${editable ? "cursor-pointer hover:border-l-primary hover:shadow transition-all" : ""}`}
+                    className={`inline-flex flex-col px-2 py-1 rounded-md bg-card text-foreground border border-border/70 text-[11px] font-medium max-w-full overflow-hidden shadow-sm ${editable ? "cursor-pointer hover:border-border hover:shadow transition-all" : ""}`}
                     title={memo || a.reason}
                     onClick={(e) => {if (editable) {e.stopPropagation();openMemoEditor(slot.id, a.user_id);}}}>
                     <span className="inline-flex items-center gap-0.5 overflow-hidden">
