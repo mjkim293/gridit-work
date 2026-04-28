@@ -1235,18 +1235,52 @@ const AssignmentEditor = ({
         {editable &&
         <>
             {addingSlot === slot.id ?
-          <div className="mt-1.5 flex flex-wrap gap-1 max-h-32 overflow-y-auto">
-                {getUnassignedForSlot(slot.id).length > 0 ?
-            getUnassignedForSlot(slot.id).map((u) => {
-              const selected = pendingSelections.has(u.user_id);
-              return (
-                <button key={u.user_id} onClick={() => togglePendingSelection(u.user_id)}
-                className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${selected ? "bg-primary text-primary-foreground border-primary" : u.isAvailable ? "bg-secondary text-secondary-foreground border-transparent hover:ring-1 hover:ring-primary/30" : "bg-muted/50 text-muted-foreground border-dashed border-border hover:ring-1 hover:ring-primary/30"}`}>
-                        {selected ? "✓ " : "+ "}{u.display_name}
-                      </button>);
+          <div className="mt-1.5 max-h-40 overflow-y-auto space-y-1.5">
+                {(() => {
+              const list = getUnassignedForSlot(slot.id);
+              if (list.length === 0) {
+                return <span className="text-[10px] text-muted-foreground">없음</span>;
+              }
+              const available = list.filter((u) => u.isAvailable);
+              const unavailable = list.filter((u) => !u.isAvailable);
+              const renderBtn = (u: typeof list[number]) => {
+                const selected = pendingSelections.has(u.user_id);
+                return (
+                  <button
+                    key={u.user_id}
+                    onClick={() => togglePendingSelection(u.user_id)}
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors ${
+                    selected ?
+                    "bg-primary text-primary-foreground border-primary" :
+                    u.isAvailable ?
+                    "bg-primary/10 text-primary border-primary/40 hover:bg-primary/20" :
+                    "bg-transparent text-muted-foreground/70 border-dashed border-muted-foreground/30 hover:border-muted-foreground/60"}`
+                    }>
+                    {selected ? "✓ " : "+ "}{u.display_name}
+                  </button>);
 
-            }) :
-            <span className="text-[10px] text-muted-foreground">없음</span>}
+              };
+              return (
+                <>
+                  {available.length > 0 &&
+                  <div>
+                      <p className="text-[9px] font-semibold uppercase tracking-wide text-primary/70 mb-1">
+                        가능 ({available.length})
+                      </p>
+                      <div className="flex flex-wrap gap-1">{available.map(renderBtn)}</div>
+                    </div>
+                  }
+                  {unavailable.length > 0 &&
+                  <div>
+                      <p className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground/70 mb-1">
+                        응답 없음/불가 ({unavailable.length})
+                      </p>
+                      <div className="flex flex-wrap gap-1">{unavailable.map(renderBtn)}</div>
+                    </div>
+                  }
+                </>);
+
+            })()}
                 <div className="w-full flex gap-1 mt-1">
                   {pendingSelections.size > 0 &&
               <button onClick={() => addMultipleAssignments(slot.id, [...pendingSelections])} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary text-primary-foreground">완료 ({pendingSelections.size}명)</button>
