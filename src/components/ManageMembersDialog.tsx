@@ -178,8 +178,12 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
           <div className="py-8 text-center text-sm text-muted-foreground">로딩 중...</div>
         ) : (
           <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-            {members.map((m) => {
+            {(() => {
+              const myRole = members.find((m) => m.user_id === user?.id)?.role;
+              const iAmAdmin = myRole === "admin";
+              return members.map((m) => {
               const isMe = m.user_id === user?.id;
+              const canEditName = isMe || iAmAdmin;
               return (
                 <div
                   key={m.id}
@@ -201,11 +205,11 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
                       </form>
                     ) : (
                       <button
-                        onClick={() => { if (isMe) { setNameInput(m.display_name); setEditingNameId(m.id); } }}
-                        className={`text-sm font-medium text-foreground truncate flex items-center gap-1 ${isMe ? "hover:text-primary cursor-pointer" : ""}`}
+                        onClick={() => { if (canEditName) { setNameInput(m.display_name); setEditingNameId(m.id); } }}
+                        className={`text-sm font-medium text-foreground truncate flex items-center gap-1 ${canEditName ? "hover:text-primary cursor-pointer" : ""}`}
                       >
                         {m.display_name}
-                        {isMe && <Pencil className="h-3 w-3 text-muted-foreground" />}
+                        {canEditName && <Pencil className="h-3 w-3 text-muted-foreground" />}
                       </button>
                     )}
                     {isMe && editingNameId !== m.id && (
@@ -248,7 +252,8 @@ const ManageMembersDialog = ({ groupId, groupName, onUpdated }: ManageMembersDia
                   </div>
                 </div>
               );
-            })}
+            });
+            })()}
           </div>
         )}
       </DialogContent>
