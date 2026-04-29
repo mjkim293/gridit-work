@@ -184,7 +184,7 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
         status: "open",
       });
       if (error) throw error;
-      toast({ title: "교환 요청을 등록했어요", description: swapMode === "admin_approval" ? "지원자가 나타나면 관리자가 승인합니다." : "지원자가 수락하면 자동으로 교체됩니다." });
+      toast({ title: "교환 요청을 등록했어요", description: swapMode === "admin_approval" ? "다른 분이 수락하면 관리자 승인 후 자리가 바뀌어요." : "다른 분이 수락하는 즉시 자리가 바뀝니다." });
       setCreateOpen(false);
       setSelectedAssignmentId("");
       setReason("");
