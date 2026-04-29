@@ -657,7 +657,29 @@ const Dashboard = () => {
               onScheduleAdded={() => setCalendarRefreshKey((k) => k + 1)}
               onSelectProject={(projectId) => setSelectedProject(projectId)} />
             
-              {groups.map((group) =>
+              {(() => {
+                const q = searchQuery.trim().toLowerCase();
+                const filteredGroups = !q
+                  ? groups
+                  : groups
+                      .map((g) => {
+                        const groupMatch = g.name.toLowerCase().includes(q);
+                        const filteredProjects = groupMatch
+                          ? g.projects
+                          : g.projects.filter((p) => p.name.toLowerCase().includes(q));
+                        if (!groupMatch && filteredProjects.length === 0) return null;
+                        return { ...g, projects: filteredProjects };
+                      })
+                      .filter((g): g is typeof groups[number] => !!g);
+                if (q && filteredGroups.length === 0) {
+                  return (
+                    <Card className="p-8 text-center border">
+                      <Search className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">"{searchQuery}"에 해당하는 결과가 없습니다</p>
+                    </Card>
+                  );
+                }
+                return filteredGroups.map((group) =>
             <section key={group.id}>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
