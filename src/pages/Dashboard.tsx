@@ -558,6 +558,7 @@ const Dashboard = () => {
                   <Pencil className="h-3 w-3" />
                 </button>
               }
+              <ThemeToggle />
               <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground px-2">
                 <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">로그아웃</span>
               </Button>
