@@ -93,6 +93,11 @@
     --sidebar-accent-foreground: 180 52% 80%;
     --sidebar-border: 210 20% 18%;
     --sidebar-ring: 180 65% 47%;
+
+    /* Dark mode shadows: deep blacks instead of light glow */
+    --shadow-card: 0 1px 2px hsl(210 40% 2% / 0.5), 0 2px 8px hsl(210 40% 2% / 0.35);
+    --shadow-elevated: 0 4px 12px hsl(210 40% 2% / 0.55), 0 12px 28px hsl(210 40% 2% / 0.4);
+    --gradient-card: linear-gradient(145deg, hsl(210 25% 12%), hsl(210 25% 10%));
   }
 }
 
