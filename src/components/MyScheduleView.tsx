@@ -7,11 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, Trash2, Copy, Camera, Check } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, Trash2, Copy, Check } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import AddPersonalScheduleDialog from "./AddPersonalScheduleDialog";
-import html2canvas from "html2canvas";
+
 
 
 interface MyScheduleViewProps {
@@ -1058,30 +1058,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
                 }}
               >
                 <Copy className="h-3.5 w-3.5" /> 텍스트 복사
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1 text-xs h-8"
-                onClick={async () => {
-                  if (!allGridRef.current) return;
-                  try {
-                    const canvas = await html2canvas(allGridRef.current, {
-                      backgroundColor: "#ffffff",
-                      scale: 2,
-                      useCORS: true,
-                    });
-                    const link = document.createElement("a");
-                    link.download = `${projectName || "프로젝트"}_전체배정.png`;
-                    link.href = canvas.toDataURL("image/png");
-                    link.click();
-                    toast({ title: "이미지가 저장되었습니다" });
-                  } catch {
-                    toast({ title: "이미지 저장 실패", variant: "destructive" });
-                  }
-                }}
-              >
-                <Camera className="h-3.5 w-3.5" /> 이미지 저장
               </Button>
             </div>
           </Card>
