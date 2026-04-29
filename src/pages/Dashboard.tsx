@@ -64,6 +64,33 @@ const Dashboard = () => {
   const [projectNameInput, setProjectNameInput] = useState("");
   const [unrespondedProjects, setUnrespondedProjects] = useState<{ id: string; name: string; group_id: string; deadline: string | null }[]>([]);
   const [dismissedAlert, setDismissedAlert] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+
+  const toggleFavorite = async (projectId: string) => {
+    if (!user) return;
+    const isFav = favorites.has(projectId);
+    if (isFav) {
+      await supabase.from("user_favorite_projects").delete().eq("user_id", user.id).eq("project_id", projectId);
+      setFavorites((prev) => {
+        const next = new Set(prev);
+        next.delete(projectId);
+        return next;
+      });
+    } else {
+      await supabase.from("user_favorite_projects").insert({ user_id: user.id, project_id: projectId });
+      setFavorites((prev) => new Set(prev).add(projectId));
+    }
+  };
+
+  const setProjectColor = async (projectId: string, colorId: string | null) => {
+    const { error } = await supabase.from("projects").update({ color_label: colorId }).eq("id", projectId);
+    if (error) {
+      toast({ title: "색상 변경 실패", description: error.message, variant: "destructive" });
+    } else {
+      fetchData();
+    }
+  };
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
     const { error } = await supabase.from("projects").update({ hidden: !currentHidden }).eq("id", projectId);
