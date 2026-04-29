@@ -214,9 +214,9 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
         // Auto execute
         const { error: rpcErr } = await supabase.rpc("execute_swap" as any, { _swap_id: swap.id });
         if (rpcErr) throw rpcErr;
-        toast({ title: "교환이 완료되었어요!" });
+        toast({ title: "교환이 완료됐어요!", description: "자리가 바로 바뀌었습니다." });
       } else {
-        toast({ title: "수락했어요", description: "관리자 승인을 기다리는 중입니다." });
+        toast({ title: "수락했어요", description: "관리자가 확인한 뒤 자리가 바뀌어요." });
       }
       fetchData();
     } catch (e: any) {
