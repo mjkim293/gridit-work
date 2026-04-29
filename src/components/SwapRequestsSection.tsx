@@ -334,6 +334,12 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
                   <DialogTitle>배정 교환 요청</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-3 pt-2">
+                  <p className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2 leading-relaxed">
+                    바꾸고 싶은 내 배정을 골라 올려두면, 같은 프로젝트 멤버 중 누군가 “내가 바꿀게요”를 눌러줄 수 있어요.
+                    {swapMode === "admin_approval"
+                      ? " 수락이 들어오면 관리자가 확인 후 자리를 바꿔드립니다."
+                      : " 누군가 수락하는 즉시 자리가 바로 바뀝니다."}
+                  </p>
                   <div>
                     <Label className="text-xs text-muted-foreground">바꾸고 싶은 내 배정</Label>
                     <div className="mt-1.5 space-y-1.5 max-h-48 overflow-y-auto">
@@ -358,7 +364,7 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
                     <Textarea
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      placeholder="이유를 적어주세요. 예: 갑작스런 일정 충돌"
+                      placeholder="간단히 적어주시면 다른 분들이 도와주기 쉬워요. 예: 그날 갑자기 일이 생겼어요"
                       rows={2}
                       className="mt-1.5 text-sm resize-none"
                     />
