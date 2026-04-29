@@ -1008,7 +1008,8 @@ const Dashboard = () => {
                     </>
               }
                 </section>
-            )}
+            );
+              })()}
             </div>
           }
         </motion.div>
