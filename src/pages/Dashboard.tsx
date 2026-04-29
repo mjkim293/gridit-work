@@ -58,6 +58,8 @@ const Dashboard = () => {
   const [nameInput, setNameInput] = useState("");
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [projectNameInput, setProjectNameInput] = useState("");
+  const [unrespondedProjects, setUnrespondedProjects] = useState<{ id: string; name: string; group_id: string; deadline: string | null }[]>([]);
+  const [dismissedAlert, setDismissedAlert] = useState(false);
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
     const { error } = await supabase.from("projects").update({ hidden: !currentHidden }).eq("id", projectId);
