@@ -547,6 +547,46 @@ const Dashboard = () => {
             </Card> :
 
           <div className="space-y-8">
+              {unrespondedProjects.length > 0 && !dismissedAlert && (
+                <Card className="border-primary/30 bg-primary/5 p-4 flex items-start gap-3">
+                  <div className="shrink-0 w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
+                    <Bell className="h-4 w-4 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground mb-1">
+                      미응답 프로젝트가 {unrespondedProjects.length}개 있습니다
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {unrespondedProjects.slice(0, 6).map((p) => {
+                        const groupName = groups.find((g) => g.id === p.group_id)?.name || "";
+                        return (
+                          <button
+                            key={p.id}
+                            onClick={() => setSelectedProject(p.id)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-background border border-primary/20 text-xs text-foreground hover:bg-primary/10 hover:border-primary/40 transition-colors"
+                          >
+                            <span className="text-muted-foreground">[{groupName}]</span>
+                            <span className="font-medium">{p.name}</span>
+                            <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                          </button>
+                        );
+                      })}
+                      {unrespondedProjects.length > 6 && (
+                        <span className="inline-flex items-center px-2 py-1 text-xs text-muted-foreground">
+                          외 {unrespondedProjects.length - 6}개
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setDismissedAlert(true)}
+                    className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+                    title="닫기"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </Card>
+              )}
               <MyOverview
               key={`overview-${calendarRefreshKey}`}
               groupIds={groups.map((g) => g.id)}
