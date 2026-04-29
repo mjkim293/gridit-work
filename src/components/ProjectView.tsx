@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check, MapPin, X, Plus, UserPlus, UserMinus, CalendarDays, AlertTriangle, Pencil } from "lucide-react";
+import { ArrowLeft, Clock, Users, FolderOpen, Settings2, Link2, Check, MapPin, X, Plus, UserPlus, UserMinus, CalendarDays, AlertTriangle, Pencil, Hourglass, CircleDashed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -625,10 +625,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               </p>
             </Card>
             <Card className="p-3 text-center border">
-              <p className="text-2xl font-bold text-primary">
-                {project.status === "배정 완료" ? "✓" : project.status === "배정 중" ? "⏳" : "—"}
-              </p>
-              <p className="text-xs text-muted-foreground">
+              <div className="flex items-center justify-center h-8">
+                {project.status === "배정 완료" ? (
+                  <Check className="h-7 w-7 text-primary" strokeWidth={2.5} />
+                ) : project.status === "배정 중" ? (
+                  <Hourglass className="h-6 w-6 text-primary" strokeWidth={2} />
+                ) : (
+                  <CircleDashed className="h-6 w-6 text-muted-foreground" strokeWidth={2} />
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
                 {project.status === "배정 중" ? "배정 임시저장" : "배정 상태"}
               </p>
             </Card>
@@ -895,9 +901,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   {(project.status === "배정 완료" || (project.status === "배정 중" && isAdmin)) &&
               <div className="mt-6">
                       {project.status === "배정 중" && isAdmin && (
-                        <div className="mb-3 rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
+                        <div className="mb-3 rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 flex items-center gap-2">
+                          <Hourglass className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400 flex-shrink-0" strokeWidth={2} />
                           <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
-                            ⏳ 임시 저장 상태입니다. 멤버들에게는 아직 공개되지 않았습니다.
+                            임시 저장 상태입니다. 멤버들에게는 아직 공개되지 않았습니다.
                           </p>
                         </div>
                       )}
