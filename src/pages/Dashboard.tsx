@@ -38,6 +38,8 @@ interface Project {
   survey_type: string;
   color_label?: string | null;
   latest_slot_date?: string | null;
+  responded_count?: number;
+  expected_count?: number;
 }
 
 interface Group {
