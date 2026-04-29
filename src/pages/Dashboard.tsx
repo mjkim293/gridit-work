@@ -874,7 +874,19 @@ const Dashboard = () => {
                                 }
                                       </div>
                                     </div>
-                                    <div className="flex items-center gap-2 shrink-0">
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); toggleFavorite(project.id); }}
+                                        className={cn(
+                                          "h-7 w-7 rounded-md flex items-center justify-center transition-colors",
+                                          favorites.has(project.id)
+                                            ? "text-amber-500"
+                                            : "text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-amber-500"
+                                        )}
+                                        title={favorites.has(project.id) ? "즐겨찾기 해제" : "즐겨찾기"}
+                                      >
+                                        <Star className={cn("h-4 w-4", favorites.has(project.id) && "fill-current")} />
+                                      </button>
                                       <span
                                 className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
                                 project.status === "수집 중" ?
@@ -886,6 +898,51 @@ const Dashboard = () => {
                                 
                                         {project.status}
                                       </span>
+                                      {group.myRole === "admin" && (
+                                        <Popover>
+                                          <PopoverTrigger asChild>
+                                            <Button
+                                              size="sm"
+                                              variant="ghost"
+                                              className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                              onClick={(e) => e.stopPropagation()}
+                                              title="색상 라벨"
+                                            >
+                                              {project.color_label ? (
+                                                <span className="h-3.5 w-3.5 rounded-full border border-border" style={projectColorBg(project.color_label)} />
+                                              ) : (
+                                                <Palette className="h-3.5 w-3.5 text-muted-foreground" />
+                                              )}
+                                            </Button>
+                                          </PopoverTrigger>
+                                          <PopoverContent className="w-auto p-2" align="end" onClick={(e) => e.stopPropagation()}>
+                                            <div className="grid grid-cols-4 gap-1.5">
+                                              {PROJECT_COLORS.map((c) => (
+                                                <button
+                                                  key={c.id}
+                                                  onClick={() => setProjectColor(project.id, c.id)}
+                                                  className={cn(
+                                                    "h-7 w-7 rounded-full border-2 transition-transform hover:scale-110",
+                                                    project.color_label === c.id ? "border-foreground" : "border-transparent"
+                                                  )}
+                                                  style={{ backgroundColor: `hsl(${c.hsl})` }}
+                                                  title={c.label}
+                                                />
+                                              ))}
+                                              <button
+                                                onClick={() => setProjectColor(project.id, null)}
+                                                className={cn(
+                                                  "h-7 w-7 rounded-full border-2 flex items-center justify-center bg-muted transition-transform hover:scale-110",
+                                                  !project.color_label ? "border-foreground" : "border-transparent"
+                                                )}
+                                                title="색상 없음"
+                                              >
+                                                <X className="h-3 w-3 text-muted-foreground" />
+                                              </button>
+                                            </div>
+                                          </PopoverContent>
+                                        </Popover>
+                                      )}
                                       {group.myRole === "admin" &&
                               <>
                                 <Button
