@@ -1059,30 +1059,6 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
               >
                 <Copy className="h-3.5 w-3.5" /> 텍스트 복사
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1 text-xs h-8"
-                onClick={async () => {
-                  if (!allGridRef.current) return;
-                  try {
-                    const canvas = await html2canvas(allGridRef.current, {
-                      backgroundColor: "#ffffff",
-                      scale: 2,
-                      useCORS: true,
-                    });
-                    const link = document.createElement("a");
-                    link.download = `${projectName || "프로젝트"}_전체배정.png`;
-                    link.href = canvas.toDataURL("image/png");
-                    link.click();
-                    toast({ title: "이미지가 저장되었습니다" });
-                  } catch {
-                    toast({ title: "이미지 저장 실패", variant: "destructive" });
-                  }
-                }}
-              >
-                <Camera className="h-3.5 w-3.5" /> 이미지 저장
-              </Button>
             </div>
           </Card>
         </TabsContent>
