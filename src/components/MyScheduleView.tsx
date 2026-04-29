@@ -7,11 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, parseISO, startOfWeek, addDays, addMonths, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { ko } from "date-fns/locale";
-import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, Trash2, Copy, Camera, Check } from "lucide-react";
+import { CalendarDays, User, Users, Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Plus, X, Trash2, Copy, Check } from "lucide-react";
 import { cn, getUserMemo } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import AddPersonalScheduleDialog from "./AddPersonalScheduleDialog";
-import html2canvas from "html2canvas";
+
 
 
 interface MyScheduleViewProps {
