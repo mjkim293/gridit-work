@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2 } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X } from "lucide-react";
 import griditLogo from "@/assets/gridit-logo.png";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,8 @@ const Dashboard = () => {
   const [nameInput, setNameInput] = useState("");
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [projectNameInput, setProjectNameInput] = useState("");
+  const [unrespondedProjects, setUnrespondedProjects] = useState<{ id: string; name: string; group_id: string; deadline: string | null }[]>([]);
+  const [dismissedAlert, setDismissedAlert] = useState(false);
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
     const { error } = await supabase.from("projects").update({ hidden: !currentHidden }).eq("id", projectId);
@@ -352,6 +354,77 @@ const Dashboard = () => {
     checkDeadlines();
   }, [user, groups]);
 
+  // Find "수집 중" projects the user has not yet responded to
+  useEffect(() => {
+    if (!user || groups.length === 0) {
+      setUnrespondedProjects([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const collecting = groups.flatMap((g) =>
+        g.projects.filter((p) => p.status === "수집 중" && !p.hidden)
+      );
+      if (collecting.length === 0) {
+        if (!cancelled) setUnrespondedProjects([]);
+        return;
+      }
+      const projectIds = collecting.map((p) => p.id);
+      const responded = new Set<string>();
+
+      // time/date projects via availability -> time_slots
+      const { data: slots } = await supabase
+        .from("time_slots")
+        .select("id, project_id")
+        .in("project_id", projectIds);
+      const slotMap = new Map<string, string>();
+      (slots || []).forEach((s) => slotMap.set(s.id, s.project_id));
+      const slotIds = (slots || []).map((s) => s.id);
+      if (slotIds.length > 0) {
+        const { data: avail } = await supabase
+          .from("availability")
+          .select("time_slot_id")
+          .eq("user_id", user.id)
+          .in("time_slot_id", slotIds);
+        (avail || []).forEach((a) => {
+          const pid = slotMap.get(a.time_slot_id);
+          if (pid) responded.add(pid);
+        });
+      }
+
+      // meeting projects
+      const meetingIds = collecting.filter((p) => p.survey_type === "meeting").map((p) => p.id);
+      if (meetingIds.length > 0) {
+        const { data: m } = await supabase
+          .from("meeting_availability")
+          .select("project_id")
+          .eq("user_id", user.id)
+          .in("project_id", meetingIds);
+        (m || []).forEach((a) => responded.add(a.project_id));
+      }
+
+      // long_term projects
+      const longIds = collecting.filter((p) => p.survey_type === "long_term").map((p) => p.id);
+      if (longIds.length > 0) {
+        const { data: w } = await supabase
+          .from("weekly_availability")
+          .select("project_id")
+          .eq("user_id", user.id)
+          .in("project_id", longIds);
+        (w || []).forEach((a) => responded.add(a.project_id));
+      }
+
+      if (cancelled) return;
+      const pending = collecting
+        .filter((p) => !responded.has(p.id))
+        .map((p) => ({ id: p.id, name: p.name, group_id: p.group_id, deadline: p.response_deadline }));
+      setUnrespondedProjects(pending);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, groups]);
+
   const copyInviteLink = (code: string) => {
     const link = `${window.location.origin}/invite/${code}`;
     navigator.clipboard.writeText(link);
@@ -474,6 +547,46 @@ const Dashboard = () => {
             </Card> :
 
           <div className="space-y-8">
+              {unrespondedProjects.length > 0 && !dismissedAlert && (
+                <Card className="border-primary/30 bg-primary/5 p-4 flex items-start gap-3">
+                  <div className="shrink-0 w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
+                    <Bell className="h-4 w-4 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground mb-1">
+                      미응답 프로젝트가 {unrespondedProjects.length}개 있습니다
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {unrespondedProjects.slice(0, 6).map((p) => {
+                        const groupName = groups.find((g) => g.id === p.group_id)?.name || "";
+                        return (
+                          <button
+                            key={p.id}
+                            onClick={() => setSelectedProject(p.id)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-background border border-primary/20 text-xs text-foreground hover:bg-primary/10 hover:border-primary/40 transition-colors"
+                          >
+                            <span className="text-muted-foreground">[{groupName}]</span>
+                            <span className="font-medium">{p.name}</span>
+                            <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                          </button>
+                        );
+                      })}
+                      {unrespondedProjects.length > 6 && (
+                        <span className="inline-flex items-center px-2 py-1 text-xs text-muted-foreground">
+                          외 {unrespondedProjects.length - 6}개
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setDismissedAlert(true)}
+                    className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+                    title="닫기"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </Card>
+              )}
               <MyOverview
               key={`overview-${calendarRefreshKey}`}
               groupIds={groups.map((g) => g.id)}
