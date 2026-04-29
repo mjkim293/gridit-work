@@ -232,7 +232,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase.
       from("projects").
-      select("id, name, description, status, response_deadline, group_id, use_preference, use_unavailable, show_all_assignments, share_code, survey_type, allow_late_response, created_by, meeting_mode, meeting_date_start, meeting_date_end, meeting_dates, show_non_respondents, non_respondent_admin_only").
+      select("id, name, description, status, response_deadline, group_id, use_preference, use_unavailable, show_all_assignments, share_code, survey_type, allow_late_response, created_by, meeting_mode, meeting_date_start, meeting_date_end, meeting_dates, show_non_respondents, non_respondent_admin_only, swap_mode").
       eq("id", projectId).
       single();
 
