@@ -692,6 +692,45 @@ const Dashboard = () => {
                   </button>
                 </Card>
               )}
+              {pendingSwaps.length > 0 && !dismissedSwapAlert && (
+                <Card className="border-teal-500/30 bg-teal-500/5 p-4 flex items-start gap-3">
+                  <div className="shrink-0 w-8 h-8 rounded-lg bg-teal-500/15 flex items-center justify-center">
+                    <Repeat className="h-4 w-4 text-teal-600" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground mb-1">
+                      승인 대기 중인 교환 요청 {pendingSwaps.length}건
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Array.from(new Map(pendingSwaps.map((s) => [s.project_id, s])).values())
+                        .slice(0, 6)
+                        .map((s) => {
+                          const groupName = groups.find((g) => g.id === s.group_id)?.name || "";
+                          const count = pendingSwaps.filter((x) => x.project_id === s.project_id).length;
+                          return (
+                            <button
+                              key={s.project_id}
+                              onClick={() => setSelectedProject(s.project_id)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-background border border-teal-500/20 text-xs text-foreground hover:bg-teal-500/10 hover:border-teal-500/40 transition-colors"
+                            >
+                              <span className="text-muted-foreground">[{groupName}]</span>
+                              <span className="font-medium">{s.project_name}</span>
+                              {count > 1 && <span className="text-teal-700 dark:text-teal-400 font-semibold">·{count}</span>}
+                              <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setDismissedSwapAlert(true)}
+                    className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+                    title="닫기"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </Card>
+              )}
               <MyOverview
               key={`overview-${calendarRefreshKey}`}
               groupIds={groups.map((g) => g.id)}
