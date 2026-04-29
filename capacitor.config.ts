@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
     contentInset: 'always',
   },
   android: {
-    backgroundColor: '#0f1f2a',
+    backgroundColor: '#ffffff',
   },
 };
 
