@@ -63,7 +63,9 @@ const Dashboard = () => {
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [projectNameInput, setProjectNameInput] = useState("");
   const [unrespondedProjects, setUnrespondedProjects] = useState<{ id: string; name: string; group_id: string; deadline: string | null }[]>([]);
+  const [pendingSwaps, setPendingSwaps] = useState<{ id: string; project_id: string; project_name: string; group_id: string }[]>([]);
   const [dismissedAlert, setDismissedAlert] = useState(false);
+  const [dismissedSwapAlert, setDismissedSwapAlert] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
