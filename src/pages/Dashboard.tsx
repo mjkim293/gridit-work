@@ -1100,6 +1100,19 @@ const Dashboard = () => {
                                         {project.description &&
                                 <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
                                 }
+                                        {project.status === "수집 중" && (project.expected_count ?? 0) > 0 && (
+                                          <div className="mt-1.5 flex items-center gap-2">
+                                            <div className="flex-1 h-1 bg-muted rounded-full overflow-hidden max-w-[160px]">
+                                              <div
+                                                className="h-full bg-primary transition-all"
+                                                style={{ width: `${Math.min(100, ((project.responded_count ?? 0) / (project.expected_count || 1)) * 100)}%` }}
+                                              />
+                                            </div>
+                                            <span className="text-[10px] text-muted-foreground tabular-nums whitespace-nowrap">
+                                              응답 {project.responded_count ?? 0}/{project.expected_count}
+                                            </span>
+                                          </div>
+                                        )}
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-1 shrink-0">
