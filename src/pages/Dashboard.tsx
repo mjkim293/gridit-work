@@ -508,7 +508,7 @@ const Dashboard = () => {
     };
   }, [user, groups]);
 
-
+  const copyInviteLink = (code: string) => {
     const link = `${window.location.origin}/invite/${code}`;
     navigator.clipboard.writeText(link);
     setCopiedCode(code);
