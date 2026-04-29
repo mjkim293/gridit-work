@@ -829,7 +829,8 @@ const Dashboard = () => {
                     }
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end">
+                    <div className="flex flex-nowrap items-center gap-0.5 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end overflow-x-auto -mx-1 px-1 sm:mx-0 sm:px-0 sm:overflow-visible scrollbar-none">
+                      <style>{`.scrollbar-none::-webkit-scrollbar{display:none}`}</style>
                      {group.invite_code &&
                   <Popover>
                     <PopoverTrigger asChild>
