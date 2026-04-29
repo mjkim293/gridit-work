@@ -80,6 +80,57 @@ export type Database = {
         }
         Relationships: []
       }
+      assignment_swap_requests: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          approved_at: string | null
+          approved_by: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          original_assignment_id: string
+          original_time_slot_id: string
+          project_id: string
+          reason: string | null
+          requester_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          original_assignment_id: string
+          original_time_slot_id: string
+          project_id: string
+          reason?: string | null
+          requester_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          original_assignment_id?: string
+          original_time_slot_id?: string
+          project_id?: string
+          reason?: string | null
+          requester_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       assignments: {
         Row: {
           assigned_by: string
@@ -509,6 +560,7 @@ export type Database = {
           show_non_respondents: boolean
           status: string
           survey_type: string
+          swap_mode: string
           updated_at: string
           use_preference: boolean
           use_unavailable: boolean
@@ -536,6 +588,7 @@ export type Database = {
           show_non_respondents?: boolean
           status?: string
           survey_type?: string
+          swap_mode?: string
           updated_at?: string
           use_preference?: boolean
           use_unavailable?: boolean
@@ -563,6 +616,7 @@ export type Database = {
           show_non_respondents?: boolean
           status?: string
           survey_type?: string
+          swap_mode?: string
           updated_at?: string
           use_preference?: boolean
           use_unavailable?: boolean
@@ -713,6 +767,7 @@ export type Database = {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean
       }
+      execute_swap: { Args: { _swap_id: string }; Returns: undefined }
       get_group_by_invite_code: {
         Args: { _code: string }
         Returns: {
