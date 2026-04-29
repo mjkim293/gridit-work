@@ -915,7 +915,17 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   projectId={project.id}
                   showAllAssignments={isAdmin || project.show_all_assignments}
                   projectName={project.name} />
-                
+
+                      {project.status === "배정 완료" && (
+                        <div className="mt-6">
+                          <SwapRequestsSection
+                            projectId={project.id}
+                            isAdmin={isAdmin}
+                            swapMode={(project.swap_mode as "admin_approval" | "auto") || "admin_approval"}
+                            onModeChanged={(m) => setProject({ ...project, swap_mode: m })}
+                          />
+                        </div>
+                      )}
                     </div>
               }
                 </div> :
