@@ -1123,7 +1123,7 @@ const Dashboard = () => {
                                       <button
                                         onClick={(e) => { e.stopPropagation(); toggleFavorite(project.id); }}
                                         className={cn(
-                                          "h-7 w-7 rounded-md flex items-center justify-center transition-colors",
+                                          "h-7 w-7 rounded-md hidden sm:flex items-center justify-center transition-colors",
                                           favorites.has(project.id)
                                             ? "text-amber-500"
                                             : "text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-amber-500"
@@ -1133,7 +1133,7 @@ const Dashboard = () => {
                                         <Star className={cn("h-4 w-4", favorites.has(project.id) && "fill-current")} />
                                       </button>
                                       <span
-                                className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
+                                className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
                                 project.status === "수집 중" ?
                                 "bg-primary/10 text-primary border border-primary/20" :
                                 project.status === "배정 중" ?
