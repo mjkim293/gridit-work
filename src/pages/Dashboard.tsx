@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X, Search, Star, Palette } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X, Search, Star, Palette, Repeat } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Input } from "@/components/ui/input";
 import { PROJECT_COLORS, projectColorBg } from "@/lib/projectColors";
