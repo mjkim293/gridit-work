@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
 
 export const PROJECT_COLORS = [
+  { id: "pink", label: "핑크", hsl: "335 70% 60%" },
+  { id: "amber", label: "앰버", hsl: "38 92% 55%" },
+  { id: "green", label: "그린", hsl: "150 55% 45%" },
   { id: "teal", label: "틸", hsl: "180 65% 42%" },
   { id: "blue", label: "블루", hsl: "215 75% 55%" },
   { id: "indigo", label: "인디고", hsl: "245 60% 60%" },
   { id: "purple", label: "퍼플", hsl: "275 55% 58%" },
-  { id: "pink", label: "핑크", hsl: "335 70% 60%" },
-  { id: "amber", label: "앰버", hsl: "38 92% 55%" },
-  { id: "green", label: "그린", hsl: "150 55% 45%" },
   { id: "slate", label: "슬레이트", hsl: "215 15% 50%" },
 ] as const;
 

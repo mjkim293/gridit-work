@@ -184,7 +184,7 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
         status: "open",
       });
       if (error) throw error;
-      toast({ title: "교환 요청을 등록했어요", description: swapMode === "admin_approval" ? "지원자가 나타나면 관리자가 승인합니다." : "지원자가 수락하면 자동으로 교체됩니다." });
+      toast({ title: "교환 요청을 등록했어요", description: swapMode === "admin_approval" ? "다른 분이 수락하면 관리자 승인 후 자리가 바뀌어요." : "다른 분이 수락하는 즉시 자리가 바뀝니다." });
       setCreateOpen(false);
       setSelectedAssignmentId("");
       setReason("");
@@ -214,9 +214,9 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
         // Auto execute
         const { error: rpcErr } = await supabase.rpc("execute_swap" as any, { _swap_id: swap.id });
         if (rpcErr) throw rpcErr;
-        toast({ title: "교환이 완료되었어요!" });
+        toast({ title: "교환이 완료됐어요!", description: "자리가 바로 바뀌었습니다." });
       } else {
-        toast({ title: "수락했어요", description: "관리자 승인을 기다리는 중입니다." });
+        toast({ title: "수락했어요", description: "관리자가 확인한 뒤 자리가 바뀌어요." });
       }
       fetchData();
     } catch (e: any) {
@@ -305,18 +305,19 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
                 <div className="space-y-4 pt-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex-1">
-                      <Label className="text-sm font-medium">자동 교체</Label>
+                      <Label className="text-sm font-medium">자동 교체 모드</Label>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        지원자가 수락하는 즉시 자동으로 교체되고 관리자에게 알림이 갑니다.
+                        켜두면 다른 분이 수락하는 즉시 자리가 바뀌고, 관리자에게는 알림만 갑니다.
                       </p>
                     </div>
                     <Switch checked={swapMode === "auto"} onCheckedChange={handleModeToggle} />
                   </div>
-                  <p className="text-xs text-muted-foreground border-t pt-3">
+                  <div className="text-xs text-muted-foreground border-t pt-3 space-y-1">
+                    <p className="font-medium text-foreground">지금 흐름</p>
                     {swapMode === "auto"
-                      ? "현재: 지원자 수락 → 즉시 교체"
-                      : "현재: 지원자 수락 → 관리자 승인 → 교체 (기본)"}
-                  </p>
+                      ? <p>요청 → 다른 분 수락 → <span className="text-teal-600 dark:text-teal-400 font-medium">바로 교체</span></p>
+                      : <p>요청 → 다른 분 수락 → 관리자 승인 → <span className="text-teal-600 dark:text-teal-400 font-medium">교체</span> <span className="text-muted-foreground">(기본)</span></p>}
+                  </div>
                 </div>
               </DialogContent>
             </Dialog>
@@ -333,6 +334,12 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
                   <DialogTitle>배정 교환 요청</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-3 pt-2">
+                  <p className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2 leading-relaxed">
+                    바꾸고 싶은 내 배정을 골라 올려두면, 같은 프로젝트 멤버 중 누군가 “내가 바꿀게요”를 눌러줄 수 있어요.
+                    {swapMode === "admin_approval"
+                      ? " 수락이 들어오면 관리자가 확인 후 자리를 바꿔드립니다."
+                      : " 누군가 수락하는 즉시 자리가 바로 바뀝니다."}
+                  </p>
                   <div>
                     <Label className="text-xs text-muted-foreground">바꾸고 싶은 내 배정</Label>
                     <div className="mt-1.5 space-y-1.5 max-h-48 overflow-y-auto">
@@ -357,7 +364,7 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
                     <Textarea
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      placeholder="이유를 적어주세요. 예: 갑작스런 일정 충돌"
+                      placeholder="간단히 적어주시면 다른 분들이 도와주기 쉬워요. 예: 그날 갑자기 일이 생겼어요"
                       rows={2}
                       className="mt-1.5 text-sm resize-none"
                     />
@@ -377,10 +384,10 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
       </div>
 
       {swaps.length === 0 ? (
-        <p className="text-xs text-muted-foreground py-2">
+        <p className="text-xs text-muted-foreground py-2 leading-relaxed">
           {availableForSwap.length === 0 && myAssignments.length === 0
-            ? "아직 배정이 없어요."
-            : "현재 진행 중인 교환 요청이 없습니다."}
+            ? "아직 내 배정이 없어요. 배정이 생기면 여기서 다른 분과 자리를 바꿀 수 있어요."
+            : "지금은 올라온 교환 요청이 없어요. 일정이 어려운 자리가 있다면 “교환 요청” 버튼으로 올려보세요."}
         </p>
       ) : (
         <div className="space-y-2">
