@@ -473,16 +473,13 @@ const Dashboard = () => {
     }
     let cancelled = false;
     (async () => {
-      // Identify projects where user is admin
+      // Identify projects where user is admin (group admin)
       const adminProjects: { id: string; name: string; group_id: string }[] = [];
       for (const g of groups) {
-        const member = g.members?.find((m: any) => m.user_id === user.id);
-        const isGroupAdmin = member?.role === "admin";
+        if (g.myRole !== "admin") continue;
         for (const p of g.projects) {
           if (p.hidden) continue;
-          if (isGroupAdmin || p.created_by === user.id) {
-            adminProjects.push({ id: p.id, name: p.name, group_id: p.group_id });
-          }
+          adminProjects.push({ id: p.id, name: p.name, group_id: p.group_id });
         }
       }
       if (adminProjects.length === 0) {
