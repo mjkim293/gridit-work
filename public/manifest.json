@@ -1,0 +1,19 @@
+{
+  "name": "Gridit - 조직 일정 관리",
+  "short_name": "Gridit",
+  "description": "가용 시간 수집부터 자동 배정까지, 그룹 스케줄링의 모든 과정을 하나로",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f8fa",
+  "theme_color": "#26a69a",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

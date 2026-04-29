@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X, Search, Star, Palette } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
+import { Input } from "@/components/ui/input";
+import { PROJECT_COLORS, projectColorBg } from "@/lib/projectColors";
 import griditLogo from "@/assets/gridit-logo.png";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,6 +35,7 @@ interface Project {
   group_id: string;
   hidden: boolean;
   survey_type: string;
+  color_label?: string | null;
   latest_slot_date?: string | null;
 }
 
@@ -60,6 +64,33 @@ const Dashboard = () => {
   const [projectNameInput, setProjectNameInput] = useState("");
   const [unrespondedProjects, setUnrespondedProjects] = useState<{ id: string; name: string; group_id: string; deadline: string | null }[]>([]);
   const [dismissedAlert, setDismissedAlert] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+
+  const toggleFavorite = async (projectId: string) => {
+    if (!user) return;
+    const isFav = favorites.has(projectId);
+    if (isFav) {
+      await supabase.from("user_favorite_projects").delete().eq("user_id", user.id).eq("project_id", projectId);
+      setFavorites((prev) => {
+        const next = new Set(prev);
+        next.delete(projectId);
+        return next;
+      });
+    } else {
+      await supabase.from("user_favorite_projects").insert({ user_id: user.id, project_id: projectId });
+      setFavorites((prev) => new Set(prev).add(projectId));
+    }
+  };
+
+  const setProjectColor = async (projectId: string, colorId: string | null) => {
+    const { error } = await supabase.from("projects").update({ color_label: colorId }).eq("id", projectId);
+    if (error) {
+      toast({ title: "색상 변경 실패", description: error.message, variant: "destructive" });
+    } else {
+      fetchData();
+    }
+  };
 
   const toggleProjectHidden = async (projectId: string, currentHidden: boolean) => {
     const { error } = await supabase.from("projects").update({ hidden: !currentHidden }).eq("id", projectId);
@@ -211,9 +242,16 @@ const Dashboard = () => {
       // Get projects
       const { data: projectsData } = await supabase.
       from("projects").
-      select("id, name, status, description, response_deadline, group_id, hidden, survey_type").
+      select("id, name, status, description, response_deadline, group_id, hidden, survey_type, color_label").
       in("group_id", groupIds).
       order("created_at", { ascending: false });
+
+      // Fetch favorites
+      const { data: favData } = await supabase
+        .from("user_favorite_projects")
+        .select("project_id")
+        .eq("user_id", user.id);
+      setFavorites(new Set((favData || []).map((f) => f.project_id)));
 
       // For meeting projects, fetch the latest time_slot date
       const meetingProjectIds = (projectsData || []).filter((p) => p.survey_type === "meeting").map((p) => p.id);
@@ -520,6 +558,7 @@ const Dashboard = () => {
                   <Pencil className="h-3 w-3" />
                 </button>
               }
+              <ThemeToggle />
               <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground px-2">
                 <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">로그아웃</span>
               </Button>
@@ -530,9 +569,33 @@ const Dashboard = () => {
 
       <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-4xl">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <h1 className="font-bold text-foreground mb-1 text-xl">대시보드</h1>
-          <p className="text-muted-foreground mb-8">그룹과 프로젝트를 관리하세요</p>
-
+          <div className="flex items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 className="font-bold text-foreground mb-1 text-xl">대시보드</h1>
+              <p className="text-muted-foreground text-sm">그룹과 프로젝트를 관리하세요</p>
+            </div>
+            {groups.length > 0 && (
+              <div className="relative w-full max-w-[220px]">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <Input
+                  type="text"
+                  placeholder="그룹 · 프로젝트 검색"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-8 pl-8 pr-7 text-xs"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    title="지우기"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           {loading ?
           <div className="text-center py-20 text-muted-foreground">로딩 중...</div> :
           groups.length === 0 ?
@@ -594,7 +657,29 @@ const Dashboard = () => {
               onScheduleAdded={() => setCalendarRefreshKey((k) => k + 1)}
               onSelectProject={(projectId) => setSelectedProject(projectId)} />
             
-              {groups.map((group) =>
+              {(() => {
+                const q = searchQuery.trim().toLowerCase();
+                const filteredGroups = !q
+                  ? groups
+                  : groups
+                      .map((g) => {
+                        const groupMatch = g.name.toLowerCase().includes(q);
+                        const filteredProjects = groupMatch
+                          ? g.projects
+                          : g.projects.filter((p) => p.name.toLowerCase().includes(q));
+                        if (!groupMatch && filteredProjects.length === 0) return null;
+                        return { ...g, projects: filteredProjects };
+                      })
+                      .filter((g): g is typeof groups[number] => !!g);
+                if (q && filteredGroups.length === 0) {
+                  return (
+                    <Card className="p-8 text-center border">
+                      <Search className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">"{searchQuery}"에 해당하는 결과가 없습니다</p>
+                    </Card>
+                  );
+                }
+                return filteredGroups.map((group) =>
             <section key={group.id}>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
@@ -715,9 +800,14 @@ const Dashboard = () => {
                       <GroupCalendarView key={`cal-${calendarRefreshKey}`} groupId={group.id} projects={group.projects} />
                       {(() => {
                   const now = new Date().toISOString();
-                  const visibleProjects = group.projects.
-                  filter((p) => !p.hidden && !(p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now)).
-                  sort((a, b) => a.survey_type === "long_term" ? -1 : b.survey_type === "long_term" ? 1 : 0);
+                   const visibleProjects = group.projects.
+                   filter((p) => !p.hidden && !(p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now)).
+                   sort((a, b) => {
+                     const af = favorites.has(a.id) ? 1 : 0;
+                     const bf = favorites.has(b.id) ? 1 : 0;
+                     if (af !== bf) return bf - af;
+                     return a.survey_type === "long_term" ? -1 : b.survey_type === "long_term" ? 1 : 0;
+                   });
                   const hiddenProjects = group.projects.filter((p) => p.hidden || p.survey_type === "meeting" && p.latest_slot_date && p.latest_slot_date < now);
                   const isShowingHidden = showHidden[group.id];
 
@@ -725,14 +815,20 @@ const Dashboard = () => {
                     <>
                             <div className="grid gap-3">
                               {visibleProjects.map((project) =>
-                        <Card
-                          key={project.id}
-                          className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
-                          onClick={() => setSelectedProject(project.id)}>
-                          
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                                      <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
+                         <Card
+                           key={project.id}
+                           className="relative p-4 pl-5 cursor-pointer hover:shadow-elevated transition-all group border overflow-hidden"
+                           onClick={() => setSelectedProject(project.id)}>
+                           {project.color_label && (
+                             <span
+                               className="absolute left-0 top-0 bottom-0 w-1.5"
+                               style={projectColorBg(project.color_label)}
+                               aria-hidden="true"
+                             />
+                           )}
+                                   <div className="flex items-center justify-between gap-2">
+                                     <div className="flex items-center gap-3 min-w-0 flex-1">
+                                       <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
                                         {project.survey_type === "long_term" ?
                                 <CalendarDays className="h-4 w-4 text-primary" /> :
                                 project.survey_type === "meeting" ?
@@ -778,7 +874,19 @@ const Dashboard = () => {
                                 }
                                       </div>
                                     </div>
-                                    <div className="flex items-center gap-2 shrink-0">
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); toggleFavorite(project.id); }}
+                                        className={cn(
+                                          "h-7 w-7 rounded-md flex items-center justify-center transition-colors",
+                                          favorites.has(project.id)
+                                            ? "text-amber-500"
+                                            : "text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-amber-500"
+                                        )}
+                                        title={favorites.has(project.id) ? "즐겨찾기 해제" : "즐겨찾기"}
+                                      >
+                                        <Star className={cn("h-4 w-4", favorites.has(project.id) && "fill-current")} />
+                                      </button>
                                       <span
                                 className={`text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${
                                 project.status === "수집 중" ?
@@ -790,6 +898,51 @@ const Dashboard = () => {
                                 
                                         {project.status}
                                       </span>
+                                      {group.myRole === "admin" && (
+                                        <Popover>
+                                          <PopoverTrigger asChild>
+                                            <Button
+                                              size="sm"
+                                              variant="ghost"
+                                              className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                              onClick={(e) => e.stopPropagation()}
+                                              title="색상 라벨"
+                                            >
+                                              {project.color_label ? (
+                                                <span className="h-3.5 w-3.5 rounded-full border border-border" style={projectColorBg(project.color_label)} />
+                                              ) : (
+                                                <Palette className="h-3.5 w-3.5 text-muted-foreground" />
+                                              )}
+                                            </Button>
+                                          </PopoverTrigger>
+                                          <PopoverContent className="w-auto p-2" align="end" onClick={(e) => e.stopPropagation()}>
+                                            <div className="grid grid-cols-4 gap-1.5">
+                                              {PROJECT_COLORS.map((c) => (
+                                                <button
+                                                  key={c.id}
+                                                  onClick={() => setProjectColor(project.id, c.id)}
+                                                  className={cn(
+                                                    "h-7 w-7 rounded-full border-2 transition-transform hover:scale-110",
+                                                    project.color_label === c.id ? "border-foreground" : "border-transparent"
+                                                  )}
+                                                  style={{ backgroundColor: `hsl(${c.hsl})` }}
+                                                  title={c.label}
+                                                />
+                                              ))}
+                                              <button
+                                                onClick={() => setProjectColor(project.id, null)}
+                                                className={cn(
+                                                  "h-7 w-7 rounded-full border-2 flex items-center justify-center bg-muted transition-transform hover:scale-110",
+                                                  !project.color_label ? "border-foreground" : "border-transparent"
+                                                )}
+                                                title="색상 없음"
+                                              >
+                                                <X className="h-3 w-3 text-muted-foreground" />
+                                              </button>
+                                            </div>
+                                          </PopoverContent>
+                                        </Popover>
+                                      )}
                                       {group.myRole === "admin" &&
                               <>
                                 <Button
@@ -923,7 +1076,8 @@ const Dashboard = () => {
                     </>
               }
                 </section>
-            )}
+            );
+              })()}
             </div>
           }
         </motion.div>

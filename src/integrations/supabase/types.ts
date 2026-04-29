@@ -490,6 +490,7 @@ export type Database = {
           allow_late_response: boolean
           allow_visibility_change: boolean
           anonymous_results: boolean
+          color_label: string | null
           created_at: string
           created_by: string
           description: string | null
@@ -516,6 +517,7 @@ export type Database = {
           allow_late_response?: boolean
           allow_visibility_change?: boolean
           anonymous_results?: boolean
+          color_label?: string | null
           created_at?: string
           created_by: string
           description?: string | null
@@ -542,6 +544,7 @@ export type Database = {
           allow_late_response?: boolean
           allow_visibility_change?: boolean
           anonymous_results?: boolean
+          color_label?: string | null
           created_at?: string
           created_by?: string
           description?: string | null
@@ -617,6 +620,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_favorite_projects: {
+        Row: {
+          created_at: string
+          id: string
+          project_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
