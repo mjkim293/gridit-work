@@ -31,8 +31,51 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
   // Map: date ISO string → TimeRange[]
   const [dateSlots, setDateSlots] = useState<Map<string, TimeRange[]>>(new Map());
   const [loading, setLoading] = useState(false);
+  const [aiMode, setAiMode] = useState(false);
+  const [aiInput, setAiInput] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
 
   const selectedDates = [...dateSlots.keys()].sort();
+
+  const runAiParse = async () => {
+    if (!aiInput.trim()) return;
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("parse-slots", {
+        body: { input: aiInput, referenceDate: format(new Date(), "yyyy-MM-dd") },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const slots: { date: string; start_time: string; end_time: string }[] = data?.slots || [];
+      if (slots.length === 0) {
+        toast({
+          title: "슬롯을 만들지 못했어요",
+          description: data?.notes || "더 구체적으로 입력해주세요. 예: '다음주 월수금 오후 2-4시'",
+          variant: "destructive",
+        });
+        return;
+      }
+      // Merge into dateSlots
+      const next = new Map(dateSlots);
+      for (const s of slots) {
+        const list = [...(next.get(s.date) || [])];
+        // Avoid exact duplicates
+        if (!list.some((r) => r.start === s.start_time && r.end === s.end_time)) {
+          list.push({ id: genId(), start: s.start_time, end: s.end_time });
+        }
+        list.sort((a, b) => a.start.localeCompare(b.start));
+        next.set(s.date, list);
+      }
+      setDateSlots(next);
+      toast({ title: `${slots.length}개 시간대를 추가했어요`, description: "확인 후 등록 버튼을 눌러주세요." });
+      setAiInput("");
+      setAiMode(false);
+    } catch (e: any) {
+      toast({ title: "AI 입력 오류", description: e.message, variant: "destructive" });
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const handleDateSelect = (dates: Date[] | undefined) => {
     if (!dates) return;
