@@ -106,12 +106,26 @@
     @apply border-border;
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Noto Sans KR', system-ui, sans-serif;
+    overscroll-behavior-y: none;
+    -webkit-overflow-scrolling: touch;
   }
 
-  /* 데스크탑(1024px 이상)에서 전체 UI를 80%로 축소 */
+  /* iOS 자동 확대 방지: 입력창 16px 보장 */
+  @media (max-width: 767px) {
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+  }
+
+  /* 데스크탑(1024px 이상)에서 전체 UI를 90%로 축소 */
   @media (min-width: 1024px) {
     html {
       font-size: 90%;
@@ -129,4 +143,14 @@
   .shadow-elevated {
     box-shadow: var(--shadow-elevated);
   }
+  /* Safe-area 유틸 (iOS 노치/홈 인디케이터 대응) */
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pl-safe { padding-left: env(safe-area-inset-left); }
+  .pr-safe { padding-right: env(safe-area-inset-right); }
+  .px-safe { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .top-safe { top: env(safe-area-inset-top); }
+  .bottom-safe { bottom: env(safe-area-inset-bottom); }
+  .min-h-touch { min-height: 44px; }
+  .min-w-touch { min-width: 44px; }
 }
