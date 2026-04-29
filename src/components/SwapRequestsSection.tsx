@@ -384,10 +384,10 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
       </div>
 
       {swaps.length === 0 ? (
-        <p className="text-xs text-muted-foreground py-2">
+        <p className="text-xs text-muted-foreground py-2 leading-relaxed">
           {availableForSwap.length === 0 && myAssignments.length === 0
-            ? "아직 배정이 없어요."
-            : "현재 진행 중인 교환 요청이 없습니다."}
+            ? "아직 내 배정이 없어요. 배정이 생기면 여기서 다른 분과 자리를 바꿀 수 있어요."
+            : "지금은 올라온 교환 요청이 없어요. 일정이 어려운 자리가 있다면 “교환 요청” 버튼으로 올려보세요."}
         </p>
       ) : (
         <div className="space-y-2">
