@@ -815,14 +815,20 @@ const Dashboard = () => {
                     <>
                             <div className="grid gap-3">
                               {visibleProjects.map((project) =>
-                        <Card
-                          key={project.id}
-                          className="p-4 cursor-pointer hover:shadow-elevated transition-all group border"
-                          onClick={() => setSelectedProject(project.id)}>
-                          
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                                      <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
+                         <Card
+                           key={project.id}
+                           className="relative p-4 pl-5 cursor-pointer hover:shadow-elevated transition-all group border overflow-hidden"
+                           onClick={() => setSelectedProject(project.id)}>
+                           {project.color_label && (
+                             <span
+                               className="absolute left-0 top-0 bottom-0 w-1.5"
+                               style={projectColorBg(project.color_label)}
+                               aria-hidden="true"
+                             />
+                           )}
+                                   <div className="flex items-center justify-between gap-2">
+                                     <div className="flex items-center gap-3 min-w-0 flex-1">
+                                       <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0", project.survey_type === "long_term" ? "bg-primary/10" : "bg-secondary")}>
                                         {project.survey_type === "long_term" ?
                                 <CalendarDays className="h-4 w-4 text-primary" /> :
                                 project.survey_type === "meeting" ?
