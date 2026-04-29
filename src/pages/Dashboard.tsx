@@ -35,6 +35,7 @@ interface Project {
   group_id: string;
   hidden: boolean;
   survey_type: string;
+  color_label?: string | null;
   latest_slot_date?: string | null;
 }
 
