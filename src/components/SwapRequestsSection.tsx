@@ -305,18 +305,19 @@ const SwapRequestsSection = ({ projectId, isAdmin, swapMode, onModeChanged }: Pr
                 <div className="space-y-4 pt-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex-1">
-                      <Label className="text-sm font-medium">자동 교체</Label>
+                      <Label className="text-sm font-medium">자동 교체 모드</Label>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        지원자가 수락하는 즉시 자동으로 교체되고 관리자에게 알림이 갑니다.
+                        켜두면 다른 분이 수락하는 즉시 자리가 바뀌고, 관리자에게는 알림만 갑니다.
                       </p>
                     </div>
                     <Switch checked={swapMode === "auto"} onCheckedChange={handleModeToggle} />
                   </div>
-                  <p className="text-xs text-muted-foreground border-t pt-3">
+                  <div className="text-xs text-muted-foreground border-t pt-3 space-y-1">
+                    <p className="font-medium text-foreground">지금 흐름</p>
                     {swapMode === "auto"
-                      ? "현재: 지원자 수락 → 즉시 교체"
-                      : "현재: 지원자 수락 → 관리자 승인 → 교체 (기본)"}
-                  </p>
+                      ? <p>요청 → 다른 분 수락 → <span className="text-teal-600 dark:text-teal-400 font-medium">바로 교체</span></p>
+                      : <p>요청 → 다른 분 수락 → 관리자 승인 → <span className="text-teal-600 dark:text-teal-400 font-medium">교체</span> <span className="text-muted-foreground">(기본)</span></p>}
+                  </div>
                 </div>
               </DialogContent>
             </Dialog>
