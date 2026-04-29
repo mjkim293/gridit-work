@@ -1094,12 +1094,12 @@ const Dashboard = () => {
                                               )}
                                             </h3>
                                           )}
-                                          {project.survey_type === "long_term" &&
-                                  <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium shrink-0">장기</span>
-                                  }
-                                          {project.survey_type === "meeting" &&
-                                  <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium shrink-0">회의</span>
-                                  }
+                                           {project.survey_type === "long_term" &&
+                                   <span className="hidden sm:inline text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium shrink-0">장기</span>
+                                   }
+                                           {project.survey_type === "meeting" &&
+                                   <span className="hidden sm:inline text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium shrink-0">회의</span>
+                                   }
                                         </div>
                                         {project.description &&
                                 <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
