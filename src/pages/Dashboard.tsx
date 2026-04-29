@@ -26,6 +26,7 @@ import GroupEventsDialog from "@/components/GroupEventsDialog";
 import MyOverview from "@/components/MyOverview";
 import JoinRequestsDialog from "@/components/JoinRequestsDialog";
 import RotateCodeButton from "@/components/RotateCodeButton";
+import GroupInsightsDialog from "@/components/GroupInsightsDialog";
 
 interface Project {
   id: string;
@@ -38,6 +39,8 @@ interface Project {
   survey_type: string;
   color_label?: string | null;
   latest_slot_date?: string | null;
+  responded_count?: number;
+  expected_count?: number;
 }
 
 interface Group {
@@ -272,12 +275,102 @@ const Dashboard = () => {
         });
       }
 
+      // Compute response progress per project (only for "수집 중" projects)
+      const collectingProjects = (projectsData || []).filter((p) => p.status === "수집 중");
+      const respondedCountMap: Record<string, number> = {};
+      const expectedCountMap: Record<string, number> = {};
+
+      // Expected = group member count
+      collectingProjects.forEach((p) => {
+        expectedCountMap[p.id] = memberCounts[p.group_id] || 0;
+      });
+
+      // Time/date projects: count distinct user_ids in availability via time_slots
+      const timeProjectIds = collectingProjects
+        .filter((p) => p.survey_type === "time" || p.survey_type === "date")
+        .map((p) => p.id);
+      if (timeProjectIds.length > 0) {
+        const { data: tSlots } = await supabase
+          .from("time_slots")
+          .select("id, project_id")
+          .in("project_id", timeProjectIds);
+        const slotToProj = new Map<string, string>();
+        (tSlots || []).forEach((s) => slotToProj.set(s.id, s.project_id));
+        const sIds = (tSlots || []).map((s) => s.id);
+        if (sIds.length > 0) {
+          const { data: avail } = await supabase
+            .from("availability")
+            .select("user_id, time_slot_id")
+            .in("time_slot_id", sIds);
+          const perProj = new Map<string, Set<string>>();
+          (avail || []).forEach((a) => {
+            const pid = slotToProj.get(a.time_slot_id);
+            if (!pid) return;
+            if (!perProj.has(pid)) perProj.set(pid, new Set());
+            perProj.get(pid)!.add(a.user_id);
+          });
+          perProj.forEach((s, pid) => { respondedCountMap[pid] = s.size; });
+        }
+      }
+
+      // Meeting (free mode counts via meeting_availability; vote mode via availability already covered above only if has slots)
+      const meetingIds2 = collectingProjects.filter((p) => p.survey_type === "meeting").map((p) => p.id);
+      if (meetingIds2.length > 0) {
+        const { data: ma } = await supabase
+          .from("meeting_availability")
+          .select("user_id, project_id")
+          .in("project_id", meetingIds2);
+        const perProj = new Map<string, Set<string>>();
+        (ma || []).forEach((a) => {
+          if (!perProj.has(a.project_id)) perProj.set(a.project_id, new Set());
+          perProj.get(a.project_id)!.add(a.user_id);
+        });
+        // Also check vote mode via availability/time_slots (already done above for non-meeting; meeting may also have time_slots)
+        const { data: mSlots } = await supabase
+          .from("time_slots")
+          .select("id, project_id")
+          .in("project_id", meetingIds2);
+        const mSlotToProj = new Map<string, string>();
+        (mSlots || []).forEach((s) => mSlotToProj.set(s.id, s.project_id));
+        const mSIds = (mSlots || []).map((s) => s.id);
+        if (mSIds.length > 0) {
+          const { data: mAvail } = await supabase
+            .from("availability")
+            .select("user_id, time_slot_id")
+            .in("time_slot_id", mSIds);
+          (mAvail || []).forEach((a) => {
+            const pid = mSlotToProj.get(a.time_slot_id);
+            if (!pid) return;
+            if (!perProj.has(pid)) perProj.set(pid, new Set());
+            perProj.get(pid)!.add(a.user_id);
+          });
+        }
+        perProj.forEach((s, pid) => { respondedCountMap[pid] = Math.max(respondedCountMap[pid] || 0, s.size); });
+      }
+
+      // Long term: weekly_availability
+      const longIds2 = collectingProjects.filter((p) => p.survey_type === "long_term").map((p) => p.id);
+      if (longIds2.length > 0) {
+        const { data: wa } = await supabase
+          .from("weekly_availability")
+          .select("user_id, project_id")
+          .in("project_id", longIds2);
+        const perProj = new Map<string, Set<string>>();
+        (wa || []).forEach((a) => {
+          if (!perProj.has(a.project_id)) perProj.set(a.project_id, new Set());
+          perProj.get(a.project_id)!.add(a.user_id);
+        });
+        perProj.forEach((s, pid) => { respondedCountMap[pid] = s.size; });
+      }
+
       const projectsByGroup: Record<string, Project[]> = {};
       projectsData?.forEach((p) => {
         if (!projectsByGroup[p.group_id]) projectsByGroup[p.group_id] = [];
         projectsByGroup[p.group_id].push({
           ...p,
-          latest_slot_date: latestSlotMap[p.id] || null
+          latest_slot_date: latestSlotMap[p.id] || null,
+          responded_count: respondedCountMap[p.id] ?? 0,
+          expected_count: expectedCountMap[p.id] ?? 0,
         });
       });
 
@@ -887,6 +980,9 @@ const Dashboard = () => {
                       groupId={group.id}
                       groupName={group.name}
                       onUpdated={fetchData} />
+                    <GroupInsightsDialog
+                      groupId={group.id}
+                      groupName={group.name} />
                   </>
                   }
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
@@ -1008,6 +1104,19 @@ const Dashboard = () => {
                                         {project.description &&
                                 <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{project.description}</p>
                                 }
+                                        {project.status === "수집 중" && (project.expected_count ?? 0) > 0 && (
+                                          <div className="mt-1.5 flex items-center gap-2">
+                                            <div className="flex-1 h-1 bg-muted rounded-full overflow-hidden max-w-[160px]">
+                                              <div
+                                                className="h-full bg-primary transition-all"
+                                                style={{ width: `${Math.min(100, ((project.responded_count ?? 0) / (project.expected_count || 1)) * 100)}%` }}
+                                              />
+                                            </div>
+                                            <span className="text-[10px] text-muted-foreground tabular-nums whitespace-nowrap">
+                                              응답 {project.responded_count ?? 0}/{project.expected_count}
+                                            </span>
+                                          </div>
+                                        )}
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-1 shrink-0">
