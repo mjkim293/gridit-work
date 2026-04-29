@@ -354,6 +354,77 @@ const Dashboard = () => {
     checkDeadlines();
   }, [user, groups]);
 
+  // Find "수집 중" projects the user has not yet responded to
+  useEffect(() => {
+    if (!user || groups.length === 0) {
+      setUnrespondedProjects([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const collecting = groups.flatMap((g) =>
+        g.projects.filter((p) => p.status === "수집 중" && !p.hidden)
+      );
+      if (collecting.length === 0) {
+        if (!cancelled) setUnrespondedProjects([]);
+        return;
+      }
+      const projectIds = collecting.map((p) => p.id);
+      const responded = new Set<string>();
+
+      // time/date projects via availability -> time_slots
+      const { data: slots } = await supabase
+        .from("time_slots")
+        .select("id, project_id")
+        .in("project_id", projectIds);
+      const slotMap = new Map<string, string>();
+      (slots || []).forEach((s) => slotMap.set(s.id, s.project_id));
+      const slotIds = (slots || []).map((s) => s.id);
+      if (slotIds.length > 0) {
+        const { data: avail } = await supabase
+          .from("availability")
+          .select("time_slot_id")
+          .eq("user_id", user.id)
+          .in("time_slot_id", slotIds);
+        (avail || []).forEach((a) => {
+          const pid = slotMap.get(a.time_slot_id);
+          if (pid) responded.add(pid);
+        });
+      }
+
+      // meeting projects
+      const meetingIds = collecting.filter((p) => p.survey_type === "meeting").map((p) => p.id);
+      if (meetingIds.length > 0) {
+        const { data: m } = await supabase
+          .from("meeting_availability")
+          .select("project_id")
+          .eq("user_id", user.id)
+          .in("project_id", meetingIds);
+        (m || []).forEach((a) => responded.add(a.project_id));
+      }
+
+      // long_term projects
+      const longIds = collecting.filter((p) => p.survey_type === "long_term").map((p) => p.id);
+      if (longIds.length > 0) {
+        const { data: w } = await supabase
+          .from("weekly_availability")
+          .select("project_id")
+          .eq("user_id", user.id)
+          .in("project_id", longIds);
+        (w || []).forEach((a) => responded.add(a.project_id));
+      }
+
+      if (cancelled) return;
+      const pending = collecting
+        .filter((p) => !responded.has(p.id))
+        .map((p) => ({ id: p.id, name: p.name, group_id: p.group_id, deadline: p.response_deadline }));
+      setUnrespondedProjects(pending);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, groups]);
+
   const copyInviteLink = (code: string) => {
     const link = `${window.location.origin}/invite/${code}`;
     navigator.clipboard.writeText(link);
