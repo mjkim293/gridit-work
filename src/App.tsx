@@ -12,6 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import SharedProject from "./pages/SharedProject";
 import InvitePage from "./pages/InvitePage";
+import Install from "./pages/Install";
 
 const queryClient = new QueryClient();
 
@@ -36,6 +37,7 @@ const App = () => (
             />
             <Route path="/p/:shareCode" element={<SharedProject />} />
             <Route path="/invite/:code" element={<InvitePage />} />
+            <Route path="/install" element={<Install />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
