@@ -124,8 +124,8 @@ const JoinGroupDialog = ({ onJoined }: JoinGroupDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetState(); }}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="ghost" className="gap-1.5">
-          <UserPlus className="h-4 w-4" /> 참여하기
+        <Button size="sm" variant="ghost" className="gap-1.5 px-2.5 sm:px-3" aria-label="그룹 참여하기">
+          <UserPlus className="h-4 w-4" /> <span className="hidden xs:inline sm:inline">참여하기</span>
         </Button>
       </DialogTrigger>
       <DialogContent>

@@ -51,8 +51,8 @@ const CreateGroupDialog = ({ onCreated }: CreateGroupDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="gap-1.5">
-          <Plus className="h-4 w-4" /> 새 그룹
+        <Button size="sm" variant="outline" className="gap-1.5 px-2.5 sm:px-3" aria-label="새 그룹">
+          <Plus className="h-4 w-4" /> <span className="hidden xs:inline sm:inline">새 그룹</span>
         </Button>
       </DialogTrigger>
       <DialogContent>
