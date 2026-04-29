@@ -298,8 +298,54 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
       </DialogTrigger>
        <DialogContent className={cn("max-h-[90vh] flex flex-col mx-2 sm:mx-auto", isDateOnly ? "max-w-md" : "max-w-2xl")}>
         <DialogHeader>
-          <DialogTitle>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</DialogTitle>
+          <DialogTitle className="flex items-center justify-between gap-2 pr-6">
+            <span>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</span>
+            {!isDateOnly && (
+              <button
+                type="button"
+                onClick={() => setAiMode((v) => !v)}
+                className={cn(
+                  "text-xs flex items-center gap-1 px-2 py-1 rounded-md border transition-colors font-normal",
+                  aiMode
+                    ? "border-teal-500 bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
+                    : "border-border text-muted-foreground hover:border-teal-500/50 hover:text-teal-600"
+                )}
+              >
+                <Sparkles className="h-3.5 w-3.5" /> AI로 입력
+              </button>
+            )}
+          </DialogTitle>
         </DialogHeader>
+
+        {aiMode && !isDateOnly && (
+          <div className="rounded-lg border border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20 p-3 space-y-2 shrink-0">
+            <p className="text-xs text-muted-foreground">
+              💡 자연어로 일정을 입력하세요. 예: "다음주 월수금 오후 2-4시", "12월 5일, 7일 9시부터 12시"
+            </p>
+            <Textarea
+              value={aiInput}
+              onChange={(e) => setAiInput(e.target.value)}
+              placeholder="원하는 일정을 자유롭게 입력하세요..."
+              rows={2}
+              className="text-sm resize-none"
+              disabled={aiLoading}
+            />
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                onClick={runAiParse}
+                disabled={aiLoading || !aiInput.trim()}
+                className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
+              >
+                {aiLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                {aiLoading ? "분석 중..." : "슬롯 생성"}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => { setAiMode(false); setAiInput(""); }}>
+                닫기
+              </Button>
+            </div>
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto">{isDateOnly ? (
           <div className="space-y-4">
