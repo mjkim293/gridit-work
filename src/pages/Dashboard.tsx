@@ -465,7 +465,50 @@ const Dashboard = () => {
     };
   }, [user, groups]);
 
-  const copyInviteLink = (code: string) => {
+  // Find swap requests pending admin approval (only in projects where user is admin)
+  useEffect(() => {
+    if (!user || groups.length === 0) {
+      setPendingSwaps([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      // Identify projects where user is admin
+      const adminProjects: { id: string; name: string; group_id: string }[] = [];
+      for (const g of groups) {
+        const member = g.members?.find((m: any) => m.user_id === user.id);
+        const isGroupAdmin = member?.role === "admin";
+        for (const p of g.projects) {
+          if (p.hidden) continue;
+          if (isGroupAdmin || p.created_by === user.id) {
+            adminProjects.push({ id: p.id, name: p.name, group_id: p.group_id });
+          }
+        }
+      }
+      if (adminProjects.length === 0) {
+        if (!cancelled) setPendingSwaps([]);
+        return;
+      }
+      const projectIds = adminProjects.map((p) => p.id);
+      const { data } = await supabase
+        .from("assignment_swap_requests" as any)
+        .select("id, project_id, status")
+        .in("project_id", projectIds)
+        .eq("status", "pending_admin");
+      if (cancelled) return;
+      const projMap = new Map(adminProjects.map((p) => [p.id, p]));
+      const rows = ((data as any) || []).map((r: any) => {
+        const p = projMap.get(r.project_id)!;
+        return { id: r.id, project_id: r.project_id, project_name: p.name, group_id: p.group_id };
+      });
+      setPendingSwaps(rows);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, groups]);
+
+
     const link = `${window.location.origin}/invite/${code}`;
     navigator.clipboard.writeText(link);
     setCopiedCode(code);
