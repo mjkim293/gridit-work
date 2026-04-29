@@ -625,10 +625,16 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               </p>
             </Card>
             <Card className="p-3 text-center border">
-              <p className="text-2xl font-bold text-primary">
-                {project.status === "배정 완료" ? "✓" : project.status === "배정 중" ? "⏳" : "—"}
-              </p>
-              <p className="text-xs text-muted-foreground">
+              <div className="flex items-center justify-center h-8">
+                {project.status === "배정 완료" ? (
+                  <Check className="h-7 w-7 text-primary" strokeWidth={2.5} />
+                ) : project.status === "배정 중" ? (
+                  <Hourglass className="h-6 w-6 text-primary" strokeWidth={2} />
+                ) : (
+                  <CircleDashed className="h-6 w-6 text-muted-foreground" strokeWidth={2} />
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
                 {project.status === "배정 중" ? "배정 임시저장" : "배정 상태"}
               </p>
             </Card>
