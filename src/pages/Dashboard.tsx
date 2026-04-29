@@ -242,9 +242,16 @@ const Dashboard = () => {
       // Get projects
       const { data: projectsData } = await supabase.
       from("projects").
-      select("id, name, status, description, response_deadline, group_id, hidden, survey_type").
+      select("id, name, status, description, response_deadline, group_id, hidden, survey_type, color_label").
       in("group_id", groupIds).
       order("created_at", { ascending: false });
+
+      // Fetch favorites
+      const { data: favData } = await supabase
+        .from("user_favorite_projects")
+        .select("project_id")
+        .eq("user_id", user.id);
+      setFavorites(new Set((favData || []).map((f) => f.project_id)));
 
       // For meeting projects, fetch the latest time_slot date
       const meetingProjectIds = (projectsData || []).filter((p) => p.survey_type === "meeting").map((p) => p.id);
