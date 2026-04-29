@@ -569,9 +569,33 @@ const Dashboard = () => {
 
       <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-4xl">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <h1 className="font-bold text-foreground mb-1 text-xl">대시보드</h1>
-          <p className="text-muted-foreground mb-8">그룹과 프로젝트를 관리하세요</p>
-
+          <div className="flex items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 className="font-bold text-foreground mb-1 text-xl">대시보드</h1>
+              <p className="text-muted-foreground text-sm">그룹과 프로젝트를 관리하세요</p>
+            </div>
+            {groups.length > 0 && (
+              <div className="relative w-full max-w-[220px]">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <Input
+                  type="text"
+                  placeholder="그룹 · 프로젝트 검색"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-8 pl-8 pr-7 text-xs"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    title="지우기"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           {loading ?
           <div className="text-center py-20 text-muted-foreground">로딩 중...</div> :
           groups.length === 0 ?
