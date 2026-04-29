@@ -30,6 +30,7 @@ import NonRespondentSection from "./NonRespondentSection";
 import MemberAvailabilitySheet from "./MemberAvailabilitySheet";
 import RotateCodeButton from "./RotateCodeButton";
 import AssignmentAuditDialog from "./AssignmentAuditDialog";
+import SwapRequestsSection from "./SwapRequestsSection";
 
 interface ProjectViewProps {
   projectId: string;
@@ -56,6 +57,7 @@ interface ProjectData {
   meeting_dates: string[] | null;
   show_non_respondents: boolean;
   non_respondent_admin_only: boolean;
+  swap_mode?: string;
 }
 
 interface MemberProfile {
@@ -230,7 +232,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
     try {
       const { data: proj } = await supabase.
       from("projects").
-      select("id, name, description, status, response_deadline, group_id, use_preference, use_unavailable, show_all_assignments, share_code, survey_type, allow_late_response, created_by, meeting_mode, meeting_date_start, meeting_date_end, meeting_dates, show_non_respondents, non_respondent_admin_only").
+      select("id, name, description, status, response_deadline, group_id, use_preference, use_unavailable, show_all_assignments, share_code, survey_type, allow_late_response, created_by, meeting_mode, meeting_date_start, meeting_date_end, meeting_dates, show_non_respondents, non_respondent_admin_only, swap_mode").
       eq("id", projectId).
       single();
 
@@ -913,7 +915,17 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   projectId={project.id}
                   showAllAssignments={isAdmin || project.show_all_assignments}
                   projectName={project.name} />
-                
+
+                      {project.status === "배정 완료" && (
+                        <div className="mt-6">
+                          <SwapRequestsSection
+                            projectId={project.id}
+                            isAdmin={isAdmin}
+                            swapMode={(project.swap_mode as "admin_approval" | "auto") || "admin_approval"}
+                            onModeChanged={(m) => setProject({ ...project, swap_mode: m })}
+                          />
+                        </div>
+                      )}
                     </div>
               }
                 </div> :

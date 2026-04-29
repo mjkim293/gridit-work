@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X, Search, Star, Palette } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X, Search, Star, Palette, Repeat } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Input } from "@/components/ui/input";
 import { PROJECT_COLORS, projectColorBg } from "@/lib/projectColors";
@@ -63,7 +63,9 @@ const Dashboard = () => {
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [projectNameInput, setProjectNameInput] = useState("");
   const [unrespondedProjects, setUnrespondedProjects] = useState<{ id: string; name: string; group_id: string; deadline: string | null }[]>([]);
+  const [pendingSwaps, setPendingSwaps] = useState<{ id: string; project_id: string; project_name: string; group_id: string }[]>([]);
   const [dismissedAlert, setDismissedAlert] = useState(false);
+  const [dismissedSwapAlert, setDismissedSwapAlert] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
@@ -463,6 +465,46 @@ const Dashboard = () => {
     };
   }, [user, groups]);
 
+  // Find swap requests pending admin approval (only in projects where user is admin)
+  useEffect(() => {
+    if (!user || groups.length === 0) {
+      setPendingSwaps([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      // Identify projects where user is admin (group admin)
+      const adminProjects: { id: string; name: string; group_id: string }[] = [];
+      for (const g of groups) {
+        if (g.myRole !== "admin") continue;
+        for (const p of g.projects) {
+          if (p.hidden) continue;
+          adminProjects.push({ id: p.id, name: p.name, group_id: p.group_id });
+        }
+      }
+      if (adminProjects.length === 0) {
+        if (!cancelled) setPendingSwaps([]);
+        return;
+      }
+      const projectIds = adminProjects.map((p) => p.id);
+      const { data } = await supabase
+        .from("assignment_swap_requests" as any)
+        .select("id, project_id, status")
+        .in("project_id", projectIds)
+        .eq("status", "pending_admin");
+      if (cancelled) return;
+      const projMap = new Map(adminProjects.map((p) => [p.id, p]));
+      const rows = ((data as any) || []).map((r: any) => {
+        const p = projMap.get(r.project_id)!;
+        return { id: r.id, project_id: r.project_id, project_name: p.name, group_id: p.group_id };
+      });
+      setPendingSwaps(rows);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, groups]);
+
   const copyInviteLink = (code: string) => {
     const link = `${window.location.origin}/invite/${code}`;
     navigator.clipboard.writeText(link);
@@ -643,6 +685,45 @@ const Dashboard = () => {
                   </div>
                   <button
                     onClick={() => setDismissedAlert(true)}
+                    className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+                    title="닫기"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </Card>
+              )}
+              {pendingSwaps.length > 0 && !dismissedSwapAlert && (
+                <Card className="border-teal-500/30 bg-teal-500/5 p-4 flex items-start gap-3">
+                  <div className="shrink-0 w-8 h-8 rounded-lg bg-teal-500/15 flex items-center justify-center">
+                    <Repeat className="h-4 w-4 text-teal-600" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground mb-1">
+                      승인 대기 중인 교환 요청 {pendingSwaps.length}건
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Array.from(new Map(pendingSwaps.map((s) => [s.project_id, s])).values())
+                        .slice(0, 6)
+                        .map((s) => {
+                          const groupName = groups.find((g) => g.id === s.group_id)?.name || "";
+                          const count = pendingSwaps.filter((x) => x.project_id === s.project_id).length;
+                          return (
+                            <button
+                              key={s.project_id}
+                              onClick={() => setSelectedProject(s.project_id)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-background border border-teal-500/20 text-xs text-foreground hover:bg-teal-500/10 hover:border-teal-500/40 transition-colors"
+                            >
+                              <span className="text-muted-foreground">[{groupName}]</span>
+                              <span className="font-medium">{s.project_name}</span>
+                              {count > 1 && <span className="text-teal-700 dark:text-teal-400 font-semibold">·{count}</span>}
+                              <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setDismissedSwapAlert(true)}
                     className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
                     title="닫기"
                   >

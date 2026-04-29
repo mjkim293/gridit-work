@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CalendarPlus, X, Plus, Copy, Check } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { CalendarPlus, X, Plus, Copy, Check, Sparkles, Loader2 } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -30,8 +31,51 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
   // Map: date ISO string → TimeRange[]
   const [dateSlots, setDateSlots] = useState<Map<string, TimeRange[]>>(new Map());
   const [loading, setLoading] = useState(false);
+  const [aiMode, setAiMode] = useState(false);
+  const [aiInput, setAiInput] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
 
   const selectedDates = [...dateSlots.keys()].sort();
+
+  const runAiParse = async () => {
+    if (!aiInput.trim()) return;
+    setAiLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("parse-slots", {
+        body: { input: aiInput, referenceDate: format(new Date(), "yyyy-MM-dd") },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const slots: { date: string; start_time: string; end_time: string }[] = data?.slots || [];
+      if (slots.length === 0) {
+        toast({
+          title: "슬롯을 만들지 못했어요",
+          description: data?.notes || "더 구체적으로 입력해주세요. 예: '다음주 월수금 오후 2-4시'",
+          variant: "destructive",
+        });
+        return;
+      }
+      // Merge into dateSlots
+      const next = new Map(dateSlots);
+      for (const s of slots) {
+        const list = [...(next.get(s.date) || [])];
+        // Avoid exact duplicates
+        if (!list.some((r) => r.start === s.start_time && r.end === s.end_time)) {
+          list.push({ id: genId(), start: s.start_time, end: s.end_time });
+        }
+        list.sort((a, b) => a.start.localeCompare(b.start));
+        next.set(s.date, list);
+      }
+      setDateSlots(next);
+      toast({ title: `${slots.length}개 시간대를 추가했어요`, description: "확인 후 등록 버튼을 눌러주세요." });
+      setAiInput("");
+      setAiMode(false);
+    } catch (e: any) {
+      toast({ title: "AI 입력 오류", description: e.message, variant: "destructive" });
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const handleDateSelect = (dates: Date[] | undefined) => {
     if (!dates) return;
@@ -254,8 +298,54 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
       </DialogTrigger>
        <DialogContent className={cn("max-h-[90vh] flex flex-col mx-2 sm:mx-auto", isDateOnly ? "max-w-md" : "max-w-2xl")}>
         <DialogHeader>
-          <DialogTitle>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</DialogTitle>
+          <DialogTitle className="flex items-center justify-between gap-2 pr-6">
+            <span>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</span>
+            {!isDateOnly && (
+              <button
+                type="button"
+                onClick={() => setAiMode((v) => !v)}
+                className={cn(
+                  "text-xs flex items-center gap-1 px-2 py-1 rounded-md border transition-colors font-normal",
+                  aiMode
+                    ? "border-teal-500 bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
+                    : "border-border text-muted-foreground hover:border-teal-500/50 hover:text-teal-600"
+                )}
+              >
+                <Sparkles className="h-3.5 w-3.5" /> AI로 입력
+              </button>
+            )}
+          </DialogTitle>
         </DialogHeader>
+
+        {aiMode && !isDateOnly && (
+          <div className="rounded-lg border border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20 p-3 space-y-2 shrink-0">
+            <p className="text-xs text-muted-foreground">
+              💡 자연어로 일정을 입력하세요. 예: "다음주 월수금 오후 2-4시", "12월 5일, 7일 9시부터 12시"
+            </p>
+            <Textarea
+              value={aiInput}
+              onChange={(e) => setAiInput(e.target.value)}
+              placeholder="원하는 일정을 자유롭게 입력하세요..."
+              rows={2}
+              className="text-sm resize-none"
+              disabled={aiLoading}
+            />
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                onClick={runAiParse}
+                disabled={aiLoading || !aiInput.trim()}
+                className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
+              >
+                {aiLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                {aiLoading ? "분석 중..." : "슬롯 생성"}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => { setAiMode(false); setAiInput(""); }}>
+                닫기
+              </Button>
+            </div>
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto">{isDateOnly ? (
           <div className="space-y-4">
