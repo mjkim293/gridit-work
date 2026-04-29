@@ -901,9 +901,10 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
                   {(project.status === "배정 완료" || (project.status === "배정 중" && isAdmin)) &&
               <div className="mt-6">
                       {project.status === "배정 중" && isAdmin && (
-                        <div className="mb-3 rounded-lg bg-amber-500/10 border border-amber-500/20 p-3">
+                        <div className="mb-3 rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 flex items-center gap-2">
+                          <Hourglass className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400 flex-shrink-0" strokeWidth={2} />
                           <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
-                            ⏳ 임시 저장 상태입니다. 멤버들에게는 아직 공개되지 않았습니다.
+                            임시 저장 상태입니다. 멤버들에게는 아직 공개되지 않았습니다.
                           </p>
                         </div>
                       )}
