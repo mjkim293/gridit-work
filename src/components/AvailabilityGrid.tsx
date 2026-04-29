@@ -355,7 +355,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       <div
         key={slot.id}
         className={cn(
-          "relative rounded-lg p-2 min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 overflow-hidden",
+          "relative rounded-lg p-2 min-h-[64px] sm:min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 active:scale-[0.98] overflow-hidden select-none",
           myStatus && statusColors[myStatus]
             ? statusColors[myStatus]
             : "bg-muted/50 border-transparent",
@@ -366,16 +366,16 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       >
         {hasConflict && (
           <div className="absolute top-1 right-1 z-10">
-            <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
           </div>
         )}
         {myStatus && (
           <div className="mb-1">
-            <span className="text-[10px] sm:text-xs font-semibold">{statusLabels[myStatus]}</span>
+            <span className="text-[11px] sm:text-xs font-semibold">{statusLabels[myStatus]}</span>
           </div>
         )}
         {hasConflict && !myStatus && (
-          <div className="text-[9px] sm:text-[10px] font-medium text-muted-foreground line-clamp-2">
+          <div className="text-[10px] sm:text-[10px] font-medium text-muted-foreground line-clamp-2">
             다른 배정: {conflicts.map((c) => c.project_name).join(", ")}
           </div>
         )}
@@ -384,7 +384,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
             {respondents.map((r) => (
               <span
                 key={r.user_id}
-                className={`inline-block px-1 py-0 rounded text-[9px] sm:text-xs leading-4 font-medium ${
+                className={`inline-block px-1 py-0 rounded text-[10px] sm:text-xs leading-4 font-medium ${
                   r.status === "선호" ? "bg-yellow-500/20 text-yellow-700" : "text-foreground/80"
                 }`}
               >
@@ -394,7 +394,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           </div>
         )}
         {!myStatus && !isAdmin && !hasConflict && (
-          <span className="text-muted-foreground/40 text-[10px] sm:text-xs">클릭하여 선택</span>
+          <span className="text-muted-foreground/40 text-[11px] sm:text-xs">탭하여 선택</span>
         )}
       </div>
     );

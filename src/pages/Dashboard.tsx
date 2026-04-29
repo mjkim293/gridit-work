@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X, Search, Star, Palette, Repeat } from "lucide-react";
+import { Users, FolderOpen, Clock, ChevronRight, LogOut, Copy, Check, DoorOpen, Link2, EyeOff, Eye, Pencil, CalendarDays, Trash2, Share2, Bell, X, Search, Star, Palette, Repeat, Menu, Smartphone, MoreVertical } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Input } from "@/components/ui/input";
 import { PROJECT_COLORS, projectColorBg } from "@/lib/projectColors";
@@ -561,50 +562,103 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="container mx-auto flex items-center justify-between h-14 px-4 sm:px-6">
-          <button onClick={() => navigate("/")} className="flex items-center gap-2 text-foreground">
+      <header className="border-b bg-card/80 backdrop-blur-md sticky top-0 z-40 pt-safe">
+        <div className="container mx-auto flex items-center justify-between h-14 px-4 sm:px-6 max-w-4xl">
+          <button onClick={() => navigate("/")} className="flex items-center gap-2 text-foreground min-h-touch">
             <div className="w-7 h-7 rounded-md overflow-hidden shrink-0 flex items-center justify-center">
               <img src={griditLogo} alt="Gridit" className="w-full h-full object-cover scale-[1.25]" />
             </div>
             <span className="font-extrabold tracking-tight text-lg">Gridit</span>
           </button>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <JoinGroupDialog onJoined={fetchData} />
             <CreateGroupDialog onCreated={fetchData} />
-            <div className="flex items-center gap-1.5 sm:gap-2">
+
+            {/* 데스크톱: 이름 편집 + 테마 + 로그아웃 */}
+            <div className="hidden sm:flex items-center gap-2">
               <Avatar className="h-7 w-7">
                 <AvatarImage src={avatarUrl} />
                 <AvatarFallback className="text-xs">{profileName.charAt(0)}</AvatarFallback>
               </Avatar>
-              {editingName ?
-              <form
-                onSubmit={(e) => {e.preventDefault();saveProfileName();}}
-                className="flex items-center gap-1">
-                
+              {editingName ? (
+                <form onSubmit={(e) => { e.preventDefault(); saveProfileName(); }} className="flex items-center gap-1">
                   <input
+                    autoFocus
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    onBlur={saveProfileName}
+                    className="h-7 w-32 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </form>
+              ) : (
+                <button
+                  onClick={() => { setNameInput(profileName); setEditingName(true); }}
+                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  title="이름 수정"
+                >
+                  <span className="max-w-[100px] truncate">{profileName}</span>
+                  <Pencil className="h-3 w-3" />
+                </button>
+              )}
+              <ThemeToggle />
+              <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground px-2">
+                <LogOut className="h-3.5 w-3.5" /> <span>로그아웃</span>
+              </Button>
+            </div>
+
+            {/* 모바일: 햄버거 메뉴 */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild className="sm:hidden">
+                <Button size="sm" variant="ghost" className="h-9 w-9 p-0" aria-label="메뉴">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="flex items-center gap-2">
+                  <Avatar className="h-6 w-6">
+                    <AvatarImage src={avatarUrl} />
+                    <AvatarFallback className="text-[10px]">{profileName.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <span className="truncate">{profileName}</span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => { setNameInput(profileName); setEditingName(true); }}
+                  className="gap-2"
+                >
+                  <Pencil className="h-4 w-4" /> 이름 수정
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate("/install")} className="gap-2">
+                  <Smartphone className="h-4 w-4" /> 홈 화면에 추가
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <div className="px-2 py-1.5 flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">테마</span>
+                  <ThemeToggle />
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={signOut} className="gap-2 text-destructive focus:text-destructive">
+                  <LogOut className="h-4 w-4" /> 로그아웃
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* 모바일에서 이름 편집 모드일 때 인라인 입력 */}
+            {editingName && (
+              <form
+                onSubmit={(e) => { e.preventDefault(); saveProfileName(); }}
+                className="sm:hidden absolute left-0 right-0 top-full bg-card border-b px-4 py-2"
+              >
+                <input
                   autoFocus
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
                   onBlur={saveProfileName}
-                  className="h-7 w-24 sm:w-32 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary" />
-                
-                </form> :
-
-              <button
-                onClick={() => {setNameInput(profileName);setEditingName(true);}}
-                className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                title="이름 수정">
-                
-                  <span className="max-w-[100px] truncate">{profileName}</span>
-                  <Pencil className="h-3 w-3" />
-                </button>
-              }
-              <ThemeToggle />
-              <Button size="sm" variant="ghost" onClick={signOut} className="gap-1 text-xs text-muted-foreground px-2">
-                <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">로그아웃</span>
-              </Button>
-            </div>
+                  placeholder="이름"
+                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </form>
+            )}
           </div>
         </div>
       </header>
@@ -775,7 +829,8 @@ const Dashboard = () => {
                     }
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end">
+                    <div className="flex flex-nowrap items-center gap-0.5 sm:gap-1.5 w-full sm:w-auto sm:ml-auto justify-end overflow-x-auto -mx-1 px-1 sm:mx-0 sm:px-0 sm:overflow-visible scrollbar-none">
+                      <style>{`.scrollbar-none::-webkit-scrollbar{display:none}`}</style>
                      {group.invite_code &&
                   <Popover>
                     <PopoverTrigger asChild>
