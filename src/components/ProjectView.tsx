@@ -30,6 +30,7 @@ import NonRespondentSection from "./NonRespondentSection";
 import MemberAvailabilitySheet from "./MemberAvailabilitySheet";
 import RotateCodeButton from "./RotateCodeButton";
 import AssignmentAuditDialog from "./AssignmentAuditDialog";
+import SwapRequestsSection from "./SwapRequestsSection";
 
 interface ProjectViewProps {
   projectId: string;
@@ -56,6 +57,7 @@ interface ProjectData {
   meeting_dates: string[] | null;
   show_non_respondents: boolean;
   non_respondent_admin_only: boolean;
+  swap_mode?: string;
 }
 
 interface MemberProfile {
