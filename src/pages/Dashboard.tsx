@@ -26,6 +26,7 @@ import GroupEventsDialog from "@/components/GroupEventsDialog";
 import MyOverview from "@/components/MyOverview";
 import JoinRequestsDialog from "@/components/JoinRequestsDialog";
 import RotateCodeButton from "@/components/RotateCodeButton";
+import GroupInsightsDialog from "@/components/GroupInsightsDialog";
 
 interface Project {
   id: string;
@@ -979,6 +980,9 @@ const Dashboard = () => {
                       groupId={group.id}
                       groupName={group.name}
                       onUpdated={fetchData} />
+                    <GroupInsightsDialog
+                      groupId={group.id}
+                      groupName={group.name} />
                   </>
                   }
                       <CreateProjectDialog groupId={group.id} onCreated={fetchData} />
