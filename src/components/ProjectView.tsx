@@ -886,19 +886,43 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
               
                   {isAdmin && gridSlots.length > 0 &&
               <div className="mt-6">
-                      <AssignmentEditor
-                  slots={gridSlots}
-                  availability={gridAvailability}
-                  members={gridMembers}
-                  projectId={project.id}
-                  projectName={project.name}
-                  groupId={project.group_id}
-                  projectTags={projectTags}
-                  usePreference={project.use_preference}
-                  useUnavailable={project.use_unavailable}
-                  onTagsChanged={fetchTags}
-                  onSaved={() => setRefreshKey((k) => k + 1)} />
-                
+                      {project.status === "배정 완료" && !editorExpanded ? (
+                        <button
+                          onClick={() => setEditorExpanded(true)}
+                          className="w-full flex items-center justify-between px-4 py-3 rounded-lg border border-border bg-card hover:bg-accent/30 transition-colors text-sm font-medium text-foreground"
+                        >
+                          <span className="flex items-center gap-2">
+                            <Pencil className="h-3.5 w-3.5 text-primary" />
+                            배정 편집하기 (마법사)
+                          </span>
+                          <span className="text-xs text-muted-foreground">펼치기</span>
+                        </button>
+                      ) : (
+                        <>
+                          {project.status === "배정 완료" && (
+                            <div className="mb-2 flex justify-end">
+                              <button
+                                onClick={() => setEditorExpanded(false)}
+                                className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded transition-colors"
+                              >
+                                접기 ▲
+                              </button>
+                            </div>
+                          )}
+                          <AssignmentEditor
+                            slots={gridSlots}
+                            availability={gridAvailability}
+                            members={gridMembers}
+                            projectId={project.id}
+                            projectName={project.name}
+                            groupId={project.group_id}
+                            projectTags={projectTags}
+                            usePreference={project.use_preference}
+                            useUnavailable={project.use_unavailable}
+                            onTagsChanged={fetchTags}
+                            onSaved={() => setRefreshKey((k) => k + 1)} />
+                        </>
+                      )}
                     </div>
               }
                   {(project.status === "배정 완료" || (project.status === "배정 중" && isAdmin)) &&
