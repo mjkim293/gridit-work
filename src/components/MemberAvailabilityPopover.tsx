@@ -73,11 +73,9 @@ const MemberAvailabilityPopover = ({
   const totalCount = userSlots.length;
   const preferCount = userSlots.filter((x) => x.status === "선호").length;
 
-  const [open, setOpen] = useState(false);
-
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <HoverCard openDelay={120} closeDelay={80}>
+      <HoverCardTrigger asChild>
         <button
           type="button"
           className={
@@ -85,17 +83,15 @@ const MemberAvailabilityPopover = ({
             "underline-offset-2 hover:underline cursor-pointer"
           }
           onClick={(e) => e.stopPropagation()}
-          onMouseLeave={() => setOpen(false)}
         >
           {children ?? displayName}
         </button>
-      </PopoverTrigger>
-      <PopoverContent
+      </HoverCardTrigger>
+      <HoverCardContent
         className="w-[20rem] p-0 rounded-lg border-border shadow-elevated"
         align="start"
         sideOffset={8}
         onClick={(e) => e.stopPropagation()}
-        onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <div className="px-4 py-3 border-b border-border bg-muted/25">
           <div className="flex items-center justify-between gap-2">
