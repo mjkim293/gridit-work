@@ -233,15 +233,15 @@ const AssignmentExportButtons = ({
             fontFamily: "system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif",
           }}
         >
-          <div style={{ borderBottom: "2px solid #14b8a6", paddingBottom: "12px", marginBottom: "20px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+          <div style={{ borderBottom: "2px solid #26B0B5", paddingBottom: "14px", marginBottom: "20px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px" }}>
               <img
                 src={`${window.location.origin}/favicon-gridit.png`}
                 alt=""
                 crossOrigin="anonymous"
-                style={{ width: "20px", height: "20px", borderRadius: "4px", display: "block" }}
+                style={{ width: "16px", height: "16px", borderRadius: "3px", display: "block" }}
               />
-              <div style={{ fontSize: "12px", color: "#0d9488", letterSpacing: "0.05em", fontWeight: 600 }}>
+              <div style={{ fontSize: "12px", color: "#64748b", letterSpacing: "0.05em" }}>
                 GRIDIT · 배정 결과
               </div>
             </div>
@@ -265,10 +265,10 @@ const AssignmentExportButtons = ({
                     style={{
                       fontSize: "13px",
                       fontWeight: 700,
-                      color: "#0f766e",
+                      color: "#26B0B5",
                       marginBottom: "8px",
                       paddingLeft: "8px",
-                      borderLeft: "3px solid #0f766e",
+                      borderLeft: "3px solid #26B0B5",
                     }}
                   >
                     {dateLabel}
