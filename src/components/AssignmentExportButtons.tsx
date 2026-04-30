@@ -233,9 +233,17 @@ const AssignmentExportButtons = ({
             fontFamily: "system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif",
           }}
         >
-          <div style={{ borderBottom: "2px solid #1e293b", paddingBottom: "12px", marginBottom: "20px" }}>
-            <div style={{ fontSize: "12px", color: "#64748b", letterSpacing: "0.05em", marginBottom: "4px" }}>
-              GRIDIT · 배정 결과
+          <div style={{ borderBottom: "2px solid #14b8a6", paddingBottom: "12px", marginBottom: "20px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+              <img
+                src={`${window.location.origin}/favicon-gridit.png`}
+                alt=""
+                crossOrigin="anonymous"
+                style={{ width: "20px", height: "20px", borderRadius: "4px", display: "block" }}
+              />
+              <div style={{ fontSize: "12px", color: "#0d9488", letterSpacing: "0.05em", fontWeight: 600 }}>
+                GRIDIT · 배정 결과
+              </div>
             </div>
             <div style={{ fontSize: "22px", fontWeight: 700, color: "#0f172a" }}>{projectName}</div>
             <div style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>
