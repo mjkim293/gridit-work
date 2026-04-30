@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { ko } from "date-fns/locale";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import { CalendarCheck, Clock3 } from "lucide-react";
 import type { SlotInfo, AvailEntry } from "@/lib/autoAssign";
 
