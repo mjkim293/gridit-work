@@ -369,7 +369,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
             )}
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-4 sm:gap-6 min-w-0">
           {/* Left: Calendar */}
           <div>
             <p className="text-sm text-muted-foreground mb-2">날짜를 클릭하세요 (복수 선택)</p>
