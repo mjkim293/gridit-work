@@ -221,6 +221,7 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
   const [myProjectName, setMyProjectName] = useState("");
   const [editingProjectName, setEditingProjectName] = useState(false);
   const [projectNameInput, setProjectNameInput] = useState("");
+  const [editorExpanded, setEditorExpanded] = useState(false);
 
   const handleDataLoaded = useCallback((slots: any[], avail: any[], mems: any[]) => {
     setGridSlots(slots);
