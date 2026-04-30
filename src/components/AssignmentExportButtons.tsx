@@ -257,10 +257,10 @@ const AssignmentExportButtons = ({
                     style={{
                       fontSize: "13px",
                       fontWeight: 700,
-                      color: "#1e40af",
+                      color: "#0f766e",
                       marginBottom: "8px",
                       paddingLeft: "8px",
-                      borderLeft: "3px solid #1e40af",
+                      borderLeft: "3px solid #0f766e",
                     }}
                   >
                     {dateLabel}
