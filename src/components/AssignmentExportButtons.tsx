@@ -234,16 +234,8 @@ const AssignmentExportButtons = ({
           }}
         >
           <div style={{ borderBottom: "2px solid #26B0B5", paddingBottom: "14px", marginBottom: "20px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px" }}>
-              <img
-                src={`${window.location.origin}/favicon-gridit.png`}
-                alt=""
-                crossOrigin="anonymous"
-                style={{ width: "16px", height: "16px", borderRadius: "3px", display: "block" }}
-              />
-              <div style={{ fontSize: "12px", color: "#64748b", letterSpacing: "0.05em" }}>
-                GRIDIT · 배정 결과
-              </div>
+            <div style={{ fontSize: "12px", color: "#64748b", letterSpacing: "0.05em", marginBottom: "6px" }}>
+              GRIDIT · 배정 결과
             </div>
             <div style={{ fontSize: "22px", fontWeight: 700, color: "#0f172a" }}>{projectName}</div>
             <div style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>
