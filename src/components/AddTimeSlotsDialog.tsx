@@ -296,7 +296,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
           <CalendarPlus className="h-4 w-4" /> {isDateOnly ? "날짜 슬롯 추가" : "시간 슬롯 추가"}
         </Button>
       </DialogTrigger>
-       <DialogContent className={cn("max-h-[90vh] flex flex-col mx-2 sm:mx-auto", isDateOnly ? "max-w-md" : "max-w-2xl")}>
+       <DialogContent className={cn("max-h-[90vh] flex flex-col mx-2 sm:mx-auto w-[calc(100vw-1rem)] overflow-hidden", isDateOnly ? "max-w-md" : "max-w-2xl lg:max-w-3xl")}>
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between gap-2 pr-6">
             <span>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</span>
@@ -347,7 +347,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto">{isDateOnly ? (
+        <div className="flex-1 overflow-y-auto overflow-x-hidden -mx-1 px-1">{isDateOnly ? (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">날짜를 클릭하세요 (복수 선택)</p>
             <Calendar
@@ -369,7 +369,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
             )}
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-4 sm:gap-6 min-w-0">
           {/* Left: Calendar */}
           <div>
             <p className="text-sm text-muted-foreground mb-2">날짜를 클릭하세요 (복수 선택)</p>
