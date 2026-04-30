@@ -147,8 +147,8 @@ const MemberAvailabilityPopover = ({
             </ul>
           )}
         </div>
-      </PopoverContent>
-    </Popover>
+      </HoverCardContent>
+    </HoverCard>
   );
 };
 
