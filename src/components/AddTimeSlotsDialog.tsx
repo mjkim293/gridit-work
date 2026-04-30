@@ -296,7 +296,7 @@ const AddTimeSlotsDialog = ({ projectId, surveyType = "time", onCreated }: AddTi
           <CalendarPlus className="h-4 w-4" /> {isDateOnly ? "날짜 슬롯 추가" : "시간 슬롯 추가"}
         </Button>
       </DialogTrigger>
-       <DialogContent className={cn("max-h-[90vh] flex flex-col mx-2 sm:mx-auto", isDateOnly ? "max-w-md" : "max-w-2xl")}>
+       <DialogContent className={cn("max-h-[90vh] flex flex-col mx-2 sm:mx-auto w-[calc(100vw-1rem)] overflow-hidden", isDateOnly ? "max-w-md" : "max-w-2xl lg:max-w-3xl")}>
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between gap-2 pr-6">
             <span>{isDateOnly ? "날짜 슬롯 등록" : "시간 슬롯 등록"}</span>
