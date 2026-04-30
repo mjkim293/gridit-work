@@ -232,6 +232,43 @@ const AssignmentEditor = ({
     fetchConflicts();
   }, [groupId, projectId]);
 
+  // Load existing assignments from DB so admin can keep editing after publishing
+  const [didInitFromDb, setDidInitFromDb] = useState(false);
+  useEffect(() => {
+    if (didInitFromDb) return;
+    if (!slots || slots.length === 0) return;
+    const loadExisting = async () => {
+      const slotIds = slots.map((s) => s.id);
+      const { data, error } = await supabase
+        .from("assignments")
+        .select("time_slot_id, user_id, reason")
+        .in("time_slot_id", slotIds);
+      if (error) {
+        setDidInitFromDb(true);
+        return;
+      }
+      if (data && data.length > 0) {
+        setAssignments(
+          data.map((a) => ({
+            time_slot_id: a.time_slot_id,
+            user_id: a.user_id,
+            reason: a.reason || "수동 배정",
+          }))
+        );
+        // Restore per-slot memos from reason field (user-written notes)
+        const slotMemoMap = new Map<string, string>();
+        for (const a of data) {
+          const memo = getUserMemo(a.reason);
+          if (memo) slotMemoMap.set(`${a.time_slot_id}|${a.user_id}`, memo);
+        }
+        if (slotMemoMap.size > 0) setSlotMemos(slotMemoMap);
+        setStep("edit");
+      }
+      setDidInitFromDb(true);
+    };
+    loadExisting();
+  }, [slots, didInitFromDb]);
+
   const dates = useMemo(() => [...new Set(slots.map((s) => s.date))].sort(), [slots]);
   const allTimes = useMemo(
     () => [...new Set(slots.map((s) => `${s.start_time}|${s.end_time}`))].sort(),
