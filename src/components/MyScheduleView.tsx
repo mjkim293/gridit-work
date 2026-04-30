@@ -1022,44 +1022,32 @@ const MyScheduleView = ({ projectId, showAllAssignments, projectName }: MySchedu
             <div ref={allGridRef}>
               {renderAllScheduleGrid()}
             </div>
-            {/* Export buttons */}
-            <div className="flex justify-end gap-1.5 mt-3">
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1 text-xs h-8"
-                onClick={async () => {
-                  // Generate text summary
-                  let text = `📋 ${projectName || "프로젝트"} 전체 배정 결과\n\n`;
-                  const sortedDates = [...new Set(slots.map(s => s.date))].sort();
-                  for (const date of sortedDates) {
-                    const daySlots = slots.filter(s => s.date === date);
-                    const dayAssigns = daySlots.flatMap(s => assignments.filter(a => a.time_slot_id === s.id));
-                    if (dayAssigns.length === 0) continue;
-                    text += `📅 ${formatDateLong(date)}\n`;
-                    for (const slot of daySlots) {
-                      const slotAssigns = assignments.filter(a => a.time_slot_id === slot.id);
-                      if (slotAssigns.length === 0) continue;
-                      const tagStr = slot.tag && validTags.has(slot.tag) ? ` [${slot.tag}]` : "";
-                      const memberStr = slotAssigns.map(a => {
-                        const name = getName(a.user_id);
-                        const memo = getUserMemo(a.reason);
-                        return memo ? `${name}(${memo})` : name;
-                      }).join(", ");
-                      text += `  ${formatTime(slot.start_time)}-${formatTime(slot.end_time)}${tagStr}: ${memberStr}\n`;
-                    }
-                    text += "\n";
-                  }
-                  try {
-                    await navigator.clipboard.writeText(text.trim());
-                    toast({ title: "클립보드에 복사되었습니다" });
-                  } catch {
-                    toast({ title: "복사 실패", variant: "destructive" });
-                  }
-                }}
-              >
-                <Copy className="h-3.5 w-3.5" /> 텍스트 복사
-              </Button>
+            {/* Export buttons (텍스트 복사 / PNG / 공유) */}
+            <div className="flex justify-end mt-3">
+              <AssignmentExportButtons
+                projectName={projectName || "프로젝트"}
+                slotAssignments={slots
+                  .slice()
+                  .sort((a, b) =>
+                    a.date === b.date
+                      ? a.start_time.localeCompare(b.start_time)
+                      : a.date.localeCompare(b.date)
+                  )
+                  .map((slot) => {
+                    const slotAssigns = assignments.filter((a) => a.time_slot_id === slot.id);
+                    return {
+                      date: slot.date,
+                      startTime: slot.start_time,
+                      endTime: slot.end_time,
+                      tag: slot.tag && validTags.has(slot.tag) ? slot.tag : null,
+                      members: slotAssigns.map((a) => ({
+                        name: getName(a.user_id),
+                        memo: getUserMemo(a.reason) || "",
+                      })),
+                    };
+                  })
+                  .filter((s) => s.members.length > 0)}
+              />
             </div>
           </Card>
         </TabsContent>
