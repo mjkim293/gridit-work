@@ -615,6 +615,19 @@ const Dashboard = () => {
   };
 
   const leaveGroup = async (groupId: string, groupName: string, role: "admin" | "member", memberCount: number) => {
+    // Solo admin in their own group → delete the entire group instead of leaving
+    if (role === "admin" && memberCount <= 1) {
+      try {
+        const { error } = await supabase.rpc("delete_group_cascade", { _group_id: groupId });
+        if (error) throw error;
+        toast({ title: `"${groupName}" 그룹이 삭제되었습니다` });
+        fetchData();
+      } catch (e: any) {
+        toast({ title: "삭제 실패", description: e.message, variant: "destructive" });
+      }
+      return;
+    }
+
     if (role === "admin" && memberCount > 1) {
       const { data: admins } = await supabase.
       from("group_members").
