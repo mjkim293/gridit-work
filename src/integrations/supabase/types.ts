@@ -767,6 +767,7 @@ export type Database = {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean
       }
+      delete_group_cascade: { Args: { _group_id: string }; Returns: undefined }
       execute_swap: { Args: { _swap_id: string }; Returns: undefined }
       get_group_by_invite_code: {
         Args: { _code: string }
