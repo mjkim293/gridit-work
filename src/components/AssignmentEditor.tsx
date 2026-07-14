@@ -730,6 +730,69 @@ const AssignmentEditor = ({
           </div>
 
 
+          {/* Section 2: Member response summary */}
+          <div className="rounded-xl border border-border/60 bg-card p-4">
+            <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+              <div>
+                <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                  <Info className="h-3.5 w-3.5 text-primary" /> 멤버별 응답 현황
+                </h4>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  전체 {memberResponseSummary.totalSlots}개 슬롯 기준 · 가용 = 가능 + 선호
+                </p>
+              </div>
+              <button
+                onClick={() => setResponseSortByCount((v) => !v)}
+                className="text-[11px] px-2.5 h-7 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors whitespace-nowrap"
+              >
+                정렬: {responseSortByCount ? "가용 적은 순" : "이름순 (ㄱㄴㄷ)"}
+              </button>
+            </div>
+            <div className="space-y-1">
+              {memberResponseSummary.rows.map((r) => {
+                const excluded = excludedMembers.has(r.user_id);
+                const total = memberResponseSummary.totalSlots;
+                const ratio = total > 0 ? r.availableCount / total : 0;
+                const low = responseSortByCount && r.availableCount <= Math.max(1, Math.floor(total * 0.3));
+                return (
+                  <div
+                    key={r.user_id}
+                    className={cn(
+                      "flex items-center gap-3 rounded-lg border px-3 py-1.5",
+                      excluded ? "opacity-40 border-dashed" : "border-border/50 bg-secondary/40",
+                      low && !excluded && "border-primary/40 bg-primary/5"
+                    )}
+                  >
+                    <span className="text-xs font-semibold text-foreground w-24 truncate">
+                      {r.display_name}
+                    </span>
+                    <div className="flex-1 h-1.5 rounded-full bg-muted/40 overflow-hidden min-w-[40px]">
+                      <div
+                        className="h-full bg-primary/70 rounded-full"
+                        style={{ width: `${ratio * 100}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground shrink-0">
+                      <span className="font-semibold text-foreground tabular-nums">
+                        {r.availableCount}
+                      </span>
+                      <span>/ {total}</span>
+                      {r.prefer > 0 && (
+                        <span className="text-primary">선호 {r.prefer}</span>
+                      )}
+                      {r.unavailable > 0 && (
+                        <span>불가 {r.unavailable}</span>
+                      )}
+                      {r.unresponded > 0 && (
+                        <span className="text-amber-600 dark:text-amber-400">미응답 {r.unresponded}</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Section 3: Slot requirements */}
           <div className="rounded-xl border border-border/60 bg-card p-4">
             <div className="flex items-center justify-between mb-3">
