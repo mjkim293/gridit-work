@@ -108,7 +108,7 @@ const AssignmentEditor = ({
   const [clusterEnabled, setClusterEnabled] = useState(false);
   const [clusterMaxGap, setClusterMaxGap] = useState(1);
   const [excludedMembers, setExcludedMembers] = useState<Set<string>>(new Set());
-  const [responseSortByCount, setResponseSortByCount] = useState(false);
+  const [responseSortByCount, setResponseSortByCount] = useState(true);
 
   const memberResponseSummary = useMemo(() => {
     const map = new Map<string, { available: number; prefer: number; unavailable: number }>();
@@ -748,7 +748,7 @@ const AssignmentEditor = ({
                 정렬: {responseSortByCount ? "가용 적은 순" : "이름순 (ㄱㄴㄷ)"}
               </button>
             </div>
-            <div className="space-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
               {memberResponseSummary.rows.map((r) => {
                 const excluded = excludedMembers.has(r.user_id);
                 const total = memberResponseSummary.totalSlots;
@@ -757,36 +757,26 @@ const AssignmentEditor = ({
                 return (
                   <div
                     key={r.user_id}
+                    title={`가용 ${r.availableCount} / 전체 ${total}${r.prefer ? ` · 선호 ${r.prefer}` : ""}${r.unavailable ? ` · 불가 ${r.unavailable}` : ""}${r.unresponded ? ` · 미응답 ${r.unresponded}` : ""}`}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg border px-3 py-1.5",
-                      excluded ? "opacity-40 border-dashed" : "border-border/50 bg-secondary/40",
-                      low && !excluded && "border-primary/40 bg-primary/5"
+                      "flex items-center gap-2 rounded-md px-2 py-1",
+                      excluded ? "opacity-40" : "",
+                      low && !excluded && "bg-primary/5"
                     )}
                   >
-                    <span className="text-xs font-semibold text-foreground w-24 truncate">
+                    <span className="text-xs font-medium text-foreground w-20 truncate shrink-0">
                       {r.display_name}
                     </span>
-                    <div className="flex-1 h-1.5 rounded-full bg-muted/40 overflow-hidden min-w-[40px]">
+                    <div className="flex-1 h-1 rounded-full bg-muted/40 overflow-hidden min-w-[24px]">
                       <div
-                        className="h-full bg-primary/70 rounded-full"
+                        className={cn("h-full rounded-full", low && !excluded ? "bg-primary" : "bg-primary/60")}
                         style={{ width: `${ratio * 100}%` }}
                       />
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground shrink-0">
-                      <span className="font-semibold text-foreground tabular-nums">
-                        {r.availableCount}
-                      </span>
-                      <span>/ {total}</span>
-                      {r.prefer > 0 && (
-                        <span className="text-primary">선호 {r.prefer}</span>
-                      )}
-                      {r.unavailable > 0 && (
-                        <span>불가 {r.unavailable}</span>
-                      )}
-                      {r.unresponded > 0 && (
-                        <span className="text-amber-600 dark:text-amber-400">미응답 {r.unresponded}</span>
-                      )}
-                    </div>
+                    <span className="text-[11px] tabular-nums text-muted-foreground shrink-0">
+                      <span className="font-semibold text-foreground">{r.availableCount}</span>
+                      <span className="opacity-60">/{total}</span>
+                    </span>
                   </div>
                 );
               })}
