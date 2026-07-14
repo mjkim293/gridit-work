@@ -108,6 +108,41 @@ const AssignmentEditor = ({
   const [clusterEnabled, setClusterEnabled] = useState(false);
   const [clusterMaxGap, setClusterMaxGap] = useState(1);
   const [excludedMembers, setExcludedMembers] = useState<Set<string>>(new Set());
+  const [responseSortByCount, setResponseSortByCount] = useState(false);
+
+  const memberResponseSummary = useMemo(() => {
+    const map = new Map<string, { available: number; prefer: number; unavailable: number }>();
+    members.forEach((m) => map.set(m.user_id, { available: 0, prefer: 0, unavailable: 0 }));
+    availability.forEach((a) => {
+      const row = map.get(a.user_id);
+      if (!row) return;
+      if (a.status === "선호") row.prefer += 1;
+      else if (a.status === "가능") row.available += 1;
+      else if (a.status === "불가") row.unavailable += 1;
+    });
+    const totalSlots = slots.length;
+    const rows = members.map((m) => {
+      const r = map.get(m.user_id)!;
+      const responded = r.available + r.prefer + r.unavailable;
+      const availableCount = r.available + r.prefer;
+      return {
+        user_id: m.user_id,
+        display_name: m.display_name,
+        available: r.available,
+        prefer: r.prefer,
+        unavailable: r.unavailable,
+        responded,
+        availableCount,
+        unresponded: Math.max(0, totalSlots - responded),
+      };
+    });
+    if (responseSortByCount) {
+      rows.sort((a, b) => a.availableCount - b.availableCount || a.display_name.localeCompare(b.display_name, "ko"));
+    } else {
+      rows.sort((a, b) => a.display_name.localeCompare(b.display_name, "ko"));
+    }
+    return { rows, totalSlots };
+  }, [members, availability, slots, responseSortByCount]);
   const [conflicts, setConflicts] = useState<ExternalConflict[]>([]);
   const [slotRequirements, setSlotRequirements] = useState<Map<string, number>>(() => {
     const m = new Map<string, number>();
