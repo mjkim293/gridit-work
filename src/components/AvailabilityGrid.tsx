@@ -242,8 +242,10 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     map((a) => {
       const profile = members.find((m) => m.user_id === a.user_id);
       return { ...a, displayName: profile?.display_name || "이름 없음" };
-    });
+    }).
+    sort((a, b) => a.displayName.localeCompare(b.displayName, "ko"));
   };
+
 
   const cycleStatus = (current: AvailStatus): AvailStatus => {
     if (usePreference && useUnavailable) {
