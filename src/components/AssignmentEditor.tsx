@@ -115,6 +115,7 @@ const AssignmentEditor = ({
   const [clusterMaxGap, setClusterMaxGap] = useState(1);
   const [excludedMembers, setExcludedMembers] = useState<Set<string>>(new Set());
   const [responseSortByCount, setResponseSortByCount] = useState(true);
+  const [responseSummaryOpen, setResponseSummaryOpen] = useState(false);
 
   const memberResponseSummary = useMemo(() => {
     const map = new Map<string, { available: number; prefer: number; unavailable: number }>();
