@@ -144,8 +144,8 @@ const MeetingOverlapWizard = ({ projectId, groupId }: MeetingOverlapWizardProps)
           const endTime = `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`;
 
           const sortedAvailable = [...commonUsers].sort((a, b) => {
-            const na = profiles.find((p) => p.user_id === a)?.display_name || "";
-            const nb = profiles.find((p) => p.user_id === b)?.display_name || "";
+            const na = members.find((p) => p.user_id === a)?.display_name || "";
+            const nb = members.find((p) => p.user_id === b)?.display_name || "";
             return na.localeCompare(nb, "ko");
           });
           results.push({
