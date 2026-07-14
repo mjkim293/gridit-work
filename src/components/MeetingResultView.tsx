@@ -115,7 +115,8 @@ const MeetingResultView = ({
               userId: a.user_id,
               name: nameMap.get(a.user_id) || "이름 없음",
               status: a.status
-            })),
+            })).sort((a, b) => a.name.localeCompare(b.name, "ko")),
+
             totalMembers
           };
         });
