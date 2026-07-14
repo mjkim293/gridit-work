@@ -1139,6 +1139,26 @@ const AssignmentEditor = ({
             이름의 ✕ 버튼으로 제거하거나, + 추가 버튼으로 멤버를 수동 배정하세요.
           </p>
 
+          {/* Collapsible member response summary */}
+          <Collapsible open={responseSummaryOpen} onOpenChange={setResponseSummaryOpen} className="rounded-xl border border-border/60 bg-card p-4">
+            <CollapsibleTrigger className="w-full text-left">
+              <ResponseSummaryHeader collapsible />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="pt-3">
+                <div className="flex justify-end mb-2">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setResponseSortByCount((v) => !v); }}
+                    className="text-[11px] px-2.5 h-7 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors whitespace-nowrap"
+                  >
+                    정렬: {responseSortByCount ? "가용 적은 순" : "이름순 (ㄱㄴㄷ)"}
+                  </button>
+                </div>
+                {renderResponseSummaryGrid()}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
           {/* Location tag toggle */}
           <div className="flex items-center justify-end gap-2">
             <label htmlFor="show-location-tags-edit" className="text-xs text-muted-foreground cursor-pointer">
