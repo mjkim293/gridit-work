@@ -798,55 +798,10 @@ const AssignmentEditor = ({
 
           {/* Section 2: Member response summary */}
           <div className="rounded-xl border border-border/60 bg-card p-4">
-            <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-              <div>
-                <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                  <Info className="h-3.5 w-3.5 text-primary" /> 멤버별 응답 현황
-                </h4>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  전체 {memberResponseSummary.totalSlots}개 슬롯 기준 · 가용 = 가능 + 선호
-                </p>
-              </div>
-              <button
-                onClick={() => setResponseSortByCount((v) => !v)}
-                className="text-[11px] px-2.5 h-7 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors whitespace-nowrap"
-              >
-                정렬: {responseSortByCount ? "가용 적은 순" : "이름순 (ㄱㄴㄷ)"}
-              </button>
+            <div className="mb-3">
+              <ResponseSummaryHeader />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
-              {memberResponseSummary.rows.map((r) => {
-                const excluded = excludedMembers.has(r.user_id);
-                const total = memberResponseSummary.totalSlots;
-                const ratio = total > 0 ? r.availableCount / total : 0;
-                const low = responseSortByCount && r.availableCount <= Math.max(1, Math.floor(total * 0.3));
-                return (
-                  <div
-                    key={r.user_id}
-                    title={`가용 ${r.availableCount} / 전체 ${total}${r.prefer ? ` · 선호 ${r.prefer}` : ""}${r.unavailable ? ` · 불가 ${r.unavailable}` : ""}${r.unresponded ? ` · 미응답 ${r.unresponded}` : ""}`}
-                    className={cn(
-                      "flex items-center gap-2 rounded-md px-2 py-1",
-                      excluded ? "opacity-40" : "",
-                      low && !excluded && "bg-primary/5"
-                    )}
-                  >
-                    <span className="text-xs font-medium text-foreground w-20 truncate shrink-0">
-                      {r.display_name}
-                    </span>
-                    <div className="flex-1 h-1 rounded-full bg-muted/40 overflow-hidden min-w-[24px]">
-                      <div
-                        className={cn("h-full rounded-full", low && !excluded ? "bg-primary" : "bg-primary/60")}
-                        style={{ width: `${ratio * 100}%` }}
-                      />
-                    </div>
-                    <span className="text-[11px] tabular-nums text-muted-foreground shrink-0">
-                      <span className="font-semibold text-foreground">{r.availableCount}</span>
-                      <span className="opacity-60">/{total}</span>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+            {renderResponseSummaryGrid()}
           </div>
 
           {/* Section 3: Slot requirements */}
