@@ -988,6 +988,26 @@ const AssignmentEditor = ({
       {/* ====== STEP 2: PREVIEW ====== */}
       {step === "preview" &&
         <div className="space-y-4">
+          {/* Collapsible member response summary */}
+          <Collapsible open={responseSummaryOpen} onOpenChange={setResponseSummaryOpen} className="rounded-xl border border-border/60 bg-card p-4">
+            <CollapsibleTrigger className="w-full text-left">
+              <ResponseSummaryHeader collapsible />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="pt-3">
+                <div className="flex justify-end mb-2">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setResponseSortByCount((v) => !v); }}
+                    className="text-[11px] px-2.5 h-7 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors whitespace-nowrap"
+                  >
+                    정렬: {responseSortByCount ? "가용 적은 순" : "이름순 (ㄱㄴㄷ)"}
+                  </button>
+                </div>
+                {renderResponseSummaryGrid()}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
           {/* Fairness dashboard */}
           {fairnessInfo &&
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
