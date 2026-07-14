@@ -39,6 +39,11 @@ import {
   TooltipTrigger } from
 "@/components/ui/tooltip";
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger } from
+"@/components/ui/collapsible";
+import {
   Select,
   SelectContent,
   SelectItem,
