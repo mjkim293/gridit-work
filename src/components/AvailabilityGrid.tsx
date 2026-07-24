@@ -81,6 +81,13 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
 
       setSlots(slotsData || []);
 
+      // Fetch "no availability" markers for this project
+      const { data: naData } = await supabase
+        .from("project_no_availability")
+        .select("user_id")
+        .eq("project_id", projectId);
+      setNoAvailUsers(new Set((naData || []).map((r: any) => r.user_id)));
+
       if (slotsData && slotsData.length > 0) {
         const slotIds = slotsData.map((s) => s.id);
         const { data: availData } = await supabase.
