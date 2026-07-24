@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { format, parseISO, addDays } from "date-fns";
 import { ko } from "date-fns/locale";
-import { ChevronLeft, ChevronRight, RotateCcw, AlertTriangle } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, AlertTriangle, Ban, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -67,6 +67,8 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   const [externalConflicts, setExternalConflicts] = useState<
     { date: string; start_time: string; end_time: string; project_name: string }[]
   >([]);
+  // Users who explicitly marked "no available time" for this project
+  const [noAvailUsers, setNoAvailUsers] = useState<Set<string>>(new Set());
 
   const fetchData = async () => {
     try {
@@ -78,6 +80,13 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       order("start_time");
 
       setSlots(slotsData || []);
+
+      // Fetch "no availability" markers for this project
+      const { data: naData } = await supabase
+        .from("project_no_availability")
+        .select("user_id")
+        .eq("project_id", projectId);
+      setNoAvailUsers(new Set((naData || []).map((r: any) => r.user_id)));
 
       if (slotsData && slotsData.length > 0) {
         const slotIds = slotsData.map((s) => s.id);
@@ -312,6 +321,52 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     }
   };
 
+  const iHaveNoAvailability = user ? noAvailUsers.has(user.id) : false;
+  const myAvailCount = user ? availability.filter((a) => a.user_id === user.id && a.status !== "불가").length : 0;
+
+  const handleToggleNoAvailability = async () => {
+    if (!user) return;
+    if (isResponseBlocked) {
+      toast({ title: "응답 마감", description: "응답 마감일이 지나 더 이상 응답할 수 없습니다.", variant: "destructive" });
+      return;
+    }
+    try {
+      if (iHaveNoAvailability) {
+        // Undo
+        await supabase
+          .from("project_no_availability")
+          .delete()
+          .eq("project_id", projectId)
+          .eq("user_id", user.id);
+        setNoAvailUsers((prev) => {
+          const n = new Set(prev);
+          n.delete(user.id);
+          return n;
+        });
+        toast({ title: "취소되었습니다", description: "'가능한 시간 없음' 표시를 해제했습니다." });
+      } else {
+        if (myAvailCount > 0) {
+          if (!confirm("선택하신 가능/선호 응답이 모두 삭제됩니다. '가능한 시간 없음'으로 표시할까요?")) return;
+          const myIds = availability
+            .filter((a) => a.user_id === user.id)
+            .map((a) => a.id);
+          if (myIds.length > 0) {
+            await supabase.from("availability").delete().in("id", myIds);
+            setAvailability((prev) => prev.filter((a) => a.user_id !== user.id));
+          }
+        }
+        const { error } = await supabase
+          .from("project_no_availability")
+          .insert({ project_id: projectId, user_id: user.id });
+        if (error && !String(error.message).includes("duplicate")) throw error;
+        setNoAvailUsers((prev) => new Set(prev).add(user.id));
+        toast({ title: "표시 완료", description: "'가능한 시간 없음'으로 응답 처리되었습니다." });
+      }
+    } catch (e: any) {
+      toast({ title: "오류", description: e.message, variant: "destructive" });
+    }
+  };
+
   if (loading) {
     return <div className="text-center py-8 text-muted-foreground text-sm">로딩 중...</div>;
   }
@@ -442,7 +497,25 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
               <AlertTriangle className="h-3 w-3 text-amber-600" /> 다른 배정 있음
             </span>
           )}
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex items-center gap-1.5 flex-wrap">
+            {user && !isResponseBlocked && (
+              <button
+                onClick={handleToggleNoAvailability}
+                className={cn(
+                  "flex items-center gap-1 px-2 py-0.5 rounded border transition-colors",
+                  iHaveNoAvailability
+                    ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+                    : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                )}
+                title={iHaveNoAvailability ? "다시 응답 가능한 시간대로 전환" : "이 프로젝트에 가능한 시간이 없음을 알립니다"}
+              >
+                {iHaveNoAvailability ? (
+                  <><CheckCircle2 className="h-3 w-3" /> 가능한 시간 없음 (표시됨)</>
+                ) : (
+                  <><Ban className="h-3 w-3" /> 가능한 시간 없음</>
+                )}
+              </button>
+            )}
             {isAdmin && availability.length > 0 && (
               <button
                 onClick={async () => {
