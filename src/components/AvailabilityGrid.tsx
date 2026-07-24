@@ -504,8 +504,8 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-semibold transition-colors shadow-sm",
                   iHaveNoAvailability
-                    ? "border-primary bg-primary/15 text-primary hover:bg-primary/20"
-                    : "border-primary/40 text-foreground hover:text-primary hover:bg-primary/10 hover:border-primary"
+                    ? "border-muted-foreground bg-muted text-muted-foreground hover:bg-muted-foreground/10"
+                    : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
                 title={iHaveNoAvailability ? "다시 응답 가능한 시간대로 전환" : "이 프로젝트에 가능한 시간이 없음을 알립니다"}
               >
