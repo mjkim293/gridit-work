@@ -321,6 +321,52 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     }
   };
 
+  const iHaveNoAvailability = user ? noAvailUsers.has(user.id) : false;
+  const myAvailCount = user ? availability.filter((a) => a.user_id === user.id && a.status !== "불가").length : 0;
+
+  const handleToggleNoAvailability = async () => {
+    if (!user) return;
+    if (isResponseBlocked) {
+      toast({ title: "응답 마감", description: "응답 마감일이 지나 더 이상 응답할 수 없습니다.", variant: "destructive" });
+      return;
+    }
+    try {
+      if (iHaveNoAvailability) {
+        // Undo
+        await supabase
+          .from("project_no_availability")
+          .delete()
+          .eq("project_id", projectId)
+          .eq("user_id", user.id);
+        setNoAvailUsers((prev) => {
+          const n = new Set(prev);
+          n.delete(user.id);
+          return n;
+        });
+        toast({ title: "취소되었습니다", description: "'가능한 시간 없음' 표시를 해제했습니다." });
+      } else {
+        if (myAvailCount > 0) {
+          if (!confirm("선택하신 가능/선호 응답이 모두 삭제됩니다. '가능한 시간 없음'으로 표시할까요?")) return;
+          const myIds = availability
+            .filter((a) => a.user_id === user.id)
+            .map((a) => a.id);
+          if (myIds.length > 0) {
+            await supabase.from("availability").delete().in("id", myIds);
+            setAvailability((prev) => prev.filter((a) => a.user_id !== user.id));
+          }
+        }
+        const { error } = await supabase
+          .from("project_no_availability")
+          .insert({ project_id: projectId, user_id: user.id });
+        if (error && !String(error.message).includes("duplicate")) throw error;
+        setNoAvailUsers((prev) => new Set(prev).add(user.id));
+        toast({ title: "표시 완료", description: "'가능한 시간 없음'으로 응답 처리되었습니다." });
+      }
+    } catch (e: any) {
+      toast({ title: "오류", description: e.message, variant: "destructive" });
+    }
+  };
+
   if (loading) {
     return <div className="text-center py-8 text-muted-foreground text-sm">로딩 중...</div>;
   }
