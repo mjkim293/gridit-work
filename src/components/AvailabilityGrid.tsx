@@ -67,6 +67,8 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
   const [externalConflicts, setExternalConflicts] = useState<
     { date: string; start_time: string; end_time: string; project_name: string }[]
   >([]);
+  // Users who explicitly marked "no available time" for this project
+  const [noAvailUsers, setNoAvailUsers] = useState<Set<string>>(new Set());
 
   const fetchData = async () => {
     try {
