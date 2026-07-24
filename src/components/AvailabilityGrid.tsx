@@ -502,17 +502,17 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
               <button
                 onClick={handleToggleNoAvailability}
                 className={cn(
-                  "flex items-center gap-1 px-2 py-0.5 rounded border transition-colors",
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-semibold transition-colors shadow-sm",
                   iHaveNoAvailability
-                    ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
-                    : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                    ? "border-primary bg-primary/15 text-primary hover:bg-primary/20"
+                    : "border-primary/40 text-foreground hover:text-primary hover:bg-primary/10 hover:border-primary"
                 )}
                 title={iHaveNoAvailability ? "다시 응답 가능한 시간대로 전환" : "이 프로젝트에 가능한 시간이 없음을 알립니다"}
               >
                 {iHaveNoAvailability ? (
-                  <><CheckCircle2 className="h-3 w-3" /> 가능한 시간 없음 (표시됨)</>
+                  <><CheckCircle2 className="h-4 w-4" /> 가능한 시간 없음 (표시됨)</>
                 ) : (
-                  <><Ban className="h-3 w-3" /> 가능한 시간 없음</>
+                  <><Ban className="h-4 w-4" /> 가능한 시간 없음</>
                 )}
               </button>
             )}
