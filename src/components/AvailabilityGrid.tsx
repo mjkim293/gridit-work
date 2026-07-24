@@ -290,6 +290,20 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
 
     setSaving(slotId);
     try {
+      // If user is adding availability while marked "no availability", clear that marker first
+      if (nextStatus !== null && noAvailUsers.has(user.id)) {
+        await supabase
+          .from("project_no_availability")
+          .delete()
+          .eq("project_id", projectId)
+          .eq("user_id", user.id);
+        setNoAvailUsers((prev) => {
+          const n = new Set(prev);
+          n.delete(user.id);
+          return n;
+        });
+      }
+
       if (nextStatus === null) {
         const existing = availability.find((a) => a.time_slot_id === slotId && a.user_id === user.id);
         if (existing) {
