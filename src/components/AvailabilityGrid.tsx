@@ -288,10 +288,10 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     const currentStatus = getMyStatus(slotId);
     const nextStatus = cycleStatus(currentStatus);
 
-    setSaving(slotId);
-    try {
-      // If user is adding availability while marked "no availability", clear that marker first
-      if (nextStatus !== null && noAvailUsers.has(user.id)) {
+    // If user is adding availability while marked "no availability", ask to release it first
+    if (nextStatus !== null && noAvailUsers.has(user.id)) {
+      if (!confirm("'가능한 시간 없음' 표시가 되어 있습니다. 해제하고 이 시간에 응답할까요?")) return;
+      try {
         await supabase
           .from("project_no_availability")
           .delete()
@@ -302,7 +302,14 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           n.delete(user.id);
           return n;
         });
+      } catch (e: any) {
+        toast({ title: "오류", description: e.message, variant: "destructive" });
+        return;
       }
+    }
+
+    setSaving(slotId);
+    try {
 
       if (nextStatus === null) {
         const existing = availability.find((a) => a.time_slot_id === slotId && a.user_id === user.id);
