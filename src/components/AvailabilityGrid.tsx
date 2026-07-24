@@ -516,6 +516,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
                 )}
               </button>
             )}
+            {isAdmin && availability.length > 0 && (
               <button
                 onClick={async () => {
                   if (!confirm("모든 구성원의 응답을 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.")) return;
