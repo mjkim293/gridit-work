@@ -20,13 +20,21 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
 
   useEffect(() => {
     const fetchRespondents = async () => {
+      // Users who explicitly marked "no availability" count as respondents
+      const { data: naData } = await supabase
+        .from("project_no_availability")
+        .select("user_id")
+        .eq("project_id", project.id);
+      const naIds = (naData || []).map((d: any) => d.user_id);
+
       if (project.survey_type === "long_term") {
         setLoading(true);
         const { data } = await supabase.
         from("weekly_availability").
         select("user_id").
         eq("project_id", project.id);
-        const ids = new Set((data || []).map((d) => d.user_id));
+        const ids = new Set<string>((data || []).map((d) => d.user_id));
+        naIds.forEach((id) => ids.add(id));
         setRespondentIds(ids);
         setLoading(false);
       } else if (project.survey_type === "meeting" && project.meeting_mode === "free") {
@@ -35,11 +43,13 @@ const NonRespondentSection = ({ project, members, gridAvailability, refreshKey }
         from("meeting_availability").
         select("user_id").
         eq("project_id", project.id);
-        const ids = new Set((data || []).map((d) => d.user_id));
+        const ids = new Set<string>((data || []).map((d) => d.user_id));
+        naIds.forEach((id) => ids.add(id));
         setRespondentIds(ids);
         setLoading(false);
       } else {
-        const ids = new Set(gridAvailability.map((a) => a.user_id));
+        const ids = new Set<string>(gridAvailability.map((a) => a.user_id));
+        naIds.forEach((id) => ids.add(id));
         setRespondentIds(ids);
       }
     };
