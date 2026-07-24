@@ -497,8 +497,25 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
               <AlertTriangle className="h-3 w-3 text-amber-600" /> 다른 배정 있음
             </span>
           )}
-          <div className="ml-auto flex items-center gap-1.5">
-            {isAdmin && availability.length > 0 && (
+          <div className="ml-auto flex items-center gap-1.5 flex-wrap">
+            {user && !isResponseBlocked && (
+              <button
+                onClick={handleToggleNoAvailability}
+                className={cn(
+                  "flex items-center gap-1 px-2 py-0.5 rounded border transition-colors",
+                  iHaveNoAvailability
+                    ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+                    : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                )}
+                title={iHaveNoAvailability ? "다시 응답 가능한 시간대로 전환" : "이 프로젝트에 가능한 시간이 없음을 알립니다"}
+              >
+                {iHaveNoAvailability ? (
+                  <><CheckCircle2 className="h-3 w-3" /> 가능한 시간 없음 (표시됨)</>
+                ) : (
+                  <><Ban className="h-3 w-3" /> 가능한 시간 없음</>
+                )}
+              </button>
+            )}
               <button
                 onClick={async () => {
                   if (!confirm("모든 구성원의 응답을 초기화하시겠습니까? 이 작업은 되돌릴 수 없습니다.")) return;
