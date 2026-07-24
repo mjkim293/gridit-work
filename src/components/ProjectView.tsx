@@ -968,8 +968,8 @@ const ProjectView = ({ projectId, onBack }: ProjectViewProps) => {
             </>)
           }
 
-          {/* Non-respondent list */}
-          {project.show_non_respondents && (!project.non_respondent_admin_only || isAdmin) && members.length > 0 &&
+          {/* Non-respondent list - admins always see it; members see it only when enabled */}
+          {members.length > 0 && (isAdmin || (project.show_non_respondents && !project.non_respondent_admin_only)) &&
           <NonRespondentSection
             project={project}
             members={members}
