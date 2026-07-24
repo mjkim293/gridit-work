@@ -285,28 +285,16 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
       toast({ title: "응답 마감", description: "응답 마감일이 지나 더 이상 응답할 수 없습니다.", variant: "destructive" });
       return;
     }
+
+    // "가능한 시간 없음"과 개별 시간 선택은 항상 배타적으로 유지한다.
+    // 표시된 상태에서는 먼저 버튼을 다시 눌러 해제해야 시간 선택이 가능하다.
+    if (noAvailUsers.has(user.id)) {
+      toast({ title: "시간 선택이 잠겨 있어요", description: "'가능한 시간 없음' 표시를 해제한 뒤 시간을 선택해 주세요." });
+      return;
+    }
+
     const currentStatus = getMyStatus(slotId);
     const nextStatus = cycleStatus(currentStatus);
-
-    // If user is adding availability while marked "no availability", ask to release it first
-    if (nextStatus !== null && noAvailUsers.has(user.id)) {
-      if (!confirm("'가능한 시간 없음' 표시가 되어 있습니다. 해제하고 이 시간에 응답할까요?")) return;
-      try {
-        await supabase
-          .from("project_no_availability")
-          .delete()
-          .eq("project_id", projectId)
-          .eq("user_id", user.id);
-        setNoAvailUsers((prev) => {
-          const n = new Set(prev);
-          n.delete(user.id);
-          return n;
-        });
-      } catch (e: any) {
-        toast({ title: "오류", description: e.message, variant: "destructive" });
-        return;
-      }
-    }
 
     setSaving(slotId);
     try {
@@ -344,6 +332,7 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
 
   const iHaveNoAvailability = user ? noAvailUsers.has(user.id) : false;
   const myAvailCount = user ? availability.filter((a) => a.user_id === user.id && a.status !== "불가").length : 0;
+  const myResponseCount = user ? availability.filter((a) => a.user_id === user.id).length : 0;
 
   const handleToggleNoAvailability = async () => {
     if (!user) return;
@@ -366,8 +355,8 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
         });
         toast({ title: "취소되었습니다", description: "'가능한 시간 없음' 표시를 해제했습니다." });
       } else {
-        if (myAvailCount > 0) {
-          if (!confirm("선택하신 가능/선호 응답이 모두 삭제됩니다. '가능한 시간 없음'으로 표시할까요?")) return;
+        if (myResponseCount > 0) {
+          if (!confirm("선택하신 시간 응답이 모두 삭제됩니다. '가능한 시간 없음'으로 표시할까요?")) return;
           const myIds = availability
             .filter((a) => a.user_id === user.id)
             .map((a) => a.id);
@@ -428,12 +417,16 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
     const respondents = getSlotRespondents(slot.id);
     const conflicts = getSlotConflicts(slot);
     const hasConflict = conflicts.length > 0;
+    const isNoAvailabilityLocked = iHaveNoAvailability && !isAdmin;
 
     const cell = (
       <div
         key={slot.id}
         className={cn(
-          "relative rounded-lg p-2 min-h-[64px] sm:min-h-[56px] text-xs transition-all border cursor-pointer hover:ring-2 hover:ring-primary/20 active:scale-[0.98] overflow-hidden select-none",
+          "relative rounded-lg p-2 min-h-[64px] sm:min-h-[56px] text-xs transition-all border overflow-hidden select-none",
+          isNoAvailabilityLocked
+            ? "cursor-not-allowed opacity-60"
+            : "cursor-pointer hover:ring-2 hover:ring-primary/20 active:scale-[0.98]",
           myStatus && statusColors[myStatus]
             ? statusColors[myStatus]
             : "bg-muted/50 border-transparent",
@@ -472,7 +465,9 @@ const AvailabilityGrid = ({ projectId, usePreference, useUnavailable, isAdmin, s
           </div>
         )}
         {!myStatus && !isAdmin && !hasConflict && (
-          <span className="text-muted-foreground/40 text-[11px] sm:text-xs">탭하여 선택</span>
+          <span className="text-muted-foreground/40 text-[11px] sm:text-xs">
+            {isNoAvailabilityLocked ? "선택 잠김" : "탭하여 선택"}
+          </span>
         )}
       </div>
     );
